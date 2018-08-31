@@ -65,11 +65,28 @@
 #include <stdint.h>
 #endif
 
+#define VBS_MAX_VQ_CNT		10
 #define VBS_NAME_LEN		32
+#define VIRTIO_MSI_NO_VECTOR	0xFFFF
+
+struct vbs_vq_info {
+	uint16_t qsize;		/* size of this virtqueue (a power of 2) */
+	uint32_t pfn;		/* PFN of virtqueue (not shifted!) */
+	uint16_t msix_idx;	/* MSI-X index, or VIRTIO_MSI_NO_VECTOR */
+	uint64_t msix_addr;	/* MSI-X address specified by index */
+	uint32_t msix_data;	/* MSI-X data specified by index */
+};
+
+struct vbs_vqs_info {
+	uint32_t nvq;		/* number of virtqueues */
+	struct vbs_vq_info vqs[VBS_MAX_VQ_CNT];
+				/* array of struct vbs_vq_info */
+};
 
 struct vbs_dev_info {
 	char name[VBS_NAME_LEN];/* VBS name */
 	int vmid;		/* id of VM this device belongs to */
+	int nvq;		/* number of virtqueues */
 	uint32_t negotiated_features;
 				/* features after VIRTIO_CONFIG_S_DRIVER_OK */
 	uint64_t pio_range_start;
@@ -80,5 +97,6 @@ struct vbs_dev_info {
 #define VBS_IOCTL	0xAF
 
 #define VBS_SET_DEV _IOW(VBS_IOCTL, 0x00, struct vbs_dev_info)
+#define VBS_SET_VQ _IOW(VBS_IOCTL, 0x01, struct vbs_vqs_info)
 
 #endif
