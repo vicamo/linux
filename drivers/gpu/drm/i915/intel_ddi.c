@@ -1289,6 +1289,9 @@ static int skl_calc_wrpll_link(const struct intel_dpll_hw_state *pll_state)
 	dco_freq += (((pll_state->cfgcr1 & DPLL_CFGCR1_DCO_FRACTION_MASK) >> 9)
 		     * 24 * 1000) / 0x8000;
 
+	if (WARN_ON(p0 == 0 || p1 == 0 || p2 == 0))
+		return 0;
+
 	return dco_freq / (p0 * p1 * p2 * 5);
 }
 
