@@ -644,7 +644,6 @@ EXPORT_SYMBOL vmlinux 0x00000000	__put_user_1
 EXPORT_SYMBOL vmlinux 0x00000000	__put_user_2
 EXPORT_SYMBOL vmlinux 0x00000000	__put_user_4
 EXPORT_SYMBOL vmlinux 0x00000000	__put_user_8
-EXPORT_SYMBOL vmlinux 0x00000000	__pv_queued_spin_lock_slowpath
 EXPORT_SYMBOL vmlinux 0x00000000	__quota_error
 EXPORT_SYMBOL vmlinux 0x00000000	__rb_erase_color
 EXPORT_SYMBOL vmlinux 0x00000000	__rb_insert_augmented
@@ -772,6 +771,7 @@ EXPORT_SYMBOL vmlinux 0x00000000	_raw_spin_lock_irq
 EXPORT_SYMBOL vmlinux 0x00000000	_raw_spin_lock_irqsave
 EXPORT_SYMBOL vmlinux 0x00000000	_raw_spin_trylock
 EXPORT_SYMBOL vmlinux 0x00000000	_raw_spin_trylock_bh
+EXPORT_SYMBOL vmlinux 0x00000000	_raw_spin_unlock
 EXPORT_SYMBOL vmlinux 0x00000000	_raw_spin_unlock_bh
 EXPORT_SYMBOL vmlinux 0x00000000	_raw_spin_unlock_irqrestore
 EXPORT_SYMBOL vmlinux 0x00000000	_raw_write_lock
@@ -1833,6 +1833,8 @@ EXPORT_SYMBOL vmlinux 0x00000000	hex_dump_to_buffer
 EXPORT_SYMBOL vmlinux 0x00000000	hex_to_bin
 EXPORT_SYMBOL vmlinux 0x00000000	high_memory
 EXPORT_SYMBOL vmlinux 0x00000000	i8253_lock
+EXPORT_SYMBOL vmlinux 0x00000000	ibpb_enabled
+EXPORT_SYMBOL vmlinux 0x00000000	ibrs_enabled
 EXPORT_SYMBOL vmlinux 0x00000000	icmp_err_convert
 EXPORT_SYMBOL vmlinux 0x00000000	icmp_global_allow
 EXPORT_SYMBOL vmlinux 0x00000000	icmp_send
@@ -2487,7 +2489,6 @@ EXPORT_SYMBOL vmlinux 0x00000000	napi_gro_flush
 EXPORT_SYMBOL vmlinux 0x00000000	napi_gro_frags
 EXPORT_SYMBOL vmlinux 0x00000000	napi_gro_receive
 EXPORT_SYMBOL vmlinux 0x00000000	native_io_delay
-EXPORT_SYMBOL vmlinux 0x00000000	native_queued_spin_lock_slowpath
 EXPORT_SYMBOL vmlinux 0x00000000	native_restore_fl
 EXPORT_SYMBOL vmlinux 0x00000000	native_save_fl
 EXPORT_SYMBOL vmlinux 0x00000000	ndisc_mc_map
@@ -3028,7 +3029,6 @@ EXPORT_SYMBOL vmlinux 0x00000000	qid_valid
 EXPORT_SYMBOL vmlinux 0x00000000	queue_delayed_work_on
 EXPORT_SYMBOL vmlinux 0x00000000	queue_work_on
 EXPORT_SYMBOL vmlinux 0x00000000	queued_read_lock_slowpath
-EXPORT_SYMBOL vmlinux 0x00000000	queued_spin_unlock_wait
 EXPORT_SYMBOL vmlinux 0x00000000	queued_write_lock_slowpath
 EXPORT_SYMBOL vmlinux 0x00000000	radix_tree_delete
 EXPORT_SYMBOL vmlinux 0x00000000	radix_tree_delete_item
@@ -3592,7 +3592,6 @@ EXPORT_SYMBOL vmlinux 0x00000000	sock_wmalloc
 EXPORT_SYMBOL vmlinux 0x00000000	sockfd_lookup
 EXPORT_SYMBOL vmlinux 0x00000000	softnet_data
 EXPORT_SYMBOL vmlinux 0x00000000	sort
-EXPORT_SYMBOL vmlinux 0x00000000	spec_ctrl_mutex
 EXPORT_SYMBOL vmlinux 0x00000000	splice_direct_to_actor
 EXPORT_SYMBOL vmlinux 0x00000000	sprintf
 EXPORT_SYMBOL vmlinux 0x00000000	sscanf
@@ -3658,8 +3657,6 @@ EXPORT_SYMBOL vmlinux 0x00000000	synchronize_irq
 EXPORT_SYMBOL vmlinux 0x00000000	synchronize_net
 EXPORT_SYMBOL vmlinux 0x00000000	sys_close
 EXPORT_SYMBOL vmlinux 0x00000000	sys_tz
-EXPORT_SYMBOL vmlinux 0x00000000	sysctl_ibpb_enabled
-EXPORT_SYMBOL vmlinux 0x00000000	sysctl_ibrs_enabled
 EXPORT_SYMBOL vmlinux 0x00000000	sysctl_ip_default_ttl
 EXPORT_SYMBOL vmlinux 0x00000000	sysctl_ip_early_demux
 EXPORT_SYMBOL vmlinux 0x00000000	sysctl_max_skb_frags
@@ -3913,8 +3910,6 @@ EXPORT_SYMBOL vmlinux 0x00000000	unregister_sysctl_table
 EXPORT_SYMBOL vmlinux 0x00000000	up
 EXPORT_SYMBOL vmlinux 0x00000000	up_read
 EXPORT_SYMBOL vmlinux 0x00000000	up_write
-EXPORT_SYMBOL vmlinux 0x00000000	use_ibpb
-EXPORT_SYMBOL vmlinux 0x00000000	use_ibrs
 EXPORT_SYMBOL vmlinux 0x00000000	user_path_at_empty
 EXPORT_SYMBOL vmlinux 0x00000000	user_path_create
 EXPORT_SYMBOL vmlinux 0x00000000	user_revoke
@@ -4824,6 +4819,9 @@ EXPORT_SYMBOL_GPL net/netfilter/x_tables 0x00000000	xt_tee_enabled
 EXPORT_SYMBOL_GPL net/netfilter/x_tables 0x00000000	xt_unregister_table
 EXPORT_SYMBOL_GPL net/netfilter/xt_RATEEST 0x00000000	xt_rateest_lookup
 EXPORT_SYMBOL_GPL net/netfilter/xt_RATEEST 0x00000000	xt_rateest_put
+EXPORT_SYMBOL_GPL net/netfilter/xt_connlimit 0x00000000	nf_conncount_add
+EXPORT_SYMBOL_GPL net/netfilter/xt_connlimit 0x00000000	nf_conncount_cache_free
+EXPORT_SYMBOL_GPL net/netfilter/xt_connlimit 0x00000000	nf_conncount_lookup
 EXPORT_SYMBOL_GPL net/openvswitch/openvswitch 0x00000000	__ovs_vport_ops_register
 EXPORT_SYMBOL_GPL net/openvswitch/openvswitch 0x00000000	ovs_net_id
 EXPORT_SYMBOL_GPL net/openvswitch/openvswitch 0x00000000	ovs_netdev_detach_dev
@@ -5121,6 +5119,7 @@ EXPORT_SYMBOL_GPL vmlinux 0x00000000	__fib_lookup
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	__free_iova
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	__fsnotify_inode_delete
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	__fsnotify_parent
+EXPORT_SYMBOL_GPL vmlinux 0x00000000	__get_task_comm
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	__get_user_pages_fast
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	__get_vm_area
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	__gfn_to_pfn_memslot
@@ -6074,7 +6073,6 @@ EXPORT_SYMBOL_GPL vmlinux 0x00000000	get_pid_task
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	get_scattered_cpuid_leaf
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	get_state_synchronize_rcu
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	get_state_synchronize_sched
-EXPORT_SYMBOL_GPL vmlinux 0x00000000	get_task_comm
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	get_task_mm
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	get_task_pid
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	get_user_pages_fast
