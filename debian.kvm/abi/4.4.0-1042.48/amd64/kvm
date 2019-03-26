@@ -1924,10 +1924,11 @@ EXPORT_SYMBOL vmlinux 0x00000000	inet_del_protocol
 EXPORT_SYMBOL vmlinux 0x00000000	inet_dev_addr_type
 EXPORT_SYMBOL vmlinux 0x00000000	inet_dgram_connect
 EXPORT_SYMBOL vmlinux 0x00000000	inet_dgram_ops
+EXPORT_SYMBOL vmlinux 0x00000000	inet_frag_create
 EXPORT_SYMBOL vmlinux 0x00000000	inet_frag_destroy
 EXPORT_SYMBOL vmlinux 0x00000000	inet_frag_find
 EXPORT_SYMBOL vmlinux 0x00000000	inet_frag_kill
-EXPORT_SYMBOL vmlinux 0x00000000	inet_frag_maybe_warn_overflow
+EXPORT_SYMBOL vmlinux 0x00000000	inet_frag_rbtree_purge
 EXPORT_SYMBOL vmlinux 0x00000000	inet_frags_exit_net
 EXPORT_SYMBOL vmlinux 0x00000000	inet_frags_fini
 EXPORT_SYMBOL vmlinux 0x00000000	inet_frags_init
@@ -2079,7 +2080,7 @@ EXPORT_SYMBOL vmlinux 0x00000000	ip6_dst_hoplimit
 EXPORT_SYMBOL vmlinux 0x00000000	ip6_expire_frag_queue
 EXPORT_SYMBOL vmlinux 0x00000000	ip6_find_1stfragopt
 EXPORT_SYMBOL vmlinux 0x00000000	ip6_frag_init
-EXPORT_SYMBOL vmlinux 0x00000000	ip6_frag_match
+EXPORT_SYMBOL vmlinux 0x00000000	ip6_rhash_params
 EXPORT_SYMBOL vmlinux 0x00000000	ip6_route_me_harder
 EXPORT_SYMBOL vmlinux 0x00000000	ip6_xmit
 EXPORT_SYMBOL vmlinux 0x00000000	ip_check_defrag
@@ -3008,6 +3009,7 @@ EXPORT_SYMBOL vmlinux 0x00000000	proto_register
 EXPORT_SYMBOL vmlinux 0x00000000	proto_unregister
 EXPORT_SYMBOL vmlinux 0x00000000	psched_ratecfg_precompute
 EXPORT_SYMBOL vmlinux 0x00000000	pskb_expand_head
+EXPORT_SYMBOL vmlinux 0x00000000	pskb_trim_rcsum_slow
 EXPORT_SYMBOL vmlinux 0x00000000	put_cmsg
 EXPORT_SYMBOL vmlinux 0x00000000	put_disk
 EXPORT_SYMBOL vmlinux 0x00000000	put_filp
