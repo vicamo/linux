@@ -1108,6 +1108,16 @@ static void __init check_system_tsc_reliable(void)
 #endif
 	if (boot_cpu_has(X86_FEATURE_TSC_RELIABLE))
 		tsc_clocksource_reliable = 1;
+
+	/*
+	 * On Intel CoffeeLake, tsc may be marked unstable unexpectedly after
+	 * entering PC10.
+	 */
+	if (boot_cpu_data.x86_vendor == X86_VENDOR_INTEL &&
+			(boot_cpu_data.x86_model == INTEL_FAM6_KABYLAKE_MOBILE ||
+				boot_cpu_data.x86_model == INTEL_FAM6_KABYLAKE_DESKTOP) &&
+			boot_cpu_data.x86_stepping >= 0x0a)
+		tsc_clocksource_reliable = 1;
 }
 
 /*
