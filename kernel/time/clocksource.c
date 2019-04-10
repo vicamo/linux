@@ -194,8 +194,8 @@ void clocksource_mark_unstable(struct clocksource *cs)
 static void clocksource_watchdog(struct timer_list *unused)
 {
 	struct clocksource *cs;
-	u64 csnow, wdnow, cslast, wdlast, delta;
-	int64_t wd_nsec, cs_nsec;
+	u64 csnow, csnow1, wdnow, cslast, wdlast, delta;
+	int64_t wd_nsec, cs_nsec, cs_nsec1;
 	int next_cpu, reset_pending;
 
 	spin_lock(&watchdog_lock);
@@ -214,8 +214,9 @@ static void clocksource_watchdog(struct timer_list *unused)
 		}
 
 		local_irq_disable();
-		csnow = cs->read(cs);
+		csnow1 = cs->read(cs);
 		wdnow = watchdog->read(watchdog);
+		csnow = cs->read(cs);
 		local_irq_enable();
 
 		/* Clocksource initialized ? */
@@ -231,8 +232,11 @@ static void clocksource_watchdog(struct timer_list *unused)
 		wd_nsec = clocksource_cyc2ns(delta, watchdog->mult,
 					     watchdog->shift);
 
-		delta = clocksource_delta(csnow, cs->cs_last, cs->mask);
+		delta = clocksource_delta(csnow1, cs->cs_last, cs->mask);
+		cs_nsec1 = clocksource_cyc2ns(delta, cs->mult, cs->shift);
+		delta = clocksource_delta(csnow, csnow1, cs->mask);
 		cs_nsec = clocksource_cyc2ns(delta, cs->mult, cs->shift);
+
 		wdlast = cs->wd_last; /* save these in case we print them */
 		cslast = cs->cs_last;
 		cs->cs_last = csnow;
@@ -242,15 +246,13 @@ static void clocksource_watchdog(struct timer_list *unused)
 			continue;
 
 		/* Check the deviation from the watchdog clocksource. */
-		if (abs(cs_nsec - wd_nsec) > WATCHDOG_THRESHOLD) {
+		pr_warn("%s/%s readings csnow1: %llu, wdnow: %llu csnow2: %llu cs_nsec1: %lld wd_nsec: %lld cs_nsec2: %lld\n",
+			cs->name, watchdog->name, csnow1, wdnow, csnow, cs_nsec1, wd_nsec, cs_nsec);
+		if (abs(cs_nsec1 + cs_nsec - wd_nsec) > WATCHDOG_THRESHOLD) {
 			pr_warn("timekeeping watchdog on CPU%d: Marking clocksource '%s' as unstable because the skew is too large:\n",
 				smp_processor_id(), cs->name);
-			pr_warn("                      '%s' wd_now: %llx wd_last: %llx mask: %llx\n",
-				watchdog->name, wdnow, wdlast, watchdog->mask);
-			pr_warn("                      '%s' cs_now: %llx cs_last: %llx mask: %llx\n",
-				cs->name, csnow, cslast, cs->mask);
-			__clocksource_unstable(cs);
-			continue;
+			/*__clocksource_unstable(cs);
+			continue;*/
 		}
 
 		if (cs == curr_clocksource && cs->tick_stable)
