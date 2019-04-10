@@ -242,13 +242,13 @@ static void clocksource_watchdog(struct timer_list *unused)
 			continue;
 
 		/* Check the deviation from the watchdog clocksource. */
+		pr_warn("timekeeping watchdog readings '%s' wd_now: %llu wd_last: %llu wd_nsec: %lld mask: %llx\n",
+			watchdog->name, wdnow, wdlast, wd_nsec, watchdog->mask);
+		pr_warn("                              '%s' cs_now: %llu cs_last: %llu cs_nsec: %lld mask: %llx, diff: %d\n",
+			cs->name, csnow, cslast, cs_nsec, cs->mask, abs(cs_nsec - wd_nsec));
 		if (abs(cs_nsec - wd_nsec) > WATCHDOG_THRESHOLD) {
 			pr_warn("timekeeping watchdog on CPU%d: Marking clocksource '%s' as unstable because the skew is too large:\n",
 				smp_processor_id(), cs->name);
-			pr_warn("                      '%s' wd_now: %llx wd_last: %llx mask: %llx\n",
-				watchdog->name, wdnow, wdlast, watchdog->mask);
-			pr_warn("                      '%s' cs_now: %llx cs_last: %llx mask: %llx\n",
-				cs->name, csnow, cslast, cs->mask);
 			__clocksource_unstable(cs);
 			continue;
 		}
