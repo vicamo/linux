@@ -522,7 +522,7 @@ static int amdgpu_wb_init(struct amdgpu_device *adev)
 			return r;
 		}
 
-		adev->wb.num_wb = AMDGPU_MAX_WB;
+		adev->wb.num_wb = adev->wb.free_wb = AMDGPU_MAX_WB;
 		memset(&adev->wb.used, 0, sizeof(adev->wb.used));
 
 		/* clear wb memory */
@@ -547,7 +547,9 @@ int amdgpu_wb_get(struct amdgpu_device *adev, u32 *wb)
 
 	if (offset < adev->wb.num_wb) {
 		__set_bit(offset, adev->wb.used);
+		adev->wb.free_wb -= 1;
 		*wb = offset << 3; /* convert to dw offset */
+		dev_warn(adev->dev, "amdgpu_wb_get(), wb=%u free_wb=%u\n", *wb, adev->wb.free_wb);
 		return 0;
 	} else {
 		return -EINVAL;
@@ -564,8 +566,12 @@ int amdgpu_wb_get(struct amdgpu_device *adev, u32 *wb)
  */
 void amdgpu_wb_free(struct amdgpu_device *adev, u32 wb)
 {
-	if (wb < adev->wb.num_wb)
+	if (wb < adev->wb.num_wb) {
 		__clear_bit(wb >> 3, adev->wb.used);
+		adev->wb.free_wb += 1;
+		dev_warn(adev->dev, "amdgpu_wb_free(), wb=%u free_wb=%u\n", wb, adev->wb.free_wb);
+	} else
+		dev_warn(adev->dev, "amdgpu_wb_free(), invalid wb=%u\n", wb);
 }
 
 /**
