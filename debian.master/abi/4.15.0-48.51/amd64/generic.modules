@@ -566,6 +566,7 @@ btmrvl
 btmrvl_sdio
 btqca
 btrfs
+btrsi
 btrtl
 btsdio
 bttv
@@ -2103,6 +2104,7 @@ ix2505v
 ixgb
 ixgbe
 ixgbevf
+ixxat_usb2can
 janz-cmodio
 janz-ican3
 jc42
@@ -3837,7 +3839,6 @@ sha3_generic
 sha512-mb
 sha512-ssse3
 shark2
-shpchp
 sht15
 sht21
 sht3x
