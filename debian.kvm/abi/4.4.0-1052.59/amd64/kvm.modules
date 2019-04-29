@@ -385,7 +385,6 @@ sata_uli
 sata_via
 sata_vsc
 seqiv
-sha256_generic
 spl
 splat
 sunrpc
