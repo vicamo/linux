@@ -1,4 +1,4 @@
-linux (4.15.0-49.53) bionic; urgency=medium
+linux (4.15.0-49.53+lp1826521) bionic; urgency=medium
 
   * linux: 4.15.0-49.53 -proposed tracker (LP: #1826358)
 

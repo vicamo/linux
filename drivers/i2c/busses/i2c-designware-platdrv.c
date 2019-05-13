@@ -329,8 +329,14 @@ static int dw_i2c_plat_probe(struct platform_device *pdev)
 	else
 		dev->clk_freq = 400000;
 
-	if (has_acpi_companion(&pdev->dev))
+	dev->ss_hcnt = 500, dev->ss_lcnt = 588;
+	dev->hs_hcnt = 8, dev->hs_lcnt = 20;
+	dev->fs_hcnt = 250, dev->fs_lcnt = 250;
+	dev->sda_hold_time = 50;
+	if (has_acpi_companion(&pdev->dev)) {
+		dev_dbg(dev->dev, "found ACPI companion\n");
 		dw_i2c_acpi_configure(pdev);
+	}
 
 	/*
 	 * Only standard mode at 100kHz, fast mode at 400kHz,
