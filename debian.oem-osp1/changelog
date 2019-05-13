@@ -1,4 +1,4 @@
-linux-oem-osp1 (5.0.0-1006.7) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1006.7+lp1826521) bionic; urgency=medium
 
   * linux-oem-osp1: 5.0.0-1006.7 -proposed tracker (LP: #1827847)
 
