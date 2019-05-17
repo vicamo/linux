@@ -234,10 +234,11 @@ void btintel_version_info(struct hci_dev *hdev, struct intel_version *ver)
 		return;
 	}
 
-	bt_dev_info(hdev, "%s revision %u.%u build %u week %u %u",
+	bt_dev_info(hdev, "%s revision %u.%u build %u week %u %u hw %u.%u.%u",
 		    variant, ver->fw_revision >> 4, ver->fw_revision & 0x0f,
 		    ver->fw_build_num, ver->fw_build_ww,
-		    2000 + ver->fw_build_yy);
+		    2000 + ver->fw_build_yy,
+		    ver->hw_platform, ver->hw_variant, ver->hw_revision);
 }
 EXPORT_SYMBOL_GPL(btintel_version_info);
 
