@@ -247,6 +247,7 @@ i2c_dw_xfer_msg(struct dw_i2c_dev *dev)
 	u8 *buf = dev->tx_buf;
 	bool need_restart = false;
 
+	dev_dbg(dev->dev, "%s:%d begin buf_len %u\n", __func__, __LINE__, buf_len);
 	intr_mask = DW_IC_INTR_MASTER_MASK;
 
 	for (; dev->msg_write_idx < dev->msgs_num; dev->msg_write_idx++) {
@@ -347,6 +348,7 @@ i2c_dw_xfer_msg(struct dw_i2c_dev *dev)
 		intr_mask = 0;
 
 	dw_writel(dev, intr_mask,  DW_IC_INTR_MASK);
+	dev_dbg(dev->dev, "%s:%d end status %d intr_mask 0x%x\n", __func__, __LINE__, dev->status, intr_mask);
 }
 
 static u8
@@ -373,6 +375,7 @@ i2c_dw_read(struct dw_i2c_dev *dev)
 	struct i2c_msg *msgs = dev->msgs;
 	int rx_valid;
 
+	dev_dbg(dev->dev, "%s:%d begin\n", __func__, __LINE__);
 	for (; dev->msg_read_idx < dev->msgs_num; dev->msg_read_idx++) {
 		u32 len;
 		u8 *buf;
@@ -407,10 +410,11 @@ i2c_dw_read(struct dw_i2c_dev *dev)
 			dev->status |= STATUS_READ_IN_PROGRESS;
 			dev->rx_buf_len = len;
 			dev->rx_buf = buf;
-			return;
+			break;
 		} else
 			dev->status &= ~STATUS_READ_IN_PROGRESS;
 	}
+	dev_dbg(dev->dev, "%s:%d end status %d\n", __func__, __LINE__, dev->status);
 }
 
 /*
@@ -444,17 +448,22 @@ i2c_dw_xfer(struct i2c_adapter *adap, struct i2c_msg msgs[], int num)
 	dev->rx_outstanding = 0;
 
 	ret = i2c_dw_acquire_lock(dev);
-	if (ret)
+	if (ret) {
+		dev_dbg(dev->dev, "%s:%d: ret %d\n", __func__, __LINE__, ret);
 		goto done_nolock;
+	}
 
 	ret = i2c_dw_wait_bus_not_busy(dev);
-	if (ret < 0)
+	if (ret < 0) {
+		dev_dbg(dev->dev, "%s:%d: ret %d\n", __func__, __LINE__, ret);
 		goto done;
+	}
 
 	/* Start the transfers */
 	i2c_dw_xfer_init(dev);
 
 	/* Wait for tx to complete */
+	dev_dbg(dev->dev, "%s:%d: begin wait_for_completion_timeout()\n", __func__, __LINE__);
 	if (!wait_for_completion_timeout(&dev->cmd_complete, adap->timeout)) {
 		dev_err(dev->dev, "controller timed out\n");
 		/* i2c_dw_init implicitly disables the adapter */
@@ -464,6 +473,7 @@ i2c_dw_xfer(struct i2c_adapter *adap, struct i2c_msg msgs[], int num)
 		goto done;
 	}
 
+	dev_dbg(dev->dev, "%s:%d: end wait_for_completion_timeout()\n", __func__, __LINE__);
 	/*
 	 * We must disable the adapter before returning and signaling the end
 	 * of the current transfer. Otherwise the hardware might continue
@@ -476,18 +486,21 @@ i2c_dw_xfer(struct i2c_adapter *adap, struct i2c_msg msgs[], int num)
 
 	if (dev->msg_err) {
 		ret = dev->msg_err;
+		dev_dbg(dev->dev, "%s:%d: ret %d\n", __func__, __LINE__, ret);
 		goto done;
 	}
 
 	/* No error */
 	if (likely(!dev->cmd_err && !dev->status)) {
 		ret = num;
+		dev_dbg(dev->dev, "%s:%d: ret %d\n", __func__, __LINE__, ret);
 		goto done;
 	}
 
 	/* We have an error */
 	if (dev->cmd_err == DW_IC_ERR_TX_ABRT) {
 		ret = i2c_dw_handle_tx_abort(dev);
+		dev_dbg(dev->dev, "%s:%d: ret %d\n", __func__, __LINE__, ret);
 		goto done;
 	}
 
@@ -579,6 +592,7 @@ static int i2c_dw_irq_handler_master(struct dw_i2c_dev *dev)
 {
 	u32 stat;
 
+	dev_dbg(dev->dev, "%s:%d begin\n", __func__, __LINE__);
 	stat = i2c_dw_read_clear_intrbits(dev);
 	if (stat & DW_IC_INTR_TX_ABRT) {
 		dev->cmd_err |= DW_IC_ERR_TX_ABRT;
@@ -605,15 +619,18 @@ static int i2c_dw_irq_handler_master(struct dw_i2c_dev *dev)
 	 */
 
 tx_aborted:
-	if ((stat & (DW_IC_INTR_TX_ABRT | DW_IC_INTR_STOP_DET)) || dev->msg_err)
+	if ((stat & (DW_IC_INTR_TX_ABRT | DW_IC_INTR_STOP_DET)) || dev->msg_err) {
+		dev_dbg(dev->dev, "%s:%d\n", __func__, __LINE__);
 		complete(&dev->cmd_complete);
-	else if (unlikely(dev->flags & ACCESS_INTR_MASK)) {
+	} else if (unlikely(dev->flags & ACCESS_INTR_MASK)) {
+		dev_dbg(dev->dev, "%s:%d\n", __func__, __LINE__);
 		/* Workaround to trigger pending interrupt */
 		stat = dw_readl(dev, DW_IC_INTR_MASK);
 		i2c_dw_disable_int(dev);
 		dw_writel(dev, stat, DW_IC_INTR_MASK);
 	}
 
+	dev_dbg(dev->dev, "%s:%d end\n", __func__, __LINE__);
 	return 0;
 }
 
