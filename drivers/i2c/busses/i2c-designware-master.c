@@ -556,6 +556,8 @@ static u32 i2c_dw_read_clear_intrbits(struct dw_i2c_dev *dev)
 		 */
 		dev->abort_source = dw_readl(dev, DW_IC_TX_ABRT_SOURCE);
 		dw_readl(dev, DW_IC_CLR_TX_ABRT);
+		stat &= ~DW_IC_INTR_TX_ABRT;
+		dev->abort_source = 0;
 	}
 	if (stat & DW_IC_INTR_RX_DONE)
 		dw_readl(dev, DW_IC_CLR_RX_DONE);
