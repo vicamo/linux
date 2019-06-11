@@ -997,6 +997,7 @@ EXPORT_SYMBOL vmlinux 0x00000000	autoremove_wake_function
 EXPORT_SYMBOL vmlinux 0x00000000	avail_to_resrv_perfctr_nmi_bit
 EXPORT_SYMBOL vmlinux 0x00000000	avenrun
 EXPORT_SYMBOL vmlinux 0x00000000	balance_dirty_pages_ratelimited
+EXPORT_SYMBOL vmlinux 0x00000000	bcmp
 EXPORT_SYMBOL vmlinux 0x00000000	bd_set_size
 EXPORT_SYMBOL vmlinux 0x00000000	bdev_read_only
 EXPORT_SYMBOL vmlinux 0x00000000	bdev_stack_limits
@@ -4513,7 +4514,6 @@ EXPORT_SYMBOL_GPL lib/lzo/lzo_compress 0x00000000	lzo1x_1_compress
 EXPORT_SYMBOL_GPL lib/raid6/raid6_pq 0x00000000	raid6_2data_recov
 EXPORT_SYMBOL_GPL lib/raid6/raid6_pq 0x00000000	raid6_call
 EXPORT_SYMBOL_GPL lib/raid6/raid6_pq 0x00000000	raid6_datap_recov
-EXPORT_SYMBOL_GPL net/bridge/br_netfilter 0x00000000	br_netfilter_enable
 EXPORT_SYMBOL_GPL net/bridge/netfilter/nf_tables_bridge 0x00000000	nft_bridge_ip6hdr_validate
 EXPORT_SYMBOL_GPL net/bridge/netfilter/nf_tables_bridge 0x00000000	nft_bridge_iphdr_validate
 EXPORT_SYMBOL_GPL net/ipv4/netfilter/arp_tables 0x00000000	arpt_alloc_initial_table
