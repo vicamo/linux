@@ -1551,7 +1551,7 @@ static void hidinput_change_resolution_multipliers(struct hid_device *hid)
 
 		if (rep->maxfield == 0)
 			continue;
-
+#if 0
 		/*
 		 * If we have more than one feature within this report we
 		 * need to fill in the bits from the others before we can
@@ -1561,6 +1561,7 @@ static void hidinput_change_resolution_multipliers(struct hid_device *hid)
 			hid_hw_request(hid, rep, HID_REQ_GET_REPORT);
 			hid_hw_wait(hid);
 		}
+#endif
 
 		for (i = 0; i < rep->maxfield; i++) {
 			__s32 logical_max = rep->field[i]->logical_maximum;
