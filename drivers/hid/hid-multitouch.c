@@ -422,6 +422,8 @@ static void mt_get_feature(struct hid_device *hdev, struct hid_report *report)
 	if (!buf)
 		return;
 
+	hid_info(hdev, "%s:%d report->id %u", __func__, __LINE__, report->id);
+
 	ret = hid_hw_raw_request(hdev, report->id, buf, size,
 				 HID_FEATURE_REPORT, HID_REQ_GET_REPORT);
 	if (ret < 0) {
@@ -441,6 +443,8 @@ static void mt_feature_mapping(struct hid_device *hdev,
 		struct hid_field *field, struct hid_usage *usage)
 {
 	struct mt_device *td = hid_get_drvdata(hdev);
+
+	hid_info(hdev, "%s:%d usage->hid %u", __func__, __LINE__, usage->hid);
 
 	switch (usage->hid) {
 	case HID_DG_CONTACTMAX:

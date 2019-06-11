@@ -1545,6 +1545,8 @@ static void hidinput_change_resolution_multipliers(struct hid_device *hid)
 	struct hid_usage *usage;
 	int i, j;
 
+	hid_info(hid, "%s:%d", __func__, __LINE__);
+
 	rep_enum = &hid->report_enum[HID_FEATURE_REPORT];
 	list_for_each_entry(rep, &rep_enum->report_list, list) {
 		bool update_needed = false;
@@ -1552,15 +1554,18 @@ static void hidinput_change_resolution_multipliers(struct hid_device *hid)
 		if (rep->maxfield == 0)
 			continue;
 
+#if 0
 		/*
 		 * If we have more than one feature within this report we
 		 * need to fill in the bits from the others before we can
 		 * overwrite the ones for the Resolution Multiplier.
 		 */
 		if (rep->maxfield > 1) {
+			hid_info(hid, "%s:%d", __func__, __LINE__);
 			hid_hw_request(hid, rep, HID_REQ_GET_REPORT);
 			hid_hw_wait(hid);
 		}
+#endif
 
 		for (i = 0; i < rep->maxfield; i++) {
 			__s32 logical_max = rep->field[i]->logical_maximum;
@@ -1578,16 +1583,21 @@ static void hidinput_change_resolution_multipliers(struct hid_device *hid)
 				if (usage->hid != HID_GD_RESOLUTION_MULTIPLIER)
 					continue;
 
+				hid_info(hid, "%s:%d, i %d, j %d", __func__, __LINE__, i, j);
 				*rep->field[i]->value = logical_max;
 				update_needed = true;
 			}
 		}
-		if (update_needed)
+		if (update_needed) {
+			hid_info(hid, "%s:%d", __func__, __LINE__);
 			hid_hw_request(hid, rep, HID_REQ_SET_REPORT);
+		}
 	}
 
 	/* refresh our structs */
 	hid_setup_resolution_multiplier(hid);
+
+	hid_info(hid, "%s:%d", __func__, __LINE__);
 }
 
 static void report_features(struct hid_device *hid)
@@ -1597,6 +1607,8 @@ static void report_features(struct hid_device *hid)
 	struct hid_report *rep;
 	struct hid_usage *usage;
 	int i, j;
+
+	hid_info(hid, "%s:%d", __func__, __LINE__);
 
 	rep_enum = &hid->report_enum[HID_FEATURE_REPORT];
 	list_for_each_entry(rep, &rep_enum->report_list, list)
@@ -1617,6 +1629,8 @@ static void report_features(struct hid_device *hid)
 					drv->feature_mapping(hid, rep->field[i], usage);
 			}
 		}
+
+	hid_info(hid, "%s:%d", __func__, __LINE__);
 }
 
 static struct hid_input *hidinput_allocate(struct hid_device *hid,
@@ -1825,6 +1839,8 @@ int hidinput_connect(struct hid_device *hid, unsigned int force)
 	unsigned int application;
 	int i, k;
 
+	hid_info(hid, "%s:%d", __func__, __LINE__);
+
 	INIT_LIST_HEAD(&hid->inputs);
 	INIT_WORK(&hid->led_work, hidinput_led_worker);
 
@@ -1850,6 +1866,7 @@ int hidinput_connect(struct hid_device *hid, unsigned int force)
 			hid->quirks & HID_QUIRK_SKIP_OUTPUT_REPORTS)
 			continue;
 
+		hid_info(hid, "%s:%d, report %d", __func__, __LINE__, k);
 		list_for_each_entry(report, &hid->report_enum[k].report_list, list) {
 
 			if (!report->maxfield)
@@ -1883,8 +1900,10 @@ int hidinput_connect(struct hid_device *hid, unsigned int force)
 		}
 	}
 
+	hid_info(hid, "%s:%d", __func__, __LINE__);
 	hidinput_change_resolution_multipliers(hid);
 
+	hid_info(hid, "%s:%d", __func__, __LINE__);
 	list_for_each_entry_safe(hidinput, next, &hid->inputs, list) {
 		if (drv->input_configured &&
 		    drv->input_configured(hid, hidinput))
@@ -1901,6 +1920,7 @@ int hidinput_connect(struct hid_device *hid, unsigned int force)
 		hidinput->registered = true;
 	}
 
+	hid_info(hid, "%s:%d", __func__, __LINE__);
 	if (list_empty(&hid->inputs)) {
 		hid_err(hid, "No inputs registered, leaving\n");
 		goto out_unwind;
