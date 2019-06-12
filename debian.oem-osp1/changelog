@@ -1,4 +1,4 @@
-linux-oem-osp1 (5.0.0-1008.9) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1009.10+lp1829125~cooper~disable.drm.mode.adj) bionic; urgency=medium
 
   * linux-oem-osp1: 5.0.0-1008.9 -proposed tracker (LP: #1829172)
 

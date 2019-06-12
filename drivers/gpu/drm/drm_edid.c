@@ -2133,6 +2133,9 @@ drm_mode_std(struct drm_connector *connector, struct edid *edid,
 	if (mode)
 		return mode;
 
+#if 1
+	DRM_DEBUG_KMS("[Cooper] timing_level=%x\n", timing_level);
+#else
 	/* okay, generate it */
 	switch (timing_level) {
 	case LEVEL_DMT:
@@ -2164,6 +2167,7 @@ drm_mode_std(struct drm_connector *connector, struct edid *edid,
 				    false);
 		break;
 	}
+#endif
 	return mode;
 }
 
