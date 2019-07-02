@@ -773,6 +773,7 @@ static bool __acpi_match_device(struct acpi_device *device,
 	return false;
 
 out_acpi_match:
+	pr_info("%s: matched %s\n", __func__, id->id);
 	if (acpi_id)
 		*acpi_id = id;
 	return true;

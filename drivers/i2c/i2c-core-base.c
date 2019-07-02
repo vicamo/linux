@@ -43,6 +43,7 @@
 #include <linux/pm_domain.h>
 #include <linux/pm_runtime.h>
 #include <linux/pm_wakeirq.h>
+#include <linux/printk.h>
 #include <linux/property.h>
 #include <linux/rwsem.h>
 #include <linux/slab.h>
@@ -103,21 +104,27 @@ static int i2c_device_match(struct device *dev, struct device_driver *drv)
 	struct i2c_client	*client = i2c_verify_client(dev);
 	struct i2c_driver	*driver;
 
-
-	/* Attempt an OF style match */
-	if (i2c_of_match_device(drv->of_match_table, client))
-		return 1;
-
-	/* Then ACPI style match */
-	if (acpi_driver_match_device(dev, drv))
-		return 1;
-
 	driver = to_i2c_driver(drv);
 
-	/* Finally an I2C match */
-	if (i2c_match_id(driver->id_table, client))
+	/* Attempt an OF style match */
+	if (i2c_of_match_device(drv->of_match_table, client)) {
+		pr_debug("%s: i2c_of_match_device %s\n", __func__, driver->driver.name);
 		return 1;
+	}
 
+	/* Then ACPI style match */
+	if (acpi_driver_match_device(dev, drv)) {
+		pr_debug("%s: acpi_driver_match_device %s\n", __func__, driver->driver.name);
+		return 1;
+	}
+
+	/* Finally an I2C match */
+	if (i2c_match_id(driver->id_table, client)) {
+		pr_debug("%s: %s match\n", __func__, driver->driver.name);
+		return 1;
+	}
+
+	pr_debug("%s: no match on %s\n", __func__, driver->driver.name);
 	return 0;
 }
 
@@ -731,6 +738,7 @@ i2c_new_device(struct i2c_adapter *adap, struct i2c_board_info const *info)
 	struct i2c_client	*client;
 	int			status;
 
+	pr_debug("%s: enter\n", __func__);
 	client = kzalloc(sizeof *client, GFP_KERNEL);
 	if (!client)
 		return NULL;
@@ -1619,6 +1627,8 @@ int i2c_register_driver(struct module *owner, struct i2c_driver *driver)
 		return res;
 
 	pr_debug("driver [%s] registered\n", driver->driver.name);
+	if (!strcmp(driver->driver.name, "i2c_hid"))
+		dump_stack();
 
 	/* Walk the adapters that are already present */
 	i2c_for_each_dev(driver, __process_new_driver);

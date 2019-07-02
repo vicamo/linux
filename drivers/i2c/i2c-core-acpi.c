@@ -147,6 +147,7 @@ static int i2c_acpi_get_info(struct acpi_device *adev,
 	struct i2c_acpi_lookup lookup;
 	int ret;
 
+	/*pr_debug("%s: enter\n", __func__);*/
 	memset(&lookup, 0, sizeof(lookup));
 	lookup.info = info;
 	lookup.index = -1;
@@ -199,6 +200,7 @@ static void i2c_acpi_register_device(struct i2c_adapter *adapter,
 				     struct acpi_device *adev,
 				     struct i2c_board_info *info)
 {
+	pr_debug("%s: enter\n", __func__);
 	adev->power.flags.ignore_parent = true;
 	acpi_device_set_enumerated(adev);
 
@@ -217,6 +219,7 @@ static acpi_status i2c_acpi_add_device(acpi_handle handle, u32 level,
 	struct acpi_device *adev;
 	struct i2c_board_info info;
 
+	/*pr_debug("%s: enter\n", __func__);*/
 	if (acpi_bus_get_device(handle, &adev))
 		return AE_OK;
 
@@ -242,6 +245,7 @@ void i2c_acpi_register_devices(struct i2c_adapter *adap)
 {
 	acpi_status status;
 
+	pr_debug("%s: enter\n", __func__);
 	if (!has_acpi_companion(&adap->dev))
 		return;
 
@@ -653,6 +657,7 @@ int i2c_acpi_install_space_handler(struct i2c_adapter *adapter)
 	struct i2c_acpi_handler_data *data;
 	acpi_status status;
 
+	pr_debug("%s: enter\n", __func__);
 	if (!adapter->dev.parent)
 		return -ENODEV;
 
