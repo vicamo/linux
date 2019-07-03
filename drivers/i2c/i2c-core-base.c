@@ -1627,8 +1627,7 @@ int i2c_register_driver(struct module *owner, struct i2c_driver *driver)
 		return res;
 
 	pr_debug("driver [%s] registered\n", driver->driver.name);
-	if (!strcmp(driver->driver.name, "i2c_hid"))
-		dump_stack();
+	dump_stack();
 
 	/* Walk the adapters that are already present */
 	i2c_for_each_dev(driver, __process_new_driver);
