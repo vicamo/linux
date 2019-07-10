@@ -1,3 +1,9 @@
+linux-oem-osp1 (5.0.0-2013.14+lp1835684~print~mei~d0i3) bionic; urgency=medium
+
+  * Print D0i3 support state in mei_me driver.
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Wed, 10 Jul 2019 16:27:15 +0800
+
 linux-oem-osp1 (5.0.0-1013.14) bionic; urgency=medium
 
   * linux-oem-osp1: 5.0.0-1013.14 -proposed tracker (LP: #1834900)

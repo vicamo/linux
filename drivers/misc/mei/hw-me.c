@@ -243,6 +243,8 @@ static void mei_me_hw_config(struct mei_device *dev)
 		if (reg & H_D0I3C_I3)
 			hw->pg_state = MEI_PG_ON;
 	}
+	printk(KERN_ERR "%s: d0i3_supported 0x%08x pg_state %d\n",
+		__func__, hw->d0i3_supported, hw->pg_state);
 }
 
 /**
