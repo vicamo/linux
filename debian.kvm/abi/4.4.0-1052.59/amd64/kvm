@@ -3608,6 +3608,7 @@ EXPORT_SYMBOL vmlinux 0x00000000	strchrnul
 EXPORT_SYMBOL vmlinux 0x00000000	strcmp
 EXPORT_SYMBOL vmlinux 0x00000000	strcpy
 EXPORT_SYMBOL vmlinux 0x00000000	strcspn
+EXPORT_SYMBOL vmlinux 0x00000000	stream_open
 EXPORT_SYMBOL vmlinux 0x00000000	strim
 EXPORT_SYMBOL vmlinux 0x00000000	string_escape_mem
 EXPORT_SYMBOL vmlinux 0x00000000	string_get_size
