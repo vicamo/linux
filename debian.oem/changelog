@@ -1,3 +1,9 @@
+linux (4.15.0-2056.62+lp1817019~debug~2) bionic; urgency=medium
+
+  * efifb: debug (LP: #1817019)
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 30 Jul 2019 13:51:37 +0800
+
 linux-oem (4.15.0-1048.55) bionic; urgency=medium
 
   * bionic/linux-oem: 4.15.0-1048.55 -proposed tracker (LP: #1837593)

@@ -411,14 +411,20 @@ static void efifb_fixup_resources(struct pci_dev *dev)
 	u64 size = screen_info.lfb_size;
 	int i;
 
+	dev_info(&dev->dev, "%s:%d, efifb_pci_dev '%s' screen_info.orig_video_isVGA 0x%X\n",
+			__func__, __LINE__,
+			(efifb_pci_dev ? dev_name(&efifb_pci_dev->dev) : "null"),
+			screen_info.orig_video_isVGA);
 	if (efifb_pci_dev || screen_info.orig_video_isVGA != VIDEO_TYPE_EFI)
 		return;
 
 	if (screen_info.capabilities & VIDEO_CAPABILITY_64BIT_BASE)
 		base |= (u64)screen_info.ext_lfb_base << 32;
 
-	if (!base)
+	if (!base) {
+		dev_info(&dev->dev, "%s:%d base 0x%llx\n", __func__, __LINE__, base);
 		return;
+	}
 
 	for (i = 0; i <= PCI_STD_RESOURCE_END; i++) {
 		struct resource *res = &dev->resource[i];
@@ -431,6 +437,7 @@ static void efifb_fixup_resources(struct pci_dev *dev)
 			break;
 		}
 	}
+	dev_info(&dev->dev, "%s:%d end\n", __func__, __LINE__);
 }
 DECLARE_PCI_FIXUP_CLASS_HEADER(PCI_ANY_ID, PCI_ANY_ID, PCI_BASE_CLASS_DISPLAY,
 			       16, efifb_fixup_resources);
