@@ -64,6 +64,7 @@ ebtable_filter
 ebtable_nat
 ebtables
 ecb
+ecdh_generic
 echainiv
 ecryptfs
 efivarfs

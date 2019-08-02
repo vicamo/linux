@@ -11,8 +11,6 @@ EXPORT_SYMBOL crypto/gf128mul 0x00000000	gf128mul_init_64k_bbe
 EXPORT_SYMBOL crypto/gf128mul 0x00000000	gf128mul_init_64k_lle
 EXPORT_SYMBOL crypto/gf128mul 0x00000000	gf128mul_lle
 EXPORT_SYMBOL crypto/gf128mul 0x00000000	gf128mul_x_ble
-EXPORT_SYMBOL crypto/sha256_generic 0x00000000	crypto_sha256_finup
-EXPORT_SYMBOL crypto/sha256_generic 0x00000000	crypto_sha256_update
 EXPORT_SYMBOL crypto/xor 0x00000000	xor_blocks
 EXPORT_SYMBOL drivers/block/loop 0x00000000	loop_backing_file
 EXPORT_SYMBOL drivers/block/loop 0x00000000	loop_register_transfer
@@ -1317,6 +1315,8 @@ EXPORT_SYMBOL vmlinux 0x00000000	crc32_le_shift
 EXPORT_SYMBOL vmlinux 0x00000000	create_empty_buffers
 EXPORT_SYMBOL vmlinux 0x00000000	crypto_sha1_finup
 EXPORT_SYMBOL vmlinux 0x00000000	crypto_sha1_update
+EXPORT_SYMBOL vmlinux 0x00000000	crypto_sha256_finup
+EXPORT_SYMBOL vmlinux 0x00000000	crypto_sha256_update
 EXPORT_SYMBOL vmlinux 0x00000000	crypto_sha512_finup
 EXPORT_SYMBOL vmlinux 0x00000000	crypto_sha512_update
 EXPORT_SYMBOL vmlinux 0x00000000	csum_and_copy_from_iter
@@ -4133,6 +4133,9 @@ EXPORT_SYMBOL_GPL crypto/async_tx/async_xor 0x00000000	async_xor_val
 EXPORT_SYMBOL_GPL crypto/authenc 0x00000000	crypto_authenc_extractkeys
 EXPORT_SYMBOL_GPL crypto/des_generic 0x00000000	__des3_ede_setkey
 EXPORT_SYMBOL_GPL crypto/des_generic 0x00000000	des_ekey
+EXPORT_SYMBOL_GPL crypto/ecdh_generic 0x00000000	crypto_ecdh_decode_key
+EXPORT_SYMBOL_GPL crypto/ecdh_generic 0x00000000	crypto_ecdh_encode_key
+EXPORT_SYMBOL_GPL crypto/ecdh_generic 0x00000000	crypto_ecdh_key_len
 EXPORT_SYMBOL_GPL crypto/xts 0x00000000	xts_crypt
 EXPORT_SYMBOL_GPL drivers/ata/libahci 0x00000000	ahci_check_ready
 EXPORT_SYMBOL_GPL drivers/ata/libahci 0x00000000	ahci_dev_classify
@@ -5686,6 +5689,7 @@ EXPORT_SYMBOL_GPL vmlinux 0x00000000	cpuidle_unregister_driver
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	cpuset_cgrp_subsys_enabled_key
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	cpuset_cgrp_subsys_on_dfl_key
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	cpuset_mem_spread_node
+EXPORT_SYMBOL_GPL vmlinux 0x00000000	crash_vmclear_loaded_vmcss
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_ablkcipher_type
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_aead_setauthsize
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_aead_setkey
@@ -5710,6 +5714,7 @@ EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_alloc_akcipher
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_alloc_base
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_alloc_instance
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_alloc_instance2
+EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_alloc_kpp
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_alloc_pcomp
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_alloc_rng
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_alloc_shash
@@ -5767,6 +5772,7 @@ EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_register_akcipher
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_register_alg
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_register_algs
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_register_instance
+EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_register_kpp
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_register_notifier
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_register_pcomp
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_register_rng
@@ -5793,6 +5799,7 @@ EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_unregister_akcipher
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_unregister_alg
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_unregister_algs
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_unregister_instance
+EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_unregister_kpp
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_unregister_notifier
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_unregister_pcomp
 EXPORT_SYMBOL_GPL vmlinux 0x00000000	crypto_unregister_rng
