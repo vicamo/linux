@@ -1,3 +1,9 @@
+linux (4.18.0-1026.27+lp1828155~consider~eld~valid~also~in~sync~eld~via~acomp) bionic; urgency=medium
+
+  * ALSA: hda/hdmi - consider eld_valid also in sync_eld_via_acomp()
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Wed, 14 Aug 2019 15:44:45 +0800
+
 linux (4.18.0-26.27) cosmic; urgency=medium
 
   * linux: 4.18.0-26.27 -proposed tracker (LP: #1834904)
