@@ -675,6 +675,7 @@ EXPORT_SYMBOL vmlinux 0x00000000	__sg_alloc_table
 EXPORT_SYMBOL vmlinux 0x00000000	__sg_free_table
 EXPORT_SYMBOL vmlinux 0x00000000	__sg_page_iter_next
 EXPORT_SYMBOL vmlinux 0x00000000	__sg_page_iter_start
+EXPORT_SYMBOL vmlinux 0x00000000	__siphash_aligned
 EXPORT_SYMBOL vmlinux 0x00000000	__sk_backlog_rcv
 EXPORT_SYMBOL vmlinux 0x00000000	__sk_dst_check
 EXPORT_SYMBOL vmlinux 0x00000000	__sk_mem_reclaim
@@ -3458,6 +3459,12 @@ EXPORT_SYMBOL vmlinux 0x00000000	single_open
 EXPORT_SYMBOL vmlinux 0x00000000	single_open_size
 EXPORT_SYMBOL vmlinux 0x00000000	single_release
 EXPORT_SYMBOL vmlinux 0x00000000	single_task_running
+EXPORT_SYMBOL vmlinux 0x00000000	siphash_1u32
+EXPORT_SYMBOL vmlinux 0x00000000	siphash_1u64
+EXPORT_SYMBOL vmlinux 0x00000000	siphash_2u64
+EXPORT_SYMBOL vmlinux 0x00000000	siphash_3u32
+EXPORT_SYMBOL vmlinux 0x00000000	siphash_3u64
+EXPORT_SYMBOL vmlinux 0x00000000	siphash_4u64
 EXPORT_SYMBOL vmlinux 0x00000000	sk_alloc
 EXPORT_SYMBOL vmlinux 0x00000000	sk_capable
 EXPORT_SYMBOL vmlinux 0x00000000	sk_common_release
