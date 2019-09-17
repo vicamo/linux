@@ -1,3 +1,9 @@
+linux-kvm (4.4.0-2057.64+lp1764618~support~ethernet) xenial; urgency=medium
+
+  * [Config] kvm: Enable ethernet (LP: #1764618)
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 17 Sep 2019 19:33:33 +0200
+
 linux-kvm (4.4.0-1057.64) xenial; urgency=medium
 
   * xenial/linux-kvm: 4.4.0-1057.64 -proposed tracker (LP: #1842598)
