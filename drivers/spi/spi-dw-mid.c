@@ -35,7 +35,7 @@ static bool mid_spi_dma_chan_filter(struct dma_chan *chan, void *param)
 	return true;
 }
 
-static int mid_spi_dma_init(struct dw_spi *dws)
+static int mid_spi_dma_init_pci(struct dw_spi *dws)
 {
 	struct pci_dev *dma_dev;
 	struct dw_dma_slave *tx = dws->dma_tx;
@@ -74,6 +74,40 @@ free_rxchan:
 	dma_release_channel(dws->rxchan);
 err_exit:
 	return -EBUSY;
+}
+
+static int mid_spi_dma_init_generic(struct dw_spi *dws)
+{
+	struct device *dev = &dws->master->dev;
+	dma_cap_mask_t mask;
+
+	dma_cap_zero(mask);
+	dma_cap_set(DMA_SLAVE, mask);
+
+	dws->rxchan = dma_request_slave_channel_compat(mask, NULL, NULL,
+						       dev, "rx");
+	if (dws->rxchan)
+		return -ENODEV;
+	dws->master->dma_rx = dws->rxchan;
+
+	dws->txchan = dma_request_slave_channel_compat(mask, NULL, NULL,
+						       dev, "tx");
+	if (dws->txchan) {
+		dma_release_channel(dws->rxchan);
+		return -ENODEV;
+	}
+	dws->master->dma_tx = dws->txchan;
+
+	dws->dma_inited = 1;
+	return 0;
+}
+
+static int mid_spi_dma_init(struct dw_spi *dws)
+{
+	if (mid_spi_dma_init_generic(dws))
+		return mid_spi_dma_init_pci(dws);
+
+	return 0;
 }
 
 static void mid_spi_dma_exit(struct dw_spi *dws)
