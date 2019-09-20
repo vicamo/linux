@@ -1479,6 +1479,13 @@ enum drm_dp_quirk {
 	 */
 	DP_DPCD_QUIRK_NO_SINK_COUNT,
 	/**
+	 * @DP_DPCD_QUIRK_DSC_WITHOUT_VIRTUAL_DPCD:
+	 *
+	 * The device supports MST DSC despite not supporting Virtual DPCD.
+	 * The DSC caps can be read from the physical aux instead.
+	 */
+	DP_DPCD_QUIRK_DSC_WITHOUT_VIRTUAL_DPCD,
+	/**
 	 * @DP_QUIRK_FORCE_DPCD_BACKLIGHT:
 	 *
 	 * The device is telling the truth when it says that it uses DPCD
