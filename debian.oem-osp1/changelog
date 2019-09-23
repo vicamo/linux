@@ -1,3 +1,10 @@
+linux-oem-osp1 (5.0.0-2023.25) bionic; urgency=medium
+
+  * WiFi cannot connect to 802.11ax network (Intel 1650S/Intel Wi-Fi 6 AX201)
+    (LP: #1843019)
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Mon, 23 Sep 2019 18:08:04 +0800
+
 linux-oem-osp1 (5.0.0-1023.25) bionic; urgency=medium
 
   * bionic/linux-oem-osp1: 5.0.0-1023.25 -proposed tracker (LP: #1844361)
