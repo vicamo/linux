@@ -1,4 +1,6 @@
-linux-oem-osp1 (5.0.0-1023.25) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1023.25+lp1844247) bionic; urgency=medium
+
+  * Revert "Bluetooth: btusb: driver to enable the usb-wakeup feature" (LP: #1844247)
 
   * bionic/linux-oem-osp1: 5.0.0-1023.25 -proposed tracker (LP: #1844361)
 
@@ -2171,7 +2173,7 @@ linux-oem-osp1 (5.0.0-1023.25) bionic; urgency=medium
       firmware
     - ARM: shmobile: porter: enable R-Car Gen2 regulator quirk
 
- -- Timo Aaltonen <timo.aaltonen@canonical.com>  Wed, 18 Sep 2019 19:31:50 +0300
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 24 Sep 2019 17:40:18 +0800
 
 linux-oem-osp1 (5.0.0-1022.24) bionic; urgency=medium
 
