@@ -1,3 +1,10 @@
+linux-oem-osp1 (5.0.0-2023.25+lp1841723) bionic; urgency=medium
+
+  * HID: i2c-hid: add 60ms SET_POWER delay for Goodix touchpad
+  * HID: i2c-hid: allow delay after SET_POWER
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Wed, 25 Sep 2019 14:39:45 +0800
+
 linux-oem-osp1 (5.0.0-1023.25) bionic; urgency=medium
 
   * bionic/linux-oem-osp1: 5.0.0-1023.25 -proposed tracker (LP: #1844361)
