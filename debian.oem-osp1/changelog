@@ -1,3 +1,9 @@
+linux-oem-osp1 (5.0.0-2023.25+lp1844680~vicamo) bionic; urgency=medium
+
+  * Bug 1844680: thunderbolt on ICL
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Thu, 26 Sep 2019 15:13:15 +0800
+
 linux-oem-osp1 (5.0.0-1023.25) bionic; urgency=medium
 
   * bionic/linux-oem-osp1: 5.0.0-1023.25 -proposed tracker (LP: #1844361)
