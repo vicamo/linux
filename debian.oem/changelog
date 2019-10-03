@@ -1,3 +1,9 @@
+linux-oem (4.15.0-2057.66+lp1838951~add~dell~laptop~dmi~whitelist) bionic; urgency=medium
+
+  * dell-laptop: add more DMI whitelist
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Thu, 03 Oct 2019 15:16:58 +0800
+
 linux-oem (4.15.0-1057.66) bionic; urgency=medium
 
   * bionic/linux-oem: 4.15.0-1057.66 -proposed tracker (LP: #1844375)
