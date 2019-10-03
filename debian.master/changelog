@@ -1,3 +1,10 @@
+linux (4.15.0-66.75+lp1838951~add~dell~laptop~dmi~whitelist) bionic; urgency=medium
+
+  * platform/x86: dell-laptop: Removed duplicates in DMI whitelist
+  * platform/x86: dell-laptop: Add 2-in-1 devices to the DMI whitelist
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Thu, 03 Oct 2019 15:16:58 +0800
+
 linux (4.15.0-66.75) bionic; urgency=medium
 
   * bionic/linux: 4.15.0-66.75 -proposed tracker (LP: #1846131)
