@@ -1,3 +1,9 @@
+linux (4.15.0-66.75+lp1841723) bionic; urgency=medium
+
+  * HID: i2c-hid: sleep 60ms for every successful SET_POWER call
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Thu, 03 Oct 2019 14:50:39 +0800
+
 linux (4.15.0-66.75) bionic; urgency=medium
 
   * bionic/linux: 4.15.0-66.75 -proposed tracker (LP: #1846131)
