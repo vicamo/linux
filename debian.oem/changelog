@@ -1,5 +1,11 @@
 linux-oem (4.15.0-1057.66) bionic; urgency=medium
 
+  * HID: i2c-hid: sleep 60ms for every successful SET_POWER call
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Thu, 03 Oct 2019 14:50:39 +0800
+
+linux-oem (4.15.0-1057.66) bionic; urgency=medium
+
   * bionic/linux-oem: 4.15.0-1057.66 -proposed tracker (LP: #1844375)
 
   [ Ubuntu: 4.15.0-65.74 ]
