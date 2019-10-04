@@ -1,4 +1,7 @@
-linux (5.3.0-19.20) eoan; urgency=medium
+linux (5.3.0-19.20+lp1846016+build3) eoan; urgency=medium
+
+  * iwlwifi: fw: don't send GEO_TX_POWER_LIMIT command to FW version 29
+    (LP: #1846016)
 
   * eoan/linux: 5.3.0-19.20 -proposed tracker (LP: #1848648)
 
@@ -6,7 +9,7 @@ linux (5.3.0-19.20) eoan; urgency=medium
     set on suppress rule" (LP: #1847478)
     - ipv6: do not free rt if FIB_LOOKUP_NOREF is set on suppress rule
 
- -- Khalid Elmously <khalid.elmously@canonical.com>  Fri, 18 Oct 2019 04:17:49 -0400
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 22 Oct 2019 11:35:53 +0800
 
 linux (5.3.0-18.19) eoan; urgency=medium
 
