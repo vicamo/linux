@@ -1,3 +1,9 @@
+linux-oem (4.15.0-1059.68+lp1813901~disable~hpet) bionic; urgency=medium
+
+  * x86/intel: Disable HPET on Intel Coffe Lake platforms (LP: #1813901)
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Thu, 17 Oct 2019 16:05:27 +0800
+
 linux-oem (4.15.0-1059.68) bionic; urgency=medium
 
   * bionic/linux-oem: 4.15.0-1059.68 -proposed tracker (LP: #1847801)
