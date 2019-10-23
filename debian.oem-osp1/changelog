@@ -1,4 +1,6 @@
-linux-oem-osp1 (5.0.0-1025.28) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1025.28+lp1849278) bionic; urgency=medium
+
+  * drm/i915: Add new CNL PCH ID seen on a CML platform (LP: #1849278)
 
   * bionic/linux-oem-osp1: 5.0.0-1025.28 -proposed tracker
     (LP: #1846095)
@@ -458,7 +460,7 @@ linux-oem-osp1 (5.0.0-1025.28) bionic; urgency=medium
   * CVE-2019-14821
     - KVM: coalesced_mmio: add bounds checking
 
- -- Timo Aaltonen <timo.aaltonen@canonical.com>  Wed, 09 Oct 2019 13:48:10 +0300
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Wed, 23 Oct 2019 17:22:33 +0800
 
 linux-oem-osp1 (5.0.0-1024.27) bionic; urgency=medium
 
