@@ -1,4 +1,6 @@
-linux-oem-osp1 (5.0.0-1026.29) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1026.29+lp1849453~spt~uart~info) bionic; urgency=medium
+
+  * force alias 8086:06f9 to spt_uart_info (LP: 1849453)
 
   * bionic/linux-oem-osp1: 5.0.0-1026.29 -proposed tracker (LP: #1849001)
 
@@ -642,7 +644,7 @@ linux-oem-osp1 (5.0.0-1026.29) bionic; urgency=medium
     - dmaengine: rcar-dmac: Fix DMACHCLR handling if iommu is mapped
     - Revert "arm64: Remove unnecessary ISBs from set_{pte,pmd,pud}"
 
- -- Timo Aaltonen <timo.aaltonen@canonical.com>  Wed, 23 Oct 2019 13:31:31 +0300
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Wed, 30 Oct 2019 11:01:37 +0800
 
 linux-oem-osp1 (5.0.0-1025.28) bionic; urgency=medium
 
