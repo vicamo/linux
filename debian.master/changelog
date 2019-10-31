@@ -1,4 +1,11 @@
-linux (5.0.0-37.40) disco; urgency=medium
+linux (5.0.0-37.40+lp1846335) disco; urgency=medium
+
+  * Add new IDs for Intel CML-H (LP: #1846335)
+    - mfd: intel-lpss: Add Intel Comet Lake PCH-H PCI IDs
+    - mtd: spi-nor: intel-spi: Add support for Intel Comet Lake-H SPI serial
+      flash
+    - mmc: sdhci-pci: Add another Id for Intel CML
+    - i2c: i801: Add support for Intel Comet Lake PCH-H
 
   * disco/linux: 5.0.0-37.40 -proposed tracker (LP: #1852253)
 
@@ -354,7 +361,7 @@ linux (5.0.0-37.40) disco; urgency=medium
     - Btrfs: fix selftests failure due to uninitialized i_mode in test inodes
     - libnvdimm: prevent nvdimm from requesting key when security is disabled
 
- -- Connor Kuehl <connor.kuehl@canonical.com>  Wed, 13 Nov 2019 11:35:47 -0800
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Thu, 14 Nov 2019 19:05:29 +0800
 
 linux (5.0.0-36.39) disco; urgency=medium
 
