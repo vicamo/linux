@@ -1,4 +1,11 @@
-linux (5.4.0-5.6) focal; urgency=medium
+linux (5.4.0-5.6+lp1846335) focal; urgency=medium
+
+  * Add new IDs for Intel CML-H (LP: #1846335)
+    - mfd: intel-lpss: Add Intel Comet Lake PCH-H PCI IDs
+    - mtd: spi-nor: intel-spi: Add support for Intel Comet Lake-H SPI serial
+      flash
+    - mmc: sdhci-pci: Add another Id for Intel CML
+    - i2c: i801: Add support for Intel Comet Lake PCH-H
 
   * refcount underflow and type confusion in shiftfs (LP: #1850867) //
     CVE-2019-15793
@@ -61,7 +68,7 @@ linux (5.4.0-5.6) focal; urgency=medium
 
   * Rebase to v5.4-rc7
 
- -- Seth Forshee <seth.forshee@canonical.com>  Wed, 13 Nov 2019 11:56:35 -0800
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Thu, 14 Nov 2019 19:05:29 +0800
 
 linux (5.4.0-4.5) focal; urgency=medium
 
