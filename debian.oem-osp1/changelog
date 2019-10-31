@@ -1,4 +1,11 @@
-linux-oem-osp1 (5.0.0-1028.32) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1028.32+lp1846335) bionic; urgency=medium
+
+  * Add new IDs for Intel CML-H (LP: #1846335)
+    - mfd: intel-lpss: Add Intel Comet Lake PCH-H PCI IDs
+    - mtd: spi-nor: intel-spi: Add support for Intel Comet Lake-H SPI serial
+      flash
+    - mmc: sdhci-pci: Add another Id for Intel CML
+    - i2c: i801: Add support for Intel Comet Lake PCH-H
 
   [ Ubuntu: 5.0.0-36.39 ]
 
@@ -8,7 +15,7 @@ linux-oem-osp1 (5.0.0-1028.32) bionic; urgency=medium
   * Incomplete i915 fix for 64-bit x86 kernels (LP: #1852141) // CVE-2019-0155
     - SAUCE: drm/i915/cmdparser: Fix jump whitelist clearing
 
- -- Stefan Bader <stefan.bader@canonical.com>  Tue, 12 Nov 2019 12:44:18 +0100
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Thu, 14 Nov 2019 19:05:29 +0800
 
 linux-oem-osp1 (5.0.0-1027.31) bionic; urgency=medium
 
