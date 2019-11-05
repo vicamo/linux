@@ -1,4 +1,4 @@
-linux (5.3.0-19.20) eoan; urgency=medium
+linux (5.3.0-19.20+lp1840239) eoan; urgency=medium
 
   * eoan/linux: 5.3.0-19.20 -proposed tracker (LP: #1848648)
 
