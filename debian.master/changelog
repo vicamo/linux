@@ -1,4 +1,4 @@
-linux (5.0.0-32.34) disco; urgency=medium
+linux (5.0.0-32.34+lp1840239) disco; urgency=medium
 
   * disco/linux: 5.0.0-32.34 -proposed tracker (LP: #1846097)
 
