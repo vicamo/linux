@@ -1,4 +1,6 @@
-linux (4.15.0-68.77) bionic; urgency=medium
+linux (4.15.0-68.77+lp1851216) bionic; urgency=medium
+
+  * x86/timer: Skip PIT initialization on modern chipsets (LP: #1851216)
 
   * bionic/linux: 4.15.0-68.77 -proposed tracker (LP: #1849855)
 
@@ -6,7 +8,7 @@ linux (4.15.0-68.77) bionic; urgency=medium
     setting (LP: #1849682)
     - Revert "md/raid0: avoid RAID0 data corruption due to layout confusion."
 
- -- Khalid Elmously <khalid.elmously@canonical.com>  Fri, 25 Oct 2019 15:34:31 -0400
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Thu, 07 Nov 2019 10:24:18 +0800
 
 linux (4.15.0-67.76) bionic; urgency=medium
 
