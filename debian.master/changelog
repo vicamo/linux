@@ -1,4 +1,6 @@
-linux (5.0.0-34.36) disco; urgency=medium
+linux (5.0.0-34.36+lp1851216) disco; urgency=medium
+
+  * x86/timer: Skip PIT initialization on modern chipsets (LP: #1851216)
 
   * disco/linux: <version to be filled> -proposed tracker (LP: #1850574)
 
@@ -6,7 +8,7 @@ linux (5.0.0-34.36) disco; urgency=medium
     setting (LP: #1849682)
     - Revert "md/raid0: avoid RAID0 data corruption due to layout confusion."
 
- -- Khalid Elmously <khalid.elmously@canonical.com>  Wed, 30 Oct 2019 00:57:52 -0400
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Thu, 07 Nov 2019 10:24:18 +0800
 
 linux (5.0.0-33.35) disco; urgency=medium
 
