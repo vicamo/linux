@@ -1,4 +1,7 @@
-linux-oem-osp1 (5.0.0-1026.29) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1026.29+lp1850768) bionic; urgency=medium
+
+  * Revert "UBUNTU: SAUCE: drm/i915: Add new CNL PCH ID seen on a CML
+    platform" (LP: #1850768)
 
   * bionic/linux-oem-osp1: 5.0.0-1026.29 -proposed tracker (LP: #1849001)
 
@@ -642,7 +645,7 @@ linux-oem-osp1 (5.0.0-1026.29) bionic; urgency=medium
     - dmaengine: rcar-dmac: Fix DMACHCLR handling if iommu is mapped
     - Revert "arm64: Remove unnecessary ISBs from set_{pte,pmd,pud}"
 
- -- Timo Aaltonen <timo.aaltonen@canonical.com>  Wed, 23 Oct 2019 13:31:31 +0300
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Mon, 11 Nov 2019 21:35:56 +0800
 
 linux-oem-osp1 (5.0.0-1025.28) bionic; urgency=medium
 
