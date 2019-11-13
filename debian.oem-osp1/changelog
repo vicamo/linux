@@ -1,4 +1,6 @@
-linux-oem-osp1 (5.0.0-1028.32) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1028.32+lp1852386) bionic; urgency=medium
+
+  * UBUNTU: SAUCE: drm/i915: Fix detection for a CMP-V PCH (LP: #1852386)
 
   [ Ubuntu: 5.0.0-36.39 ]
 
@@ -8,7 +10,7 @@ linux-oem-osp1 (5.0.0-1028.32) bionic; urgency=medium
   * Incomplete i915 fix for 64-bit x86 kernels (LP: #1852141) // CVE-2019-0155
     - SAUCE: drm/i915/cmdparser: Fix jump whitelist clearing
 
- -- Stefan Bader <stefan.bader@canonical.com>  Tue, 12 Nov 2019 12:44:18 +0100
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Wed, 13 Nov 2019 09:09:53 +0000
 
 linux-oem-osp1 (5.0.0-1027.31) bionic; urgency=medium
 
