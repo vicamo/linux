@@ -1,4 +1,8 @@
-linux (5.3.0-18.19) eoan; urgency=medium
+linux (5.3.0-18.19+lp1852386) focal; urgency=medium
+
+  * Add new CNL PCH ID seen on a CML platform (LP: #1852386)
+    - UBUNTU: SAUCE: drm/i915: Fix detection for a CMP-V PCH
+    - drm/i915: Add new CNL PCH ID seen on a CML platform
 
   * eoan/linux: 5.3.0-18.19 -proposed tracker (LP: #1847298)
 
@@ -74,7 +78,7 @@ linux (5.3.0-18.19) eoan; urgency=medium
     - [Config] arm64: snapdragon: CONFIG_KEYBOARD_GPIO=y
     - [Config] arm64: snapdragon: CONFIG_RTC_DRV_PM8XXX=y
 
- -- Seth Forshee <seth.forshee@canonical.com>  Tue, 08 Oct 2019 11:21:54 -0500
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Wed, 13 Nov 2019 09:09:53 +0000
 
 linux (5.3.0-17.18) eoan; urgency=medium
 
