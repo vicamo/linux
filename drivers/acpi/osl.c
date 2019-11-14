@@ -662,6 +662,8 @@ EXPORT_SYMBOL(acpi_os_read_port);
 
 acpi_status acpi_os_write_port(acpi_io_address port, u32 value, u32 width)
 {
+	pr_emerg("%s: writing port=0x%x, value=0x%x, width=%u\n",
+			 __func__, port, value, width);
 	if (width <= 8) {
 		outb(value, port);
 	} else if (width <= 16) {
@@ -671,6 +673,7 @@ acpi_status acpi_os_write_port(acpi_io_address port, u32 value, u32 width)
 	} else {
 		BUG();
 	}
+	pr_emerg("%s: done\n", __func__);
 
 	return AE_OK;
 }

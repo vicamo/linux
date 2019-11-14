@@ -12,12 +12,14 @@ static void acpi_pci_reboot(struct acpi_generic_address *rr, u8 reset_value)
 
 	/* The reset register can only live on bus 0. */
 	bus0 = pci_find_bus(0, 0);
-	if (!bus0)
+	if (!bus0) {
+		pr_emerg("%s: bus0 not found\n", __func__);
 		return;
+	}
 	/* Form PCI device/function pair. */
 	devfn = PCI_DEVFN((rr->address >> 32) & 0xffff,
 			  (rr->address >> 16) & 0xffff);
-	pr_debug("Resetting with ACPI PCI RESET_REG.\n");
+	pr_emerg("Resetting with ACPI PCI RESET_REG.\n");
 	/* Write the value that resets us. */
 	pci_bus_write_config_byte(bus0, devfn,
 			(rr->address & 0xffff), reset_value);
@@ -35,23 +37,32 @@ void acpi_reboot(void)
 	struct acpi_generic_address *rr;
 	u8 reset_value;
 
-	if (acpi_disabled)
+	if (acpi_disabled) {
+		pr_emerg("%s: ACPI disabled\n", __func__);
 		return;
+	}
 
 	rr = &acpi_gbl_FADT.reset_register;
 
 	/* ACPI reset register was only introduced with v2 of the FADT */
 
-	if (acpi_gbl_FADT.header.revision < 2)
+	if (acpi_gbl_FADT.header.revision < 2) {
+		pr_emerg("%s: FADT revision = %d\n",
+			 __func__, acpi_gbl_FADT.header.revision);
 		return;
+	}
 
 	/* Is the reset register supported? The spec says we should be
 	 * checking the bit width and bit offset, but Windows ignores
 	 * these fields */
-	if (!(acpi_gbl_FADT.flags & ACPI_FADT_RESET_REGISTER))
+	if (!(acpi_gbl_FADT.flags & ACPI_FADT_RESET_REGISTER)) {
+		pr_emerg("%s: FADT.flags=0x%x\n", __func__, acpi_gbl_FADT.flags);
 		return;
+	}
 
 	reset_value = acpi_gbl_FADT.reset_value;
+	pr_emerg("%s: space_id=%d, address=0x%x, value=0x%x\n",
+		 __func__, rr->space_id, rr->address, reset_value);
 
 	/* The reset register can only exist in I/O, Memory or PCI config space
 	 * on a device on bus 0. */
@@ -62,7 +73,7 @@ void acpi_reboot(void)
 
 	case ACPI_ADR_SPACE_SYSTEM_MEMORY:
 	case ACPI_ADR_SPACE_SYSTEM_IO:
-		printk(KERN_DEBUG "ACPI MEMORY or I/O RESET_REG.\n");
+		pr_emerg("%s: ACPI MEMORY or I/O RESET_REG.\n", __func__);
 		acpi_reset();
 		break;
 	}

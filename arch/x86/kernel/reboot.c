@@ -656,6 +656,9 @@ static void native_machine_emergency_restart(void)
 	}
 
 	for (;;) {
+		pr_emerg("%s: reboot_type=%d, reboot_mode=%d\n",
+			 __func__, reboot_type, reboot_mode);
+
 		/* Could also try the reset bit in the Hammer NB */
 		switch (reboot_type) {
 		case BOOT_ACPI:
