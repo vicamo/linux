@@ -1,4 +1,9 @@
-linux-oem-osp1 (5.0.0-1028.32) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1028.32+lp1841723) bionic; urgency=medium
+
+  * sleep 60ms for every successful SET_POWER call (LP: #1841723)
+    - HID: i2c-hid: sleep 60ms for every successful SET_POWER call
+    - HID: i2c-hid: Send power-on command after reset
+    - HID: i2c-hid: Remove runtime power management
 
   [ Ubuntu: 5.0.0-36.39 ]
 
@@ -8,7 +13,7 @@ linux-oem-osp1 (5.0.0-1028.32) bionic; urgency=medium
   * Incomplete i915 fix for 64-bit x86 kernels (LP: #1852141) // CVE-2019-0155
     - SAUCE: drm/i915/cmdparser: Fix jump whitelist clearing
 
- -- Stefan Bader <stefan.bader@canonical.com>  Tue, 12 Nov 2019 12:44:18 +0100
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Fri, 15 Nov 2019 14:55:32 +0800
 
 linux-oem-osp1 (5.0.0-1027.31) bionic; urgency=medium
 
