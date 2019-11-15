@@ -1,4 +1,9 @@
-linux (5.0.0-37.40) disco; urgency=medium
+linux (5.0.0-37.40+lp1841723) disco; urgency=medium
+
+  * sleep 60ms for every successful SET_POWER call (LP: #1841723)
+    - HID: i2c-hid: sleep 60ms for every successful SET_POWER call
+    - HID: i2c-hid: Send power-on command after reset
+    - HID: i2c-hid: Remove runtime power management
 
   * disco/linux: 5.0.0-37.40 -proposed tracker (LP: #1852253)
 
@@ -354,7 +359,7 @@ linux (5.0.0-37.40) disco; urgency=medium
     - Btrfs: fix selftests failure due to uninitialized i_mode in test inodes
     - libnvdimm: prevent nvdimm from requesting key when security is disabled
 
- -- Connor Kuehl <connor.kuehl@canonical.com>  Wed, 13 Nov 2019 11:35:47 -0800
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Fri, 15 Nov 2019 14:55:32 +0800
 
 linux (5.0.0-36.39) disco; urgency=medium
 
