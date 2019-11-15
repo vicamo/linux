@@ -1,4 +1,26 @@
-linux-oem-osp1 (5.0.0-1030.34) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1030.34+lp1848978) bionic; urgency=medium
+
+  * perf enabling for Comet Lake/Ice Lake (LP: #1848978)
+    - perf/x86/cstate: Update C-state counters for Ice Lake
+    - perf/x86/msr: Add new CPU model numbers for Ice Lake
+    - perf/x86/cstate: Add Comet Lake CPU support
+    - perf/x86/msr: Add Comet Lake CPU support
+    - perf/x86/intel: Add Comet Lake CPU support
+    - x86/cpu: Add Comet Lake to the Intel CPU models header
+    - perf/x86/intel: Add more Icelake CPUIDs
+    - perf/x86/intel: Add Icelake desktop CPUID
+    - perf/x86: Add Intel Ice Lake NNPI uncore support
+    - perf/x86/intel/uncore: Add Intel Icelake uncore support
+    - perf/x86/intel: Add Icelake support
+    - perf/x86/intel: Fix INTEL_FLAGS_EVENT_CONSTRAINT* masking
+    - perf/x86: Support constraint ranges
+    - perf/x86/lbr: Avoid reading the LBRs when adaptive PEBS handles them
+    - perf/x86/intel: Support adaptive PEBS v4
+    - perf/x86/intel/ds: Extract code of event update in short period
+    - perf/x86/intel: Extract memory code PEBS parser for reuse
+    - perf/x86: Support outputting XMM registers
+    - perf/x86/kvm: Avoid unnecessary work in guest filtering
+    - x86/cpufeature: Add facility to check for min microcode revisions
 
   * bionic/linux-oem-osp1: 5.0.0-1030.34 -proposed tracker (LP: #1853116)
 
@@ -103,7 +125,7 @@ linux-oem-osp1 (5.0.0-1030.34) bionic; urgency=medium
     - SAUCE: rtw88: add ciphers to suppress error message
     - [Config] CONFIG_RTW88_8723DE=y
 
- -- Timo Aaltonen <timo.aaltonen@canonical.com>  Tue, 19 Nov 2019 12:17:14 +0200
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 19 Nov 2019 12:17:14 +0200
 
 linux-oem-osp1 (5.0.0-1029.33) bionic; urgency=medium
 
