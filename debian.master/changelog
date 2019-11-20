@@ -1,4 +1,6 @@
-linux (5.4.0-6.7) focal; urgency=medium
+linux (5.4.0-6.7+lp1847451) focal; urgency=medium
+
+  * tools/power turbostat: Add Cometlake support (LP: #1847451)
 
   * Miscellaneous Ubuntu changes
     - update dkms package versions
@@ -8,7 +10,7 @@ linux (5.4.0-6.7) focal; urgency=medium
 
   * Rebase to v5.4-rc7
 
- -- Andrea Righi <andrea.righi@canonical.com>  Mon, 18 Nov 2019 12:08:01 +0100
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Mon, 18 Nov 2019 12:08:01 +0100
 
 linux (5.4.0-5.6) focal; urgency=medium
 
