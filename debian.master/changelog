@@ -1,4 +1,6 @@
-linux (5.0.0-37.40) disco; urgency=medium
+linux (5.0.0-37.40+lp1847451) disco; urgency=medium
+
+  * tools/power turbostat: Add Cometlake support (LP: #1847451)
 
   * disco/linux: 5.0.0-37.40 -proposed tracker (LP: #1852253)
 
@@ -354,7 +356,7 @@ linux (5.0.0-37.40) disco; urgency=medium
     - Btrfs: fix selftests failure due to uninitialized i_mode in test inodes
     - libnvdimm: prevent nvdimm from requesting key when security is disabled
 
- -- Connor Kuehl <connor.kuehl@canonical.com>  Wed, 13 Nov 2019 11:35:47 -0800
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Wed, 13 Nov 2019 11:35:47 -0800
 
 linux (5.0.0-36.39) disco; urgency=medium
 
