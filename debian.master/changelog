@@ -1,4 +1,7 @@
-linux (5.4.0-7.8) focal; urgency=medium
+linux (5.4.0-7.8+lp1847450) focal; urgency=medium
+
+  * UBUNTU: SAUCE: platform/x86: intel_pmc_core: Add Comet Lake (CML) platform
+    support to intel_pmc_core driver (LP: #1847450)
 
   * Miscellaneous Ubuntu changes
     - SAUCE: selftests/bpf: Comment out BPF_CORE_READ's which cause clang to
@@ -11,7 +14,7 @@ linux (5.4.0-7.8) focal; urgency=medium
 
   * Rebase to v5.4
 
- -- Andrea Righi <andrea.righi@canonical.com>  Mon, 25 Nov 2019 15:02:30 +0100
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Mon, 25 Nov 2019 15:02:30 +0100
 
 linux (5.4.0-6.7) focal; urgency=medium
 
