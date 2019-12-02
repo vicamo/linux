@@ -1,4 +1,6 @@
-linux-oem-osp1 (5.0.0-1030.34) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1030.34+lp1854432) bionic; urgency=medium
+
+  * drm/i915: fix port checks for MST support on gen >= 11 (LP: #1854432)
 
   * bionic/linux-oem-osp1: 5.0.0-1030.34 -proposed tracker (LP: #1853116)
 
@@ -103,7 +105,7 @@ linux-oem-osp1 (5.0.0-1030.34) bionic; urgency=medium
     - SAUCE: rtw88: add ciphers to suppress error message
     - [Config] CONFIG_RTW88_8723DE=y
 
- -- Timo Aaltonen <timo.aaltonen@canonical.com>  Tue, 19 Nov 2019 12:17:14 +0200
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 19 Nov 2019 12:17:14 +0200
 
 linux-oem-osp1 (5.0.0-1029.33) bionic; urgency=medium
 
