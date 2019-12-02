@@ -1,4 +1,6 @@
-linux (5.4.0-7.8) focal; urgency=medium
+linux (5.4.0-7.8+lp1854432) focal; urgency=medium
+
+  * drm/i915: fix port checks for MST support on gen >= 11 (LP: #1854432)
 
   * Miscellaneous Ubuntu changes
     - SAUCE: selftests/bpf: Comment out BPF_CORE_READ's which cause clang to
@@ -11,7 +13,7 @@ linux (5.4.0-7.8) focal; urgency=medium
 
   * Rebase to v5.4
 
- -- Andrea Righi <andrea.righi@canonical.com>  Mon, 25 Nov 2019 15:02:30 +0100
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Mon, 25 Nov 2019 15:02:30 +0100
 
 linux (5.4.0-6.7) focal; urgency=medium
 
