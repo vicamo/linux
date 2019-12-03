@@ -1998,6 +1998,7 @@ static int ath11k_qmi_load_bdf_target_mem(struct ath11k_base *ab)
 
 	memset(&bd, 0, sizeof(bd));
 	ret = ath11k_core_fetch_bdf(ab, &bd);
+
 	if (ret) {
 		ath11k_warn(ab, "qmi failed to load bdf:\n");
 		goto out;
@@ -2014,7 +2015,6 @@ static int ath11k_qmi_load_bdf_target_mem(struct ath11k_base *ab)
 		req->total_size = bd.len;
 		req->seg_id_valid = 1;
 		req->data_valid = 1;
-		req->data_len = ATH11K_QMI_MAX_BDF_FILE_NAME_SIZE;
 		req->bdf_type = 1;
 		req->bdf_type_valid = 1;
 		req->end_valid = 1;
