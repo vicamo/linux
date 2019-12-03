@@ -30,6 +30,7 @@ static const struct ath11k_hw_params ath11k_hw_params_list[] = {
 		.internal_sleep_clock = false,
 		.single_pdev_only = false,
 		.hw_ops = &ath11k_hw_ops_ipq8074,
+		.misc_caps = MISC_CAPS_BAND_TO_MAC,
 	},
 	{
 		.name = "qca6390",
@@ -37,6 +38,7 @@ static const struct ath11k_hw_params ath11k_hw_params_list[] = {
 		.internal_sleep_clock = true,
 		.single_pdev_only = true,
 		.hw_ops = &ath11k_hw_ops_qca6x90,
+		.misc_caps = 0,
 	}
 };
 
@@ -519,6 +521,15 @@ static int ath11k_core_start(struct ath11k_base *ab,
 		ath11k_err(ab, "failed to receive wmi unified ready event: %d\n",
 			   ret);
 		goto err_reo_cleanup;
+	}
+
+	// put hardware to DBS mode
+	if (ab->hw_params.single_pdev_only) {
+		ret = ath11k_wmi_set_hw_mode(ab, 1);
+		if (ret) {
+			ath11k_err(ab, "failed to send dbs mode: %d\n", ret);
+			goto err_hif_stop;
+		}
 	}
 
 	ret = ath11k_dp_tx_htt_h2t_ver_req_msg(ab);
