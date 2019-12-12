@@ -656,6 +656,11 @@ struct ath11k_base {
 	/* Round robbin based TCL ring selector */
 	atomic_t tcl_ring_selector;
 
+	bool fixed_bdf_addr;
+	bool m3_fw_support;
+	bool mhi_support;
+	bool fixed_mem_region;
+
        /* must be last */
        u8 drv_priv[0] __aligned(sizeof(void *));
 };
