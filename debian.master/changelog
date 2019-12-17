@@ -1,4 +1,6 @@
-linux (5.4.0-9.12) focal; urgency=medium
+linux (5.4.0-9.12+lp1856642) focal; urgency=medium
+
+  * usb: dwc3: pci: add ID for the Intel Comet Lake -H variant (LP: #1856642)
 
   * alsa/hda/realtek: the line-out jack doens't work on a dell AIO
     (LP: #1855999)
@@ -160,7 +162,7 @@ linux (5.4.0-9.12) focal; urgency=medium
     - SAUCE: selftests: net: tls: remove recv_rcvbuf test
     - update dkms package versions
 
- -- Seth Forshee <seth.forshee@canonical.com>  Mon, 16 Dec 2019 14:54:19 -0600
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Mon, 16 Dec 2019 14:54:19 -0600
 
 linux (5.4.0-8.11) focal; urgency=medium
 
