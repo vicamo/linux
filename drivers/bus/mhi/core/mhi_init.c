@@ -952,81 +952,42 @@ int mhi_device_configure(struct mhi_device *mhi_dev,
 static int of_parse_ev_cfg(struct mhi_controller *mhi_cntrl,
 			   struct device_node *of_node)
 {
-	int i, ret, num = 0;
+	int num;
 	struct mhi_event *mhi_event;
-	struct device_node *child;
 
-	of_node = of_find_node_by_name(of_node, "mhi_events");
-	if (!of_node)
-		return -EINVAL;
-
-	for_each_available_child_of_node(of_node, child) {
-		if (!strcmp(child->name, "mhi_event"))
-			num++;
-	}
-
-	if (!num)
-		return -EINVAL;
-
+	num = 2;
 	mhi_cntrl->total_ev_rings = num;
 	mhi_cntrl->mhi_event = kcalloc(num, sizeof(*mhi_cntrl->mhi_event),
 				       GFP_KERNEL);
 	if (!mhi_cntrl->mhi_event)
 		return -ENOMEM;
 
-	INIT_LIST_HEAD(&mhi_cntrl->lp_ev_rings);
-
 	/* populate ev ring */
-	mhi_event = mhi_cntrl->mhi_event;
-	i = 0;
-	for_each_available_child_of_node(of_node, child) {
-		if (strcmp(child->name, "mhi_event"))
-			continue;
-
-		mhi_event->er_index = i++;
-		ret = of_property_read_u32(child, "mhi,num-elements",
-					   (u32 *)&mhi_event->ring.elements);
-		if (ret)
-			goto error_ev_cfg;
-
-		ret = of_property_read_u32(child, "mhi,intmod",
-					   &mhi_event->intmod);
-		if (ret)
-			goto error_ev_cfg;
-
-		ret = of_property_read_u32(child, "mhi,msi",
-					   &mhi_event->msi);
-		if (ret)
-			goto error_ev_cfg;
-
-		ret = of_property_read_u32(child, "mhi,chan",
-					   &mhi_event->chan);
-		if (!ret) {
-			if (mhi_event->chan >= mhi_cntrl->max_chan)
-				goto error_ev_cfg;
-			/* this event ring has a dedicated channel */
-			mhi_event->mhi_chan =
-				&mhi_cntrl->mhi_chan[mhi_event->chan];
-		}
-
-		ret = of_property_read_u32(child, "mhi,priority",
-					   &mhi_event->priority);
-		if (ret)
-			goto error_ev_cfg;
-
-		ret = of_property_read_u32(child, "mhi,brstmode",
-					   &mhi_event->db_cfg.brstmode);
-		if (ret || MHI_INVALID_BRSTMODE(mhi_event->db_cfg.brstmode))
-			goto error_ev_cfg;
-
+	{
+		//mhi_event@0 {
+		//	mhi,num-elements = <32>;
+		//	mhi,intmod = <1>;
+		//	mhi,msi = <1>;
+		//	mhi,priority = <1>;
+		//	mhi,brstmode = <2>;
+		//	mhi,data-type = <1>;
+		//};
+		mhi_event = mhi_cntrl->mhi_event;
+		mhi_event->er_index = 0;
+		mhi_event->ring.elements = 32; //"mhi,num-elements"
+		mhi_event->intmod = 1;         //"mhi,intmod"
+		mhi_event->msi = 1;            //"mhi,msi"
+		mhi_event->chan = 0;		   //"mhi,chan"
+		mhi_event->mhi_chan = NULL;    // no dedicate channel for event ring
+		mhi_event->priority = 1;       //"mhi,priority"
+		mhi_event->db_cfg.brstmode = 2; //"mhi,brstmode"
 		mhi_event->db_cfg.process_db =
 			(mhi_event->db_cfg.brstmode == MHI_BRSTMODE_ENABLE) ?
 			mhi_db_brstmode : mhi_db_brstmode_disable;
 
-		ret = of_property_read_u32(child, "mhi,data-type",
-					   &mhi_event->data_type);
-		if (ret)
-			mhi_event->data_type = MHI_ER_DATA_ELEMENT_TYPE;
+		mhi_event->data_type = 1;     //"mhi,data-type",
+		// if (ret)
+		// 	mhi_event->data_type = MHI_ER_DATA_ELEMENT_TYPE;
 
 		if (mhi_event->data_type > MHI_ER_DATA_TYPE_MAX)
 			goto error_ev_cfg;
@@ -1041,34 +1002,61 @@ static int of_parse_ev_cfg(struct mhi_controller *mhi_cntrl,
 		case MHI_ER_TSYNC_ELEMENT_TYPE:
 			mhi_event->process_event = mhi_process_tsync_event_ring;
 			break;
-		case MHI_ER_BW_SCALE_ELEMENT_TYPE:
-			mhi_event->process_event = mhi_process_bw_scale_ev_ring;
-			break;
 		}
 
-		mhi_event->hw_ring = of_property_read_bool(child, "mhi,hw-ev");
+		mhi_event->hw_ring = false ; //"mhi,hw-ev"
 		if (mhi_event->hw_ring)
 			mhi_cntrl->hw_ev_rings++;
 		else
 			mhi_cntrl->sw_ev_rings++;
-		mhi_event->cl_manage = of_property_read_bool(child,
-							"mhi,client-manage");
-		mhi_event->offload_ev = of_property_read_bool(child,
-							      "mhi,offload");
+		mhi_event->cl_manage = false; //"mhi,client-manage"
+		mhi_event->offload_ev = false;//"mhi,offload"
+	}
+	{
+		mhi_event++;
+		//mhi_event@1 {
+		// mhi,num-elements = <256>;
+		//	mhi,intmod = <1>;
+		//	mhi,msi = <2>;
+		//	mhi,priority = <1>;
+		//	mhi,brstmode = <2>;
+		//};
+		mhi_event->er_index = 1;
+		mhi_event->ring.elements = 256; //"mhi,num-elements"
+		mhi_event->intmod = 1;         //"mhi,intmod"
+		mhi_event->msi = 2;            //"mhi,msi"
+		mhi_event->chan = 0;		   //"mhi,chan"
+		mhi_event->mhi_chan = NULL;    // no dedicate channel for event ring
+		mhi_event->priority = 1;       //"mhi,priority"
+		mhi_event->db_cfg.brstmode = 2; //"mhi,brstmode"
+		mhi_event->db_cfg.process_db =
+			(mhi_event->db_cfg.brstmode == MHI_BRSTMODE_ENABLE) ?
+			mhi_db_brstmode : mhi_db_brstmode_disable;
 
-		/*
-		 * low priority events are handled in a separate worker thread
-		 * to allow for sleeping functions to be called.
-		 */
-		if (!mhi_event->offload_ev) {
-			if (IS_MHI_ER_PRIORITY_LOW(mhi_event))
-				list_add_tail(&mhi_event->node,
-						&mhi_cntrl->lp_ev_rings);
-			else
-				mhi_event->request_irq = true;
+		mhi_event->data_type = MHI_ER_DATA_ELEMENT_TYPE;     //"mhi,data-type",
+
+		if (mhi_event->data_type > MHI_ER_DATA_TYPE_MAX)
+			goto error_ev_cfg;
+
+		switch (mhi_event->data_type) {
+		case MHI_ER_DATA_ELEMENT_TYPE:
+			mhi_event->process_event = mhi_process_data_event_ring;
+			break;
+		case MHI_ER_CTRL_ELEMENT_TYPE:
+			mhi_event->process_event = mhi_process_ctrl_ev_ring;
+			break;
+		case MHI_ER_TSYNC_ELEMENT_TYPE:
+			mhi_event->process_event = mhi_process_tsync_event_ring;
+			break;
 		}
 
-		mhi_event++;
+		mhi_event->hw_ring = false ; //"mhi,hw-ev"
+		if (mhi_event->hw_ring)
+			mhi_cntrl->hw_ev_rings++;
+		else
+			mhi_cntrl->sw_ev_rings++;
+		mhi_event->cl_manage = false; //"mhi,client-manage"
+		mhi_event->offload_ev = false;//"mhi,offload"
 	}
 
 	/* we need msi for each event ring + additional one for BHI */
@@ -1081,98 +1069,45 @@ error_ev_cfg:
 	kfree(mhi_cntrl->mhi_event);
 	return -EINVAL;
 }
+
 static int of_parse_ch_cfg(struct mhi_controller *mhi_cntrl,
 			   struct device_node *of_node)
 {
-	int ret;
-	struct device_node *child;
 	u32 chan;
 
-	ret = of_property_read_u32(of_node, "mhi,max-channels",
-				   &mhi_cntrl->max_chan);
-	if (ret)
-		return ret;
-
-	of_node = of_find_node_by_name(of_node, "mhi_channels");
-	if (!of_node)
-		return -EINVAL;
-
-	mhi_cntrl->mhi_chan = vzalloc(mhi_cntrl->max_chan *
-				      sizeof(*mhi_cntrl->mhi_chan));
+	mhi_cntrl->max_chan = 30; //"mhi,max-channels"
+	mhi_cntrl->mhi_chan = kcalloc(mhi_cntrl->max_chan,
+				      sizeof(*mhi_cntrl->mhi_chan), GFP_KERNEL);
 	if (!mhi_cntrl->mhi_chan)
 		return -ENOMEM;
 
 	INIT_LIST_HEAD(&mhi_cntrl->lpm_chans);
-
 	/* populate channel configurations */
-	for_each_available_child_of_node(of_node, child) {
+	{
+		//mhi_chan@0 {
+		// 	reg = <0>;
+		// 	label = "LOOPBACK";
+		// 	mhi,num-elements = <32>;
+		// 	mhi,event-ring = <1>;
+		// 	mhi,chan-dir = <1>;
+		// 	mhi,data-type = <0>;
+		// 	mhi,doorbell-mode = <2>;
+		// 	mhi,ee = <0x14>;
+		// };
 		struct mhi_chan *mhi_chan;
-
-		if (strcmp(child->name, "mhi_chan"))
-			continue;
-
-		ret = of_property_read_u32(child, "reg", &chan);
-		if (ret || chan >= mhi_cntrl->max_chan)
-			goto error_chan_cfg;
-
+		chan = 0; //"reg"
 		mhi_chan = &mhi_cntrl->mhi_chan[chan];
-
-		ret = of_property_read_string(child, "label",
-					      &mhi_chan->name);
-		if (ret)
-			goto error_chan_cfg;
-
+		mhi_chan->name = "LOOPBACK"; //"label"
 		mhi_chan->chan = chan;
-
-		ret = of_property_read_u32(child, "mhi,num-elements",
-					   (u32 *)&mhi_chan->tre_ring.elements);
-		if (!ret && !mhi_chan->tre_ring.elements)
-			goto error_chan_cfg;
-
-		/*
-		 * For some channels, local ring len should be bigger than
-		 * transfer ring len due to internal logical channels in device.
-		 * So host can queue much more buffers than transfer ring len.
-		 * Example, RSC channels should have a larger local channel
-		 * than transfer ring length.
-		 */
-		ret = of_property_read_u32(child, "mhi,local-elements",
-					   (u32 *)&mhi_chan->buf_ring.elements);
-		if (ret)
-			mhi_chan->buf_ring.elements =
-				mhi_chan->tre_ring.elements;
-
-		ret = of_property_read_u32(child, "mhi,event-ring",
-					   &mhi_chan->er_index);
-		if (ret)
-			goto error_chan_cfg;
-
-		ret = of_property_read_u32(child, "mhi,chan-dir",
-					   &mhi_chan->dir);
-		if (ret)
-			goto error_chan_cfg;
-
-		/*
-		 * For most channels, chtype is identical to channel directions,
-		 * if not defined, assign ch direction to chtype
-		 */
-		ret = of_property_read_u32(child, "mhi,chan-type",
-					   &mhi_chan->type);
-		if (ret)
-			mhi_chan->type = (enum mhi_ch_type)mhi_chan->dir;
-
-		ret = of_property_read_u32(child, "mhi,ee", &mhi_chan->ee_mask);
-		if (ret)
-			goto error_chan_cfg;
-
-		of_property_read_u32(child, "mhi,pollcfg",
-				     &mhi_chan->db_cfg.pollcfg);
-
-		ret = of_property_read_u32(child, "mhi,data-type",
-					   &mhi_chan->xfer_type);
-		if (ret)
-			goto error_chan_cfg;
-
+		mhi_chan->tre_ring.elements = 32; //"mhi,num-elements"
+		mhi_chan->buf_ring.elements = mhi_chan->tre_ring.elements; //"mhi,local-elements"
+		mhi_chan->er_index = 1; //"mhi,event-ring"
+		mhi_chan->dir = 1;      //"mhi,chan-dir"
+		mhi_chan->type = (enum mhi_ch_type)mhi_chan->dir; //"mhi,chan-type"
+		mhi_chan->ee_mask = 0x14;                         //"mhi,ee"
+		mhi_chan->db_cfg.pollcfg = 0;                     //"mhi,pollcfg"
+		mhi_chan->xfer_type = 0;                          //"mhi,data-type"
+		
 		switch (mhi_chan->xfer_type) {
 		case MHI_XFER_BUFFER:
 			mhi_chan->gen_tre = mhi_gen_tre;
@@ -1196,18 +1131,12 @@ static int of_parse_ch_cfg(struct mhi_controller *mhi_cntrl,
 			goto error_chan_cfg;
 		}
 
-		mhi_chan->lpm_notify = of_property_read_bool(child,
-							     "mhi,lpm-notify");
-		mhi_chan->offload_ch = of_property_read_bool(child,
-							"mhi,offload-chan");
-		mhi_chan->db_cfg.reset_req = of_property_read_bool(child,
-							"mhi,db-mode-switch");
-		mhi_chan->pre_alloc = of_property_read_bool(child,
-							    "mhi,auto-queue");
-		mhi_chan->auto_start = of_property_read_bool(child,
-							     "mhi,auto-start");
-		mhi_chan->wake_capable = of_property_read_bool(child,
-							"mhi,wake-capable");
+		mhi_chan->lpm_notify = false;       //"mhi,lpm-notify"
+		mhi_chan->offload_ch = false;       //"mhi,offload-chan"
+		mhi_chan->db_cfg.reset_req = false; //"mhi,db-mode-switch"
+		mhi_chan->pre_alloc = false;        //"mhi,auto-queue"
+		mhi_chan->auto_start = false;	    //"mhi,auto-start"
+		mhi_chan->wake_capable = false;		//"mhi,wake-capable"
 
 		if (mhi_chan->pre_alloc &&
 		    (mhi_chan->dir != DMA_FROM_DEVICE ||
@@ -1224,12 +1153,420 @@ static int of_parse_ch_cfg(struct mhi_controller *mhi_cntrl,
 			mhi_chan->queue_xfer = mhi_queue_nop;
 
 		if (!mhi_chan->offload_ch) {
-			ret = of_property_read_u32(child, "mhi,doorbell-mode",
-						   &mhi_chan->db_cfg.brstmode);
-			if (ret ||
-			    MHI_INVALID_BRSTMODE(mhi_chan->db_cfg.brstmode))
-				goto error_chan_cfg;
+			mhi_chan->db_cfg.brstmode = 2; //"mhi,doorbell-mode"
+			mhi_chan->db_cfg.process_db =
+				(mhi_chan->db_cfg.brstmode ==
+				 MHI_BRSTMODE_ENABLE) ?
+				mhi_db_brstmode : mhi_db_brstmode_disable;
+		}
 
+		mhi_chan->configured = true;
+
+		if (mhi_chan->lpm_notify)
+			list_add_tail(&mhi_chan->node, &mhi_cntrl->lpm_chans);
+	}
+	{
+		//mhi_chan@1 {
+		//	reg = <1>;
+		//	label = "LOOPBACK";
+		//	mhi,num-elements = <32>;
+		//	mhi,event-ring = <1>;
+		//	mhi,chan-dir = <2>;
+		//	mhi,data-type = <0>;
+		//	mhi,doorbell-mode = <2>;
+		//	mhi,ee = <0x14>;
+		//};
+		struct mhi_chan *mhi_chan;
+		chan = 1; //"reg"
+		mhi_chan = &mhi_cntrl->mhi_chan[chan];
+		mhi_chan->name = "LOOPBACK"; //"label"
+		mhi_chan->chan = chan;
+		mhi_chan->tre_ring.elements = 32; //"mhi,num-elements"
+		mhi_chan->buf_ring.elements = mhi_chan->tre_ring.elements; //"mhi,local-elements"
+		mhi_chan->er_index = 1; //"mhi,event-ring"
+		mhi_chan->dir = 2;      //"mhi,chan-dir"
+		mhi_chan->type = (enum mhi_ch_type)mhi_chan->dir; //"mhi,chan-type"
+		mhi_chan->ee_mask = 0x14;                         //"mhi,ee"
+		mhi_chan->db_cfg.pollcfg = 0;                     //"mhi,pollcfg"
+		mhi_chan->xfer_type = 0;                          //"mhi,data-type"
+		
+		switch (mhi_chan->xfer_type) {
+		case MHI_XFER_BUFFER:
+			mhi_chan->gen_tre = mhi_gen_tre;
+			mhi_chan->queue_xfer = mhi_queue_buf;
+			break;
+		case MHI_XFER_SKB:
+			mhi_chan->queue_xfer = mhi_queue_skb;
+			break;
+		case MHI_XFER_SCLIST:
+			mhi_chan->gen_tre = mhi_gen_tre;
+			mhi_chan->queue_xfer = mhi_queue_sclist;
+			break;
+		case MHI_XFER_NOP:
+			mhi_chan->queue_xfer = mhi_queue_nop;
+			break;
+		case MHI_XFER_DMA:
+		case MHI_XFER_RSC_DMA:
+			mhi_chan->queue_xfer = mhi_queue_dma;
+			break;
+		default:
+			goto error_chan_cfg;
+		}
+
+		mhi_chan->lpm_notify = false;       //"mhi,lpm-notify"
+		mhi_chan->offload_ch = false;       //"mhi,offload-chan"
+		mhi_chan->db_cfg.reset_req = false; //"mhi,db-mode-switch"
+		mhi_chan->pre_alloc = false;        //"mhi,auto-queue"
+		mhi_chan->auto_start = false;	    //"mhi,auto-start"
+		mhi_chan->wake_capable = false;		//"mhi,wake-capable"
+
+		if (mhi_chan->pre_alloc &&
+		    (mhi_chan->dir != DMA_FROM_DEVICE ||
+		     mhi_chan->xfer_type != MHI_XFER_BUFFER))
+			goto error_chan_cfg;
+
+		/* bi-dir and dirctionless channels must be a offload chan */
+		if ((mhi_chan->dir == DMA_BIDIRECTIONAL ||
+		     mhi_chan->dir == DMA_NONE) && !mhi_chan->offload_ch)
+			goto error_chan_cfg;
+
+		/* if mhi host allocate the buffers then client cannot queue */
+		if (mhi_chan->pre_alloc)
+			mhi_chan->queue_xfer = mhi_queue_nop;
+
+		if (!mhi_chan->offload_ch) {
+			mhi_chan->db_cfg.brstmode = 2; //"mhi,doorbell-mode"
+			mhi_chan->db_cfg.process_db =
+				(mhi_chan->db_cfg.brstmode ==
+				 MHI_BRSTMODE_ENABLE) ?
+				mhi_db_brstmode : mhi_db_brstmode_disable;
+		}
+
+		mhi_chan->configured = true;
+
+		if (mhi_chan->lpm_notify)
+			list_add_tail(&mhi_chan->node, &mhi_cntrl->lpm_chans);
+	}
+	{
+		//mhi_chan@4 {
+		//	reg = <4>;
+		//	label = "DIAG";
+		//	mhi,num-elements = <32>;
+		//	mhi,event-ring = <1>;
+		//	mhi,chan-dir = <1>;
+		//	mhi,data-type = <0>;
+		//	mhi,doorbell-mode = <2>;
+		//	mhi,ee = <0x14>;
+		//};
+		struct mhi_chan *mhi_chan;
+		chan = 4; //"reg"
+		mhi_chan = &mhi_cntrl->mhi_chan[chan];
+		mhi_chan->name = "DIAG"; //"label"
+		mhi_chan->chan = chan;
+		mhi_chan->tre_ring.elements = 32; //"mhi,num-elements"
+		mhi_chan->buf_ring.elements = mhi_chan->tre_ring.elements; //"mhi,local-elements"
+		mhi_chan->er_index = 1; //"mhi,event-ring"
+		mhi_chan->dir = 1;      //"mhi,chan-dir"
+		mhi_chan->type = (enum mhi_ch_type)mhi_chan->dir; //"mhi,chan-type"
+		mhi_chan->ee_mask = 0x14;                         //"mhi,ee"
+		mhi_chan->db_cfg.pollcfg = 0;                     //"mhi,pollcfg"
+		mhi_chan->xfer_type = 0;                          //"mhi,data-type"
+		
+		switch (mhi_chan->xfer_type) {
+		case MHI_XFER_BUFFER:
+			mhi_chan->gen_tre = mhi_gen_tre;
+			mhi_chan->queue_xfer = mhi_queue_buf;
+			break;
+		case MHI_XFER_SKB:
+			mhi_chan->queue_xfer = mhi_queue_skb;
+			break;
+		case MHI_XFER_SCLIST:
+			mhi_chan->gen_tre = mhi_gen_tre;
+			mhi_chan->queue_xfer = mhi_queue_sclist;
+			break;
+		case MHI_XFER_NOP:
+			mhi_chan->queue_xfer = mhi_queue_nop;
+			break;
+		case MHI_XFER_DMA:
+		case MHI_XFER_RSC_DMA:
+			mhi_chan->queue_xfer = mhi_queue_dma;
+			break;
+		default:
+			goto error_chan_cfg;
+		}
+
+		mhi_chan->lpm_notify = false;       //"mhi,lpm-notify"
+		mhi_chan->offload_ch = false;       //"mhi,offload-chan"
+		mhi_chan->db_cfg.reset_req = false; //"mhi,db-mode-switch"
+		mhi_chan->pre_alloc = false;        //"mhi,auto-queue"
+		mhi_chan->auto_start = false;	    //"mhi,auto-start"
+		mhi_chan->wake_capable = false;		//"mhi,wake-capable"
+
+		if (mhi_chan->pre_alloc &&
+		    (mhi_chan->dir != DMA_FROM_DEVICE ||
+		     mhi_chan->xfer_type != MHI_XFER_BUFFER))
+			goto error_chan_cfg;
+
+		/* bi-dir and dirctionless channels must be a offload chan */
+		if ((mhi_chan->dir == DMA_BIDIRECTIONAL ||
+		     mhi_chan->dir == DMA_NONE) && !mhi_chan->offload_ch)
+			goto error_chan_cfg;
+
+		/* if mhi host allocate the buffers then client cannot queue */
+		if (mhi_chan->pre_alloc)
+			mhi_chan->queue_xfer = mhi_queue_nop;
+
+		if (!mhi_chan->offload_ch) {
+			mhi_chan->db_cfg.brstmode = 2; //"mhi,doorbell-mode"
+			mhi_chan->db_cfg.process_db =
+				(mhi_chan->db_cfg.brstmode ==
+				 MHI_BRSTMODE_ENABLE) ?
+				mhi_db_brstmode : mhi_db_brstmode_disable;
+		}
+
+		mhi_chan->configured = true;
+
+		if (mhi_chan->lpm_notify)
+			list_add_tail(&mhi_chan->node, &mhi_cntrl->lpm_chans);
+	}
+	{
+		//mhi_chan@5 {
+		//	reg = <5>;
+		//	label = "DIAG";
+		//	mhi,num-elements = <32>;
+		//	mhi,event-ring = <1>;
+		//	mhi,chan-dir = <2>;
+		//	mhi,data-type = <0>;
+		//	mhi,doorbell-mode = <2>;
+		//	mhi,ee = <0x14>;
+		//};
+		struct mhi_chan *mhi_chan;
+		chan = 5; //"reg"
+		mhi_chan = &mhi_cntrl->mhi_chan[chan];
+		mhi_chan->name = "DIAG"; //"label"
+		mhi_chan->chan = chan;
+		mhi_chan->tre_ring.elements = 32; //"mhi,num-elements"
+		mhi_chan->buf_ring.elements = mhi_chan->tre_ring.elements; //"mhi,local-elements"
+		mhi_chan->er_index = 1; //"mhi,event-ring"
+		mhi_chan->dir = 2;      //"mhi,chan-dir"
+		mhi_chan->type = (enum mhi_ch_type)mhi_chan->dir; //"mhi,chan-type"
+		mhi_chan->ee_mask = 0x14;                         //"mhi,ee"
+		mhi_chan->db_cfg.pollcfg = 0;                     //"mhi,pollcfg"
+		mhi_chan->xfer_type = 0;                          //"mhi,data-type"
+		
+		switch (mhi_chan->xfer_type) {
+		case MHI_XFER_BUFFER:
+			mhi_chan->gen_tre = mhi_gen_tre;
+			mhi_chan->queue_xfer = mhi_queue_buf;
+			break;
+		case MHI_XFER_SKB:
+			mhi_chan->queue_xfer = mhi_queue_skb;
+			break;
+		case MHI_XFER_SCLIST:
+			mhi_chan->gen_tre = mhi_gen_tre;
+			mhi_chan->queue_xfer = mhi_queue_sclist;
+			break;
+		case MHI_XFER_NOP:
+			mhi_chan->queue_xfer = mhi_queue_nop;
+			break;
+		case MHI_XFER_DMA:
+		case MHI_XFER_RSC_DMA:
+			mhi_chan->queue_xfer = mhi_queue_dma;
+			break;
+		default:
+			goto error_chan_cfg;
+		}
+
+		mhi_chan->lpm_notify = false;       //"mhi,lpm-notify"
+		mhi_chan->offload_ch = false;       //"mhi,offload-chan"
+		mhi_chan->db_cfg.reset_req = false; //"mhi,db-mode-switch"
+		mhi_chan->pre_alloc = false;        //"mhi,auto-queue"
+		mhi_chan->auto_start = false;	    //"mhi,auto-start"
+		mhi_chan->wake_capable = false;		//"mhi,wake-capable"
+
+		if (mhi_chan->pre_alloc &&
+		    (mhi_chan->dir != DMA_FROM_DEVICE ||
+		     mhi_chan->xfer_type != MHI_XFER_BUFFER))
+			goto error_chan_cfg;
+
+		/* bi-dir and dirctionless channels must be a offload chan */
+		if ((mhi_chan->dir == DMA_BIDIRECTIONAL ||
+		     mhi_chan->dir == DMA_NONE) && !mhi_chan->offload_ch)
+			goto error_chan_cfg;
+
+		/* if mhi host allocate the buffers then client cannot queue */
+		if (mhi_chan->pre_alloc)
+			mhi_chan->queue_xfer = mhi_queue_nop;
+
+		if (!mhi_chan->offload_ch) {
+			mhi_chan->db_cfg.brstmode = 2; //"mhi,doorbell-mode"
+			mhi_chan->db_cfg.process_db =
+				(mhi_chan->db_cfg.brstmode ==
+				 MHI_BRSTMODE_ENABLE) ?
+				mhi_db_brstmode : mhi_db_brstmode_disable;
+		}
+
+		mhi_chan->configured = true;
+
+		if (mhi_chan->lpm_notify)
+			list_add_tail(&mhi_chan->node, &mhi_cntrl->lpm_chans);
+	}
+	{
+		//mhi_chan@20 {
+		//	reg = <20>;
+		//	label = "IPCR";
+		//	mhi,num-elements = <32>;
+		//	mhi,event-ring = <1>;
+		//	mhi,chan-dir = <1>;
+		//	mhi,data-type = <1>;
+		//	mhi,doorbell-mode = <2>;
+		//	mhi,ee = <0x14>;
+		//	mhi,auto-start;
+		//};
+		struct mhi_chan *mhi_chan;
+		chan = 20; //"reg"
+		mhi_chan = &mhi_cntrl->mhi_chan[chan];
+		mhi_chan->name = "IPCR"; //"label"
+		mhi_chan->chan = chan;
+		mhi_chan->tre_ring.elements = 32; //"mhi,num-elements"
+		mhi_chan->buf_ring.elements = mhi_chan->tre_ring.elements; //"mhi,local-elements"
+		mhi_chan->er_index = 1; //"mhi,event-ring"
+		mhi_chan->dir = 1;      //"mhi,chan-dir"
+		mhi_chan->type = (enum mhi_ch_type)mhi_chan->dir; //"mhi,chan-type"
+		mhi_chan->ee_mask = 0x14;                         //"mhi,ee"
+		mhi_chan->db_cfg.pollcfg = 0;                     //"mhi,pollcfg"
+		mhi_chan->xfer_type = 1;                          //"mhi,data-type"
+		
+		switch (mhi_chan->xfer_type) {
+		case MHI_XFER_BUFFER:
+			mhi_chan->gen_tre = mhi_gen_tre;
+			mhi_chan->queue_xfer = mhi_queue_buf;
+			break;
+		case MHI_XFER_SKB:
+			mhi_chan->queue_xfer = mhi_queue_skb;
+			break;
+		case MHI_XFER_SCLIST:
+			mhi_chan->gen_tre = mhi_gen_tre;
+			mhi_chan->queue_xfer = mhi_queue_sclist;
+			break;
+		case MHI_XFER_NOP:
+			mhi_chan->queue_xfer = mhi_queue_nop;
+			break;
+		case MHI_XFER_DMA:
+		case MHI_XFER_RSC_DMA:
+			mhi_chan->queue_xfer = mhi_queue_dma;
+			break;
+		default:
+			goto error_chan_cfg;
+		}
+
+		mhi_chan->lpm_notify = false;       //"mhi,lpm-notify"
+		mhi_chan->offload_ch = false;       //"mhi,offload-chan"
+		mhi_chan->db_cfg.reset_req = false; //"mhi,db-mode-switch"
+		mhi_chan->pre_alloc = false;        //"mhi,auto-queue"
+		mhi_chan->auto_start = true;	    //"mhi,auto-start"
+		mhi_chan->wake_capable = false;		//"mhi,wake-capable"
+
+		if (mhi_chan->pre_alloc &&
+		    (mhi_chan->dir != DMA_FROM_DEVICE ||
+		     mhi_chan->xfer_type != MHI_XFER_BUFFER))
+			goto error_chan_cfg;
+
+		/* bi-dir and dirctionless channels must be a offload chan */
+		if ((mhi_chan->dir == DMA_BIDIRECTIONAL ||
+		     mhi_chan->dir == DMA_NONE) && !mhi_chan->offload_ch)
+			goto error_chan_cfg;
+
+		/* if mhi host allocate the buffers then client cannot queue */
+		if (mhi_chan->pre_alloc)
+			mhi_chan->queue_xfer = mhi_queue_nop;
+
+		if (!mhi_chan->offload_ch) {
+			mhi_chan->db_cfg.brstmode = 2; //"mhi,doorbell-mode"
+			mhi_chan->db_cfg.process_db =
+				(mhi_chan->db_cfg.brstmode ==
+				 MHI_BRSTMODE_ENABLE) ?
+				mhi_db_brstmode : mhi_db_brstmode_disable;
+		}
+
+		mhi_chan->configured = true;
+
+		if (mhi_chan->lpm_notify)
+			list_add_tail(&mhi_chan->node, &mhi_cntrl->lpm_chans);
+	}
+	{
+		//mhi_chan@21 {
+		//	reg = <21>;
+		//	label = "IPCR";
+		//	mhi,num-elements = <32>;
+		//	mhi,event-ring = <1>;
+		//	mhi,chan-dir = <2>;
+		//	mhi,data-type = <0>;
+		//	mhi,doorbell-mode = <2>;
+		//	mhi,ee = <0x14>;
+		//	mhi,auto-queue;
+		//	mhi,auto-start;
+		//};
+		struct mhi_chan *mhi_chan;
+		chan = 21; //"reg"
+		mhi_chan = &mhi_cntrl->mhi_chan[chan];
+		mhi_chan->name = "IPCR"; //"label"
+		mhi_chan->chan = chan;
+		mhi_chan->tre_ring.elements = 32; //"mhi,num-elements"
+		mhi_chan->buf_ring.elements = mhi_chan->tre_ring.elements; //"mhi,local-elements"
+		mhi_chan->er_index = 1; //"mhi,event-ring"
+		mhi_chan->dir = 2;      //"mhi,chan-dir"
+		mhi_chan->type = (enum mhi_ch_type)mhi_chan->dir; //"mhi,chan-type"
+		mhi_chan->ee_mask = 0x14;                         //"mhi,ee"
+		mhi_chan->db_cfg.pollcfg = 0;                     //"mhi,pollcfg"
+		mhi_chan->xfer_type = 0;                          //"mhi,data-type"
+		
+		switch (mhi_chan->xfer_type) {
+		case MHI_XFER_BUFFER:
+			mhi_chan->gen_tre = mhi_gen_tre;
+			mhi_chan->queue_xfer = mhi_queue_buf;
+			break;
+		case MHI_XFER_SKB:
+			mhi_chan->queue_xfer = mhi_queue_skb;
+			break;
+		case MHI_XFER_SCLIST:
+			mhi_chan->gen_tre = mhi_gen_tre;
+			mhi_chan->queue_xfer = mhi_queue_sclist;
+			break;
+		case MHI_XFER_NOP:
+			mhi_chan->queue_xfer = mhi_queue_nop;
+			break;
+		case MHI_XFER_DMA:
+		case MHI_XFER_RSC_DMA:
+			mhi_chan->queue_xfer = mhi_queue_dma;
+			break;
+		default:
+			goto error_chan_cfg;
+		}
+
+		mhi_chan->lpm_notify = false;       //"mhi,lpm-notify"
+		mhi_chan->offload_ch = false;       //"mhi,offload-chan"
+		mhi_chan->db_cfg.reset_req = false; //"mhi,db-mode-switch"
+		mhi_chan->pre_alloc = true;        //"mhi,auto-queue"
+		mhi_chan->auto_start = true;	    //"mhi,auto-start"
+		mhi_chan->wake_capable = false;		//"mhi,wake-capable"
+
+		if (mhi_chan->pre_alloc &&
+		    (mhi_chan->dir != DMA_FROM_DEVICE ||
+		     mhi_chan->xfer_type != MHI_XFER_BUFFER))
+			goto error_chan_cfg;
+
+		/* bi-dir and dirctionless channels must be a offload chan */
+		if ((mhi_chan->dir == DMA_BIDIRECTIONAL ||
+		     mhi_chan->dir == DMA_NONE) && !mhi_chan->offload_ch)
+			goto error_chan_cfg;
+
+		/* if mhi host allocate the buffers then client cannot queue */
+		if (mhi_chan->pre_alloc)
+			mhi_chan->queue_xfer = mhi_queue_nop;
+
+		if (!mhi_chan->offload_ch) {
+			mhi_chan->db_cfg.brstmode = 2; //"mhi,doorbell-mode"
 			mhi_chan->db_cfg.process_db =
 				(mhi_chan->db_cfg.brstmode ==
 				 MHI_BRSTMODE_ENABLE) ?
@@ -1245,10 +1582,11 @@ static int of_parse_ch_cfg(struct mhi_controller *mhi_cntrl,
 	return 0;
 
 error_chan_cfg:
-	vfree(mhi_cntrl->mhi_chan);
+	kfree(mhi_cntrl->mhi_chan);
 
 	return -EINVAL;
 }
+
 
 static int of_parse_dt(struct mhi_controller *mhi_cntrl,
 		       struct device_node *of_node)
@@ -1319,8 +1657,8 @@ int of_register_mhi_controller(struct mhi_controller *mhi_cntrl)
 	struct mhi_device *mhi_dev;
 	u32 soc_info;
 
-	if (!mhi_cntrl->of_node)
-		return -EINVAL;
+//	if (!mhi_cntrl->of_node)
+//		return -EINVAL;
 
 	if (!mhi_cntrl->runtime_get || !mhi_cntrl->runtime_put)
 		return -EINVAL;
