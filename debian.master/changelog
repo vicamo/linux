@@ -1,4 +1,6 @@
-linux (5.0.0-38.41) disco; urgency=medium
+linux (5.0.0-38.41+lp1856642) disco; urgency=medium
+
+  * usb: dwc3: pci: add ID for the Intel Comet Lake -H variant (LP: #1856642)
 
   * disco/linux: 5.0.0-38.41 -proposed tracker (LP: #1854788)
 
@@ -769,7 +771,7 @@ linux (5.0.0-38.41) disco; urgency=medium
     Disco update: upstream stable patchset 2019-11-13 (LP: #1852459)
     - drm/edid: Add 6 bpc quirk for SDC panel in Lenovo G50
 
- -- Khalid Elmously <khalid.elmously@canonical.com>  Mon, 02 Dec 2019 14:25:23 -0500
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Mon, 02 Dec 2019 14:25:23 -0500
 
 linux (5.0.0-37.40) disco; urgency=medium
 
