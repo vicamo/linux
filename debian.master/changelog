@@ -1,4 +1,6 @@
-linux (5.3.0-25.27) eoan; urgency=medium
+linux (5.3.0-25.27+lp1856642) eoan; urgency=medium
+
+  * usb: dwc3: pci: add ID for the Intel Comet Lake -H variant (LP: #1856642)
 
   * eoan/linux: 5.3.0-25.27 -proposed tracker (LP: #1854762)
 
@@ -503,7 +505,7 @@ linux (5.3.0-25.27) eoan; urgency=medium
     (LP: #1852581)
     - [Packaging] Fix module signing with older modinfo
 
- -- Stefan Bader <stefan.bader@canonical.com>  Wed, 04 Dec 2019 11:14:06 +0100
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Wed, 04 Dec 2019 11:14:06 +0100
 
 linux (5.3.0-24.26) eoan; urgency=medium
 
