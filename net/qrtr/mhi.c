@@ -170,6 +170,8 @@ static int qcom_mhi_qrtr_probe(struct mhi_device *mhi_dev,
 	if (rc < 0)
 		net_id = QRTR_EP_NET_ID_AUTO;
 
+	net_id = QRTR_EP_NID_AUTO;
+
 	rt = of_property_read_bool(mhi_dev->dev.of_node, "qcom,low-latency");
 
 	INIT_LIST_HEAD(&qdev->ul_pkts);
