@@ -5,6 +5,9 @@
 
 menu "Bus devices"
 
+config MHI_BUS
+	tristate "Modem Host Interface"
+
 config ARM_CCI
 	bool
 
