@@ -87,8 +87,7 @@ config QCOM_PM
 	  low power modes.
 
 config QCOM_QMI_HELPERS
-	tristate
-	depends on ARCH_QCOM || COMPILE_TEST
+	tristate "Qualcomm qmi helpers"
 	depends on NET
 
 config QCOM_RMTFS_MEM
