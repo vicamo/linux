@@ -813,11 +813,11 @@ int mhi_early_notify_device(struct device *dev, void *data);
 /* timesync log support */
 static inline void mhi_timesync_log(struct mhi_controller *mhi_cntrl)
 {
-	struct mhi_timesync *mhi_tsync = mhi_cntrl->mhi_tsync;
+//	struct mhi_timesync *mhi_tsync = mhi_cntrl->mhi_tsync;
 
-	if (mhi_tsync && mhi_cntrl->tsync_log)
-		mhi_cntrl->tsync_log(mhi_cntrl,
-				     readq_no_log(mhi_tsync->time_reg));
+//	if (mhi_tsync && mhi_cntrl->tsync_log)
+//		mhi_cntrl->tsync_log(mhi_cntrl,
+//				     readq_no_log(mhi_tsync->time_reg));
 }
 
 /* memory allocation methods */
