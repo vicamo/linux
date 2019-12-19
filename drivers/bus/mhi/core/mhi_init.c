@@ -1011,6 +1011,7 @@ static int of_parse_ev_cfg(struct mhi_controller *mhi_cntrl,
 			mhi_cntrl->sw_ev_rings++;
 		mhi_event->cl_manage = false; //"mhi,client-manage"
 		mhi_event->offload_ev = false;//"mhi,offload"
+		mhi_event->request_irq = true;
 	}
 	{
 		mhi_event++;
@@ -1057,6 +1058,7 @@ static int of_parse_ev_cfg(struct mhi_controller *mhi_cntrl,
 			mhi_cntrl->sw_ev_rings++;
 		mhi_event->cl_manage = false; //"mhi,client-manage"
 		mhi_event->offload_ev = false;//"mhi,offload"
+		mhi_event->request_irq = true;
 	}
 
 	/* we need msi for each event ring + additional one for BHI */
