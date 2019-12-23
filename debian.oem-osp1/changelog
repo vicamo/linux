@@ -1,4 +1,6 @@
-linux-oem-osp1 (5.0.0-1033.38) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1033.38+lp1856639) bionic; urgency=medium
+
+  * HID: i2c-hid: fix some ELAN touchpad failed to resume with -EREMOTEIO
 
   * bionic/linux-oem-osp1: 5.0.0-1033.38 -proposed tracker (LP: #1856522)
 
@@ -49,7 +51,7 @@ linux-oem-osp1 (5.0.0-1033.38) bionic; urgency=medium
     (LP: #1855999)
     - SAUCE: ALSA: hda/realtek - Line-out jack doesn't work on a Dell AIO
 
- -- Timo Aaltonen <timo.aaltonen@canonical.com>  Mon, 16 Dec 2019 14:56:37 +0200
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Mon, 16 Dec 2019 14:56:37 +0200
 
 linux-oem-osp1 (5.0.0-1032.36) bionic; urgency=medium
 
