@@ -1,4 +1,10 @@
-linux-oem-osp1 (5.0.0-1037.42) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1037.42+lp1855244) bionic; urgency=medium
+
+  * alsa backport: (LP: #1855244)
+    - ALSA: hda - Allow runtime PM for controller if component notifier is used
+    - ALSA: hda/hdmi - Allow audio component for AMD/ATI and Nvidia HDMI
+    - ALSA: hda/hdmi - Don't report spurious jack state changes
+    - ALSA: hda/hdmi - consider eld_valid also in sync_eld_via_acomp()
 
   * bionic/linux-oem-osp1: 5.0.0-1037.42 -proposed tracker (LP: #1860784)
 
@@ -8,7 +14,7 @@ linux-oem-osp1 (5.0.0-1037.42) bionic; urgency=medium
     - Revert "ASoC: Intel: acpi-match: split CNL tables in three"
     - Revert "ASoC: SOF: Intel: hda: use fallback for firmware name"
 
- -- Timo Aaltonen <timo.aaltonen@canonical.com>  Fri, 24 Jan 2020 15:02:03 +0200
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Fri, 24 Jan 2020 15:02:03 +0200
 
 linux-oem-osp1 (5.0.0-1036.41) bionic; urgency=medium
 
