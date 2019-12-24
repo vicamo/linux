@@ -1,4 +1,12 @@
-linux-oem-osp1 (5.0.0-1030.34) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1030.34+lp1853991.1855244) bionic; urgency=medium
+
+  * alsa backport: (LP: #1855244)
+    - ALSA: hda - Allow runtime PM for controller if component notifier is used
+    - ALSA: hda/hdmi - Allow audio component for AMD/ATI and Nvidia HDMI
+    - ALSA: hda/hdmi - Don't report spurious jack state changes
+    - ALSA: hda/hdmi - consider eld_valid also in sync_eld_via_acomp()
+
+  * PCI/PM: Add missing link delays required by the PCIe spec (LP: #1853991)
 
   * bionic/linux-oem-osp1: 5.0.0-1030.34 -proposed tracker (LP: #1853116)
 
@@ -103,7 +111,7 @@ linux-oem-osp1 (5.0.0-1030.34) bionic; urgency=medium
     - SAUCE: rtw88: add ciphers to suppress error message
     - [Config] CONFIG_RTW88_8723DE=y
 
- -- Timo Aaltonen <timo.aaltonen@canonical.com>  Tue, 19 Nov 2019 12:17:14 +0200
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 19 Nov 2019 12:17:14 +0200
 
 linux-oem-osp1 (5.0.0-1029.33) bionic; urgency=medium
 
