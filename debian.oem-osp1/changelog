@@ -1,4 +1,12 @@
-linux-oem-osp1 (5.0.0-1034.39) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1034.39+lp1852989.3) bionic; urgency=medium
+
+  * (LP: #1852989)
+    - ACPI: EC: Rework flushing of pending work
+    - PM: sleep: Simplify suspend-to-idle control flow
+    - ACPI: PM: Set s2idle_wakeup earlier and clear it later
+    - ACPI: EC: Return bool from acpi_ec_dispatch_gpe()
+    - ACPICA: Return u32 from acpi_dispatch_gpe()
+    - PCI: irq: Introduce rearm_wake_irq()
 
   * bionic/linux-oem-osp1: 5.0.0-1034.39 -proposed tracker (LP: #1858434)
 
@@ -7,7 +15,7 @@ linux-oem-osp1 (5.0.0-1034.39) bionic; urgency=medium
     - ASoC: Intel: acpi-match: split CNL tables in three
     - ASoC: SOF: Intel: Fix CFL and CML FW nocodec binary names.
 
- -- Timo Aaltonen <timo.aaltonen@canonical.com>  Tue, 07 Jan 2020 15:28:35 +0200
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 07 Jan 2020 15:28:35 +0200
 
 linux-oem-osp1 (5.0.0-1033.38) bionic; urgency=medium
 
