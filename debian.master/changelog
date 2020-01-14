@@ -1,3 +1,10 @@
+linux (5.0.0-39.43+lp1858761) disco; urgency=medium
+
+  * UBUNTU: SAUCE: platform/x86: dell-uart-backlight: add retry for get scalar
+    status (LP: #1858761)
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 14 Jan 2020 13:02:59 +0800
+
 linux (5.0.0-39.43) disco; urgency=medium
 
   * disco/linux: 5.0.0-39.43 -proposed tracker (LP: #1858547)
