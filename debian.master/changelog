@@ -1,4 +1,7 @@
-linux-5.6 (5.6.0-5.5) focal; urgency=medium
+linux-5.6 (5.6.0-5.5+lp1856103) focal; urgency=medium
+
+  * New device IDs for CMP-V (LP: #1856103)
+    - mfd: intel-lpss: Add Intel Comet Lake PCH-V PCI IDs
 
   * please help enable CONFIG_EROFS_FS_ZIP (LP: #1867099)
     - [Config] CONFIG_EROFS_FS_ZIP=y
