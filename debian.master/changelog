@@ -1,4 +1,14 @@
-linux (5.3.0-43.36) eoan; urgency=medium
+linux (5.3.0-43.36+lp1856103) eoan; urgency=medium
+
+  * New device IDs for CMP-V (LP: #1856103)
+    - i2c: i801: Add support for Intel Comet Lake PCH-V
+    - i2c: i801: Bring back Block Process Call support for certain platforms
+    - i2c: i801: Use iTCO version 6 in Cannon Lake PCH and beyond
+    - spi: pxa2xx: Add support for Intel Comet Lake PCH-V
+    - mfd: intel-lpss: Add Intel Comet Lake PCH-V PCI IDs
+    - mtd: spi-nor: intel-spi: Add support for Intel Comet Lake-V SPI serial
+      flash
+    - pinctrl: sunrisepoint: Add Coffee Lake-S ACPI ID
 
   * eoan/linux: 5.3.0-43.36 -proposed tracker (LP: #1867301)
 
