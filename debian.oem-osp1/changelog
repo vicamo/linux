@@ -1,4 +1,14 @@
-linux-oem-osp1 (5.0.0-1044.49) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1044.49+lp1856103) bionic; urgency=medium
+
+  * New device IDs for CMP-V (LP: #1856103)
+    - i2c: i801: Add support for Intel Comet Lake PCH-V
+    - i2c: i801: Bring back Block Process Call support for certain platforms
+    - i2c: i801: Use iTCO version 6 in Cannon Lake PCH and beyond
+    - spi: pxa2xx: Add support for Intel Comet Lake PCH-V
+    - mfd: intel-lpss: Add Intel Comet Lake PCH-V PCI IDs
+    - mtd: spi-nor: intel-spi: Add support for Intel Comet Lake-V SPI serial
+      flash
+    - pinctrl: sunrisepoint: Add Coffee Lake-S ACPI ID
 
   * bionic/linux-oem-osp1: 5.0.0-1044.49 -proposed tracker (LP: #1867274)
 
