@@ -1,4 +1,7 @@
-linux (5.0.0-40.44) disco; urgency=medium
+linux (5.0.0-40.44+lp1860940) disco; urgency=medium
+
+  * platform/x86: hp-wmi: Make buffer for HPWMI_FEATURE2_QUERY 128 bytes
+    (LP: #1860940)
 
   * disco/linux: 5.0.0-40.44 -proposed tracker (LP: #1859724)
 
@@ -12,7 +15,7 @@ linux (5.0.0-40.44) disco; urgency=medium
     ARM64 moonshot node (LP: #1859582)
     - Revert "RDMA/cm: Fix memory leak in cm_add/remove_one"
 
- -- Marcelo Henrique Cerri <marcelo.cerri@canonical.com>  Tue, 14 Jan 2020 21:14:53 -0300
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Mon, 27 Jan 2020 14:58:32 +0800
 
 linux (5.0.0-39.43) disco; urgency=medium
 
