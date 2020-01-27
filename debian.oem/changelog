@@ -1,4 +1,7 @@
-linux-oem (4.15.0-1067.77) bionic; urgency=medium
+linux-oem (4.15.0-1067.77+lp1860940) bionic; urgency=medium
+
+  * platform/x86: hp-wmi: Make buffer for HPWMI_FEATURE2_QUERY 128 bytes
+    (LP: #1860940)
 
   * bionic/linux-oem: 4.15.0-1067.77 -proposed tracker (LP: #1859702)
 
@@ -30,7 +33,7 @@ linux-oem (4.15.0-1067.77) bionic; urgency=medium
     - SAUCE: irqchip/gic-v3-its: Add missing return value in
       its_irq_domain_activate()
 
- -- Kelsey Skunberg <kelsey.skunberg@canonical.com>  Wed, 15 Jan 2020 10:50:51 -0700
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Mon, 27 Jan 2020 14:58:32 +0800
 
 linux-oem (4.15.0-1066.76) bionic; urgency=medium
 
