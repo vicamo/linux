@@ -1,4 +1,7 @@
-linux-oem-osp1 (5.0.0-1037.42) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1037.42+lp1860940) bionic; urgency=medium
+
+  * platform/x86: hp-wmi: Make buffer for HPWMI_FEATURE2_QUERY 128 bytes
+    (LP: #1860940)
 
   * bionic/linux-oem-osp1: 5.0.0-1037.42 -proposed tracker (LP: #1860784)
 
@@ -8,7 +11,7 @@ linux-oem-osp1 (5.0.0-1037.42) bionic; urgency=medium
     - Revert "ASoC: Intel: acpi-match: split CNL tables in three"
     - Revert "ASoC: SOF: Intel: hda: use fallback for firmware name"
 
- -- Timo Aaltonen <timo.aaltonen@canonical.com>  Fri, 24 Jan 2020 15:02:03 +0200
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Mon, 27 Jan 2020 14:58:32 +0800
 
 linux-oem-osp1 (5.0.0-1036.41) bionic; urgency=medium
 
