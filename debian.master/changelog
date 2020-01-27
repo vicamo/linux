@@ -1,11 +1,14 @@
-linux (5.3.0-29.31) eoan; urgency=medium
+linux (5.3.0-29.31+lp1860940) eoan; urgency=medium
+
+  * platform/x86: hp-wmi: Make buffer for HPWMI_FEATURE2_QUERY 128 bytes
+    (LP: #1860940)
 
   * eoan/linux: 5.3.0-29.31 -proposed tracker (LP: #1860119)
 
   *  Integrate Intel SGX driver into linux-azure (LP: #1844245)
     - [Packaging] Add systemd service to load intel_sgx
 
- -- Marcelo Henrique Cerri <marcelo.cerri@canonical.com>  Fri, 17 Jan 2020 10:59:16 -0300
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Mon, 27 Jan 2020 14:58:32 +0800
 
 linux (5.3.0-28.30) eoan; urgency=medium
 
