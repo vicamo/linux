@@ -1,4 +1,7 @@
-linux (5.3.0-40.32) eoan; urgency=medium
+linux (5.3.0-40.32+lp1853219) eoan; urgency=medium
+
+  * Add intel_thermal_pch driver support Comet Lake -H (LP: #1853219)
+    - thermal: intel: intel_pch_thermal: Add Comet Lake (CML) platform support
 
   * eoan/linux: 5.3.0-40.32 -proposed tracker (LP: #1861214)
 
@@ -1395,7 +1398,7 @@ linux (5.3.0-40.32) eoan; urgency=medium
     - staging: comedi: usbduxfast: usbduxfast_ai_cmdtest rounding error
     - Linux 5.3.14
 
- -- Marcelo Henrique Cerri <marcelo.cerri@canonical.com>  Fri, 31 Jan 2020 15:32:47 -0300
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Fri, 31 Jan 2020 15:32:47 -0300
 
 linux (5.3.0-29.31) eoan; urgency=medium
 
