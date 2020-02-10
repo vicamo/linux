@@ -1,4 +1,7 @@
-linux-oem-osp1 (5.0.0-1038.43) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1038.43+lp1853219) bionic; urgency=medium
+
+  * Add intel_thermal_pch driver support Comet Lake -H (LP: #1853219)
+    - thermal: intel: intel_pch_thermal: Add Comet Lake (CML) platform support
 
   * bionic/linux-oem-osp1: 5.0.0-1038.43 -proposed tracker (LP: #1861178)
 
@@ -863,7 +866,7 @@ linux-oem-osp1 (5.0.0-1038.43) bionic; urgency=medium
   * CVE-2019-20096
     - dccp: Fix memleak in __feat_register_sp
 
- -- Timo Aaltonen <timo.aaltonen@canonical.com>  Thu, 06 Feb 2020 12:28:51 +0200
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Thu, 06 Feb 2020 12:28:51 +0200
 
 linux-oem-osp1 (5.0.0-1037.42) bionic; urgency=medium
 
