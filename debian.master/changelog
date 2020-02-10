@@ -1,4 +1,7 @@
-linux-5.5 (5.5.0-7.8) focal; urgency=medium
+linux-5.5 (5.5.0-7.8+lp1853219) focal; urgency=medium
+
+  * Add intel_thermal_pch driver support Comet Lake -H (LP: #1853219)
+    - thermal: intel: intel_pch_thermal: Add Comet Lake (CML) platform support
 
   * CONFIG_USELIB should be disabled (LP: #1855341)
     - [Config] Disable the uselib system call
@@ -44,7 +47,7 @@ linux-5.5 (5.5.0-7.8) focal; urgency=medium
 
   * Rebase to v5.5
 
- -- Andrea Righi <andrea.righi@canonical.com>  Mon, 27 Jan 2020 11:39:38 +0100
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Mon, 27 Jan 2020 11:39:38 +0100
 
 linux-5.5 (5.5.0-6.7) focal; urgency=medium
 
