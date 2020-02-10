@@ -1,4 +1,7 @@
-linux-5.4 (5.4.0-14.17) focal; urgency=medium
+linux-5.4 (5.4.0-14.17+lp1853219) focal; urgency=medium
+
+  * Add intel_thermal_pch driver support Comet Lake -H (LP: #1853219)
+    - thermal: intel: intel_pch_thermal: Add Comet Lake (CML) platform support
 
   * focal/linux-5.4: 5.4.0-14.17 -proposed tracker (LP: #1862255)
 
@@ -240,7 +243,7 @@ linux-5.4 (5.4.0-14.17) focal; urgency=medium
     - [Packaging] dkms -- switch basic provides to *-modules
     - update dkms package versions
 
- -- Seth Forshee <seth.forshee@canonical.com>  Thu, 06 Feb 2020 16:30:48 -0600
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Thu, 06 Feb 2020 16:30:48 -0600
 
 linux-5.4 (5.4.0-13.16) focal; urgency=medium
 
