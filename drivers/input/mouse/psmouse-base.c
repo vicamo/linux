@@ -1020,6 +1020,7 @@ static bool psmouse_try_protocol(struct psmouse *psmouse,
 	if (!proto)
 		return false;
 
+	psmouse_info(psmouse, "%s: %s\n", __func__, proto->name);
 	if (!psmouse_do_detect(proto->detect, psmouse, proto->try_passthru,
 			       set_properties))
 		return false;
