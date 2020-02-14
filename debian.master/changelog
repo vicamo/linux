@@ -1,4 +1,4 @@
-linux-5.10 (5.10.0-6.7) hirsute; urgency=medium
+linux-5.10 (5.10.0-3006.7+debug.ps2) hirsute; urgency=medium
 
   * Packaging resync (LP: #1786013)
     - update dkms package versions
