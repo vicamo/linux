@@ -33,6 +33,8 @@
 
 #define ATH11K_INVALID_HW_MAC_ID	0xFF
 
+#define ATH11K_MON_TIMER_INTERVAL  10
+
 enum ath11k_supported_bw {
 	ATH11K_BW_20	= 0,
 	ATH11K_BW_40	= 1,
@@ -676,7 +678,7 @@ struct ath11k_base {
 	bool fixed_mem_region;
 	bool use_register_windowing;
 	const struct ath11k_hw_regs *regs;
-
+	struct timer_list mon_reap_timer;
        /* must be last */
        u8 drv_priv[0] __aligned(sizeof(void *));
 };
