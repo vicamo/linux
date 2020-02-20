@@ -481,7 +481,7 @@ static int ath11k_pci_config_irq(struct ath11k_base *ab)
 
 		tasklet_init(&ce_pipe->intr_tq, ath11k_pci_ce_tasklet,
 			     (unsigned long)ce_pipe);
-
+		irq_set_status_flags(irq, IRQ_NOAUTOEN);
 		ret = request_irq(irq, ath11k_pci_ce_interrupt_handler,
 				  IRQF_SHARED, irq_name[irq_idx],
 				  ce_pipe);
