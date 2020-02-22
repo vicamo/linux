@@ -1,4 +1,7 @@
-linux-5.4 (5.4.0-14.17) focal; urgency=medium
+linux-5.4 (5.4.0-14.17+lp1864284.1) focal; urgency=medium
+
+  * r8152 blocks USB reset during hotplugs of Dell WD19/WD19DC (LP: #1864284)
+    - r8151: check disconnect status after sleep
 
   * focal/linux-5.4: 5.4.0-14.17 -proposed tracker (LP: #1862255)
 
@@ -240,7 +243,7 @@ linux-5.4 (5.4.0-14.17) focal; urgency=medium
     - [Packaging] dkms -- switch basic provides to *-modules
     - update dkms package versions
 
- -- Seth Forshee <seth.forshee@canonical.com>  Thu, 06 Feb 2020 16:30:48 -0600
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Sat, 22 Feb 2020 17:17:24 +0800
 
 linux-5.4 (5.4.0-13.16) focal; urgency=medium
 
