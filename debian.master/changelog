@@ -1,4 +1,7 @@
-linux (5.3.0-41.33) eoan; urgency=medium
+linux (5.3.0-41.33+lp1864284.1) eoan; urgency=medium
+
+  * r8152 blocks USB reset during hotplugs of Dell WD19/WD19DC (LP: #1864284)
+    - r8151: check disconnect status after sleep
 
   * eoan/linux: 5.3.0-41.33 -proposed tracker (LP: #1863294)
 
@@ -842,7 +845,7 @@ linux (5.3.0-41.33) eoan; urgency=medium
   * pty03 from pty in ubuntu_ltp failed on Eoan (LP: #1862114)
     - can, slip: Protect tty->disc_data in write_wakeup and close with RCU
 
- -- Kleber Sacilotto de Souza <kleber.souza@canonical.com>  Fri, 14 Feb 2020 17:30:07 +0100
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Sat, 22 Feb 2020 17:17:24 +0800
 
 linux (5.3.0-40.32) eoan; urgency=medium
 
