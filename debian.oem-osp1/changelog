@@ -1,11 +1,14 @@
-linux-oem-osp1 (5.0.0-1039.44) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1039.44+lp1864284.1) bionic; urgency=medium
+
+  * r8152 blocks USB reset during hotplugs of Dell WD19/WD19DC (LP: #1864284)
+    - r8151: check disconnect status after sleep
 
   * bionic/linux-oem-osp1: 5.0.0-1039.44 -proposed tracker (LP: #1863082)
 
   * Sometimes can't adjust brightness on Dell AIO (LP: #1862885)
     - SAUCE: platform/x86: dell-uart-backlight: increase retry times
 
- -- Timo Aaltonen <timo.aaltonen@canonical.com>  Thu, 13 Feb 2020 16:36:19 +0200
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Sat, 22 Feb 2020 17:17:24 +0800
 
 linux-oem-osp1 (5.0.0-1038.43) bionic; urgency=medium
 
