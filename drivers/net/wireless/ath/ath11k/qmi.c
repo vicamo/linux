@@ -2608,10 +2608,20 @@ static void ath11k_qmi_driver_event_work(struct work_struct *work)
 			ath11k_qmi_event_load_bdf(qmi);
 			break;
 		case ATH11K_QMI_EVENT_FW_READY:
-			if (test_bit(ATH11K_FLAG_REGISTERED, &ab->dev_flags)) {
+			if (test_bit(ATH11K_FLAG_REGISTERED, &ab->dev_flags) &&
+			    !test_bit(ATH11K_FLAG_CORE_STARTING, &ab->dev_flags)) {
 				ath11k_hal_dump_srng_stats(ab);
 				queue_work(ab->workqueue, &ab->restart_work);
 				break;
+			}
+
+			/* mac_op_stop and then mac_op_start on non-wow
+			 * case, need to clear ATH11K_FLAG_CRASH_FLUSH and
+			 * ATH11K_FLAG_RECOVERY.
+			 */
+			if (test_bit(ATH11K_FLAG_CORE_STARTING, &ab->dev_flags)) {
+				clear_bit(ATH11K_FLAG_CRASH_FLUSH, &ab->dev_flags);
+				clear_bit(ATH11K_FLAG_RECOVERY, &ab->dev_flags);
 			}
 
 			ath11k_core_qmi_firmware_ready(ab);
