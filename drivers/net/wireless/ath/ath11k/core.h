@@ -219,6 +219,7 @@ struct ath11k_vif {
 	int rtscts_prot_mode;
 	int txpower;
 	struct ieee80211_chanctx_conf chanctx;
+	struct delayed_work connection_loss_work;
 };
 
 struct ath11k_vif_iter {
@@ -418,6 +419,8 @@ struct ath11k_per_peer_tx_stats {
 };
 
 #define ATH11K_FLUSH_TIMEOUT (5 * HZ)
+
+#define ATH11K_CONNECTION_LOSS_HZ (3 * HZ)
 
 struct ath11k_vdev_stop_status {
 	bool stop_in_progress;
