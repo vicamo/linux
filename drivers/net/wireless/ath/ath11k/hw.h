@@ -208,8 +208,15 @@ struct ath11k_hw_regs {
 
 extern const struct ath11k_hw_regs ipq8074_regs;
 extern const struct ath11k_hw_regs qca6x90_regs;
+extern const struct ath11k_hw_values qca6x90_values;
 
 extern const struct ath11k_hw_ops ath11k_hw_ops_ipq8074;
 extern const struct ath11k_hw_ops ath11k_hw_ops_qca6x90;
+
+struct ath11k_hw_values {
+	u32 rfkill_pin;
+	u32 rfkill_cfg;
+	bool rfkill_on_level;
+};
 
 #endif
