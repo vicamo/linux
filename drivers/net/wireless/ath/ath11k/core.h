@@ -542,6 +542,8 @@ struct ath11k {
 	struct list_head ppdu_stats_info;
 	u32 ppdu_stat_list_depth;
 
+	/* protected by data_lock */
+	bool hw_rfkill_on;
 	struct ath11k_per_peer_tx_stats cached_stats;
 	u32 last_ppdu_id;
 	u32 cached_ppdu_id;
@@ -705,6 +707,7 @@ struct ath11k_base {
 	bool fixed_bdf_addr;
 	bool m3_fw_support;
 	bool mhi_support;
+	const struct ath11k_hw_values *hw_values;
 	bool fixed_mem_region;
 	bool use_register_windowing;
 	const struct ath11k_hw_regs *regs;

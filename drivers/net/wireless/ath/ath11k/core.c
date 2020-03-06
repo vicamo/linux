@@ -832,6 +832,7 @@ int ath11k_core_pre_init(struct ath11k_base *ab)
 	case ATH11K_HW_QCA6290:
 	case ATH11K_HW_QCA6390:
 		ab->regs = &qca6x90_regs;
+		ab->hw_values = &qca6x90_values;
 		break;
 	default:
 		ath11k_err(ab, "unsupported core hardware revision %d\n",
