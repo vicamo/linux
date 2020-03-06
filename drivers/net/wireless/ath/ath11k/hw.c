@@ -109,6 +109,12 @@ const struct ath11k_hw_regs qca6x90_regs = {
 	.hal_reo_status_hp = 0x00003068,
 };
 
+const struct ath11k_hw_values qca6x90_values = {
+	.rfkill_pin			= 48,
+	.rfkill_cfg			= 0,
+	.rfkill_on_level		= 1,
+};
+
 static void ath11k_init_wmi_config_qca6x90(struct ath11k_base *ab,
 					   struct target_resource_config *config)
 {
