@@ -709,6 +709,11 @@ struct ath11k_base {
 	bool mhi_support;
 	bool m3_fw_support;
 	bool fixed_bdf_addr;
+	struct work_struct rfkill_work;
+
+	/* true means radio is on */
+	bool rfkill_radio_on;
+	const struct ath11k_hw_values *hw_values;
 	bool fixed_mem_region;
 
 	bool use_register_windowing;
