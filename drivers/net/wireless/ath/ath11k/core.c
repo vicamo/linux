@@ -598,7 +598,7 @@ int ath11k_core_qmi_firmware_ready(struct ath11k_base *ab)
 	}
 
 	mutex_lock(&ab->core_lock);
-	ret = ath11k_core_start(ab, ATH11K_FIRMWARE_MODE_NORMAL);
+	ret = ath11k_core_start(ab, ab->fw_mode);
 	if (ret) {
 		ath11k_err(ab, "failed to start core: %d\n", ret);
 		goto err_dp_free;
@@ -728,7 +728,8 @@ static void ath11k_core_restart(struct work_struct *work)
 	for (i = 0; i < ab->num_radios; i++) {
 		pdev = &ab->pdevs[i];
 		ar = pdev->ar;
-		if (!ar || ar->state == ATH11K_STATE_OFF)
+		if (!ar || ar->state == ATH11K_STATE_OFF ||
+		    ar->state == ATH11K_STATE_TM)
 			continue;
 
 		mutex_lock(&ar->conf_mutex);
@@ -753,6 +754,13 @@ static void ath11k_core_restart(struct work_struct *work)
 			ath11k_warn(ab,
 				    "device is wedged, will not restart radio %d\n", i);
 			break;
+		case ATH11K_STATE_TM:
+			ath11k_warn(ab, "fw mode reset done radio %d\n", i);
+			if (test_bit(ATH11K_FLAG_FW_RESTART_FOR_HOST,
+				     &ar->ab->dev_flags))
+				complete(&ar->fw_mode_reset);
+			break;
+
 		}
 		mutex_unlock(&ar->conf_mutex);
 	}
