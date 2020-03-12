@@ -1,4 +1,12 @@
-linux (5.3.0-42.34) eoan; urgency=medium
+linux (5.3.0-42.34+lp1867055.revert.lp1859407) eoan; urgency=medium
+
+  * Revert changes for LP: #1859407 (LP: #1867055)
+    - Revert "PCI: irq: Introduce rearm_wake_irq()"
+    - Revert "ACPICA: Return u32 from acpi_dispatch_gpe()"
+    - Revert "ACPI: EC: Return bool from acpi_ec_dispatch_gpe()"
+    - Revert "ACPI: PM: Set s2idle_wakeup earlier and clear it later"
+    - Revert "PM: sleep: Simplify suspend-to-idle control flow"
+    - Revert "ACPI: EC: Rework flushing of pending work"
 
   * eoan/linux: 5.3.0-42.34 -proposed tracker (LP: #1865111)
 
