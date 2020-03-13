@@ -12,6 +12,7 @@
  * addition of a new command or an attribute.
  */
 #define ATH11K_TESTMODE_VERSION_MINOR 0
+#define ATH11K_FW_WMI_OP_VERSION_TLV 4
 
 #define ATH11K_TM_DATA_MAX_LEN		5000
 #define ATH11K_FTM_EVENT_MAX_BUF_LENGTH 2048
