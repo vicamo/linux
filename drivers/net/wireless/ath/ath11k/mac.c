@@ -4019,8 +4019,8 @@ static int ath11k_mac_op_start(struct ieee80211_hw *hw)
 				ret = -ETIMEDOUT;
 			}
 			clear_bit(ATH11K_FLAG_CORE_STARTING, &ab->dev_flags);
-			clear_bit(ATH11K_FLAG_CORE_STOPPED, &ab->dev_flags);
 		}
+		clear_bit(ATH11K_FLAG_CORE_STOPPED, &ab->dev_flags);
 		ar->state = ATH11K_STATE_ON;
 		break;
 	case ATH11K_STATE_RESTARTING:
