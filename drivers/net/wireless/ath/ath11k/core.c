@@ -904,6 +904,9 @@ EXPORT_SYMBOL(ath11k_core_alloc);
 
 int ath11k_core_suspend(struct ath11k_base *ab)
 {
+	if (!test_bit(ATH11K_FLAG_CORE_STOPPED, &ab->dev_flags))
+		return 0;
+
 	ath11k_hif_irq_disable(ab);
 	ath11k_core_cutoff_stop(ab);
 	ath11k_hif_power_down(ab);
@@ -916,6 +919,9 @@ EXPORT_SYMBOL(ath11k_core_suspend);
 int ath11k_core_resume(struct ath11k_base *ab)
 {
 	int ret = 0;
+
+	if (!test_bit(ATH11K_FLAG_CORE_STOPPED, &ab->dev_flags))
+		return 0;
 
 	set_bit(ATH11K_FLAG_CORE_STARTING, &ab->dev_flags);
 	init_completion(&ab->fw_mac_restart);
