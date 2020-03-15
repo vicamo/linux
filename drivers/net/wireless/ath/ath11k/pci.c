@@ -936,6 +936,34 @@ static void ath11k_pci_power_down(struct ath11k_base *ab)
 	ath11k_pci_qca6x90_powerdown(ar_pci);
 }
 
+static int ath11k_pci_hif_suspend(struct ath11k_base *ab)
+{
+	struct ath11k_pci *ar_pci;
+
+	ar_pci = ath11k_pci_priv(ab);
+	ath11k_pci_suspend_mhi(ar_pci);
+
+	return 0;
+}
+
+static int ath11k_pci_hif_resume(struct ath11k_base *ab)
+{
+	struct ath11k_pci *ar_pci;
+
+	ar_pci = ath11k_pci_priv(ab);
+	ath11k_pci_resume_mhi(ar_pci);
+
+	return 0;
+}
+
+static void ath11k_pci_force_rddm(struct ath11k_base *ab)
+{
+		struct ath11k_pci *ar_pci;
+
+		ar_pci = ath11k_pci_priv(ab);
+		ath11k_pci_force_mhi_rddm(ar_pci);
+}
+
 static void ath11k_pci_kill_tasklets(struct ath11k_base *ab)
 {
 	int i;
@@ -1018,6 +1046,9 @@ static const struct ath11k_hif_ops ath11k_pci_hif_ops = {
 	.write32 = ath11k_pci_write32,
 	.power_down = ath11k_pci_power_down,
 	.power_up = ath11k_pci_power_up,
+	.suspend = ath11k_pci_hif_suspend,
+	.resume = ath11k_pci_hif_resume,
+	.target_crash = ath11k_pci_force_rddm,
 	.irq_enable = ath11k_pci_ext_irq_enable,
 	.irq_disable = ath11k_pci_ext_irq_disable,
 	.get_msi_address =  ath11k_pci_get_msi_address,
