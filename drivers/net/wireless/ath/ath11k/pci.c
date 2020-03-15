@@ -317,6 +317,7 @@ static inline void ath11k_pci_select_window(struct ath11k_pci *ar_pci, u32 offse
 	if (window != ar_pci->register_window) {
 		iowrite32(WINDOW_ENABLE_BIT | window,
 			  ar_pci->mem + WINDOW_REG_ADDRESS);
+		ioread32(ar_pci->mem + WINDOW_REG_ADDRESS);
 		ar_pci->register_window = window;
 	}
 }
