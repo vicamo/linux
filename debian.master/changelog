@@ -1,4 +1,6 @@
-linux (4.15.0-91.92) bionic; urgency=medium
+linux (4.15.0-91.92+lp1866734+v2) bionic; urgency=medium
+
+  * Input: i8042 - fix the selftest retry logic (LP: #1866734)
 
   * bionic/linux: 4.15.0-91.92 -proposed tracker (LP: #1865109)
 
