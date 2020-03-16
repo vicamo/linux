@@ -555,6 +555,12 @@ int ath11k_wow_op_suspend(struct ieee80211_hw *hw,
 
 	mutex_lock(&ar->conf_mutex);
 
+	ret = ath11k_purge_rx_pktlog(ar, true);
+	if (ret) {
+		ath11k_warn(ar->ab, "failed to disable rx pktlog: %d\n",
+			    ret);
+		goto exit;
+	}
 	ret =  ath11k_wow_cleanup(ar);
 	if (ret) {
 		ath11k_warn(ar->ab, "failed to clear wow wakeup events: %d\n",
@@ -582,6 +588,15 @@ int ath11k_wow_op_suspend(struct ieee80211_hw *hw,
 	if (ret) {
 		ath11k_warn(ar->ab, "failed to start wow: %d\n", ret);
 		goto cleanup;
+	}
+
+	/* when suspend_ACK is received, host needs to reap
+	 * mon_status rings again to ensure these rings are empty.
+	 */
+	ret = ath11k_purge_rx_pktlog(ar, false);
+	if (ret) {
+		ath11k_warn(ar->ab, "failed to suspend hif: %d\n", ret);
+		goto wakeup;
 	}
 
 	ret = ath11k_hif_suspend(ar->ab);
@@ -622,6 +637,12 @@ int ath11k_wow_op_resume(struct ieee80211_hw *hw)
 	ret = ath11k_hif_resume(ar->ab);
 	if (ret) {
 		ath11k_warn(ar->ab, "failed to resume hif: %d\n", ret);
+		goto exit;
+	}
+
+	ret = ath11k_enable_rx_pktlog(ar);
+	if (ret) {
+		ath11k_warn(ar->ab, "failed to enable rx pktlog: %d\n", ret);
 		goto exit;
 	}
 
