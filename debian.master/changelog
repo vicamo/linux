@@ -1,4 +1,6 @@
-linux-5.6 (5.6.0-4.4) focal; urgency=medium
+linux-5.6 (5.6.0-4.4+lp1866734+v2) focal; urgency=medium
+
+  * Input: i8042 - fix the selftest retry logic (LP: #1866734)
 
   * Packaging resync (LP: #1786013)
     - [Packaging] resync getabis
