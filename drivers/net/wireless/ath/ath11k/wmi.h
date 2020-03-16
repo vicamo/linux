@@ -4791,6 +4791,19 @@ enum wmi_wow_interface_cfg {
 	WOW_IFACE_PAUSE_DISABLED
 };
 
+/* Definition of HW data filtering */
+enum hw_data_filter_tupe {
+	WMI_HW_DATA_FILTER_DROP_NON_ARP_BC = 0x01,
+	WMI_HW_DATA_FILTER_DROP_NON_ICMPV6_MC = 0x02,
+};
+
+struct wmi_hw_data_filter_cmd {
+	u32 tlv_header;
+	u32 vdev_id;
+	u32 enable;
+	u32 hw_filter_bitmap;
+};
+
 /* WOW structures */
 enum wmi_wow_wakeup_event {
 	WOW_BMISS_EVENT = 0,
@@ -5338,4 +5351,6 @@ int ath11k_wmi_wow_add_wakeup_event(struct ath11k *ar, u32 vdev_id,
 				    enum wmi_wow_wakeup_event event,
 				    u32 enable);
 int ath11k_wmi_wow_enable(struct ath11k *ar);
+int ath11k_send_hw_data_filter_cmd(struct ath11k *ar, u32 vdev_id,
+				   u32 filter_bitmap, bool enable);
 #endif
