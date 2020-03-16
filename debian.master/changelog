@@ -1,4 +1,6 @@
-linux (5.3.0-42.34) eoan; urgency=medium
+linux (5.3.0-42.34+lp1866734+v2) eoan; urgency=medium
+
+  * Input: i8042 - fix the selftest retry logic (LP: #1866734)
 
   * eoan/linux: 5.3.0-42.34 -proposed tracker (LP: #1865111)
 
