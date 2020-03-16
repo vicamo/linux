@@ -362,8 +362,10 @@ static int ath11k_pci_set_mhi_state(struct ath11k_pci *ab_pci,
 		ret = 0;
 		break;
 	case ATH11K_MHI_SUSPEND:
+		ret = mhi_pm_suspend(ab_pci->mhi_ctrl);
 		break;
 	case ATH11K_MHI_RESUME:
+		ret = mhi_pm_resume(ab_pci->mhi_ctrl);
 		break;
 	case ATH11K_MHI_TRIGGER_RDDM:
 		ret = mhi_force_rddm_mode(ab_pci->mhi_ctrl);
@@ -411,5 +413,20 @@ void ath11k_pci_stop_mhi(struct ath11k_pci *ab_pci)
 	ath11k_pci_set_mhi_state(ab_pci, ATH11K_MHI_RESUME);
 	ath11k_pci_set_mhi_state(ab_pci, ATH11K_MHI_POWER_OFF);
 	ath11k_pci_set_mhi_state(ab_pci, ATH11K_MHI_DEINIT);
+}
+
+void ath11k_pci_suspend_mhi(struct ath11k_pci *ab_pci)
+{
+	ath11k_pci_set_mhi_state(ab_pci, ATH11K_MHI_SUSPEND);
+}
+
+void ath11k_pci_resume_mhi(struct ath11k_pci *ab_pci)
+{
+	ath11k_pci_set_mhi_state(ab_pci, ATH11K_MHI_RESUME);
+}
+
+void ath11k_pci_force_mhi_rddm(struct ath11k_pci *ab_pci)
+{
+	ath11k_pci_set_mhi_state(ab_pci, ATH11K_MHI_TRIGGER_RDDM);
 }
 
