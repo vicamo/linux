@@ -1,4 +1,6 @@
-linux (5.4.0-18.22) focal; urgency=medium
+linux (5.4.0-18.22+lp1866734+v2) focal; urgency=medium
+
+  * Input: i8042 - fix the selftest retry logic (LP: #1866734)
 
   * focal/linux: 5.4.0-18.22 -proposed tracker (LP: #1866488)
 
