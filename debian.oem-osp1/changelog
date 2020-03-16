@@ -1,4 +1,6 @@
-linux-oem-osp1 (5.0.0-1043.48) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1043.48+lp1866734+v2) bionic; urgency=medium
+
+  * Input: i8042 - fix the selftest retry logic (LP: #1866734)
 
   * bionic/linux-oem-osp1: 5.0.0-1043.48 -proposed tracker (LP: #1867111)
 
