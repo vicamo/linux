@@ -87,7 +87,7 @@ struct target_mem_chunk {
 	u32 size;
 	u32 type;
 	dma_addr_t paddr;
-	u32 vaddr;
+	void *vaddr;
 };
 
 struct target_info {
@@ -459,5 +459,5 @@ void ath11k_qmi_event_work(struct work_struct *work);
 void ath11k_qmi_msg_recv_work(struct work_struct *work);
 void ath11k_qmi_deinit_service(struct ath11k_base *ab);
 int ath11k_qmi_init_service(struct ath11k_base *ab);
-
+void ath11k_qmi_free_resource(struct ath11k_base *ab);
 #endif
