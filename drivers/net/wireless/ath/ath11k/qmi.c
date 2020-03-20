@@ -1710,16 +1710,40 @@ out:
 	return ret;
 }
 
-static int ath11k_qmi_alloc_target_mem_chunk(struct ath11k_base *ab)
+static void ath11k_qmi_free_target_mem_chunk(struct ath11k_base *ab)
 {
 	int i;
 
+	if (ab->fixed_mem_region)
+		return;
+
 	for (i = 0; i < ab->qmi.mem_seg_count; i++) {
-		ab->qmi.target_mem[i].vaddr = (unsigned long)dma_alloc_coherent(ab->dev, ab->qmi.target_mem[i].size,
-						&ab->qmi.target_mem[i].paddr, GFP_KERNEL);
-		if (!ab->qmi.target_mem[i].vaddr) {
-			ath11k_err(ab, "failed to allocate memory for FW, size: 0x%x, type: %u\n",
-				    ab->qmi.target_mem[i].size, ab->qmi.target_mem[i].type);
+		if (!ab->qmi.target_mem[i].vaddr)
+			continue;
+
+		dma_free_coherent(ab->dev,
+				  ab->qmi.target_mem[i].size,
+				  ab->qmi.target_mem[i].vaddr,
+				  ab->qmi.target_mem[i].paddr);
+		ab->qmi.target_mem[i].vaddr = NULL;
+	}
+}
+
+static int ath11k_qmi_alloc_target_mem_chunk(struct ath11k_base *ab)
+{
+	int i;
+	struct target_mem_chunk *chunk;
+
+	for (i = 0; i < ab->qmi.mem_seg_count; i++) {
+		chunk = &ab->qmi.target_mem[i];
+		chunk->vaddr = dma_alloc_coherent(ab->dev,
+						  chunk->size,
+						  &chunk->paddr,
+						  GFP_KERNEL);
+		if (!chunk->vaddr) {
+			ath11k_err(ab, "failed to alloc memory, size: 0x%x, type: %u\n",
+				   chunk->size,
+				   chunk->type);
 			return -EINVAL;
 		}
 	}
@@ -1735,7 +1759,7 @@ static int ath11k_qmi_assign_target_mem_chunk(struct ath11k_base *ab)
 		switch (ab->qmi.target_mem[i].type) {
 		case BDF_MEM_REGION_TYPE:
 			ab->qmi.target_mem[idx].paddr = ATH11K_QMI_BDF_ADDRESS;
-			ab->qmi.target_mem[idx].vaddr = ATH11K_QMI_BDF_ADDRESS;
+			ab->qmi.target_mem[idx].vaddr = (void *)ATH11K_QMI_BDF_ADDRESS;
 			ab->qmi.target_mem[idx].size = ab->qmi.target_mem[i].size;
 			ab->qmi.target_mem[idx].type = ab->qmi.target_mem[i].type;
 			idx++;
@@ -2073,6 +2097,18 @@ out_qmi_bdf:
 out:
 	kfree(req);
 	return ret;
+}
+
+static void ath11k_free_m3_bin(struct ath11k_base *ab)
+{
+	struct m3_mem_region *m3_mem = &ab->qmi.m3_mem;
+
+	if (!ab->m3_fw_support || !m3_mem->vaddr)
+		return;
+
+	dma_free_coherent(ab->dev, m3_mem->size,
+			  m3_mem->vaddr, m3_mem->paddr);
+	m3_mem->vaddr = NULL;
 }
 
 static int ath11k_load_m3_bin(struct ath11k_base *ab)
@@ -2631,6 +2667,12 @@ int ath11k_qmi_init_service(struct ath11k_base *ab)
 	}
 
 	return ret;
+}
+
+void ath11k_qmi_free_resource(struct ath11k_base *ab)
+{
+	ath11k_qmi_free_target_mem_chunk(ab);
+	ath11k_free_m3_bin(ab);
 }
 
 void ath11k_qmi_deinit_service(struct ath11k_base *ab)
