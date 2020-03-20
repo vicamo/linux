@@ -393,6 +393,7 @@ static void ath11k_core_soc_destroy(struct ath11k_base *ab)
 	ath11k_dp_free(ab);
 	ath11k_reg_free(ab);
 	ath11k_qmi_deinit_service(ab);
+	ath11k_qmi_free_resource(ab);
 }
 
 static int ath11k_core_pdev_create(struct ath11k_base *ab)
