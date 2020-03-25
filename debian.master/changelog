@@ -1,4 +1,58 @@
-linux (5.3.0-48.41) eoan; urgency=medium
+linux (5.3.0-48.41+lp1868936.75941) eoan; urgency=medium
+
+  * Fix TC port in legacy/static mode not detected due TCCOLD (LP: #1868936)
+    - drm/i915/dp: Do not switch aux to TBT mode for non-TC ports
+    - drm/i915/display: Handle lost primary_port across suspend
+    - drm/i915/tc: Do not warn when aux power well of static TC ports timeout
+    - drm/i915/tc: Catch TC users accessing FIA registers without enable aux
+    - drm/i915/tc/tgl: Implement TC cold sequences
+    - drm/i915/tc: Skip ref held check for TC legacy aux power wells
+    - drm/i915/tc/icl: Implement TC cold sequences
+    - drm/i915/display: Split hsw_power_well_enable() into two
+    - drm/i915/display: Add intel_legacy_aux_to_power_domain()
+    - drm/i915/display: Move out code to return the digital_port of the aux ch
+    - drm/i915: Add modular FIA
+    - drm/i915/gvt: decouple check_vgpu() from uncore_init()
+    - drm/i915: dynamically allocate forcewake domains
+    - drm/i915: skip forcewake actions on forcewake-less uncore
+    - drm/i915: kill uncore_to_i915
+    - drm/i915: kill uncore_sanitize
+    - drm/i915: use vfuncs for reg_read/write_fw_domains
+    - drm/i915: Transition port type checks to phy checks
+    - drm/i915/gen11: Convert combo PHY logic to use new 'enum phy' namespace
+    - drm/i915/gen11: Program ICL_DPCLKA_CFGCR0 according to PHY
+    - drm/i915/gen11: Start distinguishing 'phy' from 'port'
+    - drm/i915: move intel_ddi_set_fia_lane_count to intel_tc.c
+    - drm/i915: make new intel_tc.c use uncore accessors
+    - drm/i915: fix include order in intel_tc.*
+    - drm/i915/icl: Drop port parameter to icl_get_combo_buf_trans()
+    - drm/i915: WARN about invalid lane reversal in TBT-alt/DP-alt modes
+    - drm/i915: Remove unneeded disconnect in TypeC legacy port mode
+    - drm/i915: Add state verification for the TypeC port mode
+    - drm/i915: Keep the TypeC port mode fixed when the port is active
+    - drm/i915/icl: Reserve all required PLLs for TypeC ports
+    - drm/i915/icl: Split getting the DPLLs to port type specific functions
+    - drm/i915: Sanitize the shared DPLL find/reference interface
+    - drm/i915: Sanitize the shared DPLL reserve/release interface
+    - drm/i915: Keep the TypeC port mode fixed for detect/AUX transfers
+    - drm/i915: Fix the TypeC port mode sanitization during loading/resume
+    - drm/i915: Sanitize the TypeC connect/detect sequences
+    - drm/i915: Handle the TCCOLD power-down event
+    - drm/i915: Wait for TypeC PHY complete flag to clear in safe mode
+    - drm/i915: Factor out common parts from TypeC port handling functions
+    - drm/i915: Unify the TypeC port notation in debug/error messages
+    - drm/i915: Use the correct AUX power domain in TypeC TBT-alt mode
+    - drm/i915: Don't enable the DDI-IO power in the TypeC TBT-alt mode
+    - drm/i915: Sanitize the terminology used for TypeC port modes
+    - drm/i915: Move the TypeC port handling code to a separate file
+    - drm/i915: Tune down WARNs about TBT AUX power well enabling
+    - drm/i915/icl: Add support to read out the TBT PLL HW state
+    - drm/i915: Use intel state as much as possible in wm code
+    - drm/i915: Pass intel state to plane functions as well
+    - drm/i915: Use intel_crtc_state in sanitize_watermarks() too
+    - drm/i915: Convert hw state verifier to take more intel state, v2.
+    - drm/i915: Convert most of atomic commit to take more intel state
+    - drm/i915: Pass intel_crtc_state to needs_modeset()
 
   * eoan/linux: 5.3.0-48.41 -proposed tracker (LP: #1871900)
 
