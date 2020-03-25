@@ -1,4 +1,15 @@
-linux (5.4.0-26.30) focal; urgency=medium
+linux (5.4.0-26.30+lp1868936.75941) focal; urgency=medium
+
+  * Fix TC port in legacy/static mode not detected due TCCOLD (LP: #1868936)
+    - drm/i915/tc: Do not warn when aux power well of static TC ports timeout
+    - drm/i915/tc: Catch TC users accessing FIA registers without enable aux
+    - drm/i915/tc/tgl: Implement TC cold sequences
+    - drm/i915/tc: Skip ref held check for TC legacy aux power wells
+    - drm/i915/tc/icl: Implement TC cold sequences
+    - drm/i915/display: Split hsw_power_well_enable() into two
+    - drm/i915/display: Add intel_legacy_aux_to_power_domain()
+    - drm/i915/display: Move out code to return the digital_port of the aux ch
+    - drm/i915: Align power domain names with port names
 
   * focal/linux: 5.4.0-26.30 -proposed tracker (LP: #1873882)
 
