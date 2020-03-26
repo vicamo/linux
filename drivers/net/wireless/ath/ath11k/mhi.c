@@ -427,3 +427,12 @@ void ath11k_pci_force_mhi_rddm(struct ath11k_pci *ar_pci)
 	ath11k_pci_set_mhi_state(ar_pci, ATH11K_MHI_TRIGGER_RDDM);
 }
 
+void ath11k_pci_wakeup_mhi(struct ath11k_pci *ar_pci)
+{
+	mhi_device_get_sync(ar_pci->mhi_ctrl->mhi_dev);
+}
+
+void ath11k_pci_release_mhi(struct ath11k_pci *ar_pci)
+{
+	mhi_device_put(ar_pci->mhi_ctrl->mhi_dev);
+}
