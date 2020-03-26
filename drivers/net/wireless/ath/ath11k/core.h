@@ -708,6 +708,9 @@ struct ath11k_base {
 	bool fixed_mem_region;
 	bool use_register_windowing;
 	const struct ath11k_hw_regs *regs;
+
+	/* To synchronize 11d scan vdev id */
+	struct mutex vdev_id_11d_lock;
 	struct timer_list mon_reap_timer;
 	struct completion fw_mac_restart;
        /* must be last */
