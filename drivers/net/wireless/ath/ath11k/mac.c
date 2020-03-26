@@ -4396,11 +4396,13 @@ void ath11k_mac_11d_scan_start(struct ath11k *ar, u32 vdev_id)
 {
 	int ret;
 
+	mutex_lock(&ar->ab->vdev_id_11d_lock);
+
 	ath11k_dbg(ar->ab, ATH11K_DBG_MAC, "vdev id for 11d scan %d\n",
 		   ar->vdev_id_11d_scan);
 
 	if (ar->vdev_id_11d_scan != ATH11K_11D_INV_VDEV_ID)
-		return;
+		goto fin;
 
 	if (test_bit(WMI_TLV_SERVICE_11D_OFFLOAD, ar->ab->wmi_ab.svc_map) &&
 	    !(ath11k_mac_has_ap_up(ar->ab))) {
@@ -4419,6 +4421,9 @@ void ath11k_mac_11d_scan_start(struct ath11k *ar, u32 vdev_id)
 		else
 			ar->vdev_id_11d_scan = vdev_id;
 	}
+
+fin:
+	mutex_unlock(&ar->ab->vdev_id_11d_lock);
 }
 
 void ath11k_mac_11d_scan_stop(struct ath11k_base *ab)
@@ -4431,6 +4436,8 @@ void ath11k_mac_11d_scan_stop(struct ath11k_base *ab)
 
 	if (test_bit(WMI_TLV_SERVICE_11D_OFFLOAD, ab->wmi_ab.svc_map)) {
 		ath11k_dbg(ab, ATH11K_DBG_MAC, "stop 11d scan\n");
+
+		mutex_lock(&ab->vdev_id_11d_lock);
 
 		for (i = 0; i < ab->num_radios; i++) {
 			pdev = &ab->pdevs[i];
@@ -4451,6 +4458,8 @@ void ath11k_mac_11d_scan_stop(struct ath11k_base *ab)
 					ar->vdev_id_11d_scan = ATH11K_11D_INV_VDEV_ID;
 			}
 		}
+
+		mutex_unlock(&ab->vdev_id_11d_lock);
 	}
 }
 
