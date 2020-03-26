@@ -6,6 +6,8 @@
 #ifndef ATH11K_CE_H
 #define ATH11K_CE_H
 
+#include "core.h"
+
 #define CE_COUNT (ab->ce.ce_count)
 #define MAX_CE_COUNT 12
 
@@ -171,6 +173,7 @@ struct ath11k_ce {
 	spinlock_t ce_lock;
 	const struct ce_attr *host_ce_config;
 	u32	ce_count;
+	struct ath11k_hp_update_timer hp_timer[MAX_CE_COUNT];
 };
 
 void ath11k_ce_cleanup_pipes(struct ath11k_base *ab);
@@ -189,4 +192,5 @@ int ath11k_ce_map_service_to_pipe(struct ath11k_base *ab, u16 service_id,
 int ath11k_ce_attr_attach(struct ath11k_base *ab);
 void ath11k_ce_get_shadow_config(struct ath11k_base *ab,
 				 u32 **shadow_cfg, u32 *shadow_cfg_len);
+void ath11k_ce_stop_shadow_timers(struct ath11k_base *ab);
 #endif
