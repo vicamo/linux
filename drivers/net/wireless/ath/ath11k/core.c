@@ -35,6 +35,7 @@ static const struct ath11k_hw_params ath11k_hw_params_list[] = {
 		.rxdma1_enable = true,
 		.num_rxmda_per_pdev = 1,
 		.vdev_start_delay = false,
+		.wakeup_mhi = false,
 	},
 	{
 		.name = "qca6390",
@@ -47,6 +48,7 @@ static const struct ath11k_hw_params ath11k_hw_params_list[] = {
 		.rxdma1_enable = false,
 		.num_rxmda_per_pdev = 2,
 		.vdev_start_delay = true,
+		.wakeup_mhi = true,
 	}
 };
 
