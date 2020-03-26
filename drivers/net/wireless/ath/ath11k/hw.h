@@ -141,6 +141,7 @@ struct ath11k_hw_params {
 	bool vdev_start_delay;
 	bool wakeup_mhi;
 	bool shadow_support;
+	bool shadow_support_fix;
 };
 
 struct ath11k_fw_ie {
