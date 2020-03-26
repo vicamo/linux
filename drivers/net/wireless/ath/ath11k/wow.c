@@ -605,6 +605,9 @@ int ath11k_wow_op_suspend(struct ieee80211_hw *hw,
 		goto wakeup;
 	}
 
+	/* stop shadow hp update related timers */
+	ath11k_dp_stop_shadow_timers(ar->ab);
+
 	goto exit;
 
 wakeup:
