@@ -2375,6 +2375,8 @@ static int ath11k_mac_op_hw_scan(struct ieee80211_hw *hw,
 			arg.chan_list[i] = req->channels[i]->center_freq;
 	}
 
+	ath11k_mac_11d_scan_start(ar, arvif->vdev_id);
+
 	ret = ath11k_start_scan(ar, &arg);
 	if (ret) {
 		ath11k_warn(ar->ab, "failed to start hw scan: %d\n", ret);
@@ -4322,6 +4324,86 @@ static int ath11k_set_he_mu_sounding_mode(struct ath11k *ar,
 	return ret;
 }
 
+static bool ath11k_mac_has_ap_up(struct ath11k_base *ab)
+{
+	struct ath11k *ar;
+	struct ath11k_pdev *pdev;
+	struct ath11k_vif *arvif;
+	int i;
+
+	for (i = 0; i < ab->num_radios; i++) {
+		pdev = &ab->pdevs[i];
+		ar = pdev->ar;
+		list_for_each_entry(arvif, &ar->arvifs, list) {
+			if (arvif->is_up && arvif->vdev_type == WMI_VDEV_TYPE_AP)
+				return true;
+		}
+	}
+	return false;
+}
+
+void ath11k_mac_11d_scan_start(struct ath11k *ar, u32 vdev_id)
+{
+	int ret;
+
+	ath11k_dbg(ar->ab, ATH11K_DBG_MAC, "vdev id for 11d scan %d\n",
+		   ar->vdev_id_11d_scan);
+
+	if (ar->vdev_id_11d_scan != ATH11K_11D_INV_VDEV_ID)
+		return;
+
+	if (test_bit(WMI_TLV_SERVICE_11D_OFFLOAD, ar->ab->wmi_ab.svc_map) &&
+	    !(ath11k_mac_has_ap_up(ar->ab))) {
+		struct wmi_11d_scan_start_params param;
+
+		param.vdev_id = vdev_id;
+		param.start_interval_msec = 0;
+		param.scan_period_msec = ATH11K_SCAN_11D_INTERVAL;
+
+		ath11k_dbg(ar->ab, ATH11K_DBG_MAC, "start 11d scan\n");
+
+		ret = ath11k_wmi_send_11d_scan_start_cmd(ar, &param);
+		if (ret)
+			ath11k_warn(ar->ab, "failed to start 11d scan vdev %d ret: %d\n",
+				    vdev_id, ret);
+		else
+			ar->vdev_id_11d_scan = vdev_id;
+	}
+}
+
+void ath11k_mac_11d_scan_stop(struct ath11k_base *ab)
+{
+	int ret;
+	struct ath11k *ar;
+	struct ath11k_pdev *pdev;
+	int i;
+	u32 vdev_id;
+
+	if (test_bit(WMI_TLV_SERVICE_11D_OFFLOAD, ab->wmi_ab.svc_map)) {
+		ath11k_dbg(ab, ATH11K_DBG_MAC, "stop 11d scan\n");
+
+		for (i = 0; i < ab->num_radios; i++) {
+			pdev = &ab->pdevs[i];
+			ar = pdev->ar;
+
+			ath11k_dbg(ar->ab, ATH11K_DBG_MAC, "stop 11d vdev id %d\n",
+				   ar->vdev_id_11d_scan);
+
+			if (ar->vdev_id_11d_scan != ATH11K_11D_INV_VDEV_ID) {
+				vdev_id = ar->vdev_id_11d_scan;
+
+				ret = ath11k_wmi_send_11d_scan_stop_cmd(ar, vdev_id);
+				if (ret)
+					ath11k_warn(ar->ab,
+						    "failed to stopt 11d scan vdev %d ret: %d\n",
+						    vdev_id, ret);
+				else
+					ar->vdev_id_11d_scan = ATH11K_11D_INV_VDEV_ID;
+			}
+		}
+	}
+}
+
 static int ath11k_mac_op_add_interface(struct ieee80211_hw *hw,
 				       struct ieee80211_vif *vif)
 {
@@ -4458,6 +4540,8 @@ static int ath11k_mac_op_add_interface(struct ieee80211_hw *hw,
 				    arvif->vdev_id, ret);
 			goto err_peer_del;
 		}
+
+		ath11k_mac_11d_scan_stop(ar->ab);
 		break;
 	case WMI_VDEV_TYPE_STA:
 		param_id = WMI_STA_PS_PARAM_RX_WAKE_POLICY;
@@ -4496,6 +4580,9 @@ static int ath11k_mac_op_add_interface(struct ieee80211_hw *hw,
 				    arvif->vdev_id, ret);
 			goto err_peer_del;
 		}
+
+		ath11k_mac_11d_scan_start(ar, arvif->vdev_id);
+
 		break;
 	default:
 		break;
@@ -6292,6 +6379,7 @@ int ath11k_mac_allocate(struct ath11k_base *ab)
 		INIT_WORK(&ar->wmi_mgmt_tx_work, ath11k_mgmt_over_wmi_tx_work);
 		skb_queue_head_init(&ar->wmi_mgmt_tx_queue);
 		clear_bit(ATH11K_FLAG_MONITOR_ENABLED, &ar->monitor_flags);
+		ar->vdev_id_11d_scan = ATH11K_11D_INV_VDEV_ID;
 	}
 
 	return 0;
