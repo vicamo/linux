@@ -140,6 +140,7 @@ struct ath11k_hw_params {
 	int num_rxmda_per_pdev;
 	bool vdev_start_delay;
 	bool wakeup_mhi;
+	bool shadow_support;
 };
 
 struct ath11k_fw_ie {
