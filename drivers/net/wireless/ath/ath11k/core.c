@@ -37,6 +37,7 @@ static const struct ath11k_hw_params ath11k_hw_params_list[] = {
 		.vdev_start_delay = false,
 		.wakeup_mhi = false,
 		.shadow_support = false,
+		.shadow_support_fix = false,
 	},
 	{
 		.name = "qca6390",
@@ -51,6 +52,7 @@ static const struct ath11k_hw_params ath11k_hw_params_list[] = {
 		.vdev_start_delay = true,
 		.wakeup_mhi = true,
 		.shadow_support = true,
+		.shadow_support_fix = true,
 	}
 };
 
