@@ -28,4 +28,6 @@ void ath11k_pci_unregister_mhi(struct ath11k_pci *ar_pci);
 void ath11k_pci_suspend_mhi(struct ath11k_pci *ar_pci);
 void ath11k_pci_resume_mhi(struct ath11k_pci *ar_pci);
 void ath11k_pci_force_mhi_rddm(struct ath11k_pci *ar_pci);
+void ath11k_pci_wakeup_mhi(struct ath11k_pci *ar_pci);
+void ath11k_pci_release_mhi(struct ath11k_pci *ar_pci);
 #endif

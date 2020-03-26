@@ -331,14 +331,26 @@ static void ath11k_pci_write32(struct ath11k_base *ab, u32 offset, u32 value)
 {
 	struct ath11k_pci *ar_pci = ath11k_pci_priv(ab);
 
-	if (ab->use_register_windowing) {
+	/* for offset beyond BAR + 4K - 32, may
+	 * need to wakeup MHI to access.
+	 */
+	if (ab->hw_params.wakeup_mhi &&
+	    offset >= ACCESS_ALWAYS_OFF)
+		ath11k_pci_wakeup_mhi(ar_pci);
+
+	if (!ab->use_register_windowing ||
+	    offset < MAX_UNWINDOWED_ADDRESS)
+		iowrite32(value, ar_pci->mem  + offset);
+	else {
 		spin_lock_bh(&ar_pci->window_lock);
 		ath11k_pci_select_window(ar_pci, offset);
 		iowrite32(value, ar_pci->mem + WINDOW_START + (offset & WINDOW_RANGE_MASK));
 		spin_unlock_bh(&ar_pci->window_lock);
-	} else {
-		iowrite32(value, ar_pci->mem  + offset);
 	}
+
+	if (ab->hw_params.wakeup_mhi &&
+	    offset >= ACCESS_ALWAYS_OFF)
+		ath11k_pci_release_mhi(ar_pci);
 }
 
 static u32 ath11k_pci_read32(struct ath11k_base *ab, u32 offset)
@@ -346,14 +358,26 @@ static u32 ath11k_pci_read32(struct ath11k_base *ab, u32 offset)
 	struct ath11k_pci *ar_pci = ath11k_pci_priv(ab);
 	u32 val;
 
-	if (ab->use_register_windowing) {
+	/* for offset beyond BAR + 4K - 32, may
+	 * need to wakeup MHI to access.
+	 */
+	if (ab->hw_params.wakeup_mhi &&
+	    offset >= ACCESS_ALWAYS_OFF)
+		ath11k_pci_wakeup_mhi(ar_pci);
+
+	if (!ab->use_register_windowing ||
+	    offset < MAX_UNWINDOWED_ADDRESS)
+		val = ioread32(ar_pci->mem + offset);
+	else {
 		spin_lock_bh(&ar_pci->window_lock);
 		ath11k_pci_select_window(ar_pci, offset);
 		val = ioread32(ar_pci->mem + WINDOW_START + (offset & WINDOW_RANGE_MASK));
 		spin_unlock_bh(&ar_pci->window_lock);
-	} else {
-		val = ioread32(ar_pci->mem + offset);
 	}
+
+	if (ab->hw_params.wakeup_mhi &&
+	    offset >= ACCESS_ALWAYS_OFF)
+		ath11k_pci_release_mhi(ar_pci);
 
 	return val;
 }
