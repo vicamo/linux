@@ -1,4 +1,6 @@
-linux (5.4.0-20.24) focal; urgency=medium
+linux (5.4.0-20.24+lp1861610) focal; urgency=medium
+
+  * Input: elan_i2c - add more hardware ID for Lenovo laptop (LP: #1861610)
 
   * Miscellaneous Ubuntu changes
     - SAUCE: (lockdown) Reduce lockdown level to INTEGRITY for secure boot
