@@ -16,6 +16,7 @@
 #define DEFAULT_M3_FILE_NAME		"m3.bin"
 #define SLEEP_CLOCK_SELECT_INTERNAL_BIT 0x02
 #define HOST_CSTATE_BIT 0x04
+#define REGDB_FILE_NAME	"regdb.bin"
 
 static struct qmi_elem_info qmi_wlanfw_host_cap_req_msg_v01_ei[] = {
 	{
@@ -1991,7 +1992,8 @@ out:
 	return ret;
 }
 
-static int ath11k_qmi_load_bdf_target_mem(struct ath11k_base *ab)
+static int ath11k_qmi_load_bdf_target_mem(struct ath11k_base *ab,
+					  enum ath11k_bdf_type type)
 {
 	struct qmi_wlanfw_bdf_download_req_msg_v01 *req;
 	struct qmi_wlanfw_bdf_download_resp_msg_v01 resp;
@@ -2008,18 +2010,28 @@ static int ath11k_qmi_load_bdf_target_mem(struct ath11k_base *ab)
 		return -ENOMEM;
 	memset(&resp, 0, sizeof(resp));
 
+	switch (type) {
+	case ATH11K_BDF_BIN:
+		if (ab->qmi.target.board_id == 0xFF)
+			snprintf(filename, sizeof(filename), BIN_BDF_FILE_NAME);
+		else if (ab->qmi.target.board_id < 0xFF)
+			snprintf(filename, sizeof(filename),
+				 BIN_BDF_FILE_NAME_PREFIX "%02x",
+				 ab->qmi.target.board_id);
+		else
+			snprintf(filename, sizeof(filename),
+				 BDF_FILE_NAME_PREFIX "%02x.e%02x",
+				 ab->qmi.target.board_id >> 8 & 0xFF,
+				 ab->qmi.target.board_id & 0xFF);
+		break;
+	case ATH11K_BDF_REGDB:
+		snprintf(filename, sizeof(filename), REGDB_FILE_NAME);
+		break;
+	default:
+		ath11k_warn(ab, "invalid bdf type: %d", type);
+	}
 
-	if (ab->qmi.target.board_id == 0xFF)
-		snprintf(filename, sizeof(filename), BIN_BDF_FILE_NAME);
-	else if (ab->qmi.target.board_id < 0xFF)
-		snprintf(filename, sizeof(filename),
-			 BIN_BDF_FILE_NAME_PREFIX "%02x",
-			 ab->qmi.target.board_id);
-	else
-		snprintf(filename, sizeof(filename),
-			 BDF_FILE_NAME_PREFIX "%02x.e%02x",
-			 ab->qmi.target.board_id >> 8 & 0xFF,
-			 ab->qmi.target.board_id & 0xFF);
+	ath11k_info(ab, "qmi BDF type %d starting download %s\n", type, filename);
 
 	ret = request_firmware(&fw_entry, filename, dev);
 	if (ret) {
@@ -2035,6 +2047,8 @@ static int ath11k_qmi_load_bdf_target_mem(struct ath11k_base *ab)
 		}
 	}
 
+	ath11k_info(ab, "qmi BDF type %d downloading\n", type);
+
 	temp = fw_entry->data;
 	remaining = fw_entry->size;
 
@@ -2047,7 +2061,7 @@ static int ath11k_qmi_load_bdf_target_mem(struct ath11k_base *ab)
 		req->seg_id_valid = 1;
 		req->data_valid = 1;
 		req->data_len = ATH11K_QMI_MAX_BDF_FILE_NAME_SIZE;
-		req->bdf_type = 1;
+		req->bdf_type = type;
 		req->bdf_type_valid = 1;
 		req->end_valid = 1;
 		req->end = 0;
@@ -2080,6 +2094,10 @@ static int ath11k_qmi_load_bdf_target_mem(struct ath11k_base *ab)
 		if (ret < 0)
 			goto out_qmi_bdf;
 
+		ath11k_info(ab, "seg id %d len %d result %d error %d\n",
+			    req->seg_id, req->data_len,
+			    resp.resp.result, resp.resp.error);
+
 		if (resp.resp.result != QMI_RESULT_SUCCESS_V01) {
 			ath11k_warn(ab, "qmi BDF download failed, result: %d, err: %d\n",
 				    resp.resp.result, resp.resp.error);
@@ -2090,7 +2108,7 @@ static int ath11k_qmi_load_bdf_target_mem(struct ath11k_base *ab)
 		temp += req->data_len;
 		req->seg_id++;
 	}
-	ath11k_info(ab, "qmi BDF download\n");
+	ath11k_info(ab, "qmi BDF type %d downloaded\n", type);
 
 out_qmi_bdf:
 	release_firmware(fw_entry);
@@ -2433,10 +2451,13 @@ static void ath11k_qmi_event_load_bdf(struct ath11k_qmi *qmi)
 		return;
 	}
 
-	if (ab->fixed_bdf_addr)
+	if (ab->fixed_bdf_addr) {
 		ret = ath11k_qmi_load_bdf(ab);
-	else
-		ret = ath11k_qmi_load_bdf_target_mem(ab);
+	} else {
+		ath11k_qmi_load_bdf_target_mem(ab, ATH11K_BDF_REGDB);
+		ret = ath11k_qmi_load_bdf_target_mem(ab, ATH11K_BDF_BIN);
+	}
+
 	if (ret < 0) {
 		ath11k_warn(ab, "qmi failed to load board data file:%d\n", ret);
 		return;
