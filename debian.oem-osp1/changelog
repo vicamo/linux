@@ -1,4 +1,6 @@
-linux-oem-osp1 (5.0.0-1045.50) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1045.50+lp1861610) bionic; urgency=medium
+
+  * Input: elan_i2c - add more hardware ID for Lenovo laptop (LP: #1861610)
 
   * bionic/linux-oem-osp1: 5.0.0-1045.50 -proposed tracker (LP: #1868953)
 
