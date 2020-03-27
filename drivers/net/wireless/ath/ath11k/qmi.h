@@ -44,6 +44,12 @@ enum ath11k_qmi_file_type {
 	ATH11K_QMI_MAX_FILE_TYPE,
 };
 
+enum ath11k_bdf_type {
+	ATH11K_BDF_BIN = 1,
+	ATH11K_BDF_REGDB = 4,
+	ATH11K_BDF_MAX_FILE_TYPE,
+};
+
 enum ath11k_qmi_event_type {
 	ATH11K_QMI_EVENT_SERVER_ARRIVE,
 	ATH11K_QMI_EVENT_SERVER_EXIT,
