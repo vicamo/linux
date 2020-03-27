@@ -1,4 +1,6 @@
-linux (4.15.0-94.95) bionic; urgency=medium
+linux (4.15.0-94.95+lp1861610) bionic; urgency=medium
+
+  * Input: elan_i2c - add more hardware ID for Lenovo laptop (LP: #1861610)
 
   * bionic/linux: 4.15.0-94.95 -proposed tracker (LP: #1868984)
 
