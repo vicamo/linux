@@ -54,7 +54,7 @@ const char *irq_name[ATH11K_IRQ_NUM_MAX] = {
 	"host2rxdma-host-buf-ring-mac3",
 	"host2rxdma-host-buf-ring-mac2",
 	"host2rxdma-host-buf-ring-mac1",
-	"rxdma2host-destination-ring-mac3",
+
 	"rxdma2host-destination-ring-mac2",
 	"rxdma2host-destination-ring-mac1",
 	"host2tcl-input-ring4",
@@ -445,6 +445,80 @@ void ath11k_pci_clear_dbg_registers(struct ath11k_base *ab)
 	ath11k_dbg(ab, ATH11K_DBG_PCI, "soc reset cause:%d\n", val);
 }
 
+/* Below is a WAR to avoid HST PCIE interface drop during HotReset
+ * plus Global reset. According to HW desinger, need to enable
+ * Debug Bit then can do reset.
+ */
+static void ath11k_pic_enable_host_reset(struct ath11k_base *ab)
+{
+	u32 val;
+
+	val = ath11k_pci_read32(ab, GCC_PRE_ARES_DEBUG_TIMER_VAL);
+	val |= 0x80000000;
+
+	ath11k_pci_write32(ab, GCC_PRE_ARES_DEBUG_TIMER_VAL, val);
+
+	val = ath11k_pci_read32(ab, GCC_PRE_ARES_DEBUG_TIMER_VAL);
+	ath11k_dbg(ab, ATH11K_DBG_PCI,
+		   "after set GCC_PRE_ARES_DEBUG_TIMER_VAL 0x%x\n",  val);
+}
+
+/* to avoid above 4K access hang */
+static void ath11k_pci_host_reset(struct ath11k_base *ab)
+{
+	u32 val;
+
+	val = ath11k_pci_read32(ab, HOST_RESET_REG);
+	val |= 0x1;
+	ath11k_pci_write32(ab, HOST_RESET_REG, val);
+	mdelay(5);
+	ath11k_pci_write32(ab, HOST_RESET_ADDR, HOST_RESET_PATTERN);
+	mdelay(5);
+}
+
+void ath11k_pci_enable_LTSSM(struct ath11k_base *ab)
+{
+	u32 val;
+	int count = 5;
+
+	val = ath11k_pci_read32(ab, PCIE_PCIE_PARF_LTSSM);
+
+	/* PCIE link seems very unstable after the Hot Reset*/
+	while (val != PARM_LTSSM_VALUE && count--) {
+		if (val == 0xffffffff)
+			mdelay(5);
+		ath11k_pci_write32(ab, PCIE_PCIE_PARF_LTSSM, PARM_LTSSM_VALUE);
+
+		val = ath11k_pci_read32(ab, PCIE_PCIE_PARF_LTSSM);
+	}
+
+	ath11k_dbg(ab, ATH11K_DBG_PCI, "%s read parf_ltssm:0x%x\n",
+		   __func__, val);
+
+	val = ath11k_pci_read32(ab, GCC_GCC_PCIE_HOT_RST);
+
+	val |= GCC_GCC_PCIE_HOT_RST_VAL | 0x10;
+
+	ath11k_pci_write32(ab, GCC_GCC_PCIE_HOT_RST, val);
+
+	val = ath11k_pci_read32(ab, GCC_GCC_PCIE_HOT_RST);
+
+	ath11k_dbg(ab, ATH11K_DBG_PCI,
+		   "after set, read GCC_GCC_PCIE_HOT_RST 0x%x\n", val);
+
+	mdelay(5);
+}
+
+static void ath11k_pci_clear_all_intrs(struct ath11k_base *ab)
+{
+	/* This is a WAR for PCIE Hotreset.
+	 * When target receive Hotreset, but will set the interrupt.
+	 * So when download SBL again, SBL will open Interrupt and
+	 * receive it, and crash immediately.
+	 */
+	ath11k_pci_write32(ab, PCIE_PCIE_INT_ALL_CLEAR, PCIE_INT_CLEAR_ALL);
+}
+
 void ath11k_pci_force_wake(struct ath11k_base *ab)
 {
 	ath11k_pci_write32(ab, PCIE_SOC_WAKE_PCIE_LOCAL_REG, 1);
@@ -457,9 +531,17 @@ void ath11k_pci_force_wake_release(struct ath11k_base *ab)
 	mdelay(5);
 }
 
-void ath11k_pci_sw_reset(struct ath11k_base *ab)
+void ath11k_pci_sw_reset(struct ath11k_base *ab, bool power_on)
 {
-	ath11k_pci_soc_global_reset(ab);
+	if (power_on) {
+		ath11k_pic_enable_host_reset(ab);
+		ath11k_pci_enable_LTSSM(ab);
+		ath11k_pci_clear_all_intrs(ab);
+	} else {
+		ath11k_pci_host_reset(ab);
+		ath11k_pci_soc_global_reset(ab);
+	}
+
 	ath11k_mhi_clear_vector(ab);
 	ath11k_pci_soc_global_reset(ab);
 	ath11k_mhi_set_mhictrl_reset(ab);
@@ -870,7 +952,7 @@ static void ath11k_pci_ce_irqs_enable(struct ath11k_base *ab)
 int ath11k_pci_qca6x90_powerup(struct ath11k_pci *ar_pci)
 {
 	ar_pci->init_done = false;
-	ath11k_pci_sw_reset(ar_pci->ab);
+	ath11k_pci_sw_reset(ar_pci->ab, true);
 
 	return ath11k_pci_start_mhi(ar_pci);
 }
@@ -880,7 +962,7 @@ void ath11k_pci_qca6x90_powerdown(struct ath11k_pci *ar_pci)
 	ath11k_pci_stop_mhi(ar_pci);
 	ar_pci->init_done = false;
 	ath11k_pci_force_wake(ar_pci->ab);
-	ath11k_pci_sw_reset(ar_pci->ab);
+	ath11k_pci_sw_reset(ar_pci->ab, false);
 }
 
 static int ath11k_pci_get_msi_assignment(struct ath11k_pci *ar_pci)
