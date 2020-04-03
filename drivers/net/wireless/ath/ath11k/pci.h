@@ -32,6 +32,21 @@
 #define PCIE_Q6_COOKIE_ADDR         (0x01F80500)
 #define PCIE_Q6_COOKIE_DATA         (0xC0000000)
 
+#define HOST_RESET_REG                    0x1E40314
+
+#define GCC_PRE_ARES_DEBUG_TIMER_VAL      0x01E40270
+#define HOST_RESET_ADDR                   0xB0
+#define HOST_RESET_PATTERN                0XFFFFFFFF
+#define PCIE_PCIE_PARF_LTSSM              0X1E081B0
+#define PARM_LTSSM_VALUE                  0x111
+
+#define GCC_GCC_PCIE_HOT_RST              0X1E402BC
+#define GCC_GCC_PCIE_HOT_RST_VAL          0x10
+
+#define PCIE_PCIE_INT_ALL_CLEAR           0X1E08228
+#define PCIE_SMLH_REQ_RST_LINK_DOWN       0x2
+#define PCIE_INT_CLEAR_ALL                0xFFFFFFFF
+
 /* Register to wake the UMAC from power collapse */
 #define PCIE_SCRATCH_0_SOC_PCIE_REG 0x4040
 /* Register used for handshake mechanism to validate UMAC is awake */
