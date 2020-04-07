@@ -158,7 +158,7 @@ static inline void ath11k_get_msi_address(struct ath11k_base *ab, u32 *msi_addr_
 					  u32 *msi_addr_hi)
 {
 	if (!ab->hif.ops->get_msi_address)
-		return -EOPNOTSUPP;
+		return ;
 
 	ab->hif.ops->get_msi_address(ab, msi_addr_lo, msi_addr_hi);
 }
