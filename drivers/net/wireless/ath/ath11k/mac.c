@@ -6005,6 +6005,9 @@ static void ath11k_mac_op_sta_statistics(struct ieee80211_hw *hw,
 					 struct station_info *sinfo)
 {
 	struct ath11k_sta *arsta = (struct ath11k_sta *)sta->drv_priv;
+	struct ath11k *ar = arsta->arvif->ar;
+	int i;
+	s8 rssi;
 
 	sinfo->rx_duration = arsta->rx_duration;
 	sinfo->filled |= BIT_ULL(NL80211_STA_INFO_RX_DURATION);
@@ -6027,6 +6030,23 @@ static void ath11k_mac_op_sta_statistics(struct ieee80211_hw *hw,
 	}
 	sinfo->txrate.flags = arsta->txrate.flags;
 	sinfo->filled |= BIT_ULL(NL80211_STA_INFO_TX_BITRATE);
+
+	if (!ath11k_debug_get_fw_stats(ar, ar->pdev->pdev_id, 0,
+				       WMI_REQUEST_RSSI_PER_CHAIN_STAT)) {
+		for (i = 0; i < ARRAY_SIZE(sinfo->chain_signal); i++) {
+			sinfo->chains &= ~BIT(i);
+			rssi = arsta->chain_signal[i];
+			ath11k_dbg(ar->ab, ATH11K_DBG_MAC,
+				   "mac sta statistics rssi[%d] %d\n", i, rssi);
+
+			if (rssi != ATH11K_DEFAULT_NOISE_FLOOR &&
+			    rssi != ATH11K_INVALID_RSSI) {
+				sinfo->chain_signal[i] = rssi;
+				sinfo->chains |= BIT(i);
+			}
+		}
+		sinfo->filled |= BIT_ULL(NL80211_STA_INFO_CHAIN_SIGNAL);
+	}
 
 	/* TODO: Use real NF instead of default one. */
 	sinfo->signal = arsta->rssi_comb + ATH11K_DEFAULT_NOISE_FLOOR;
