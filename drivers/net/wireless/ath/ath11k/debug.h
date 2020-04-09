@@ -153,6 +153,7 @@ static inline void ath11k_dbg_dump(struct ath11k_base *ab,
 
 #ifdef CONFIG_ATH11K_DEBUGFS
 int ath11k_debug_soc_create(struct ath11k_base *ab);
+int ath11k_debug_get_fw_stats(struct ath11k *ar, u32 pdev_id, u32 vdev_id, u32 stats_id);
 void ath11k_debug_soc_destroy(struct ath11k_base *ab);
 int ath11k_debug_pdev_create(struct ath11k_base *ab);
 void ath11k_debug_pdev_destroy(struct ath11k_base *ab);
@@ -207,6 +208,11 @@ void ath11k_update_per_peer_stats_from_txcompl(struct ath11k *ar,
 					       struct hal_tx_status *ts);
 #else
 static inline int ath11k_debug_soc_create(struct ath11k_base *ab)
+{
+	return 0;
+}
+
+int ath11k_debug_get_fw_stats(struct ath11k *ar, u32 pdev_id, u32 vdev_id, u32 stats_id)
 {
 	return 0;
 }
