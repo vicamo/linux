@@ -1369,6 +1369,7 @@ static int ath11k_pci_probe(struct pci_dev *pdev,
 
 	ab->dev = &pdev->dev;
 	ab->hw_rev = hw_rev;
+	ab->fw_mode = ATH11K_FIRMWARE_MODE_NORMAL;
 	pci_set_drvdata(pdev, ab);
 	ar_pci = ath11k_pci_priv(ab);
 	ar_pci->dev_id = pci_dev->device;

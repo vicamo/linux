@@ -4,7 +4,6 @@
  */
 
 #include "core.h"
-#include "ahb.h"
 
 #define FTM_MODE_RESET_TIMEOUT_HZ (10 * HZ)
 
