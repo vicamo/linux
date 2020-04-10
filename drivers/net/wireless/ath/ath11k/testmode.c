@@ -10,6 +10,7 @@
 #include "hw.h"
 #include "core.h"
 #include "testmode_i.h"
+#include "hif.h"
 
 #define FTM_SEGHDR_CURRENT_SEQ GENMASK(3, 0)
 #define FTM_SEGHDR_TOTAL_SEGMENTS GENMASK(7, 4)
@@ -306,13 +307,14 @@ static int ath11k_tm_cmd_testmode_start(struct ath11k *ar, struct nlattr *tb[])
 	mutex_unlock(&ar->conf_mutex);
 	init_completion(&ar->fw_mode_reset);
 
-	/* ahb power down and up will switch firmware from normal mode
+	/* power down and up will switch firmware from normal mode
 	 * to factory mode
 	 */
 	set_bit(ATH11K_FLAG_FW_RESTART_FOR_HOST, &ar->ab->dev_flags);
-	ath11k_ahb_power_down(ar->ab);
+	ath11k_hif_power_down(ar->ab);
 	ar->ab->fw_mode = ATH11K_FIRMWARE_MODE_FTM;
-	ath11k_ahb_power_up(ar->ab);
+	ath11k_qmi_free_resource(ar->ab);
+	ath11k_hif_power_up(ar->ab);
 
 	if (!wait_for_completion_timeout(&ar->fw_mode_reset,
 					 FTM_MODE_RESET_TIMEOUT_HZ)) {
@@ -352,13 +354,14 @@ static int ath11k_tm_cmd_testmode_stop(struct ath11k *ar, struct nlattr *tb[])
 	mutex_unlock(&ar->conf_mutex);
 	init_completion(&ar->fw_mode_reset);
 
-	/* ahb power down and up will switch firmware from factory mode
+	/* power down and up will switch firmware from factory mode
 	 * to normal mode
 	 */
 	set_bit(ATH11K_FLAG_FW_RESTART_FOR_HOST, &ar->ab->dev_flags);
-	ath11k_ahb_power_down(ar->ab);
+	ath11k_hif_power_down(ar->ab);
 	ar->ab->fw_mode = ATH11K_FIRMWARE_MODE_NORMAL;
-	ath11k_ahb_power_up(ar->ab);
+	ath11k_qmi_free_resource(ar->ab);
+	ath11k_hif_power_up(ar->ab);
 
 	if (!wait_for_completion_timeout(&ar->fw_mode_reset,
 					 FTM_MODE_RESET_TIMEOUT_HZ)) {
