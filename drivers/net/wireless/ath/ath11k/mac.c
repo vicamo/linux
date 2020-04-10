@@ -4141,6 +4141,14 @@ static int ath11k_mac_op_start(struct ieee80211_hw *hw)
 		goto err;
 	}
 
+	if (ar->ab->hw_params.single_pdev_only) {
+		ret = ath11k_wmi_pdev_pktlog_enable(ar, 0xff);
+		if (ret) {
+			ath11k_err(ab, "failed to enable pktlog filter: %d\n", ret);
+			goto err;
+		}
+	}
+
 	ret = ath11k_dp_tx_htt_h2t_ppdu_stats_req(ar,
 						  HTT_PPDU_STATS_TAG_DEFAULT);
 	if (ret) {
