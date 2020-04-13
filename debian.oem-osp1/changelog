@@ -1,4 +1,6 @@
-linux-oem-osp1 (5.0.0-1048.53) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1048.53+lp1830192) bionic; urgency=medium
+
+  * iwlwifi: mvm: disable TX-AMSDU on older NICs (LP: #1830192)
 
   * bionic/linux-oem-osp1: 5.0.0-1048.53 -proposed tracker (LP: #1870694)
 
