@@ -78,6 +78,7 @@ static struct mhi_event_config ath11k_mhi_events[] = {
 		.irq_moderation_ms = 0,
 		.irq = 1,
 		.mode = MHI_DB_BRST_DISABLE,
+		.data_type = MHI_ER_CTRL,
 		.hardware_event = false,
 		.client_managed = false,
 		.offload_channel = false,
@@ -135,8 +136,37 @@ static int ath11k_pci_get_mhi_msi(struct ath11k_pci *ab_pci)
 	return 0;
 }
 
+
+static int ath11k_mhi_read_reg(struct mhi_controller *mhi_cntrl, void __iomem *addr,
+			       u32 *out)
+{
+	*out = ioread32(addr);
+	return 0;
+}
+
+static void ath11k_mhi_write_reg(struct mhi_controller *mhi_cntrl, void __iomem *addr,
+				 u32 val)
+{
+	iowrite32(val, addr);
+}
+
+static void ath11k_mhi_notify_status(struct mhi_controller *mhi_ctrl,
+				     enum mhi_callback reason)
+{
+}
+
+static int ath11k_mhi_pm_runtime_get(struct mhi_controller *mhi_ctrl)
+{
+	return 0;
+}
+
+static void ath11k_mhi_pm_runtime_put_noidle(struct mhi_controller *mhi_ctrl)
+{
+}
+
 int ath11k_pci_register_mhi(struct ath11k_pci *ab_pci)
 {
+	struct pci_dev *pci_dev = ab_pci->pdev;
 	struct ath11k_base *ab = ab_pci->ab;
 	struct mhi_controller *mhi_ctrl;
 	int ret;
@@ -146,6 +176,7 @@ int ath11k_pci_register_mhi(struct ath11k_pci *ab_pci)
 		return PTR_ERR(mhi_ctrl);
 
 	ab_pci->mhi_ctrl = mhi_ctrl;
+	mhi_ctrl->cntrl_dev = &pci_dev->dev;
 	mhi_ctrl->fw_image = ATH11K_PCI_FW_FILE_NAME;
 	mhi_ctrl->regs = ab_pci->mem;
 
@@ -161,6 +192,11 @@ int ath11k_pci_register_mhi(struct ath11k_pci *ab_pci)
 	mhi_ctrl->sbl_size = SZ_512K;
 	mhi_ctrl->seg_len = SZ_512K;
 	mhi_ctrl->fbc_download = true;
+	mhi_ctrl->runtime_get = ath11k_mhi_pm_runtime_get;
+	mhi_ctrl->runtime_put = ath11k_mhi_pm_runtime_put_noidle;
+	mhi_ctrl->status_cb = ath11k_mhi_notify_status;
+	mhi_ctrl->read_reg = ath11k_mhi_read_reg;
+	mhi_ctrl->write_reg = ath11k_mhi_write_reg;
 
 	ret = mhi_register_controller(mhi_ctrl, &ath11k_mhi_config);
 	if (ret) {
