@@ -18,7 +18,6 @@ static struct mhi_channel_config ath11k_mhi_channels[] = {
 		.dir = DMA_TO_DEVICE,
 		.ee_mask = 0x4,
 		.pollcfg = 0,
-		.data_type = MHI_BUF_RAW,
 		.doorbell = MHI_DB_BRST_DISABLE,
 		.lpm_notify = false,
 		.offload_channel = false,
@@ -34,7 +33,6 @@ static struct mhi_channel_config ath11k_mhi_channels[] = {
 		.dir = DMA_FROM_DEVICE,
 		.ee_mask = 0x4,
 		.pollcfg = 0,
-		.data_type = MHI_BUF_RAW,
 		.doorbell = MHI_DB_BRST_DISABLE,
 		.lpm_notify = false,
 		.offload_channel = false,
@@ -50,7 +48,6 @@ static struct mhi_channel_config ath11k_mhi_channels[] = {
 		.dir = DMA_TO_DEVICE,
 		.ee_mask = 0x4,
 		.pollcfg = 0,
-		.data_type = MHI_BUF_SKB,
 		.doorbell = MHI_DB_BRST_DISABLE,
 		.lpm_notify = false,
 		.offload_channel = false,
@@ -66,7 +63,6 @@ static struct mhi_channel_config ath11k_mhi_channels[] = {
 		.dir = DMA_FROM_DEVICE,
 		.ee_mask = 0x4,
 		.pollcfg = 0,
-		.data_type = MHI_BUF_RAW,
 		.doorbell = MHI_DB_BRST_DISABLE,
 		.lpm_notify = false,
 		.offload_channel = false,
@@ -140,23 +136,22 @@ static int ath11k_pci_get_mhi_msi(struct ath11k_pci *ar_pci)
 	return 0;
 }
 
-static int ath11k_mhi_link_status(struct mhi_controller *mhi_ctrl, void *priv)
+static int ath11k_mhi_link_status(struct mhi_controller *mhi_ctrl)
 {
 	return 0;
 }
 
-static void ath11k_mhi_notify_status(struct mhi_controller *mhi_ctrl, void *priv,
+static void ath11k_mhi_notify_status(struct mhi_controller *mhi_ctrl,
 				     enum mhi_callback reason)
 {
 }
 
-static int ath11k_mhi_pm_runtime_get(struct mhi_controller *mhi_ctrl, void *priv)
+static int ath11k_mhi_pm_runtime_get(struct mhi_controller *mhi_ctrl)
 {
 	return 0;
 }
 
-static void ath11k_mhi_pm_runtime_put_noidle(struct mhi_controller *mhi_ctrl,
-					     void *priv)
+static void ath11k_mhi_pm_runtime_put_noidle(struct mhi_controller *mhi_ctrl)
 {
 }
 
@@ -173,8 +168,7 @@ int ath11k_pci_register_mhi(struct ath11k_pci *ar_pci)
 
 	ar_pci->mhi_ctrl = mhi_ctrl;
 
-	mhi_ctrl->priv_data = ar_pci;
-	mhi_ctrl->dev = &pci_dev->dev;
+	mhi_ctrl->cntrl_dev = &pci_dev->dev;
 
 	mhi_ctrl->fw_image = ATH11K_PCI_FW_FILE_NAME;
 
