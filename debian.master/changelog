@@ -1,4 +1,8 @@
-linux (5.4.0-24.28) focal; urgency=medium
+linux (5.4.0-24.28+lp1855954) focal; urgency=medium
+
+  * VMD support in TGL (LP: #1855954)
+    - PCI: vmd: Add bus 224-255 restriction decode
+    - PCI: vmd: Add device id for VMD device 8086:9A0B
 
   * focal/linux: 5.4.0-24.28 -proposed tracker (LP: #1871939)
 
