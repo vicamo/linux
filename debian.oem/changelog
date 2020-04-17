@@ -1,4 +1,6 @@
-linux-oem-5.6 (5.6.0-1012.12) focal; urgency=medium
+linux-oem-5.6 (5.6.0-1012.12+lp1844410) focal; urgency=medium
+
+  * thunderbolt: Add support for Intel Tiger Lake (LP: #1844410)
 
   * focal/linux-oem-5.6: 5.6.0-1012.12 -proposed tracker (LP: #1883226)
 
