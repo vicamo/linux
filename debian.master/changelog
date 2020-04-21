@@ -1,4 +1,7 @@
-linux (5.4.0-34.38) focal; urgency=medium
+linux (5.4.0-34.38+lp1842242) focal; urgency=medium
+
+  * New device IDs for TGL (LP: #1842242)
+    - pinctrl: intel: Add Intel Tiger Lake pin controller support
 
   * focal/linux: 5.4.0-34.38 -proposed tracker (LP: #1880118)
 
