@@ -1,4 +1,6 @@
-linux (5.4.0-30.34) focal; urgency=medium
+linux (5.4.0-30.34+lp1874685) focal; urgency=medium
+
+  * iwlwifi: pcie: handle QuZ configs with killer NICs as well (LP: #1874685)
 
   * focal/linux: 5.4.0-30.34 -proposed tracker (LP: #1875385)
 
