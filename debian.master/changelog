@@ -1,4 +1,6 @@
-linux (5.3.0-48.41) eoan; urgency=medium
+linux (5.3.0-48.41+lp1874685) eoan; urgency=medium
+
+  * iwlwifi: pcie: handle QuZ configs with killer NICs as well (LP: #1874685)
 
   * eoan/linux: 5.3.0-48.41 -proposed tracker (LP: #1871900)
 
