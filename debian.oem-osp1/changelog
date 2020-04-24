@@ -1,4 +1,6 @@
-linux-oem-osp1 (5.0.0-1049.54) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1049.54+lp1874685) bionic; urgency=medium
+
+  * iwlwifi: pcie: handle QuZ configs with killer NICs as well (LP: #1874685)
 
   * bionic/linux-oem-osp1: 5.0.0-1049.54 -proposed tracker (LP: #1874163)
 
