@@ -1,4 +1,7 @@
-linux-oem (4.15.0-1082.92) bionic; urgency=medium
+linux-oem (4.15.0-1082.92+lp1856387) bionic; urgency=medium
+
+  * x86/timer: Don't skip PIT setup when APIC is disabled or in legacy mode
+    (LP: #1856387)
 
   * bionic/linux-oem: 4.15.0-1082.92 -proposed tracker (LP: #1878833)
 
