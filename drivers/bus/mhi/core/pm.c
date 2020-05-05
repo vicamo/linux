@@ -155,20 +155,21 @@ static void mhi_setup_event_rings(struct mhi_controller *mhi_cntrl, bool add_el)
 {
 	struct mhi_event *mhi_event;
 	int i;
-	bool skip_er_setup;
+	bool skip_er_setup, sleep_ev;
 
 	mhi_event = mhi_cntrl->mhi_event;
 	for (i = 0; i < mhi_cntrl->total_ev_rings; i++, mhi_event++) {
 		struct mhi_ring *ring = &mhi_event->ring;
+		sleep_ev = (mhi_event->priority == MHI_ER_PRIORITY_HI_SLEEP);
 
 		if (mhi_event->offload_ev)
 			continue;
 
-		/* skip HW event ring setup in ready state */
+		/* skip HW and sleepable event ring setup in ready state */
 		if (mhi_cntrl->dev_state == MHI_STATE_READY)
-			skip_er_setup = mhi_event->hw_ring;
+			skip_er_setup = mhi_event->hw_ring || sleep_ev;
 		else
-			skip_er_setup = !mhi_event->hw_ring;
+			skip_er_setup = !mhi_event->hw_ring && !sleep_ev;
 
 		/* if no er element to add, ring all er dbs */
 		if (add_el && skip_er_setup)
@@ -430,7 +431,10 @@ static int mhi_pm_mission_mode_transition(struct mhi_controller *mhi_cntrl)
 		goto error_mission_mode;
 	}
 
-	/* Add elements to all HW event rings and ring HW event ring dbs */
+	/*
+	 * Add elements to all HW/sleep event rings and
+	 * ring HW/sleep event ring dbs
+	 */
 	mhi_setup_event_rings(mhi_cntrl, true);
 
 	read_unlock_bh(&mhi_cntrl->pm_lock);
@@ -565,6 +569,9 @@ static void mhi_pm_disable_transition(struct mhi_controller *mhi_cntrl,
 		/* Skip offload events */
 		if (mhi_event->offload_ev)
 			continue;
+
+		if (mhi_event->priority == MHI_ER_PRIORITY_HI_SLEEP)
+			cancel_work_sync(&mhi_event->ev_work);
 
 		ring->rp = ring->base;
 		ring->wp = ring->base;
