@@ -195,10 +195,12 @@ enum mhi_er_data_type {
  * enum mhi_er_priority - Event ring processing priority
  * @MHI_ER_PRIORITY_DEFAULT_NOSLEEP: processed by tasklet
  * @MHI_ER_PRIORITY_HI_NOSLEEP: processed by hi-priority tasklet
+ * @MHI_ER_PRIORITY_HI_SLEEP: processed by hi-priority wq
  */
 enum mhi_er_priority {
 	MHI_ER_PRIORITY_DEFAULT_NOSLEEP,
 	MHI_ER_PRIORITY_HI_NOSLEEP,
+	MHI_ER_PRIORITY_HI_SLEEP,
 };
 
 /**
@@ -444,6 +446,10 @@ struct mhi_controller {
 	spinlock_t wlock;
 	struct mhi_link_info mhi_link_info;
 	struct work_struct st_worker;
+
+	/* workqueue to process sleepable events */
+	struct workqueue_struct *hi_ev_wq;
+
 	wait_queue_head_t state_event;
 
 	void (*status_cb)(struct mhi_controller *mhi_cntrl,
