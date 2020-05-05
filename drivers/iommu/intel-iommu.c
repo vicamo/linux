@@ -2644,7 +2644,10 @@ static struct dmar_domain *dmar_insert_one_dev_info(struct intel_iommu *iommu,
 		}
 	}
 
-	if (found) {
+	if (found && dev && dev_is_pci(dev) &&
+	    pci_real_dma_dev(to_pci_dev(dev)) != to_pci_dev(dev)) {
+		/* Child device of real DMA device */
+	} else if (found) {
 		spin_unlock_irqrestore(&device_domain_lock, flags);
 		free_devinfo_mem(info);
 		/* Caller must free the original domain */
