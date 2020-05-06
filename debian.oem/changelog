@@ -1,4 +1,6 @@
-linux-oem-5.6 (5.6.0-1010.10) focal; urgency=medium
+linux-oem-5.6 (5.6.0-1010.10+lp1876707) focal; urgency=medium
+
+  * iommu/vt-d: Allocate info for VMD child devices (LP: #1876707)
 
   * focal/linux-oem-5.6: 5.6.0-1010.10 -proposed tracker (LP: #1876025)
 
