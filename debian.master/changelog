@@ -1,4 +1,6 @@
-linux-5.7 (5.7.0-2.3) groovy; urgency=medium
+linux-5.7 (5.7.0-2.3+lp1876707) groovy; urgency=medium
+
+  * iommu/vt-d: Allocate info for VMD child devices (LP: #1876707)
 
   * Packaging resync (LP: #1786013)
     - [Packaging] update helper scripts
