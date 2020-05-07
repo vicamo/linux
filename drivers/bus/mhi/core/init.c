@@ -835,6 +835,7 @@ static int parse_config(struct mhi_controller *mhi_cntrl,
 	mhi_cntrl->timeout_ms = config->timeout_ms;
 	if (!mhi_cntrl->timeout_ms)
 		mhi_cntrl->timeout_ms = MHI_TIMEOUT_MS;
+	mhi_cntrl->m2_timeout_ms = config->m2_timeout_ms;
 
 	mhi_cntrl->bounce_buf = config->use_bounce_buf;
 	mhi_cntrl->buffer_len = config->buf_len;

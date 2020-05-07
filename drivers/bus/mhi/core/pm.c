@@ -810,6 +810,11 @@ int mhi_pm_fast_suspend(struct mhi_controller *mhi_cntrl, bool notify_clients)
 	    atomic_read(&mhi_dev->bus_vote))
 		return -EBUSY;
 
+	/* wait for the device to attempt a low power mode (M2 entry) */
+	wait_event_timeout(mhi_cntrl->state_event,
+			   mhi_cntrl->dev_state == MHI_STATE_M2,
+			   msecs_to_jiffies(mhi_cntrl->m2_timeout_ms));
+
 	/* disable primary event ring processing to prevent interference */
 	tasklet_disable(&mhi_cntrl->mhi_event->task);
 
