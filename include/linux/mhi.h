@@ -270,6 +270,7 @@ struct mhi_event_config {
  * struct mhi_controller_config - Root MHI controller configuration
  * @max_channels: Maximum number of channels supported
  * @timeout_ms: Timeout value for operations. 0 means use default
+ * @m2_timeout_ms: Timeout value for fast suspend operations. 0 ms if not set.
  * @buf_len: Size of automatically allocated buffers. 0 means use default
  * @num_channels: Number of channels defined in @ch_cfg
  * @ch_cfg: Array of defined channels
@@ -281,6 +282,7 @@ struct mhi_event_config {
 struct mhi_controller_config {
 	u32 max_channels;
 	u32 timeout_ms;
+	u32 m2_timeout_ms;
 	u32 buf_len;
 	u32 num_channels;
 	struct mhi_channel_config *ch_cfg;
@@ -330,6 +332,7 @@ struct mhi_controller_config {
  * @pm_mutex: Mutex for suspend/resume operation
  * @pm_lock: Lock for protecting MHI power management state
  * @timeout_ms: Timeout in ms for state transitions
+ * @m2_timeout_ms: Timeout in ms to wait for the device to attempt an M2
  * @pm_state: MHI power management state
  * @saved_pm_state: MHI power management state backup used in fast/silent modes
  * @db_access: DB access states
@@ -416,6 +419,7 @@ struct mhi_controller {
 	struct mutex pm_mutex;
 	rwlock_t pm_lock;
 	u32 timeout_ms;
+	u32 m2_timeout_ms;
 	u32 pm_state;
 	u32 saved_pm_state;
 	u32 db_access;
