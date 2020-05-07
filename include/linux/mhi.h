@@ -331,9 +331,11 @@ struct mhi_controller_config {
  * @pm_lock: Lock for protecting MHI power management state
  * @timeout_ms: Timeout in ms for state transitions
  * @pm_state: MHI power management state
+ * @saved_pm_state: MHI power management state backup used in fast/silent modes
  * @db_access: DB access states
  * @ee: MHI device execution environment
  * @dev_state: MHI device state
+ * @saved_dev_state: MHI device state backup used in fast/silent modes
  * @dev_wake: Device wakeup count
  * @pending_pkts: Pending packets for the controller
  * @M0, M2, M3, M3_fast: Counters to track number of device MHI state changes
@@ -415,9 +417,11 @@ struct mhi_controller {
 	rwlock_t pm_lock;
 	u32 timeout_ms;
 	u32 pm_state;
+	u32 saved_pm_state;
 	u32 db_access;
 	enum mhi_ee_type ee;
 	enum mhi_state dev_state;
+	enum mhi_state saved_dev_state;
 	atomic_t dev_wake;
 	atomic_t pending_pkts;
 	u32 M0, M2, M3, M3_fast;
@@ -636,10 +640,24 @@ void mhi_unprepare_after_power_down(struct mhi_controller *mhi_cntrl);
 int mhi_pm_suspend(struct mhi_controller *mhi_cntrl);
 
 /**
+ * mhi_pm_fast_suspend - Move MHI into a fast/silent suspended state
+ * @mhi_cntrl: MHI controller
+ * @notify_clients: if true, clients will be notified of the suspend transition
+ */
+int mhi_pm_fast_suspend(struct mhi_controller *mhi_cntrl, bool notify_clients);
+
+/**
  * mhi_pm_resume - Resume MHI from suspended state
  * @mhi_cntrl: MHI controller
  */
 int mhi_pm_resume(struct mhi_controller *mhi_cntrl);
+
+/**
+ * mhi_pm_resume - Resume MHI from a fast/silent suspended state
+ * @mhi_cntrl: MHI controller
+ * @notify_clients: if true, clients will be notified of the resume transition
+ */
+int mhi_pm_fast_resume(struct mhi_controller *mhi_cntrl, bool notify_clients);
 
 /**
  * mhi_download_rddm_img - Download ramdump image from device for
