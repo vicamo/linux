@@ -2076,6 +2076,13 @@ enum wmi_beacon_gen_mode {
 	WMI_BEACON_BURST_MODE = 1
 };
 
+enum wmi_dtim_policy {
+	IGNORE_DTIM = 0x01,
+	NORMAL_DTIM = 0x02,
+	STICK_DTIM  = 0x03,
+	AUTO_DTIM   = 0x04,
+};
+
 struct wmi_host_pdev_band_to_mac {
 	u32 pdev_id;
 	u32 start_freq;
