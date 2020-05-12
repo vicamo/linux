@@ -1,4 +1,15 @@
-linux-5.7 (5.7.0-5.6) groovy; urgency=medium
+linux-5.7 (5.7.0-5.6+lp1878147.20200518081444.7664) groovy; urgency=medium
+
+  * Fix BT inquiry and wifi idle case (LP: #1878147)
+    - rtw88: fix EAPOL 4-way failure by finish IQK earlier
+    - rtw88: coex: 8723d: handle BT inquiry cases
+    - rtw88: coex: 8723d: set antanna control owner
+    - rtw88: 8723d: Add coex support
+    - Revert "UBUNTU: SAUCE: rtw88: 8723d: Add coex support"
+    - Revert "UBUNTU: SAUCE: rtw88: No retry and report for auth and assoc"
+    - Revert "UBUNTU: SAUCE: rtw88: fix rate for a while after being connected"
+    - Revert "UBUNTU: SAUCE: rtw88: Move driver IQK to set channel before
+      association for 11N chip"
 
   * Packaging resync (LP: #1786013)
     - update dkms package versions
