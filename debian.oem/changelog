@@ -1,4 +1,10 @@
-linux-oem-5.6 (5.6.0-1032.33) focal; urgency=medium
+linux-oem-5.6 (5.6.0-2032.33+intel.ipu6.git20201103.387e251.1) focal; urgency=medium
+
+  * Add Intel IPU6 driver
+    - intel ipu drivers first release
+    - included IPU and sensor drivers in build scripts
+    - UBUNTU: SAUCE: still compile ipu3 modules
+    - UBUNTU: SAUCE: updateconfigs for IPU6 driver
 
   * focal/linux-oem-5.6: 5.6.0-1032.33 -proposed tracker (LP: #1899926)
 
