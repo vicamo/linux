@@ -1,4 +1,13 @@
-linux-oem-5.6 (5.6.0-1037.40) focal; urgency=medium
+linux-oem-5.6 (5.6.0-2037.40+intel.ipu6.git20201126.09f96452a558.1) focal; urgency=medium
+
+  * Add Intel IPU6 driver
+    - intel ipu drivers first release
+    - IPU driver release WW48
+    - IPU driver release WW48 with MCU
+    - UBUNTU: SAUCE: build OmniVision OV01A1S sensor support
+    - UBUNTU: SAUCE: build Himax HM11B1 sensor support
+    - UBUNTU: SAUCE: ipu6: build intel_lpss_usb
+    - UBUNTU: [Config] enable IPU6 driver
 
   * focal/linux-oem-5.6: 5.6.0-1037.40 -proposed tracker (LP: #1905925)
 
