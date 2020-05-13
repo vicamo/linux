@@ -1,4 +1,12 @@
-linux-oem-5.10 (5.10.0-1014.15) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2014.15+intel.ipu6.git20210121.626e9311.1) focal; urgency=medium
+
+  * Add Intel IPU6 driver
+    - intel ipu drivers first release
+    - IPU driver release WW48
+    - IPU driver release WW48 with MCU
+    - IPU driver release WW04
+    - UBUNTU: SAUCE: integrate IPU6 builds
+    - UBUNTU: [Config] updateconfigs for IPU6 driver
 
   * focal/linux-oem-5.10: 5.10.0-1014.15 -proposed tracker (LP: #1913154)
 
