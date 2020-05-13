@@ -1,4 +1,14 @@
-linux-oem-5.10 (5.10.0-1021.22) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2021.22+lp1921345.1.intel.ipu6) focal; urgency=medium
+
+  * Add Intel IPU6 driver (LP: #1921345)
+    - UBUNTU: SAUCE: intel ipu drivers first release
+    - UBUNTU: SAUCE: IPU driver release WW48
+    - UBUNTU: SAUCE: IPU driver release WW48 with MCU
+    - UBUNTU: SAUCE: IPU driver release WW04
+    - UBUNTU: SAUCE: IPU driver release WW14
+    - UBUNTU: SAUCE: Fix ov01a1s output mirror issue
+    - UBUNTU: SAUCE: integrate IPU6 builds
+    - UBUNTU: [Config] updateconfigs for IPU6 driver
 
   * focal/linux-oem-5.10: 5.10.0-1021.22 -proposed tracker (LP: #1922921)
 
