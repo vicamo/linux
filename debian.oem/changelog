@@ -1,4 +1,9 @@
-linux-oem-5.6 (5.6.0-1010.10) focal; urgency=medium
+linux-oem-5.6 (5.6.0-1010.10+ipu6se) focal; urgency=medium
+
+  * Add Intel IPU6SE driver
+    - CHROMIUM: media: intel-ipu6: Add IPU6 and IPU6SE drivers
+    - UBUNTU: SAUCE: still compile ipu3-cio2
+    - UBUNTU: SAUCE: updateconfigs for IPU6SE driver
 
   * focal/linux-oem-5.6: 5.6.0-1010.10 -proposed tracker (LP: #1876025)
 
