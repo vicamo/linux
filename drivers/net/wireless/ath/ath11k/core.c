@@ -740,8 +740,7 @@ static void ath11k_core_restart(struct work_struct *work)
 	for (i = 0; i < ab->num_radios; i++) {
 		pdev = &ab->pdevs[i];
 		ar = pdev->ar;
-		if (!ar || ar->state == ATH11K_STATE_OFF ||
-		    ar->state == ATH11K_STATE_TM)
+		if (!ar || ar->state == ATH11K_STATE_OFF)
 			continue;
 
 		mutex_lock(&ar->conf_mutex);
