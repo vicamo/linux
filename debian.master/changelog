@@ -1,4 +1,7 @@
-linux (5.4.0-31.35) focal; urgency=medium
+linux (5.4.0-31.35+lp1859140) focal; urgency=medium
+
+  * Fix s2idle systems not waking up after plugging in WD19TB (LP: #1859140)
+    - ACPI: EC: s2idle: Avoid premature returns from acpi_s2idle_wake()
 
   * focal/linux: 5.4.0-31.35 -proposed tracker (LP: #1877253)
 
