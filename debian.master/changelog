@@ -1,4 +1,10 @@
-linux (4.15.0-102.103) bionic; urgency=medium
+linux (4.15.0-102.103+lp1878296.1) bionic; urgency=medium
+
+  * rtl8xxxu: fix authentication failure after disabled (LP: #1878296)
+    - rtl8xxxu: Improve TX performance of RTL8723BU on rtl8xxxu driver
+    - rtl8xxxu: add bluetooth co-existence support for single antenna
+    - rtl8xxxu: remove set but not used variable 'rate_mask'
+    - rtl8xxxu: Remove set but not used variable 'vif','dev','len'
 
   * bionic/linux: 4.15.0-102.103 -proposed tracker (LP: #1878856)
 
