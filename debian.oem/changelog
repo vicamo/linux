@@ -1,4 +1,17 @@
-linux-oem-5.10 (5.10.0-1007.8) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2007.8+intel.ipu6.git20201126.09f96452.1) focal; urgency=medium
+
+  * Add Intel IPU6 driver
+    - intel ipu drivers first release
+    - IPU driver release WW48
+    - IPU driver release WW48 with MCU
+    - UBUNTU: SAUCE: integrate IPU6 builds
+    - UBUNTU: [Config] updateconfigs for IPU6 driver
+    - UBUNTU: SAUCE: adopt new PM QoS APIs
+    - UBUNTU: SAUCE: ignore return value of debugfs_create_u32
+    - UBUNTU: SAUCE: rename VFL_TYPE_GRABBER to VFL_TYPE_VIDEO
+    - UBUNTU: SAUCE: use v4l2_pipeline_pm_get/put instead
+    - UBUNTU: SAUCE: use mmap_read_lock/unlock
+    - UBUNTU: SAUCE: remove the prot argument from vm_map_ram
 
   * focal/linux-oem-5.10: 5.10.0-1007.8 -proposed tracker (LP: #1907263)
 
