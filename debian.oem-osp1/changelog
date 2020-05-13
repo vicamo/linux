@@ -1,4 +1,10 @@
-linux-oem-osp1 (5.0.0-1052.57) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1052.57+lp1878296.1) bionic; urgency=medium
+
+  * rtl8xxxu: fix authentication failure after disabled (LP: #1878296)
+    - rtl8xxxu: Improve TX performance of RTL8723BU on rtl8xxxu driver
+    - rtl8xxxu: add bluetooth co-existence support for single antenna
+    - rtl8xxxu: remove set but not used variable 'rate_mask'
+    - rtl8xxxu: Remove set but not used variable 'vif','dev','len'
 
   * bionic/linux-oem-osp1: 5.0.0-1052.57 -proposed tracker (LP: #1876676)
 
