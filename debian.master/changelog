@@ -1,4 +1,11 @@
-linux (5.10.0-10.11) hirsute; urgency=medium
+linux (5.10.0-2010.11+intel.ipu6.git20210105.71392b66.1) hirsute; urgency=medium
+
+  * Add Intel IPU6 driver
+    - intel ipu drivers first release
+    - IPU driver release WW48
+    - IPU driver release WW48 with MCU
+    - UBUNTU: SAUCE: integrate IPU6 builds
+    - UBUNTU: [Config] updateconfigs for IPU6 driver
 
   * Hirsute update: v5.10.4 upstream stable release (LP: #1910111)
     - hwmon: (k10temp) Remove support for displaying voltage and current on Zen
