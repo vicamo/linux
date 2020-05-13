@@ -1,4 +1,15 @@
-linux (5.8.0-34.37) groovy; urgency=medium
+linux (5.8.0-2034.37+intel.ipu6.git20201022.ade34d8d.1) groovy; urgency=medium
+
+  * Add Intel IPU6 driver
+    - intel ipu drivers first release
+    - UBUNTU: SAUCE: integrate IPU6 builds
+    - UBUNTU: SAUCE: updateconfigs for IPU6 driver
+    - UBUNTU: SAUCE: adopt new PM QoS APIs
+    - UBUNTU: SAUCE: ignore return value of debugfs_create_u32
+    - UBUNTU: SAUCE: rename VFL_TYPE_GRABBER to VFL_TYPE_VIDEO
+    - UBUNTU: SAUCE: use v4l2_pipeline_pm_get/put instead
+    - UBUNTU: SAUCE: use mmap_read_lock/unlock
+    - UBUNTU: SAUCE: remove the prot argument from vm_map_ram
 
   * groovy/linux: 5.8.0-34.37 -proposed tracker (LP: #1907576)
 
