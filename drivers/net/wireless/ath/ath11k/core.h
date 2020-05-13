@@ -35,6 +35,7 @@
 #define ATH11K_INVALID_HW_MAC_ID	0xFF
 
 #define ATH11K_MON_TIMER_INTERVAL  10
+#define ATH11K_RESET_TIMEOUT_HZ (10 * HZ)
 
 enum ath11k_supported_bw {
 	ATH11K_BW_20	= 0,
@@ -694,6 +695,11 @@ struct ath11k_base {
 	struct completion driver_recovery;
 	struct workqueue_struct *workqueue;
 	struct work_struct restart_work;
+	struct workqueue_struct *workqueue_aux;
+	struct work_struct reset_work;
+	atomic_t reset_count;
+	bool is_reset;
+	struct completion reset_complete;
 	struct work_struct update_11d_work;
 	u8 new_alpha2[3];
 	struct {
