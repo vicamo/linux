@@ -4,6 +4,7 @@
 #include <linux/msi.h>
 #include <linux/pci.h>
 
+#include "core.h"
 #include "debug.h"
 #include "mhi.h"
 
@@ -195,9 +196,42 @@ static void ath11k_mhi_write_reg(struct mhi_controller *mhi_cntrl, void __iomem 
 	iowrite32(val, addr);
 }
 
+static char *ath11k_mhi_callback_to_str(enum mhi_callback reason)
+{
+	switch (reason) {
+	case MHI_CB_IDLE:
+		return "MHI_CB_IDLE";
+	case MHI_CB_PENDING_DATA:
+		return "MHI_CB_PENDING_DATA";
+	case MHI_CB_LPM_ENTER:
+		return "MHI_CB_LPM_ENTER";
+	case MHI_CB_LPM_EXIT:
+		return "MHI_CB_LPM_EXIT";
+	case MHI_CB_EE_RDDM:
+		return "MHI_CB_EE_RDDM";
+	case MHI_CB_EE_MISSION_MODE:
+		return "MHI_CB_EE_MISSION_MODE";
+	case MHI_CB_SYS_ERROR:
+		return "MHI_CB_SYS_ERROR";
+	case MHI_CB_FATAL_ERROR:
+		return "MHI_CB_FATAL_ERROR";
+	case MHI_CB_BW_REQ:
+		return "MHI_CB_BW_REQ";
+	default:
+		return "UNKNOWN";
+	}
+};
+
 static void ath11k_mhi_notify_status(struct mhi_controller *mhi_ctrl,
 				     enum mhi_callback reason)
 {
+	struct ath11k_base *ab = dev_get_drvdata(mhi_ctrl->cntrl_dev);
+
+	ath11k_info(ab, "mhi notify status reason %s\n",
+		    ath11k_mhi_callback_to_str(reason));
+
+	if (reason == MHI_CB_EE_RDDM || reason == MHI_CB_SYS_ERROR)
+		queue_work(ab->workqueue_aux, &ab->reset_work);
 }
 
 static int ath11k_mhi_pm_runtime_get(struct mhi_controller *mhi_ctrl)

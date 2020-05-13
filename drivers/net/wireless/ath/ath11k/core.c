@@ -821,7 +821,47 @@ static void ath11k_core_restart(struct work_struct *work)
 		}
 		mutex_unlock(&ar->conf_mutex);
 	}
+
+	if (ab->is_reset) {
+		atomic_dec(&ab->reset_count);
+		complete(&ab->reset_complete);
+		ab->is_reset = false;
+	}
 	complete(&ab->driver_recovery);
+}
+
+static void ath11k_core_reset(struct work_struct *work)
+{
+	struct ath11k_base *ab = container_of(work, struct ath11k_base, reset_work);
+	int reset_count;
+	long time_left;
+
+	reset_count = atomic_add_return(1, &ab->reset_count);
+
+	if (reset_count > 1) {
+		ath11k_warn(ab, "already reseting count %d\n", reset_count);
+
+		reinit_completion(&ab->reset_complete);
+		time_left = wait_for_completion_timeout(&ab->reset_complete,
+							ATH11K_RESET_TIMEOUT_HZ);
+		ath11k_info(ab, "reset wait time left %ld\n", time_left);
+
+		if (time_left) {
+			ath11k_info(ab, "to skip reset\n");
+			atomic_dec(&ab->reset_count);
+			return;
+		}
+	}
+
+	ath11k_info(ab, "reset starting\n");
+
+	ab->is_reset = true;
+
+	ath11k_hif_power_down(ab);
+	ath11k_qmi_free_resource(ab);
+	ath11k_hif_power_up(ab);
+
+	ath11k_info(ab, "reset started\n");
 }
 
 static int ath11k_init_hw_params(struct ath11k_base *ab)
@@ -957,14 +997,20 @@ struct ath11k_base *ath11k_core_alloc(struct device *dev, size_t priv_size,
 	if (!ab->workqueue)
 		goto err_sc_free;
 
+	ab->workqueue_aux = create_singlethread_workqueue("ath11k_aux_wq");
+	if (!ab->workqueue_aux)
+		goto err_free_wq;
+
 	mutex_init(&ab->core_lock);
 	spin_lock_init(&ab->base_lock);
 	mutex_init(&ab->vdev_id_11d_lock);
+	init_completion(&ab->reset_complete);
 
 	INIT_LIST_HEAD(&ab->peers);
 	init_waitqueue_head(&ab->peer_mapping_wq);
 	init_waitqueue_head(&ab->wmi_ab.tx_credits_wq);
 	INIT_WORK(&ab->restart_work, ath11k_core_restart);
+	INIT_WORK(&ab->reset_work, ath11k_core_reset);
 	INIT_WORK(&ab->update_11d_work, ath11k_update_11d);
 	INIT_WORK(&ab->rfkill_work, ath11k_rfkill_work);
 	timer_setup(&ab->rx_replenish_retry, ath11k_ce_rx_replenish_retry, 0);
@@ -973,6 +1019,8 @@ struct ath11k_base *ath11k_core_alloc(struct device *dev, size_t priv_size,
 
 	return ab;
 
+err_free_wq:
+	destroy_workqueue(ab->workqueue);
 err_sc_free:
 	kfree(ab);
 	return NULL;
