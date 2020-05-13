@@ -1,4 +1,10 @@
-linux (5.4.0-32.36) focal; urgency=medium
+linux (5.4.0-32.36+lp1878296.1) focal; urgency=medium
+
+  * rtl8xxxu: fix authentication failure after disabled (LP: #1878296)
+    - rtl8xxxu: Improve TX performance of RTL8723BU on rtl8xxxu driver
+    - rtl8xxxu: add bluetooth co-existence support for single antenna
+    - rtl8xxxu: remove set but not used variable 'rate_mask'
+    - rtl8xxxu: Remove set but not used variable 'vif','dev','len'
 
   * focal/linux: 5.4.0-32.36 -proposed tracker (LP: #1878800)
 
