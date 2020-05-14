@@ -361,6 +361,7 @@ void ath11k_core_cutoff_stop(struct ath11k_base *ab)
 	ath11k_dp_pdev_free(ab);
 	ath11k_dp_free(ab);
 	ath11k_dp_pdev_reo_cleanup(ab);
+	ath11k_hal_srng_deinit(ab);
 }
 
 void ath11k_core_stop(struct ath11k_base *ab)
@@ -591,6 +592,10 @@ err_firmware_stop:
 int ath11k_core_qmi_firmware_ready(struct ath11k_base *ab)
 {
 	int ret;
+
+	if (ab->hw_params.shadow_support)
+		ath11k_ce_get_shadow_config(ab, &ab->qmi.ce_cfg.shadow_reg_v2,
+					    &ab->qmi.ce_cfg.shadow_reg_v2_len);
 
 	ret = ath11k_ce_init_pipes(ab);
 	if (ret) {
@@ -940,6 +945,7 @@ int ath11k_core_resume(struct ath11k_base *ab)
 
 	set_bit(ATH11K_FLAG_CORE_STARTING, &ab->dev_flags);
 	init_completion(&ab->fw_mac_restart);
+	ath11k_hal_srng_init(ab);
 	ath11k_hif_power_up(ab);
 
 	return ret;
