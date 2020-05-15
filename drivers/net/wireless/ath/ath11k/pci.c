@@ -36,6 +36,7 @@ static struct ath11k_msi_config msi_config = {
 int ath11k_pci_get_msi_irq(struct device *dev, unsigned int vector)
 {
 	struct pci_dev *pci_dev = to_pci_dev(dev);
+
 	int irq_num;
 
 	irq_num = pci_irq_vector(pci_dev, vector);
@@ -43,15 +44,15 @@ int ath11k_pci_get_msi_irq(struct device *dev, unsigned int vector)
 	return irq_num;
 }
 
-int ath11k_pci_get_user_msi_assignment(struct ath11k_pci *ab_pci, char *user_name,
+int ath11k_pci_get_user_msi_assignment(struct ath11k_pci *ar_pci, char *user_name,
 				       int *num_vectors, u32 *user_base_data,
 				       u32 *base_vector)
 {
-	struct ath11k_base *ab = ab_pci->ab;
+	struct ath11k_base *ab = ar_pci->ab;
 	struct ath11k_msi_config *msi_config;
 	int idx;
 
-	msi_config = ab_pci->msi_config;
+	msi_config = ar_pci->msi_config;
 	if (!msi_config) {
 		ath11k_err(ab, "MSI is not supported.\n");
 		return -EINVAL;
@@ -61,7 +62,7 @@ int ath11k_pci_get_user_msi_assignment(struct ath11k_pci *ab_pci, char *user_nam
 		if (strcmp(user_name, msi_config->users[idx].name) == 0) {
 			*num_vectors = msi_config->users[idx].num_vectors;
 			*user_base_data = msi_config->users[idx].base_vector
-				+ ab_pci->msi_ep_base_data;
+				+ ar_pci->msi_ep_base_data;
 			*base_vector = msi_config->users[idx].base_vector;
 
 			ath11k_dbg(ab, ATH11K_DBG_PCI, "Assign MSI to user: %s, num_vectors: %d, user_base_data: %u, base_vector: %u\n",
@@ -77,19 +78,19 @@ int ath11k_pci_get_user_msi_assignment(struct ath11k_pci *ab_pci, char *user_nam
 	return -EINVAL;
 }
 
-static int ath11k_pci_qca6x90_powerup(struct ath11k_pci *ab_pci)
+int ath11k_pci_qca6x90_powerup(struct ath11k_pci *ar_pci)
 {
-	return ath11k_pci_start_mhi(ab_pci);
+	return ath11k_pci_start_mhi(ar_pci);
 }
 
-static void ath11k_pci_qca6x90_powerdown(struct ath11k_pci *ab_pci)
+void ath11k_pci_qca6x90_powerdown(struct ath11k_pci *ar_pci)
 {
-	ath11k_pci_stop_mhi(ab_pci);
+	ath11k_pci_stop_mhi(ar_pci);
 }
 
-static int ath11k_pci_get_msi_assignment(struct ath11k_pci *ab_pci)
+static int ath11k_pci_get_msi_assignment(struct ath11k_pci *ar_pci)
 {
-	ab_pci->msi_config = &msi_config;
+	ar_pci->msi_config = &msi_config;
 
 	return 0;
 }
@@ -99,28 +100,28 @@ static inline struct ath11k_pci *ath11k_pci_priv(struct ath11k_base *ab)
 	return (struct ath11k_pci *)ab->drv_priv;
 }
 
-static int ath11k_pci_enable_msi(struct ath11k_pci *ab_pci)
+static int ath11k_pci_enable_msi(struct ath11k_pci *ar_pci)
 {
-	struct ath11k_base *ab = ab_pci->ab;
+	struct ath11k_base *ab = ar_pci->ab;
 	struct ath11k_msi_config *msi_config;
 	struct msi_desc *msi_desc;
 	int num_vectors;
 	int ret;
 
-	ret = ath11k_pci_get_msi_assignment(ab_pci);
+	ret = ath11k_pci_get_msi_assignment(ar_pci);
 	if (ret) {
 		ath11k_err(ab, "failed to get MSI assignment, err = %d\n", ret);
 		goto out;
 	}
 
-	msi_config = ab_pci->msi_config;
+	msi_config = ar_pci->msi_config;
 	if (!msi_config) {
 		ath11k_err(ab, "msi_config is NULL!\n");
 		ret = -EINVAL;
 		goto out;
 	}
 
-	num_vectors = pci_alloc_irq_vectors(ab_pci->pdev,
+	num_vectors = pci_alloc_irq_vectors(ar_pci->pdev,
 					    msi_config->total_vectors,
 					    msi_config->total_vectors,
 					    PCI_IRQ_MSI);
@@ -132,43 +133,43 @@ static int ath11k_pci_enable_msi(struct ath11k_pci *ab_pci)
 		goto reset_msi_config;
 	}
 
-	msi_desc = irq_get_msi_desc(ab_pci->pdev->irq);
+	msi_desc = irq_get_msi_desc(ar_pci->pdev->irq);
 	if (!msi_desc) {
 		ath11k_err(ab, "msi_desc is NULL!\n");
 		ret = -EINVAL;
 		goto free_msi_vector;
 	}
 
-	ab_pci->msi_ep_base_data = msi_desc->msg.data;
+	ar_pci->msi_ep_base_data = msi_desc->msg.data;
 
-	ath11k_dbg(ab, ATH11K_DBG_PCI, "msi base data is %d\n", ab_pci->msi_ep_base_data);
+	ath11k_dbg(ab, ATH11K_DBG_PCI, "msi base data is %d\n", ar_pci->msi_ep_base_data);
 
 	return 0;
 
 free_msi_vector:
-	pci_free_irq_vectors(ab_pci->pdev);
+	pci_free_irq_vectors(ar_pci->pdev);
 reset_msi_config:
-	ab_pci->msi_config = NULL;
+	ar_pci->msi_config = NULL;
 out:
 	return ret;
 }
 
-static void ath11k_pci_disable_msi(struct ath11k_pci *ab_pci)
+static void ath11k_pci_disable_msi(struct ath11k_pci *ar_pci)
 {
-	pci_free_irq_vectors(ab_pci->pdev);
+	pci_free_irq_vectors(ar_pci->pdev);
 }
 
-static int ath11k_pci_claim(struct ath11k_pci *ab_pci, struct pci_dev *pdev)
+static int ath11k_pci_claim(struct ath11k_pci *ar_pci, struct pci_dev *pdev)
 {
 	u32 pci_dma_mask = PCI_DMA_MASK_32_BIT;
-	struct ath11k_base *ab = ab_pci->ab;
+	struct ath11k_base *ab = ar_pci->ab;
 	u16 device_id;
 	int ret = 0;
 
 	pci_read_config_word(pdev, PCI_DEVICE_ID, &device_id);
-	if (device_id != ab_pci->dev_id)  {
+	if (device_id != ar_pci->dev_id)  {
 		ath11k_err(ab, "pci device id mismatch, config ID: 0x%x, probe ID: 0x%x\n",
-			   device_id, ab_pci->dev_id);
+			   device_id, ar_pci->dev_id);
 		ret = -EIO;
 		goto out;
 	}
@@ -207,15 +208,15 @@ static int ath11k_pci_claim(struct ath11k_pci *ab_pci, struct pci_dev *pdev)
 
 	pci_set_master(pdev);
 
-	ab_pci->mem_len = pci_resource_len(pdev, PCI_BAR_NUM);
-	ab_pci->mem = pci_iomap(pdev, PCI_BAR_NUM, 0);
-	if (!ab_pci->mem) {
+	ar_pci->mem_len = pci_resource_len(pdev, PCI_BAR_NUM);
+	ar_pci->mem = pci_iomap(pdev, PCI_BAR_NUM, 0);
+	if (!ar_pci->mem) {
 		ath11k_err(ab, "failed to map pci bar, bar = %d\n", PCI_BAR_NUM);
 		ret = -EIO;
 		goto clear_master;
 	}
 
-	ath11k_dbg(ab, ATH11K_DBG_BOOT, "boot pci_mem 0x%pK\n", ab_pci->mem);
+	ath11k_dbg(ab, ATH11K_DBG_BOOT, "boot pci_mem 0x%pK\n", ar_pci->mem);
 	return 0;
 
 clear_master:
@@ -228,12 +229,12 @@ out:
 	return ret;
 }
 
-static void ath11k_pci_free_region(struct ath11k_pci *ab_pci)
+static void ath11k_pci_free_region(struct ath11k_pci *ar_pci)
 {
-	struct pci_dev *pci_dev = ab_pci->pdev;
+	struct pci_dev *pci_dev = ar_pci->pdev;
 
-	pci_iounmap(pci_dev, ab_pci->mem);
-	ab_pci->mem = NULL;
+	pci_iounmap(pci_dev, ar_pci->mem);
+	ar_pci->mem = NULL;
 	pci_clear_master(pci_dev);
 	pci_release_region(pci_dev, PCI_BAR_NUM);
 	if (pci_is_enabled(pci_dev))
@@ -242,25 +243,23 @@ static void ath11k_pci_free_region(struct ath11k_pci *ab_pci)
 
 static int ath11k_pci_power_up(struct ath11k_base *ab)
 {
-	struct ath11k_pci *ab_pci;
+	struct ath11k_pci *ar_pci;
 	int ret;
 
-	ab_pci = ath11k_pci_priv(ab);
-	ret = ath11k_pci_qca6x90_powerup(ab_pci);
-	if (ret) {
+	ar_pci = ath11k_pci_priv(ab);
+	ret = ath11k_pci_qca6x90_powerup(ar_pci);
+	if (ret)
 		ath11k_err(ab, "failed to power on  mhi: %d\n", ret);
-		return ret;
-	}
 
-	return 0;
+	return ret;
 }
 
 static void ath11k_pci_power_down(struct ath11k_base *ab)
 {
-	struct ath11k_pci *ab_pci;
+	struct ath11k_pci *ar_pci;
 
-	ab_pci = ath11k_pci_priv(ab);
-	ath11k_pci_qca6x90_powerdown(ab_pci);
+	ar_pci = ath11k_pci_priv(ab);
+	ath11k_pci_qca6x90_powerdown(ar_pci);
 }
 
 static const struct ath11k_hif_ops ath11k_pci_hif_ops = {
@@ -272,15 +271,15 @@ static int ath11k_pci_probe(struct pci_dev *pdev,
 			    const struct pci_device_id *pci_dev)
 {
 	struct ath11k_base *ab;
-	struct ath11k_pci *ab_pci;
+	struct ath11k_pci *ar_pci;
 	enum ath11k_hw_rev hw_rev;
 	int ret;
 
 	switch (pci_dev->device) {
 	case QCA6290_DEVICE_ID:
-		hw_rev = ATH11K_HW_QCA6290;
+		hw_rev = ATH10K_HW_QCA6290;
 	case QCA6390_DEVICE_ID:
-		hw_rev = ATH11K_HW_QCA6390;
+		hw_rev = ATH10K_HW_QCA6390;
 		break;
 	default:
 		dev_err(&pdev->dev, "Unknown PCI device found: 0x%x\n",
@@ -289,7 +288,7 @@ static int ath11k_pci_probe(struct pci_dev *pdev,
 		return -ENOTSUPP;
 	}
 
-	ab = ath11k_core_alloc(&pdev->dev, sizeof(*ab_pci), ATH11K_BUS_PCI);
+	ab = ath11k_core_alloc(&pdev->dev, sizeof(*ar_pci), ATH11K_BUS_PCI);
 	if (!ab) {
 		dev_err(&pdev->dev, "failed to allocate ath11k base\n");
 		return -ENOMEM;
@@ -298,43 +297,41 @@ static int ath11k_pci_probe(struct pci_dev *pdev,
 	ab->dev = &pdev->dev;
 	ab->hw_rev = hw_rev;
 	pci_set_drvdata(pdev, ab);
-	ab_pci = ath11k_pci_priv(ab);
-	ab_pci->dev_id = pci_dev->device;
-	ab_pci->ab = ab;
-	ab_pci->dev = &pdev->dev;
-	ab_pci->pdev = pdev;
+	ar_pci = ath11k_pci_priv(ab);
+	ar_pci->dev_id = pci_dev->device;
+	ar_pci->ab = ab;
+	ar_pci->dev = &pdev->dev;
+	ar_pci->pdev = pdev;
 	ab->dev = &pdev->dev;
 	ab->hw_rev = hw_rev;
 	pci_set_drvdata(pdev, ab);
 
-	ret = ath11k_pci_claim(ab_pci, pdev);
+	ret = ath11k_pci_claim(ar_pci, pdev);
 	if (ret) {
 		ath11k_err(ab, "failed to claim device: %d\n", ret);
 		goto err_free_core;
 	}
 
-	ab->mem = ab_pci->mem;
-	ab->mem_len = ab_pci->mem_len;
-
-	ret = ath11k_pci_enable_msi(ab_pci);
+	ab->mem = ar_pci->mem;
+	ab->mem_len = ar_pci->mem_len;
+	ret = ath11k_pci_enable_msi(ar_pci);
 	if (ret) {
 		ath11k_err(ab, "failed to enable  msi: %d\n", ret);
 		goto err_pci_free_region;
 	}
-
-	ret = ath11k_pci_register_mhi(ab_pci);
+	ret = ath11k_pci_register_mhi(ar_pci);
 	if (ret) {
 		ath11k_err(ab, "failed to register  mhi: %d\n", ret);
 		goto err_pci_disable_msi;
 	}
 
+err_pci_disable_msi:
+	ath11k_pci_disable_msi(ar_pci);
+
 	return 0;
 
-err_pci_disable_msi:
-	ath11k_pci_disable_msi(ab_pci);
-
 err_pci_free_region:
-	ath11k_pci_free_region(ab_pci);
+	ath11k_pci_free_region(ar_pci);
 
 err_free_core:
 	ath11k_core_free(ab);
@@ -345,12 +342,12 @@ err_free_core:
 static void ath11k_pci_remove(struct pci_dev *pdev)
 {
 	struct ath11k_base *ab = pci_get_drvdata(pdev);
-	struct ath11k_pci *ab_pci = ath11k_pci_priv(ab);
+	struct ath11k_pci *ar_pci = ath11k_pci_priv(ab);
 
 	set_bit(ATH11K_FLAG_UNREGISTERING, &ab->dev_flags);
-	ath11k_pci_unregister_mhi(ab_pci);
-	ath11k_pci_disable_msi(ab_pci);
-	ath11k_pci_free_region(ab_pci);
+	ath11k_pci_unregister_mhi(ar_pci);
+	ath11k_pci_disable_msi(ar_pci);
+	ath11k_pci_free_region(ar_pci);
 	ath11k_core_free(ab);
 }
 
@@ -361,7 +358,7 @@ static struct pci_driver ath11k_pci_driver = {
 	.remove = ath11k_pci_remove,
 };
 
-static int ath11k_pci_init(void)
+int ath11k_pci_init(void)
 {
 	int ret;
 
@@ -374,7 +371,7 @@ static int ath11k_pci_init(void)
 }
 module_init(ath11k_pci_init);
 
-static void ath11k_pci_exit(void)
+void ath11k_pci_exit(void)
 {
 	pci_unregister_driver(&ath11k_pci_driver);
 }
