@@ -611,14 +611,10 @@ void ath11k_pci_force_wake_release(struct ath11k_base *ab)
 void ath11k_pci_sw_reset(struct ath11k_base *ab, bool power_on)
 {
 	if (power_on) {
-		ath11k_pic_enable_host_reset(ab);
 		ath11k_pci_enable_LTSSM(ab);
 		ath11k_pci_clear_all_intrs(ab);
 		ath11k_pci_set_wlaon_pwr_ctrl(ab, false);
 		ath11k_pci_fix_l1ss(ab);
-	} else {
-		ath11k_pci_host_reset(ab);
-		ath11k_pci_soc_global_reset(ab);
 	}
 
 	ath11k_mhi_clear_vector(ab);
