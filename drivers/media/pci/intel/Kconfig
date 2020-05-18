@@ -29,3 +29,5 @@ config VIDEO_INTEL_IPU6
 
 	  To compile this driver, say Y here!
 endchoice
+
+source "drivers/media/pci/intel/ipu3/Kconfig"
