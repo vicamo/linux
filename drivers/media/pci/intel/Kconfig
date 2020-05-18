@@ -36,3 +36,4 @@ config VIDEO_INTEL_IPU6SE
 
 endchoice
 
+source "drivers/media/pci/intel/ipu3/Kconfig"
