@@ -1032,11 +1032,22 @@ int ath11k_pci_qca6x90_powerup(struct ath11k_pci *ab_pci)
 	ab_pci->init_done = false;
 	ath11k_pci_sw_reset(ab_pci->ab, true);
 
+	/* disable L0sL1, write 0x40 to link_ctrl */
+	pci_read_config_byte(ab_pci->pdev, 0x80, &ab_pci->aspm);
+	pci_write_config_byte(ab_pci->pdev, 0x80, ab_pci->aspm & 0xfc);
+	ab_pci->restore_aspm = true;
+
 	return ath11k_pci_start_mhi(ab_pci);
 }
 
 static void ath11k_pci_qca6x90_powerdown(struct ath11k_pci *ab_pci)
 {
+	/* recover aspm */
+	if (ab_pci->restore_aspm) {
+		pci_write_config_byte(ab_pci->pdev, 0x80, ab_pci->aspm);
+		ab_pci->restore_aspm = false;
+	}
+
 	ath11k_pci_stop_mhi(ab_pci);
 	ab_pci->init_done = false;
 	ath11k_pci_force_wake(ab_pci->ab);
@@ -1272,6 +1283,12 @@ static int ath11k_pci_start(struct ath11k_base *ab)
 
 	ar_pci = ath11k_pci_priv(ab);
 	ar_pci->init_done = true;
+
+	/* recover aspm */
+	if (ar_pci->restore_aspm) {
+		pci_write_config_byte(ar_pci->pdev, 0x80, ar_pci->aspm);
+		ar_pci->restore_aspm = false;
+	}
 
 	ath11k_pci_ce_irqs_enable(ab);
 	ath11k_ce_rx_post_buf(ab);

@@ -102,6 +102,8 @@ struct ath11k_pci {
 	u32 register_window;
 	spinlock_t window_lock;
 	bool init_done;
+	u8 aspm;
+	bool restore_aspm;
 };
 
 int ath11k_pci_get_user_msi_assignment(struct ath11k_pci *ar_pci, char *user_name,
