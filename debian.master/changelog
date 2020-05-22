@@ -1,4 +1,7 @@
-linux (5.4.0-33.37) focal; urgency=medium
+linux (5.4.0-33.37+lp1879575) focal; urgency=medium
+
+  * Disable ASPM for RTL8822BE (LP: #1879575)
+    - Revert https://patchwork.kernel.org/cover/11249235/
 
   * focal/linux: 5.4.0-33.37 -proposed tracker (LP: #1879926)
 
