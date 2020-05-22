@@ -31,7 +31,6 @@ int rtw_enter_ips(struct rtw_dev *rtwdev)
 	rtw_coex_ips_notify(rtwdev, COEX_IPS_ENTER);
 
 	rtw_core_stop(rtwdev);
-	rtw_hci_link_ps(rtwdev, true);
 
 	return 0;
 }
@@ -49,8 +48,6 @@ static void rtw_restore_port_cfg_iter(void *data, u8 *mac,
 int rtw_leave_ips(struct rtw_dev *rtwdev)
 {
 	int ret;
-
-	rtw_hci_link_ps(rtwdev, false);
 
 	ret = rtw_ips_pwr_up(rtwdev);
 	if (ret) {
@@ -153,7 +150,6 @@ static void rtw_leave_lps_core(struct rtw_dev *rtwdev)
 	conf->rlbm = 0;
 	conf->smart_ps = 0;
 
-	rtw_hci_link_ps(rtwdev, false);
 	rtw_fw_set_pwr_mode(rtwdev);
 	rtw_fw_leave_lps_state_check(rtwdev);
 
@@ -191,8 +187,6 @@ static void rtw_enter_lps_core(struct rtw_dev *rtwdev)
 	rtw_coex_lps_notify(rtwdev, COEX_LPS_ENABLE);
 
 	rtw_fw_set_pwr_mode(rtwdev);
-	rtw_hci_link_ps(rtwdev, true);
-
 	set_bit(RTW_FLAG_LEISURE_PS, rtwdev->flags);
 }
 
