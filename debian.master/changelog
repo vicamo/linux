@@ -1,4 +1,49 @@
-linux-5.7 (5.7.0-6.7) groovy; urgency=medium
+linux-5.7 (5.7.0-6.7+lp1876707) groovy; urgency=medium
+
+  * Fix NULL pointer dereference in nvme reset work-queue when VMD raid mode and
+    SecureBoot turned on simultaneously on TigerLake (LP: #1876707)
+    - iommu: Move default domain allocation to separate function
+    - iommu: Add def_domain_type() callback in iommu_ops
+    - iommu/amd: Implement iommu_ops->def_domain_type call-back
+    - iommu/vt-d: Wire up iommu_ops->def_domain_type
+    - iommu/amd: Remove dma_mask check from check_device()
+    - iommu/amd: Return -ENODEV in add_device when device is not handled by IOMMU
+    - iommu: Add probe_device() and release_device() call-backs
+    - iommu: Move default domain allocation to iommu_probe_device()
+    - iommu: Keep a list of allocated groups in __iommu_probe_device()
+    - iommu: Move new probe_device path to separate function
+    - iommu: Split off default domain allocation from group assignment
+    - iommu: Move iommu_group_create_direct_mappings() out of iommu_group_add_device()
+    - iommu: Export bus_iommu_probe() and make is safe for re-probing
+    - iommu/amd: Remove dev_data->passthrough
+    - iommu/amd: Convert to probe/release_device() call-backs
+    - iommu/vt-d: Convert to probe/release_device() call-backs
+    - iommu/arm-smmu: Convert to probe/release_device() call-backs
+    - iommu/pamu: Convert to probe/release_device() call-backs
+    - iommu/s390: Convert to probe/release_device() call-backs
+    - iommu/virtio: Convert to probe/release_device() call-backs
+    - iommu/msm: Convert to probe/release_device() call-backs
+    - iommu/mediatek: Convert to probe/release_device() call-backs
+    - iommu/mediatek-v1 Convert to probe/release_device() call-backs
+    - iommu/qcom: Convert to probe/release_device() call-backs
+    - iommu/rockchip: Convert to probe/release_device() call-backs
+    - iommu/tegra: Convert to probe/release_device() call-backs
+    - iommu/renesas: Convert to probe/release_device() call-backs
+    - iommu/omap: Remove orphan_dev tracking
+    - iommu/omap: Convert to probe/release_device() call-backs
+    - iommu/exynos: Use first SYSMMU in controllers list for IOMMU core
+    - iommu/exynos: Convert to probe/release_device() call-backs
+    - iommu: Remove add_device()/remove_device() code-paths
+    - iommu: Move more initialization to __iommu_probe_device()
+    - iommu: Unexport iommu_group_get_for_dev()
+    - iommu/amd: Fix variable "iommu" set but not used
+    - iommu/renesas: Fix unused-function warning
+    - iommu/omap: Add check for iommu group when no IOMMU in use
+    - iommu: Don't call .probe_finalize() under group->mutex
+    - iommu/vt-d: Allow 32bit devices to uses DMA domain
+    - iommu/vt-d: Allow PCI sub-hierarchy to use DMA domain
+    - iommu/vt-d: Apply per-device dma_ops
+    - iommu: Remove functions that support private domain
 
   * Packaging resync (LP: #1786013)
     - [Packaging] update helper scripts
