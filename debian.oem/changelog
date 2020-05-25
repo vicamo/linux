@@ -1,4 +1,61 @@
-linux-oem-5.6 (5.6.0-1011.11) focal; urgency=medium
+linux-oem-5.6 (5.6.0-1011.11+lp1876707) focal; urgency=medium
+
+  * Fix NULL pointer dereference in nvme reset work-queue when VMD raid mode and
+    SecureBoot turned on simultaneously on TigerLake (LP: #1876707)
+    - iommu: Use C99 flexible array in fwspec
+    - iommu: Define dev_iommu_fwspec_get() for !CONFIG_IOMMU_API
+    - ACPI/IORT: Remove direct access of dev->iommu_fwspec
+    - drm/msm/mdp5: Remove direct access of dev->iommu_fwspec
+    - iommu/tegra-gart: Remove direct access of dev->iommu_fwspec
+    - iommu: Rename struct iommu_param to dev_iommu
+    - iommu: Move iommu_fwspec to struct dev_iommu
+    - iommu/arm-smmu: Fix uninitilized variable warning
+    - iommu: Introduce accessors for iommu private data
+    - iommu/arm-smmu-v3: Use accessor functions for iommu private data
+    - iommu/arm-smmu: Refactor master_cfg/fwspec usage
+    - iommu/arm-smmu: Use accessor functions for iommu private data
+    - iommu/renesas: Use accessor functions for iommu private data
+    - iommu/mediatek: Use accessor functions for iommu private data
+    - iommu/qcom: Use accessor functions for iommu private data
+    - iommu/virtio: Use accessor functions for iommu private data
+    - iommu: Move fwspec->iommu_priv to struct dev_iommu
+    - iommu: Move default domain allocation to separate function
+    - iommu: Add def_domain_type() callback in iommu_ops
+    - iommu/amd: Implement iommu_ops->def_domain_type call-back
+    - iommu/vt-d: Wire up iommu_ops->def_domain_type
+    - iommu/amd: Remove dma_mask check from check_device()
+    - iommu/amd: Return -ENODEV in add_device when device is not handled by IOMMU
+    - iommu: Add probe_device() and release_device() call-backs
+    - iommu: Move default domain allocation to iommu_probe_device()
+    - iommu: Keep a list of allocated groups in __iommu_probe_device()
+    - iommu: Move new probe_device path to separate function
+    - iommu: Split off default domain allocation from group assignment
+    - iommu: Move iommu_group_create_direct_mappings() out of iommu_group_add_device()
+    - iommu: Export bus_iommu_probe() and make is safe for re-probing
+    - iommu/amd: Remove dev_data->passthrough
+    - iommu/amd: Convert to probe/release_device() call-backs
+    - iommu/vt-d: Convert to probe/release_device() call-backs
+    - iommu/arm-smmu: Convert to probe/release_device() call-backs
+    - iommu/pamu: Convert to probe/release_device() call-backs
+    - iommu/s390: Convert to probe/release_device() call-backs
+    - iommu/virtio: Convert to probe/release_device() call-backs
+    - iommu/msm: Convert to probe/release_device() call-backs
+    - iommu/mediatek: Convert to probe/release_device() call-backs
+    - iommu/mediatek-v1 Convert to probe/release_device() call-backs
+    - iommu/qcom: Convert to probe/release_device() call-backs
+    - iommu/rockchip: Convert to probe/release_device() call-backs
+    - iommu/tegra: Convert to probe/release_device() call-backs
+    - iommu/renesas: Convert to probe/release_device() call-backs
+    - iommu/omap: Remove orphan_dev tracking
+    - iommu/omap: Convert to probe/release_device() call-backs
+    - iommu/exynos: Use first SYSMMU in controllers list for IOMMU core
+    - iommu/exynos: Convert to probe/release_device() call-backs
+    - iommu: Remove add_device()/remove_device() code-paths
+    - iommu: Move more initialization to __iommu_probe_device()
+    - iommu: Unexport iommu_group_get_for_dev()
+    - iommu/vt-d: Allow 32bit devices to uses DMA domain
+    - iommu/vt-d: Allow PCI sub-hierarchy to use DMA domain
+    - iommu/vt-d: Apply per-device dma_ops
 
   * focal/linux-oem-5.6: 5.6.0-1011.11 -proposed tracker (LP: #1880094)
 
