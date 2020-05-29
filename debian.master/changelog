@@ -1,4 +1,8 @@
-linux-5.7 (5.7.0-5.6) groovy; urgency=medium
+linux-5.7 (5.7.0-5.6+lp1865988) groovy; urgency=medium
+
+  * PCI: Avoid FLR for AMD Matisse HD Audio & USB 3.0 (LP: #1865988)
+    - PCI: Avoid FLR for AMD Matisse HD Audio & USB 3.0
+    - PCI: Avoid FLR for AMD Starship USB 3.0
 
   * Packaging resync (LP: #1786013)
     - update dkms package versions
