@@ -41,6 +41,12 @@
 	BIT(DMA_SLAVE_BUSWIDTH_2_BYTES)		| \
 	BIT(DMA_SLAVE_BUSWIDTH_4_BYTES)
 
+#define XBAR_DMA_CTL_CH(x)			(0x1000 + (x) * 4)
+#define XBAR_DMA_SRC_ADDR_FILLIN(x)		(0x1100 + (x) * 4)
+#define XBAR_DMA_DST_ADDR_FILLIN(x)		(0x1200 + (x) * 4)
+#define XBAR_DMA_XBAR_SEL(x)			(0x1300 + (x) * 4)
+#define XBAR_DMA_CHID_CONF			(0x1400)
+
 /*----------------------------------------------------------------------*/
 
 static struct device *chan2dev(struct dma_chan *chan)
@@ -118,6 +124,19 @@ static void dwc_initialize(struct dw_dma_chan *dwc)
 {
 	struct dw_dma *dw = to_dw_dma(dwc->chan.device);
 
+	/* CHLID needed for all the CFG_LO and CFG, if not RAW_ERR will be set */
+	dev_dbg(chan2dev(&dwc->chan), "%s XBAR_DMA_CHID_CONF = %d", __func__, dwc->chan.chan_id);
+	writel(dwc->chan.chan_id, dw->regs + XBAR_DMA_CHID_CONF);
+
+	/* Checking various values programmed during xbar_configure() */
+	dev_dbg(chan2dev(&dwc->chan), "%s XBAR_DMA_CTL_CH = 0x%x", __func__, readl(dw->regs + XBAR_DMA_CTL_CH(dwc->chan.chan_id)), XBAR_DMA_CTL_CH(dwc->chan.chan_id));
+	dev_dbg(chan2dev(&dwc->chan), "%s XBAR_DMA_SRC_ADDR_FILLIN= 0x%x", __func__, readl(dw->regs + XBAR_DMA_SRC_ADDR_FILLIN(dwc->chan.chan_id)), XBAR_DMA_SRC_ADDR_FILLIN(dwc->chan.chan_id));
+	dev_dbg(chan2dev(&dwc->chan), "%s XBAR_DMA_DST_ADDR_FILLIN = 0x%x", __func__, readl(dw->regs + XBAR_DMA_DST_ADDR_FILLIN(dwc->chan.chan_id)), XBAR_DMA_DST_ADDR_FILLIN(dwc->chan.chan_id));
+	dev_dbg(chan2dev(&dwc->chan), "%s XBAR_DMA_XBAR_SEL = 0x%x", __func__, readl(dw->regs + XBAR_DMA_XBAR_SEL(dwc->chan.chan_id)), XBAR_DMA_XBAR_SEL(dwc->chan.chan_id));
+
+	/* For TX ( e.g. DRAM to SPI peripheral), CFG_HI.DST_PER will need to be programmed to channel number and CFG_HI.SRC_PER will need to be programmed to HW handshake line number.
+	 * For RX ( e.g. SPI peripheral to DRAM), we need to do the reverse ie, CFG_HI.SRC_PER will need to be programmed to channel number and CFG_HI.DST_PER will be HW handshake line number.
+	 */
 	dw->initialize_chan(dwc);
 
 	/* Enable interrupts */
@@ -163,7 +182,9 @@ static inline void dwc_do_single_block(struct dw_dma_chan *dwc,
 	channel_writel(dwc, SAR, lli_read(desc, sar));
 	channel_writel(dwc, DAR, lli_read(desc, dar));
 	channel_writel(dwc, CTL_LO, ctllo);
+
 	channel_writel(dwc, CTL_HI, lli_read(desc, ctlhi));
+
 	channel_set_bit(dw, CH_EN, dwc->mask);
 
 	/* Move pointer to next descriptor */
@@ -176,6 +197,7 @@ static void dwc_dostart(struct dw_dma_chan *dwc, struct dw_desc *first)
 	struct dw_dma	*dw = to_dw_dma(dwc->chan.device);
 	u8		lms = DWC_LLP_LMS(dwc->dws.m_master);
 	unsigned long	was_soft_llp;
+	u32 ctllo = 0;
 
 	/* ASSERT:  channel is idle */
 	if (dma_readl(dw, CH_EN) & dwc->mask) {
@@ -212,6 +234,7 @@ static void dwc_dostart(struct dw_dma_chan *dwc, struct dw_desc *first)
 
 	channel_writel(dwc, LLP, first->txd.phys | lms);
 	channel_writel(dwc, CTL_LO, DWC_CTLL_LLP_D_EN | DWC_CTLL_LLP_S_EN);
+
 	channel_writel(dwc, CTL_HI, 0);
 	channel_set_bit(dw, CH_EN, dwc->mask);
 }
@@ -474,8 +497,6 @@ static void dw_dma_tasklet(unsigned long data)
 	status_xfer = dma_readl(dw, RAW.XFER);
 	status_err = dma_readl(dw, RAW.ERROR);
 
-	dev_vdbg(dw->dma.dev, "%s: status_err=%x\n", __func__, status_err);
-
 	for (i = 0; i < dw->dma.chancnt; i++) {
 		dwc = &dw->chan[i];
 		if (test_bit(DW_DMA_IS_CYCLIC, &dwc->flags))
@@ -501,7 +522,6 @@ static irqreturn_t dw_dma_interrupt(int irq, void *dev_id)
 		return IRQ_NONE;
 
 	status = dma_readl(dw, STATUS_INT);
-	dev_vdbg(dw->dma.dev, "%s: status=0x%x\n", __func__, status);
 
 	/* Check if we have any interrupt from the DMAC */
 	if (!status)
@@ -1173,6 +1193,7 @@ int do_dma_probe(struct dw_dma_chip *chip)
 			dwc->nollp = !pdata->multi_block[i];
 		}
 	}
+
 
 	/* Clear all interrupts on all channels. */
 	dma_writel(dw, CLEAR.XFER, dw->all_chan_mask);

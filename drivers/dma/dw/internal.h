@@ -71,6 +71,16 @@ static const struct dw_dma_platform_data idma32_pdata = {
 	.multi_block = {1, 1, 1, 1, 1, 1, 1, 1},
 };
 
+static const struct dw_dma_platform_data idma32_pdata_xbar = {
+	.nr_channels = 8,
+	.chan_allocation_order = CHAN_ALLOCATION_ASCENDING,
+	.chan_priority = CHAN_PRIORITY_ASCENDING,
+	.block_size = 131071,
+	.nr_masters = 1,
+	.data_width = {4},
+	.multi_block = {0, 0, 0, 0, 0, 0, 0, 0},
+};
+
 static __maybe_unused const struct dw_dma_chip_pdata idma32_chip_pdata = {
 	.pdata = &idma32_pdata,
 	.probe = idma32_dma_probe,
@@ -78,7 +88,7 @@ static __maybe_unused const struct dw_dma_chip_pdata idma32_chip_pdata = {
 };
 
 static __maybe_unused const struct dw_dma_chip_pdata idma32_xbar_pdata = {
-	.pdata = &idma32_pdata,
+	.pdata = &idma32_pdata_xbar,
 	.probe = idma32_xbar_probe,
 	.remove = idma32_xbar_remove,
 };

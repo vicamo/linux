@@ -13,17 +13,40 @@ static void idma32_initialize_chan(struct dw_dma_chan *dwc)
 {
 	u32 cfghi = 0;
 	u32 cfglo = 0;
+	u32 rx = 0;
 
 	/* Set default burst alignment */
 	cfglo |= IDMA32C_CFGL_DST_BURST_ALIGN | IDMA32C_CFGL_SRC_BURST_ALIGN;
 
-	/* Low 4 bits of the request lines */
-	cfghi |= IDMA32C_CFGH_DST_PER(dwc->dws.dst_id & 0xf);
-	cfghi |= IDMA32C_CFGH_SRC_PER(dwc->dws.src_id & 0xf);
+	if (DMA_MEM_TO_DEV == dwc->direction) {
+		/* TX mode, src= handshake, dst = channel */
+		/* Low 4 bits of the request lines */
+		cfghi |= IDMA32C_CFGH_DST_PER(dwc->chan.chan_id & 0xf);
+		cfghi |= IDMA32C_CFGH_SRC_PER(dwc->dws.src_id & 0xf);
 
-	/* Request line extension (2 bits) */
-	cfghi |= IDMA32C_CFGH_DST_PER_EXT(dwc->dws.dst_id >> 4 & 0x3);
-	cfghi |= IDMA32C_CFGH_SRC_PER_EXT(dwc->dws.src_id >> 4 & 0x3);
+		/* Request line extension (2 bits) */
+		cfghi |= IDMA32C_CFGH_DST_PER_EXT(dwc->chan.chan_id >> 4 & 0x3);
+		cfghi |= IDMA32C_CFGH_SRC_PER_EXT(dwc->dws.src_id >> 4 & 0x3);
+
+	} else if (DMA_DEV_TO_MEM == dwc->direction) {
+		/* RX mode, src= channel, dst = handshake*/
+		/* Low 4 bits of the request lines */
+		cfghi |= IDMA32C_CFGH_DST_PER(dwc->dws.dst_id & 0xf);
+		cfghi |= IDMA32C_CFGH_SRC_PER(dwc->chan.chan_id & 0xf);
+
+		/* Request line extension (2 bits) */
+		cfghi |= IDMA32C_CFGH_DST_PER_EXT(dwc->dws.dst_id >> 4 & 0x3);
+		cfghi |= IDMA32C_CFGH_SRC_PER_EXT(dwc->chan.chan_id >> 4 & 0x3);
+	} else {
+		/* Others mode, both using channel as SRC and DST */
+		/* Low 4 bits of the request lines */
+		cfghi |= IDMA32C_CFGH_DST_PER(0x0 & 0xf);
+		cfghi |= IDMA32C_CFGH_SRC_PER(0x0 & 0xf);
+
+		/* Request line extension (2 bits) */
+		cfghi |= IDMA32C_CFGH_DST_PER_EXT(0x0 >> 4 & 0x3);
+		cfghi |= IDMA32C_CFGH_SRC_PER_EXT(0x0 >> 4 & 0x3);
+	}
 
 	channel_writel(dwc, CFG_LO, cfglo);
 	channel_writel(dwc, CFG_HI, cfghi);

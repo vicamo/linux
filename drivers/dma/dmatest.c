@@ -712,6 +712,10 @@ static int dmatest_func(void *data)
 
 			diff = ktime_sub(ktime_get(), start);
 			filltime = ktime_add(filltime, diff);
+
+			for (i = 0; i < len; i++) {
+				pr_info("src[%d]: %x , dst[%d]: %x", i, *((u8 *)src->aligned+i), i, *((u8 *)dst->aligned+i));
+			}
 		}
 
 		um = dmaengine_get_unmap_data(dev->dev, src->cnt + dst->cnt,
@@ -859,6 +863,10 @@ static int dmatest_func(void *data)
 		error_count += dmatest_verify(dst->aligned, dst->off + len,
 				buf_size, dst->off + len,
 				PATTERN_DST, false, is_memset);
+
+		for (i = 0; i < len; i++) {
+			pr_info("src[%d]: %x , dst[%d]: %x", i, *((u8 *)src->aligned+i), i, *((u8 *)dst->aligned+i));
+		}
 
 		diff = ktime_sub(ktime_get(), start);
 		comparetime = ktime_add(comparetime, diff);

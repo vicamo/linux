@@ -14,6 +14,7 @@
 #define DMA_SRC_ADDR_FILLIN(x)		(0x1100 + (x) * 4)
 #define DMA_DST_ADDR_FILLIN(x)		(0x1200 + (x) * 4)
 #define DMA_XBAR_SEL(x)			(0x1300 + (x) * 4)
+#define DMA_CHID_CONF			(0x1400)
 
 #define CTL_CH_TRANSFER_MODE_MASK	GENMASK(1, 0)
 #define CTL_CH_TRANSFER_MODE_S2S	0
@@ -29,6 +30,63 @@
 #define XBAR_SEL_RX_TX_BIT		BIT(16)
 #define XBAR_SEL_RX_TX_SHIFT		16
 
+struct dma_handshake_map_t {
+	u32 request_line;
+	u32 devfunc;
+};
+
+/* Hardcoded mapping table with fixed DEVFUNC values from EDS & BIOS */
+static const struct dma_handshake_map_t dma_hs_maps[] = {
+	/* PSE UART 0 - 5*/
+	{0x40, 0x88},
+	{0x41, 0x88},
+	{0x42, 0x89},
+	{0x43, 0x89},
+	{0x44, 0x8A},
+	{0x45, 0x8A},
+	{0x46, 0x8B},
+	{0x47, 0x8B},
+	{0x48, 0x8C},
+	{0x49, 0x8C},
+	{0x4A, 0x8D},
+	{0x4B, 0x8D},
+	/* PSE I2S 0 - 1*/
+	{0x4C, 0x8E},
+	{0x4D, 0x8E},
+	{0x4E, 0x8F},
+	{0x4F, 0x8F},
+	/* PSE ADC, only RX is requested by IO driver*/
+	{0x80, 0xEF},
+	{0x81, 0xEF},
+	/* PSE I2C 0 - 7*/
+	{0x82, 0xD8},
+	{0x83, 0xD8},
+	{0x84, 0xD9},
+	{0x85, 0xD9},
+	{0x86, 0xDA},
+	{0x87, 0xDA},
+	{0x88, 0xDB},
+	{0x89, 0xDB},
+	{0x8A, 0xDC},
+	{0x8B, 0xDC},
+	{0x8C, 0xDD},
+	{0x8D, 0xDD},
+	{0x8E, 0xDE},
+	{0x8F, 0xDE},
+	{0x90, 0xC0},
+	{0x91, 0xC0},
+	/* PSE SPI 0 - 3*/
+	{0x92, 0x98},
+	{0x93, 0x98},
+	{0x94, 0x99},
+	{0x95, 0x99},
+	{0x96, 0x9A},
+	{0x97, 0x9A},
+	{0x98, 0x9B},
+	{0x99, 0x9B},
+	{},
+};
+
 static bool xbar_filter(struct dma_chan *chan, void *param)
 {
 	struct acpi_dma_spec *dma_spec = param;
@@ -41,7 +99,20 @@ static bool xbar_filter(struct dma_chan *chan, void *param)
 	return dw_dma_filter(chan, &slave);
 }
 
-static void xbar_configure(struct acpi_dma_spec *dma_spec, struct dma_chan *chan)
+static u32 xbar_get_devfunc(const int slave_id, const int base_request_line)
+{
+	unsigned int abs_req_line = base_request_line + slave_id;
+	const struct dma_handshake_map_t *entry;
+	int nr_map = sizeof(dma_hs_maps) / sizeof(struct dma_handshake_map_t);
+
+	for (entry = dma_hs_maps; entry->request_line; entry++)
+		if (entry->request_line == abs_req_line)
+			return entry->devfunc;
+
+	return 0;
+}
+
+static void xbar_configure(struct acpi_dma_spec *dma_spec, struct dma_chan *chan, struct acpi_dma *adma)
 {
 	struct dw_dma_chip_pdata *data = dev_get_drvdata(dma_spec->dev);
 	struct pci_dev *pdev = to_pci_dev(dma_spec->consumer);
@@ -50,6 +121,11 @@ static void xbar_configure(struct acpi_dma_spec *dma_spec, struct dma_chan *chan
 	size_t d = dma_spec->index;
 	int c = chan->chan_id;
 	u32 value;
+	u32 fixed_devfunc;
+
+	/* Configure CHLID before XBAR MISC Reg Programming */
+	dev_dbg(dma_spec->dev, "%s DMA_CHID_CONF %d\n", __func__, c);
+	writel(c, x + DMA_CHID_CONF);
 
 	/* Configure upper part of the address */
 	if (d) {
@@ -60,10 +136,13 @@ static void xbar_configure(struct acpi_dma_spec *dma_spec, struct dma_chan *chan
 		writel(upper_32_bits(base), x + DMA_DST_ADDR_FILLIN(c));
 	}
 
+	fixed_devfunc = xbar_get_devfunc(dma_spec->slave_id, adma->base_request_line);
+
 	/* Configure crossbar selection */
 	value = readl(x + DMA_XBAR_SEL(c));
 	value &= XBAR_SEL_DEVID_MASK | XBAR_SEL_RX_TX_BIT;
-	value |= pdev->devfn | (d << XBAR_SEL_RX_TX_SHIFT);
+	value |= fixed_devfunc;
+	value |= d ? (0 << XBAR_SEL_RX_TX_SHIFT) : (1 << XBAR_SEL_RX_TX_SHIFT);
 	writel(value, x + DMA_XBAR_SEL(c));
 
 	/* Configure channel attributes */
@@ -88,7 +167,7 @@ static struct dma_chan *xbar_xlate(struct acpi_dma_spec *dma_spec, struct acpi_d
 	if (!chan)
 		return NULL;
 
-	xbar_configure(dma_spec, chan);
+	xbar_configure(dma_spec, chan, adma);
 	return chan;
 }
 
