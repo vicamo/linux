@@ -1,4 +1,8 @@
-linux (5.4.0-34.38) focal; urgency=medium
+linux (5.4.0-34.38+lp1865988) focal; urgency=medium
+
+  * PCI: Avoid FLR for AMD Matisse HD Audio & USB 3.0 (LP: #1865988)
+    - PCI: Avoid FLR for AMD Matisse HD Audio & USB 3.0
+    - PCI: Avoid FLR for AMD Starship USB 3.0
 
   * focal/linux: 5.4.0-34.38 -proposed tracker (LP: #1880118)
 
