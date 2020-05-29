@@ -1,4 +1,8 @@
-linux (5.3.0-56.50) eoan; urgency=medium
+linux (5.3.0-56.50+lp1865988) eoan; urgency=medium
+
+  * PCI: Avoid FLR for AMD Matisse HD Audio & USB 3.0 (LP: #1865988)
+    - PCI: Avoid FLR for AMD Matisse HD Audio & USB 3.0
+    - PCI: Avoid FLR for AMD Starship USB 3.0
 
   * eoan/linux: 5.3.0-56.50 -proposed tracker (LP: #1880111)
 
