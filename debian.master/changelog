@@ -1,4 +1,110 @@
-linux-5.7 (5.7.0-6.7) groovy; urgency=medium
+linux-5.7 (5.7.0-6.7+lp1879633) groovy; urgency=medium
+
+  * Support Qualcomm ath11k network adapter (LP: #1879633)
+    - ath11k: Add sta debugfs support to configure ADDBA and DELBA
+    - ath11k: add pktlog checksum in trace events to support pktlog
+    - ath11k: fix error message to correctly report the command that failed
+    - ath11k: Increase the tx completion ring size
+    - ath11k: Avoid mgmt tx count underflow
+    - ath11k: fix duplication peer create on same radio
+    - ath11k: Modify the interrupt timer threshold
+    - ath11k: Fix TWT radio count
+    - ath11k: set IRQ_DISABLE_UNLAZY flag for DP interrupts
+    - ath11k: rx path optimizations
+    - ath11k: Cleanup in pdev destroy and mac register during crash on recovery
+    - ath11k: Fix fw assert by setting proper vht cap
+    - ath11k: Fix rx_filter flags setting for per peer rx_stats
+    - ath11k: cleanup reo command error code overwritten
+    - ath11k: Add dynamic tcl ring selection logic with retry mechanism
+    - ath11k: remove conversion to bool in ath11k_dp_rxdesc_mpdu_valid()
+    - ath11k: remove conversion to bool in ath11k_debug_fw_stats_process()
+    - bus: mhi: core: Add support for MHI suspend and resume
+    - net: qrtr: Add MHI transport layer
+    - net: qrtr: Do not depend on ARCH_QCOM
+    - ath11k: Add support for multibus support
+    - ath11k: Add drv private for bus opaque struct
+    - ath11k: Remove bus layer includes from upper layer
+    - UBUNTU: SAUCE: ath11k: Add PCI client driver for QCA6390 chipset
+    - UBUNTU: SAUCE: ath11k: setup pci resource for QCA6390 target
+    - UBUNTU: SAUCE: ath11k: Add msi config init for QCA6390
+    - UBUNTU: SAUCE: ath11k: Register mhi controller device for qca6390
+    - UBUNTU: SAUCE: ath11k: fix the difference caused by public patches
+    - UBUNTU: SAUCE: ath11k: fix compile errors of mhi.c with latest linaro mhi
+    - UBUNTU: SAUCE: ath11k: setup resource initialization for QCA6x90
+    - UBUNTU: SAUCE: ath11k: Modify QMI handshakes in compatible with QCA6x90 chipset
+    - UBUNTU: SAUCE: ath11k: Fill appropriate QMI service instance id for QCA6x90
+    - UBUNTU: SAUCE: ath11k: Add reg read/write/window select ops
+    - UBUNTU: SAUCE: ath11k: configure copy engine msi address in CE srng
+    - UBUNTU: SAUCE: ath11k: setup ce tasklet for control path
+    - UBUNTU: SAUCE: ath11k: remove execution of qmi.c
+    - UBUNTU: SAUCE: ath11k: do not return a value in ath11k_get_msi_address
+    - UBUNTU: SAUCE: ath11k: Do not depend on ARCH_QCOM for ath11k
+    - UBUNTU: SAUCE: ath11k: allocate small chunk memory for fw request
+    - UBUNTU: SAUCE: ath11k: change bdf to elf type
+    - UBUNTU: SAUCE: ath11k: fix memory OOB access in qmi_decode
+    - UBUNTU: SAUCE: ath11k: fix KASAN warning of ath11k_qmi_wlanfw_wlan_cfg_send
+    - UBUNTU: SAUCE: ath11k: attach hw parameter
+    - UBUNTU: SAUCE: ath11k: enable internal sleep clock
+    - UBUNTU: SAUCE: ath11k: fix len issue in ath11k_pci_init_qmi_ce_config
+    - UBUNTU: SAUCE: ath11k: attach register offset dynamically
+    - UBUNTU: SAUCE: ath11k: define different ce count
+    - UBUNTU: SAUCE: ath11k: define ATH11K_IRQ_CE0_OFFSET to 3 for QCA6390
+    - UBUNTU: SAUCE: ath11k: assign msi_addr and msi_data to srng
+    - UBUNTU: SAUCE: ath11k: get msi_addr and msi_data before srng setup
+    - UBUNTU: SAUCE: ath11k: disable CE interupt before hif start
+    - UBUNTU: SAUCE: ath11k: force single pdev only for QCA6390
+    - UBUNTU: SAUCE: ath11k: initialize wmi config based on hw_params
+    - UBUNTU: SAUCE: ath11k: put hardware to dbs mode
+    - UBUNTU: SAUCE: ath11k: redefine peer_map and peer_unmap
+    - UBUNTU: SAUCE: ath11k: move ring mask to ahb module
+    - UBUNTU: SAUCE: ath11k: enable DP interrupt setup for QCA6390
+    - UBUNTU: SAUCE: ath11k: don't initialize rxdma1 related ring
+    - UBUNTU: SAUCE: ath11k: setup QCA6390 rings for both rxdmas
+    - UBUNTU: SAUCE: ath11k: delay vdev_start for QCA6390
+    - UBUNTU: SAUCE: ath11k: assign correct search flag and type for QCA6390
+    - UBUNTU: SAUCE: ath11k: process both lmac rings for QCA6390
+    - UBUNTU: SAUCE: ath11k: use TCL_DATA_RING_0 for QCA6390
+    - UBUNTU: SAUCE: ath11k: fix ath11k_pci rmmod crash
+    - UBUNTU: SAUCE: ath11k: add shutdown function in ath11k_pci_driver
+    - UBUNTU: SAUCE: ath11k: free qmi allocated memory
+    - UBUNTU: SAUCE: ath11k: enable pktlog
+    - UBUNTU: SAUCE: ath11k: enable ps config for station
+    - UBUNTU: SAUCE: ath11k: enable non-wow suspend and resume
+    - UBUNTU: SAUCE: ath11k: hook mhi suspend and resume
+    - UBUNTU: SAUCE: ath11k: implement hif suspend and resume functions.
+    - UBUNTU: SAUCE: ath11k: read select_window register to ensure write is finished
+    - UBUNTU: SAUCE: ath11k: check ATH11K_FLAG_CORE_STOPPED in resume and suspend
+    - UBUNTU: SAUCE: ath11k: set credit_update flag for flow controlled ep only
+    - UBUNTU: SAUCE: ath11k: add basic WoW functionality
+    - UBUNTU: SAUCE: ath11k: implement WoW net-detect functionality
+    - UBUNTU: SAUCE: ath11k: implement hw data filter
+    - UBUNTU: SAUCE: ath11k: purge rx pktlog when entering WoW
+    - UBUNTU: SAUCE: ath11k: output wow page fault information
+    - UBUNTU: SAUCE: ath11k: read and write registers below unwindowed address
+    - UBUNTU: SAUCE: ath11k: enable shadow register configuration and access
+    - UBUNTU: SAUCE: ath11k: enable shadow register workaround for WMI pipe
+    - UBUNTU: SAUCE: ath11k: enable shadow register fix for Tx data path
+    - UBUNTU: SAUCE: ath11k: enable reo_cmd fix for shadow register
+    - UBUNTU: SAUCE: ath11k: enable CE pipe 4 fix for shadow register
+    - UBUNTU: SAUCE: ath11k: enable idle power save mode
+    - UBUNTU: SAUCE: ath11k: reset MHI during power down and power up
+    - UBUNTU: SAUCE: ath11k: reset registers related to PCI hot reset
+    - UBUNTU: SAUCE: ath11k: fix PCI L1ss clock unstable problem
+    - UBUNTU: SAUCE: ath11k: disable OTP write privilege
+    - UBUNTU: SAUCE: ath11k: [fix conflict in wmi.c core.h ahb.c] factory test mode support
+    - UBUNTU: SAUCE: ath11k: [fix conflict in mac.c] add hw connection monitor support
+    - UBUNTU: SAUCE: ath11k: add support for UTF mode for QCA6390
+    - UBUNTU: SAUCE: ath11k: change check from ATH11K_STATE_ON to ATH11K_STATE_TM for UTF
+    - UBUNTU: SAUCE: ath11k: add wmi op version indication for UTF
+    - UBUNTU: SAUCE: ath11k: skip sending vdev down for channel switch
+    - UBUNTU: SAUCE: ath11k: add handler for WMI_SET_CURRENT_COUNTRY_CMDID
+    - UBUNTU: SAUCE: ath11k: add 11d scan offload support
+    - UBUNTU: SAUCE: ath11k: [fix conflict in core.h] add mutex to protected 11d scan
+    - UBUNTU: SAUCE: ath11k: add regdb.bin download for regdb offload
+    - UBUNTU: SAUCE: ath11k: enable pkt log default for QCA6390
+    - UBUNTU: SAUCE: ath11k: [fix conflict in mac.c] add support for hardware rfkill
+    - UBUNTU: SAUCE: ath11k: support MAC address randomization in scan
+    - UBUNTU: [Config] enable configs for ath11k
 
   * Packaging resync (LP: #1786013)
     - [Packaging] update helper scripts
