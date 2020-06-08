@@ -165,6 +165,7 @@ void ath11k_debug_fw_stats_process(struct ath11k_base *ab, struct sk_buff *skb);
 
 void ath11k_debug_fw_stats_init(struct ath11k *ar);
 int ath11k_dbg_htt_stats_req(struct ath11k *ar);
+int ath11k_debug_sram_dump_create(struct ath11k_base *ab);
 
 static inline bool ath11k_debug_is_pktlog_lite_mode_enabled(struct ath11k *ar)
 {
@@ -300,6 +301,11 @@ ath11k_update_per_peer_stats_from_txcompl(struct ath11k *ar,
 					  struct sk_buff *msdu,
 					  struct hal_tx_status *ts)
 {
+}
+
+static inline int ath11k_debug_sram_dump_create(struct ath11k_base *ab)
+{
+	return 0;
 }
 
 #endif /* CONFIG_MAC80211_DEBUGFS*/

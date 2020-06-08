@@ -11,6 +11,10 @@
 #include "dp_tx.h"
 #include "debug_htt_stats.h"
 #include "peer.h"
+#include "hif.h"
+
+#define FW_SRAM_START_QCA6390   0x01400000
+#define FW_SRAM_END_QCA6390     0x0171ffff
 
 void ath11k_info(struct ath11k_base *ab, const char *fmt, ...)
 {
@@ -871,6 +875,61 @@ void ath11k_debug_pdev_destroy(struct ath11k_base *ab)
 {
 	debugfs_remove_recursive(ab->debugfs_soc);
 	ab->debugfs_soc = NULL;
+}
+
+static int ath11k_open_sram_dump(struct inode *inode, struct file *file)
+{
+	struct ath11k_base *ab = inode->i_private;
+	char *buf;
+	int i;
+	int data;
+
+	buf = vmalloc(FW_SRAM_END_QCA6390 - FW_SRAM_START_QCA6390 + 4);
+	if (!buf)
+		return -ENOMEM;
+
+	file->private_data = buf;
+
+	for (i = FW_SRAM_START_QCA6390; i < FW_SRAM_END_QCA6390; i += 4) {
+		data = ath11k_hif_read32(ab, i);
+		memcpy(buf, &data, 4);
+		buf += 4;
+	}
+
+	return 0;
+}
+
+static ssize_t ath11k_read_sram_dump(struct file *file,
+				     char __user *user_buf,
+				     size_t count, loff_t *ppos)
+{
+	const char *buf = file->private_data;
+	int len = FW_SRAM_END_QCA6390 - FW_SRAM_START_QCA6390;
+
+	return simple_read_from_buffer(user_buf, count, ppos, buf, len);
+}
+
+static int ath11k_release_sram_dump(struct inode *inode, struct file *file)
+{
+	vfree(file->private_data);
+	file->private_data = NULL;
+
+	return 0;
+}
+
+static const struct file_operations fops_sram_dump = {
+	.open = ath11k_open_sram_dump,
+	.read = ath11k_read_sram_dump,
+	.release = ath11k_release_sram_dump,
+	.owner = THIS_MODULE,
+	.llseek = default_llseek,
+};
+
+int ath11k_debug_sram_dump_create(struct ath11k_base *ab)
+{
+	debugfs_create_file("sram", 0600, ab->debugfs_ath11k, ab,
+			    &fops_sram_dump);
+	return 0;
 }
 
 int ath11k_debug_soc_create(struct ath11k_base *ab)

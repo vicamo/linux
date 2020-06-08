@@ -393,6 +393,12 @@ static int ath11k_core_soc_create(struct ath11k_base *ab)
 		goto err_qmi_deinit;
 	}
 
+	ret = ath11k_debug_sram_dump_create(ab);
+	if (ret) {
+		ath11k_err(ab, "failed to create ath11k sram dump debugfs\n");
+		goto err_debugfs_reg;
+	}
+
 	ret = ath11k_hif_power_up(ab);
 	if (ret) {
 		ath11k_err(ab, "failed to power up :%d\n", ret);
