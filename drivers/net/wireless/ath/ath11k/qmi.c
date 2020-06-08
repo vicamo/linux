@@ -1994,7 +1994,8 @@ out:
 	return ret;
 }
 
-static int ath11k_qmi_load_bdf_target_mem(struct ath11k_base *ab)
+static int ath11k_qmi_load_bdf_target_mem(struct ath11k_base *ab,
+					  enum ath11k_bdf_type type)
 {
 	struct qmi_wlanfw_bdf_download_req_msg_v01 *req;
 	struct qmi_wlanfw_bdf_download_resp_msg_v01 resp;
@@ -2008,9 +2009,21 @@ static int ath11k_qmi_load_bdf_target_mem(struct ath11k_base *ab)
 	if (!req)
 		return -ENOMEM;
 	memset(&resp, 0, sizeof(resp));
-
 	memset(&bd, 0, sizeof(bd));
-	ret = ath11k_core_fetch_bdf(ab, &bd);
+
+	switch (type) {
+	case ATH11K_BDF_BIN:
+		ret = ath11k_core_fetch_bdf(ab, &bd);
+		break;
+	case ATH11K_BDF_REGDB:
+		ret = ath11k_core_fetch_board_data_api_1(ab, &bd, ATH11K_REGDB_FILE_NAME);
+		if (ret)
+			ath11k_err(ab, "failed to fetch %s from %s\n",
+				   ATH11K_REGDB_FILE_NAME, ab->hw_params.fw.dir);
+		break;
+	default:
+		ath11k_warn(ab, "invalid bdf type: %d", type);
+	}
 
 	if (ret) {
 		ath11k_warn(ab, "qmi failed to load bdf:\n");
@@ -2028,7 +2041,7 @@ static int ath11k_qmi_load_bdf_target_mem(struct ath11k_base *ab)
 		req->total_size = bd.len;
 		req->seg_id_valid = 1;
 		req->data_valid = 1;
-		req->bdf_type = 1;
+		req->bdf_type = type;
 		req->bdf_type_valid = 1;
 		req->end_valid = 1;
 		req->end = 0;
@@ -2406,10 +2419,13 @@ static void ath11k_qmi_event_load_bdf(struct ath11k_qmi *qmi)
 		return;
 	}
 
-	if (ab->fixed_bdf_addr)
+	if (ab->fixed_bdf_addr) {
 		ret = ath11k_qmi_load_bdf(ab);
-	else
-		ret = ath11k_qmi_load_bdf_target_mem(ab);
+	} else {
+		ath11k_qmi_load_bdf_target_mem(ab, ATH11K_BDF_REGDB);
+		ret = ath11k_qmi_load_bdf_target_mem(ab, ATH11K_BDF_BIN);
+	}
+
 	if (ret < 0) {
 		ath11k_warn(ab, "qmi failed to load board data file:%d\n", ret);
 		return;

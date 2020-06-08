@@ -79,6 +79,7 @@
 #define ATH11K_BOARD_API2_FILE		"board-2.bin"
 #define ATH11K_DEFAULT_BOARD_FILE	"bdwlan.bin"
 #define ATH11K_DEFAULT_CAL_FILE		"caldata.bin"
+#define ATH11K_REGDB_FILE_NAME		"regdb.bin"
 
 #define MISC_CAPS_BAND_TO_MAC           BIT(0)
 #define MISC_CAPS_HOST2FW_RXBUF_RING    BIT(1)
