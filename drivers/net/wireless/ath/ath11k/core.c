@@ -596,6 +596,22 @@ err_firmware_stop:
 	return ret;
 }
 
+static void ath11k_core_rfkill_config(struct ath11k_base *ab)
+{
+	struct ath11k *ar;
+	int ret, i;
+
+	if (ab->target_caps.sys_cap_info & WMI_SYS_CAP_INFO_RFKILL) {
+		for (i = 0; i < ab->num_radios; i++) {
+			ar = ab->pdevs[i].ar;
+
+			ret = ath11k_mac_rfkill_config(ar);
+			if (ret && ret != -EOPNOTSUPP)
+				ath11k_warn(ab, "failed to configure rfkill: %d", ret);
+		}
+	}
+}
+
 int ath11k_core_qmi_firmware_ready(struct ath11k_base *ab)
 {
 	int ret;
@@ -633,6 +649,8 @@ int ath11k_core_qmi_firmware_ready(struct ath11k_base *ab)
 
 	if (test_bit(ATH11K_FLAG_CORE_STARTING, &ab->dev_flags))
 		complete(&ab->fw_mac_restart);
+
+	ath11k_core_rfkill_config(ab);
 
 	return 0;
 

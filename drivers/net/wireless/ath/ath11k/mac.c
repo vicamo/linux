@@ -4067,7 +4067,7 @@ static int ath11k_mac_mgmt_tx(struct ath11k *ar, struct sk_buff *skb,
 	return 0;
 }
 
-static int ath11k_mac_rfkill_config(struct ath11k *ar)
+int ath11k_mac_rfkill_config(struct ath11k *ar)
 {
 	struct ath11k_base *ab = ar->ab;
 	u32 param;
@@ -4328,14 +4328,6 @@ static int ath11k_mac_op_start(struct ieee80211_hw *hw)
 					        1, pdev->pdev_id);
 		if (ret) {
 			ath11k_err(ar->ab, "failed to enable idle ps: %d\n", ret);
-			goto err;
-		}
-	}
-
-	if (ab->target_caps.sys_cap_info & WMI_SYS_CAP_INFO_RFKILL) {
-		ret = ath11k_mac_rfkill_config(ar);
-		if (ret && ret != -EOPNOTSUPP) {
-			ath11k_warn(ab, "failed to configure rfkill: %d", ret);
 			goto err;
 		}
 	}
