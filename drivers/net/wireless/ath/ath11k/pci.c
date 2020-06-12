@@ -1479,6 +1479,10 @@ static void ath11k_pci_remove(struct pci_dev *pdev)
 	cancel_work_sync(&ab->update_11d_work);
 	cancel_work_sync(&ab->rfkill_work);
 	cancel_work_sync(&ab->reset_work);
+	cancel_work_sync(&ab->restart_work);
+	destroy_workqueue(ab->workqueue);
+	destroy_workqueue(ab->workqueue_aux);
+
 	ath11k_core_deinit(ab);
 
 	ath11k_pci_unregister_mhi(ab_pci);
