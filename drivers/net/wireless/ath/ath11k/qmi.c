@@ -2142,7 +2142,10 @@ static int ath11k_qmi_wlanfw_m3_info_send(struct ath11k_base *ab)
 	memset(&resp, 0, sizeof(resp));
 
 	if (ab->m3_fw_support) {
-		ath11k_load_m3_bin(ab);
+		ret = ath11k_load_m3_bin(ab);
+		if (ret)
+			return ret;
+
 		req.addr = m3_mem->paddr;
 		req.size = m3_mem->size;
 	} else {
@@ -2654,6 +2657,7 @@ static void ath11k_free_m3_bin(struct ath11k_base *ab)
 	dma_free_coherent(ab->dev, m3_mem->size,
 			  m3_mem->vaddr, m3_mem->paddr);
 	m3_mem->vaddr = NULL;
+	m3_mem->size = 0;
 }
 
 int ath11k_qmi_init_service(struct ath11k_base *ab)
