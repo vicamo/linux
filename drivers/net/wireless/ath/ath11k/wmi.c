@@ -6167,6 +6167,7 @@ static void ath11k_rfkill_state_change_event(struct ath11k_base *ab,
 
 	ab->rfkill_radio_on = (ev->radio_state == WMI_RFKILL_RADIO_STATE_ON);
 	queue_work(ab->workqueue, &ab->rfkill_work);
+	kfree(tb);
 }
 
 static void
@@ -6274,6 +6275,7 @@ ath11k_wmi_tm_event_segmented(struct ath11k_base *ab, u32 cmd_id,
 	if (!consumed) {
 		ath11k_warn(ab, "Failed to process ftm event");
 	}
+	kfree(tb);
 }
 
 static void
