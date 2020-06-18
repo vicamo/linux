@@ -490,7 +490,6 @@ int ath11k_pci_start_mhi(struct ath11k_pci *ab_pci)
 
 void ath11k_pci_stop_mhi(struct ath11k_pci *ab_pci)
 {
-	ath11k_pci_wakeup_mhi(ab_pci);
 	ath11k_pci_set_mhi_state(ab_pci, ATH11K_MHI_POWER_OFF);
 	ath11k_pci_set_mhi_state(ab_pci, ATH11K_MHI_DEINIT);
 }
