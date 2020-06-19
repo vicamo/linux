@@ -850,6 +850,8 @@ static void ath11k_core_restart(struct work_struct *work)
 		atomic_dec(&ab->reset_count);
 		complete(&ab->reset_complete);
 		ab->is_reset = false;
+		atomic_set(&ab->fail_cont_count, 0);
+		ath11k_info(ab, "reset success\n");
 	}
 	complete(&ab->driver_recovery);
 }
@@ -857,8 +859,24 @@ static void ath11k_core_restart(struct work_struct *work)
 static void ath11k_core_reset(struct work_struct *work)
 {
 	struct ath11k_base *ab = container_of(work, struct ath11k_base, reset_work);
-	int reset_count;
+	int reset_count, fail_cont_count;
 	long time_left;
+
+	if (!(test_bit(ATH11K_FLAG_REGISTERED, &ab->dev_flags))) {
+		ath11k_warn(ab, "ignore reset dev flags 0x%lx\n", ab->dev_flags);
+		return;
+	}
+
+	fail_cont_count = atomic_read(&ab->fail_cont_count);
+	if (fail_cont_count)
+		ath11k_warn(ab, "reset continue fail count %d\n", fail_cont_count);
+
+	if (fail_cont_count >= ATH11K_RESET_MAX_FAIL_COUNT_FINAL)
+		return;
+
+	if (fail_cont_count >= ATH11K_RESET_MAX_FAIL_COUNT_FIRST &&
+	    time_before(jiffies, ab->reset_fail_timeout))
+		return;
 
 	reset_count = atomic_add_return(1, &ab->reset_count);
 
@@ -874,6 +892,10 @@ static void ath11k_core_reset(struct work_struct *work)
 			ath11k_info(ab, "to skip reset\n");
 			atomic_dec(&ab->reset_count);
 			return;
+		} else {
+			ab->reset_fail_timeout = jiffies + ATH11K_RESET_FAIL_TIMEOUT_HZ;
+			fail_cont_count = atomic_add_return(1, &ab->fail_cont_count);
+			ath11k_info(ab, "added reset fail count %d\n", fail_cont_count);
 		}
 	}
 
