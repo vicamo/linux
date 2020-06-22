@@ -1,4 +1,29 @@
-linux-5.7 (5.7.0-12.13) groovy; urgency=medium
+linux-5.7 (5.7.0-12.13+lp1884513) groovy; urgency=medium
+
+  * Add Realtek 8821CE wireless module support (LP: #1884513)
+    - Revert "UBUNTU: SAUCE: rtw88: 8723d: 11N chips don't support LDPC"
+    - rtw88: 8723d: some chips don't support LDPC
+    - rtw88: extract: export symbols used in chip functionalities
+    - rtw88: extract: export symbols about pci interface
+    - UBUNTU: SAUCE: rtw88: extract: export rtw_phy_set_edcca_th
+    - rtw88: extract: make 8822c an individual kernel module
+    - rtw88: extract: make 8822b an individual kernel module
+    - rtw88: extract: make 8723d an individual kernel module
+    - rtw88: extract: remove the unused after extracting
+    - rtw88: rename rtw88.ko/rtwpci.ko to rtw88_core.ko/rtw88_pci.ko
+    - rtw88: 8821c: add basic functions
+    - rtw88: 8821c: add set tx power index
+    - rtw88: 8821c: add dig related settings
+    - rtw88: 8821c: add set channel support
+    - rtw88: 8821c: add query rx desc support
+    - rtw88: 8821c: add false alarm statistics
+    - rtw88: 8821c: add phy calibration
+    - rtw88: 8821c: add cck pd settings
+    - rtw88: 8821c: add power tracking
+    - rtw88: 8821c: add beamformee support
+    - rtw88: single rf path chips don't support TX STBC
+    - rtw88: 8821c: Add 8821CE to Kconfig and Makefile
+    - UBUNTU: [Config] enable Realtek 8821c/8821ce as modules
 
   * Packaging resync (LP: #1786013)
     - update dkms package versions
