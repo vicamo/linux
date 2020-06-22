@@ -1,4 +1,9 @@
-linux-unstable (5.11.0-10.11) hirsute; urgency=medium
+linux-unstable (5.11.0-2010.11+lp1885862.rtw88.8821ce) hirsute; urgency=medium
+
+  * Add Realtek 8821CE RFE type2 support (LP: #1885862)
+    - rtw88: coex: 8821c: correct antenna switch function
+    - rtw88: 8821c: Correct CCK RSSI
+    - rtw88: 8821c: support RFE type2 wifi NIC
 
   * Packaging resync (LP: #1786013)
     - [Packaging] update variants
