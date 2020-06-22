@@ -1,4 +1,9 @@
-linux-oem-5.10 (5.10.0-1016.17) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2016.17+lp1885862.rtw88.8821ce) focal; urgency=medium
+
+  * Add Realtek 8821CE RFE type2 support (LP: #1885862)
+    - rtw88: coex: 8821c: correct antenna switch function
+    - rtw88: 8821c: Correct CCK RSSI
+    - rtw88: 8821c: support RFE type2 wifi NIC
 
   * focal/linux-oem-5.10: 5.10.0-1016.17 -proposed tracker (LP: #1917307)
 
