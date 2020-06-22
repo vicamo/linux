@@ -1,4 +1,19 @@
-linux-oem-5.6 (5.6.0-1012.12) focal; urgency=medium
+linux-oem-5.6 (5.6.0-1012.12+lp1884513.1) focal; urgency=medium
+
+  * Add Realtek 8821CE wireless module support (LP: #1884513)
+    - rtw88: 8821c: add basic functions
+    - rtw88: 8821c: add set tx power index
+    - rtw88: 8821c: add dig related settings
+    - rtw88: 8821c: add set channel support
+    - rtw88: 8821c: add query rx desc support
+    - rtw88: 8821c: add false alarm statistics
+    - rtw88: 8821c: add phy calibration
+    - rtw88: 8821c: add cck pd settings
+    - rtw88: 8821c: add power tracking
+    - rtw88: 8821c: add beamformee support
+    - rtw88: single rf path chips don't support TX STBC
+    - rtw88: 8821c: Add 8821CE to Kconfig and Makefile
+    - UBUNTU: [Config] enable Realtek 8821c/8821ce as modules
 
   * focal/linux-oem-5.6: 5.6.0-1012.12 -proposed tracker (LP: #1883226)
 
