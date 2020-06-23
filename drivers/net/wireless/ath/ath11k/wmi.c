@@ -7113,7 +7113,7 @@ int ath11k_wmi_arp_ns_offload(struct ath11k *ar,
 	struct wmi_tlv *tlv;
 	struct sk_buff *skb;
 	u8 *buf_ptr;
-	u8 len;
+	size_t len;
 	u8 ns_cnt = 0, ns_ext_tuples = 0;
 	int i;
 
@@ -7165,7 +7165,7 @@ int ath11k_wmi_arp_ns_offload(struct ath11k *ar,
 			if (i < ns_cnt)
 				ns->flags |= WMI_NSOFF_FLAGS_VALID;
 
-			memcpy(ns->target_ipaddr[0], offload->ipv6_addr, 16);
+			memcpy(ns->target_ipaddr[0], offload->ipv6_addr[i], 16);
 			memcpy(ns->solicitation_ipaddr, offload->self_ipv6_addr[i], 16);
 
 			if (offload->ipv6_type[i]) {
@@ -7180,8 +7180,8 @@ int ath11k_wmi_arp_ns_offload(struct ath11k *ar,
 			}
 
 			ath11k_dbg(ar->ab, ATH11K_DBG_WMI, "Index %d NS solicited %pI6, target %pI6",
-				   i, &ns->solicitation_ipaddr[i],
-				&ns->target_ipaddr[i]);
+				   i, ns->solicitation_ipaddr,
+				ns->target_ipaddr[0]);
 		}
 		buf_ptr += sizeof(*ns);
 	}
@@ -7233,8 +7233,10 @@ int ath11k_wmi_arp_ns_offload(struct ath11k *ar,
 		if (enable) {
 			ns->flags |= WMI_NSOFF_FLAGS_VALID;
 
-			memcpy(ns->target_ipaddr, offload->ipv6_addr, 16);
-			memcpy(ns->solicitation_ipaddr, offload->self_ipv6_addr[i], 16);
+			memcpy(ns->target_ipaddr[0],
+			       offload->ipv6_addr[i + WMI_MAX_NS_OFFLOADS], 16);
+			memcpy(ns->solicitation_ipaddr,
+			       offload->self_ipv6_addr[i + WMI_MAX_NS_OFFLOADS], 16);
 
 			if (offload->ipv6_type[i]) {
 				ns->flags |=
@@ -7248,8 +7250,8 @@ int ath11k_wmi_arp_ns_offload(struct ath11k *ar,
 			}
 
 			ath11k_dbg(ar->ab, ATH11K_DBG_WMI, "Index %d NS solicited %pI6, target %pI6",
-				   i, &ns->solicitation_ipaddr,
-				&ns->target_ipaddr);
+				   i, ns->solicitation_ipaddr,
+				ns->target_ipaddr[0]);
 		}
 		buf_ptr += sizeof(*ns);
 	}
