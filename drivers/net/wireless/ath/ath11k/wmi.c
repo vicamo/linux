@@ -4037,6 +4037,13 @@ static int wmi_process_mgmt_tx_comp(struct ath11k *ar, u32 desc_id,
 	if (atomic_dec_if_positive(&ar->num_pending_mgmt_tx) < 0)
 		WARN_ON_ONCE(1);
 
+	ath11k_dbg(ar->ab, ATH11K_DBG_WMI,
+		   "wmi mgmt tx comp pending %d desc id %d\n",
+		   atomic_read(&ar->num_pending_mgmt_tx), desc_id);
+
+	if (!(atomic_read(&ar->num_pending_mgmt_tx)))
+		wake_up(&ar->txmgmt_empty_waitq);
+
 	return 0;
 }
 
