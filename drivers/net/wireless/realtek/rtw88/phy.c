@@ -132,6 +132,7 @@ void rtw_phy_set_edcca_th(struct rtw_dev *rtwdev, u8 l2h, u8 h2l)
 			 edcca_th[EDCCA_TH_H2L_IDX].hw_reg.mask,
 			 h2l + edcca_th[EDCCA_TH_H2L_IDX].offset);
 }
+EXPORT_SYMBOL(rtw_phy_set_edcca_th);
 
 void rtw_phy_adaptivity_set_mode(struct rtw_dev *rtwdev)
 {
