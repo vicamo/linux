@@ -1629,6 +1629,9 @@ static void iommu_disable_translation(struct intel_iommu *iommu)
 	u32 sts;
 	unsigned long flag;
 
+	if (iommu->te_toggle_quirk)
+		return;
+
 	raw_spin_lock_irqsave(&iommu->register_lock, flag);
 	iommu->gcmd &= ~DMA_GCMD_TE;
 	writel(iommu->gcmd, iommu->reg + DMAR_GCMD_REG);
@@ -4012,6 +4015,7 @@ DECLARE_PCI_FIXUP_ENABLE(PCI_VENDOR_ID_INTEL, PCI_DEVICE_ID_INTEL_IOAT_SNB, quir
 static void __init init_no_remapping_devices(void)
 {
 	struct dmar_drhd_unit *drhd;
+	struct intel_iommu *iommu;
 	struct device *dev;
 	int i;
 
@@ -4026,7 +4030,7 @@ static void __init init_no_remapping_devices(void)
 		}
 	}
 
-	for_each_active_drhd_unit(drhd) {
+	for_each_active_iommu(iommu, drhd) {
 		if (drhd->include_all)
 			continue;
 
@@ -4045,6 +4049,9 @@ static void __init init_no_remapping_devices(void)
 						  drhd->devices_cnt, i, dev)
 				dev->archdata.iommu = DUMMY_DEVICE_DOMAIN_INFO;
 		}
+
+		pr_info("%s: TE toggle disabled\n", iommu->name);
+		iommu->te_toggle_quirk = true;
 	}
 }
 
