@@ -761,8 +761,6 @@ static void ath11k_update_11d(struct work_struct *work)
 				    "pdev id %d failed set current country code: %d\n",
 				    i, ret);
 	}
-
-	ath11k_mac_11d_scan_stop(ab);
 }
 
 static void ath11k_core_restart(struct work_struct *work)

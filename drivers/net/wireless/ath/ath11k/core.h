@@ -594,6 +594,9 @@ struct ath11k {
 	struct ath11k_thermal thermal;
 	bool nlo_enabled;
 	u32 vdev_id_11d_scan;
+	struct completion finish_11d_scan;
+	struct completion finish_11d_ch_list;
+	bool pending_11d;
 };
 
 struct ath11k_band_cap {

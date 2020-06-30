@@ -2379,6 +2379,14 @@ static int ath11k_mac_op_hw_scan(struct ieee80211_hw *hw,
 	if (ret)
 		goto exit;
 
+	if (ar->pending_11d) {
+		long time_left;
+
+		time_left = wait_for_completion_timeout(&ar->finish_11d_ch_list, 3 * HZ);
+		ath11k_dbg(ar->ab, ATH11K_DBG_MAC,
+			   "mac wait 11d channel list time left %ld\n", time_left);
+	}
+
 	memset(&arg, 0, sizeof(arg));
 	ath11k_wmi_start_scan_init(ar, &arg);
 	arg.vdev_id = arvif->vdev_id;
@@ -2412,8 +2420,6 @@ static int ath11k_mac_op_hw_scan(struct ieee80211_hw *hw,
 		for (i = 0; i < arg.num_chan; i++)
 			arg.chan_list[i] = req->channels[i]->center_freq;
 	}
-
-	ath11k_mac_11d_scan_start(ar, arvif->vdev_id);
 
 	ret = ath11k_start_scan(ar, &arg);
 	if (ret) {
@@ -4518,11 +4524,25 @@ void ath11k_mac_11d_scan_start(struct ath11k *ar, u32 vdev_id)
 		ath11k_dbg(ar->ab, ATH11K_DBG_MAC, "start 11d scan\n");
 
 		ret = ath11k_wmi_send_11d_scan_start_cmd(ar, &param);
-		if (ret)
+		if (ret) {
 			ath11k_warn(ar->ab, "failed to start 11d scan vdev %d ret: %d\n",
 				    vdev_id, ret);
-		else
+		} else {
 			ar->vdev_id_11d_scan = vdev_id;
+			reinit_completion(&ar->finish_11d_scan);
+			ar->pending_11d = true;
+			ret = wait_for_completion_timeout(&ar->finish_11d_scan, 5 * HZ);
+			ath11k_dbg(ar->ab, ATH11K_DBG_MAC,
+				   "mac 11d scan left time %d\n", ret);
+
+			if (ret) {
+				mutex_unlock(&ar->ab->vdev_id_11d_lock);
+				ath11k_mac_11d_scan_stop(ar->ab);
+				return;
+			}
+			ar->pending_11d = false;
+			ar->vdev_id_11d_scan = ATH11K_11D_INV_VDEV_ID;
+		}
 	}
 
 fin:
@@ -6733,6 +6753,8 @@ int ath11k_mac_allocate(struct ath11k_base *ab)
 		skb_queue_head_init(&ar->wmi_mgmt_tx_queue);
 		clear_bit(ATH11K_FLAG_MONITOR_ENABLED, &ar->monitor_flags);
 		ar->vdev_id_11d_scan = ATH11K_11D_INV_VDEV_ID;
+		init_completion(&ar->finish_11d_scan);
+		init_completion(&ar->finish_11d_ch_list);
 	}
 
 	return 0;
