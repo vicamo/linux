@@ -75,7 +75,7 @@ ath11k_reg_notifier(struct wiphy *wiphy, struct regulatory_request *request)
 		return;
 	}
 
-	ath11k_mac_11d_scan_stop(ar->ab);
+	ath11k_mac_11d_scan_stop(ar);
 
 	if (ar->ab->hw_params.single_pdev_only) {
 		memcpy(&set_current_param.alpha2, request->alpha2, 2);
