@@ -138,6 +138,7 @@ echo "1.0" > debian/source/format
 echo $debarch > debian/arch
 extra_build_depends=", $(if_enabled_echo CONFIG_UNWINDER_ORC libelf-dev:native)"
 extra_build_depends="$extra_build_depends, $(if_enabled_echo CONFIG_SYSTEM_TRUSTED_KEYRING libssl-dev:native)"
+extra_build_depends="$extra_build_depends, $(if_enabled_echo CONFIG_KERNEL_LZ4 "lz4 | liblz4-tool")"
 
 # Generate a simple changelog template
 cat <<EOF > debian/changelog
