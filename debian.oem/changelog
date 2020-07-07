@@ -1,4 +1,6 @@
-linux-oem-5.6 (5.6.0-1019.19) focal; urgency=medium
+linux-oem-5.6 (5.6.0-1019.19+lp1886247) focal; urgency=medium
+
+  * rtw88: 8822ce: add support for device ID 0xc82f (LP: #1886247)
 
   * focal/linux-oem-5.6: 5.6.0-1019.19 -proposed tracker (LP: #1885549)
 
