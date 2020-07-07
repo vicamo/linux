@@ -1,4 +1,6 @@
-linux-oem-osp1 (5.0.0-1064.69) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1064.69+lp1886247) bionic; urgency=medium
+
+  * rtw88: 8822ce: add support for device ID 0xc82f (LP: #1886247)
 
   * bionic/linux-oem-osp1: 5.0.0-1064.69 -proposed tracker (LP: #1885656)
 
