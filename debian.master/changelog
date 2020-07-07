@@ -1,4 +1,6 @@
-linux (5.3.0-63.57) eoan; urgency=medium
+linux (5.3.0-63.57+lp1886247) eoan; urgency=medium
+
+  * rtw88: 8822ce: add support for device ID 0xc82f (LP: #1886247)
 
   * eoan/linux: 5.3.0-63.57 -proposed tracker (LP: #1885495)
 
