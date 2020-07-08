@@ -42,6 +42,9 @@ static const struct ath11k_hw_params ath11k_hw_params_list[] = {
 	{
 		.name = "qca6390",
 		.dev_id = ATH11K_HW_QCA6390,
+		.fw = {
+			.dir = "QCA6390/hw2.0",
+		},
 		.internal_sleep_clock = true,
 		.single_pdev_only = true,
 		.hw_ops = &ath11k_hw_ops_qca6x90,
@@ -102,7 +105,8 @@ static const struct firmware *ath11k_fetch_fw_file(struct ath11k_base *ab,
 	if (dir == NULL)
 		dir = ".";
 
-	snprintf(filename, sizeof(filename), "%s/%s", dir, file);
+	ath11k_core_create_firmware_path(ab, file, filename, 100);
+
 	ret = firmware_request_nowarn(&fw, filename, ab->dev);
 	ath11k_dbg(ab, ATH11K_DBG_BOOT, "boot fw request '%s': %d\n",
 		   filename, ret);

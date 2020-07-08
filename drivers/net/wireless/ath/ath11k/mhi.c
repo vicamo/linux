@@ -256,7 +256,11 @@ int ath11k_pci_register_mhi(struct ath11k_pci *ab_pci)
 
 	ab_pci->mhi_ctrl = mhi_ctrl;
 	mhi_ctrl->cntrl_dev = &pci_dev->dev;
-	mhi_ctrl->fw_image = ATH11K_PCI_FW_FILE_NAME;
+	ath11k_core_create_firmware_path(ab, ATH11K_PCI_FW_FILE_NAME,
+					 ab_pci->fw_image,
+					 FW_IMAGE_NAME_MAX_LEN);
+	mhi_ctrl->fw_image = ab_pci->fw_image;
+
 	mhi_ctrl->regs = ab_pci->mem;
 
 	ret = ath11k_pci_get_mhi_msi(ab_pci);

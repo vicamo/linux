@@ -75,6 +75,8 @@
 
 #define ATH11K_IRQ_CE0_OFFSET 3
 
+#define FW_IMAGE_NAME_MAX_LEN          100
+
 struct ath11k_msi_user {
 	char *name;
 	int num_vectors;
@@ -104,6 +106,7 @@ struct ath11k_pci {
 	bool init_done;
 	u8 aspm;
 	bool restore_aspm;
+	char fw_image[FW_IMAGE_NAME_MAX_LEN];
 };
 
 int ath11k_pci_get_user_msi_assignment(struct ath11k_pci *ar_pci, char *user_name,

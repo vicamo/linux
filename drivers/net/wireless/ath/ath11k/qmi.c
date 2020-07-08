@@ -2102,7 +2102,11 @@ static int ath11k_load_m3_bin(struct ath11k_base *ab)
 	int ret;
 
 	if (!m3_mem->vaddr && !m3_mem->size) {
-		snprintf(filename, sizeof(filename), ATH11K_DEFAULT_M3_FILE_NAME);
+		ath11k_core_create_firmware_path(ab,
+						 ATH11K_DEFAULT_M3_FILE_NAME,
+						 filename,
+						 ATH11K_MAX_M3_FILE_NAME_LENGTH);
+
 		ret = request_firmware(&fw_entry, filename,
 				       ab->dev);
 		if (ret) {
