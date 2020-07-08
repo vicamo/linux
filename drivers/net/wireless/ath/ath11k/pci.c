@@ -1413,6 +1413,12 @@ static int ath11k_pci_probe(struct pci_dev *pdev,
 		goto err_pci_free_region;
 	}
 
+	ret = ath11k_init_hw_params(ab);
+	if (ret) {
+		ath11k_err(ab, "failed to get hw params %d\n", ret);
+		goto err_pci_free_region;
+	}
+
 	ret = ath11k_pci_register_mhi(ab_pci);
 	if (ret) {
 		ath11k_err(ab, "failed to register  mhi: %d\n", ret);

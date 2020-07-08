@@ -909,7 +909,7 @@ static void ath11k_core_reset(struct work_struct *work)
 	ath11k_info(ab, "reset started\n");
 }
 
-static int ath11k_init_hw_params(struct ath11k_base *ab)
+int ath11k_init_hw_params(struct ath11k_base *ab)
 {
 	const struct ath11k_hw_params *hw_params = NULL;
 	int i;
@@ -934,6 +934,7 @@ static int ath11k_init_hw_params(struct ath11k_base *ab)
 
 	return 0;
 }
+EXPORT_SYMBOL(ath11k_init_hw_params);
 
 int ath11k_core_pre_init(struct ath11k_base *ab)
 {
@@ -988,12 +989,6 @@ int ath11k_core_init(struct ath11k_base *ab)
 
 	if (!ab->mhi_support)
 		ath11k_core_get_rproc_hdl(ab);
-
-	ret = ath11k_init_hw_params(ab);
-	if (ret) {
-		ath11k_err(ab, "failed to get hw params %d\n", ret);
-		return ret;
-	}
 
 	ret = ath11k_core_soc_create(ab);
 	if (ret) {
