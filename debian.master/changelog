@@ -1,4 +1,7 @@
-linux (4.15.0-110.111) bionic; urgency=medium
+linux (4.15.0-110.111+lp1886257) bionic; urgency=medium
+
+  * Input: i8042 - add Fujitsu Lifebook UH554 to nomux/notimeout list
+    (LP: #1886257)
 
   * bionic/linux: 4.15.0-110.111 -proposed tracker (LP: #1885814)
 
