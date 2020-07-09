@@ -1,4 +1,7 @@
-linux-5.7 (5.7.0-15.16) groovy; urgency=medium
+linux-5.7 (5.7.0-15.16+lp1886257) groovy; urgency=medium
+
+  * Input: i8042 - add Fujitsu Lifebook UH554 to nomux/notimeout list
+    (LP: #1886257)
 
   * Groovy update: v5.7.7 upstream stable release (LP: #1886395)
     - spi: spi-fsl-dspi: Free DMA memory with matching function
