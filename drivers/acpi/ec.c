@@ -2008,8 +2008,11 @@ bool acpi_ec_dispatch_gpe(void)
 	 * Report wakeup if the status bit is set for any enabled GPE other
 	 * than the EC one.
 	 */
-	if (acpi_any_gpe_status_set(first_ec->gpe))
+	if (acpi_any_gpe_status_set(first_ec->gpe)) {
+		pr_info("Wakeup GPE found\n");
 		return true;
+	} else
+		pr_info("Wakeup GPE not found\n");
 
 	if (ec_no_wakeup)
 		return false;

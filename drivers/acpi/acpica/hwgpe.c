@@ -493,6 +493,7 @@ acpi_hw_get_gpe_block_status(struct acpi_gpe_xrupt_info *gpe_xrupt_info,
 			continue;
 		}
 
+		ACPI_DEBUG_PRINT((ACPI_DB_INTERRUPTS, "GPE enabled 0x%llx, status 0x%llx, skipped 0x%x\n", in_enable, in_status, c->gpe_skip_mask));
 		ret_mask = in_enable & in_status;
 		if (ret_mask && c->gpe_skip_register_info == gpe_register_info) {
 			ret_mask &= ~c->gpe_skip_mask;
