@@ -1,4 +1,6 @@
-linux (5.4.0-42.46) focal; urgency=medium
+linux (5.4.0-42.46+lp1886269) focal; urgency=medium
+
+  * Input: i8042 - add Intel Desktop Board DG41RQ to nopnp list (LP: #1886269)
 
   * focal/linux: 5.4.0-42.46 -proposed tracker (LP: #1887069)
 
