@@ -1,4 +1,6 @@
-linux (4.15.0-112.113) bionic; urgency=medium
+linux (4.15.0-112.113+lp1886269) bionic; urgency=medium
+
+  * Input: i8042 - add Intel Desktop Board DG41RQ to nopnp list (LP: #1886269)
 
   * bionic/linux: 4.15.0-112.113 -proposed tracker (LP: #1887048)
 
