@@ -696,6 +696,13 @@ static const struct dmi_system_id __initconst i8042_dmi_nopnp_table[] = {
 		},
 	},
 	{
+		/* Intel Desktop Board DG41RQ */
+		.matches = {
+			DMI_MATCH(DMI_BOARD_NAME, "DG41RQ"),
+			DMI_MATCH(DMI_BOARD_VENDOR, "Intel Corporation"),
+		},
+	},
+	{
 		/* MSI Wind U-100 */
 		.matches = {
 			DMI_MATCH(DMI_BOARD_NAME, "U-100"),
