@@ -1,4 +1,6 @@
-linux-oem-osp1 (5.0.0-1064.69) bionic; urgency=medium
+linux-oem-osp1 (5.0.0-1064.69+lp1886269) bionic; urgency=medium
+
+  * Input: i8042 - add Intel Desktop Board DG41RQ to nopnp list (LP: #1886269)
 
   * bionic/linux-oem-osp1: 5.0.0-1064.69 -proposed tracker (LP: #1885656)
 
