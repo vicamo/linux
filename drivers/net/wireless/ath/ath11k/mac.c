@@ -1813,6 +1813,8 @@ static void ath11k_bss_assoc(struct ieee80211_hw *hw,
 	if (ret)
 		ath11k_warn(ar->ab, "failed to set vdev %d dtim policy: %d\n",
 			    arvif->vdev_id, ret);
+
+	ath11k_mac_11d_scan_stop_all(ar->ab);
 }
 
 static void ath11k_bss_disassoc(struct ieee80211_hw *hw,
@@ -4501,7 +4503,7 @@ static bool ath11k_mac_has_ap_up(struct ath11k_base *ab)
 	return false;
 }
 
-void ath11k_mac_11d_scan_start(struct ath11k *ar, u32 vdev_id)
+void ath11k_mac_11d_scan_start(struct ath11k *ar, u32 vdev_id, bool wait)
 {
 	int ret;
 
@@ -4529,14 +4531,17 @@ void ath11k_mac_11d_scan_start(struct ath11k *ar, u32 vdev_id)
 				    vdev_id, ret);
 		} else {
 			ar->vdev_id_11d_scan = vdev_id;
-			reinit_completion(&ar->finish_11d_scan);
-			ar->pending_11d = true;
-			ret = wait_for_completion_timeout(&ar->finish_11d_scan, 5 * HZ);
-			ath11k_dbg(ar->ab, ATH11K_DBG_MAC,
-				   "mac 11d scan left time %d\n", ret);
+			if (wait) {
+				reinit_completion(&ar->finish_11d_scan);
+				ar->pending_11d = true;
+				ret = wait_for_completion_timeout(&ar->finish_11d_scan,
+								  5 * HZ);
+				ath11k_dbg(ar->ab, ATH11K_DBG_MAC,
+					   "mac 11d scan left time %d\n", ret);
 
-			if (!ret)
-				ar->pending_11d = false;
+				if (!ret)
+					ar->pending_11d = false;
+			}
 		}
 	}
 
@@ -4578,15 +4583,13 @@ void ath11k_mac_11d_scan_stop_all(struct ath11k_base *ab)
 	struct ath11k_pdev *pdev;
 	int i;
 
-	if (test_bit(WMI_TLV_SERVICE_11D_OFFLOAD, ab->wmi_ab.svc_map)) {
-		ath11k_dbg(ab, ATH11K_DBG_MAC, "mac stop soc 11d scan\n");
+	ath11k_dbg(ab, ATH11K_DBG_MAC, "mac stop soc 11d scan\n");
 
-		for (i = 0; i < ab->num_radios; i++) {
-			pdev = &ab->pdevs[i];
-			ar = pdev->ar;
+	for (i = 0; i < ab->num_radios; i++) {
+		pdev = &ab->pdevs[i];
+		ar = pdev->ar;
 
-			ath11k_mac_11d_scan_stop(ar);
-		}
+		ath11k_mac_11d_scan_stop(ar);
 	}
 }
 
@@ -4785,7 +4788,7 @@ static int ath11k_mac_op_add_interface(struct ieee80211_hw *hw,
 			goto err_peer_del;
 		}
 
-		ath11k_mac_11d_scan_start(ar, arvif->vdev_id);
+		ath11k_mac_11d_scan_start(ar, arvif->vdev_id, true);
 
 		break;
 	default:
@@ -5523,6 +5526,9 @@ ath11k_mac_op_unassign_vif_chanctx(struct ieee80211_hw *hw,
 			    arvif->vdev_id, ret);
 
 	arvif->is_started = false;
+
+	if (arvif->vdev_type == WMI_VDEV_TYPE_STA)
+		ath11k_mac_11d_scan_start(ar, arvif->vdev_id, false);
 
 	mutex_unlock(&ar->conf_mutex);
 }
