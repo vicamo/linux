@@ -1,4 +1,6 @@
-linux-oem-5.6 (5.6.0-1020.20) focal; urgency=medium
+linux-oem-5.6 (5.6.0-1020.20+lp1873381) focal; urgency=medium
+
+  * force enable VMD ASPM (LP: #1873381)
 
   * focal/linux-oem-5.6: 5.6.0-1020.20 -proposed tracker (LP: #1886753)
 
