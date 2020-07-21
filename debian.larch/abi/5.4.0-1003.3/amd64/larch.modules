@@ -1057,6 +1057,7 @@ drbd
 drm
 drm_kms_helper
 drm_mipi_dbi
+drm_ttm_helper
 drm_vram_helper
 drm_xen_front
 drv260x
@@ -1157,6 +1158,7 @@ dwc3
 dwc3-haps
 dwc3-pci
 dwmac-generic
+dwxpcs
 dyna_pci10xx
 dynapro
 e100
@@ -1266,6 +1268,7 @@ essiv
 et1011c
 et131x
 et8ek8
+eth-ishtp
 ethoc
 eurotechwdt
 evbug
@@ -1925,6 +1928,7 @@ iforce-usb
 igb
 igbvf
 igc
+igen6_edac
 igorplugusb
 iguanair
 ii_pci20kc
@@ -1980,15 +1984,18 @@ int3403_thermal
 int3406_thermal
 int340x_thermal_zone
 int51x1
+intel-adc
 intel-cstate
 intel-hid
 intel-ish-ipc
 intel-ishtp
+intel-ishtp-clients
 intel-ishtp-hid
 intel-ishtp-loader
 intel-lpss
 intel-lpss-acpi
 intel-lpss-pci
+intel-qep
 rapl
 intel-rng
 intel-rst
@@ -2004,6 +2011,8 @@ intel_cht_int33fe
 intel_chtdc_ti_pwrbtn
 intel_int0002_vgpio
 intel_ips
+intel_ishtp_eclite
+intel_isi_mb
 intel_menlow
 intel_oaktrail
 intel_pch_thermal
@@ -2501,6 +2510,7 @@ mISDNinfineon
 mISDNipac
 mISDNisar
 m_can
+m_can_pci
 m_can_platform
 mac-celtic
 mac-centeuro
@@ -2676,8 +2686,10 @@ megaraid_sas
 mei
 mei-me
 mei-txe
+mei_dal
 mei_hdcp
 mei_phy
+mei_spd
 mei_wdt
 melfas_mip4
 memory-notifier-error-inject
@@ -3276,6 +3288,7 @@ pata_sil680
 pata_sl82c105
 pata_triflex
 pata_via
+pax
 pblk
 pc300too
 pc87360
@@ -3366,7 +3379,6 @@ pinctrl-cedarfork
 pinctrl-denverton
 pinctrl-geminilake
 pinctrl-icelake
-pinctrl-intel
 pinctrl-lewisburg
 pinctrl-madera
 pinctrl-mcp23s08
@@ -3431,6 +3443,8 @@ psmouse
 psnap
 psxpad-spi
 pt
+ptp-intel-pmc-tgpio
+ptp-intel-tgpio
 ptp_kvm
 pulse8-cec
 pulsedlight-lidar-lite-v2
@@ -4032,6 +4046,7 @@ sdricoh_cs
 seco-cec
 seed
 sensorhub
+sep5
 ser_gigaset
 serial_cs
 serial_ir
@@ -4323,6 +4338,7 @@ snd-soc-cx2072x
 snd-soc-da7213
 snd-soc-da7219
 snd-soc-dmic
+snd-soc-ehl-rt5660
 snd-soc-es7134
 snd-soc-es7241
 snd-soc-es8316
@@ -4531,6 +4547,8 @@ snd_xen_front
 snic
 snps_udc_core
 soc_button_array
+socperf3
+socwatch2_11
 softdog
 softing
 softing_cs
