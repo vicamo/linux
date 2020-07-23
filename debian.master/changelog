@@ -1,3 +1,13 @@
+linux (5.7.0-050700rc7.ath-202006090627.3) groovy; urgency=low
+
+  * Apply patches from
+    https://source.codeaurora.org/external/sba/wlan_patches/tree/QCA6390_ath11k/M2?id=964565299ac00ec1de487f37082e33d23e237f02
+
+  * Apply
+    https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/drivers/bluetooth/hci_qca.c?h=v5.8-rc6&id=7e7bbddd029b644f00f0ffbfbc485ed71977d0d5
+
+ -- You-Sheng Yang <vicamo@gmail.com>  Thu, 23 Jul 2020 18:04:07 +0800
+
 linux (5.7.0-050700rc7.202007141725) groovy; urgency=low
 
   Mainline build at commit: v5.7-rc7-2933-g54571d7e310b
