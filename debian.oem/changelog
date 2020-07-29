@@ -1,4 +1,8 @@
-linux-oem-5.6 (5.6.0-1021.21) focal; urgency=medium
+linux-oem-5.6 (5.6.0-1021.21+lp1889384.2) focal; urgency=medium
+
+  * Enable VMD ASPM (LP: #1889384)
+    - PCI/ASPM: Force L1 enabled on VMD domains
+    - PCI: vmd: Allow VMD PM to use PCI core PM code
 
   * focal/linux-oem-5.6: 5.6.0-1021.21 -proposed tracker (LP: #1889371)
 
