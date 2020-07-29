@@ -1,4 +1,8 @@
-linux (5.8.0-8.9) groovy; urgency=medium
+linux (5.8.0-8.9+lp1889384.2) groovy; urgency=medium
+
+  * Enable VMD ASPM (LP: #1889384)
+    - PCI/ASPM: Force L1 enabled on VMD domains
+    - PCI: vmd: Allow VMD PM to use PCI core PM code
 
   * groovy/linux: 5.8.0-8.9 -proposed tracker (LP: #1889104)
 
