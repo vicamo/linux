@@ -2505,6 +2505,15 @@ struct pci_dev *pci_scan_single_device(struct pci_bus *bus, int devfn)
 	if (!dev)
 		return NULL;
 
+	if (is_vmd(bus)) {
+		u16 reg16;
+		pcie_capability_read_word(dev, PCI_EXP_LNKCTL, &reg16);
+		if (!(reg16 & 0x2)) {
+			pcie_capability_write_word(dev, PCI_EXP_LNKCTL, reg16 | 0x2);
+			pci_info(dev, "%s lnkctl %04x->%04x\n", __func__, reg16, reg16 | 0x2);
+		}
+	}
+
 	pci_device_add(dev, bus);
 
 	return dev;
