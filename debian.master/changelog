@@ -1,4 +1,21 @@
-linux (5.8.0-8.9) groovy; urgency=medium
+linux (5.8.0-8.9+lp1885862) groovy; urgency=medium
+
+  * Add in-tree Realtek 8821CE wireless module support (LP: #1885862)
+    - rtw88: 8821c: add basic functions
+    - rtw88: 8821c: add set tx power index
+    - rtw88: 8821c: add dig related settings
+    - rtw88: 8821c: add set channel support
+    - rtw88: 8821c: add query rx desc support
+    - rtw88: 8821c: add false alarm statistics
+    - rtw88: 8821c: add phy calibration
+    - rtw88: 8821c: add cck pd settings
+    - rtw88: 8821c: add power tracking
+    - rtw88: 8821c: add beamformee support
+    - rtw88: single rf path chips don't support TX STBC
+    - rtw88: 8821c: Add 8821CE to Kconfig and Makefile
+    - rtw88: 8821c: make symbol 'rtw8821c_rtw_pwr_track_tbl' static
+    - rtw88: 8821c: coex: add functions and parameters
+    - UBUNTU: [Config] build CONFIG_RTW88_8821C/CONFIG_RTW88_8821CE as modules
 
   * groovy/linux: 5.8.0-8.9 -proposed tracker (LP: #1889104)
 
