@@ -1,4 +1,37 @@
-linux-oem-5.6 (5.6.0-1021.21) focal; urgency=medium
+linux-oem-5.6 (5.6.0-1021.21+lp1891451) focal; urgency=medium
+
+  * Add TGL+ SAGV display support (LP: #1891451)
+    - drm/i915: Move more cdclk state handling into the cdclk code
+    - drm/i915: Collect more cdclk state under the same roof
+    - drm/i915: s/need_cd2x_updare/can_cd2x_update/
+    - drm/i915: s/cdclk_state/cdclk_config/
+    - drm/i915: Simplify intel_set_cdclk_{pre,post}_plane_update() calling convention
+    - drm/i915: Extract intel_cdclk_state
+    - drm/i915: swap() the entire cdclk state
+    - drm/i915: s/init_cdclk/init_cdclk_hw/
+    - drm/i915: Move intel_atomic_state_free() into intel_atomic.c
+    - drm/i915: Introduce better global state handling
+    - drm/i915: Convert bandwidth state to global state
+    - drm/i915: Introduce intel_calc_active_pipes()
+    - drm/i915: Don't check uv_wm in skl_plane_wm_equals()
+    - drm/i915: Don't check for wm changes until we've compute the wms fully
+    - drm/i915: Enable transition watermarks for glk
+    - drm/i915: Implement display w/a 1140 for glk/cnl
+    - drm/i915: Start passing latency as parameter
+    - drm/i915: Prepare to extract gen specific functions from intel_can_enable_sagv
+    - drm/i915: Add pre/post plane updates for SAGV
+    - drm/i915: Add intel_atomic_get_bw_*_state helpers
+    - drm/i915: Use bw state for per crtc SAGV evaluation
+    - drm/i915: Track active_pipes in bw_state
+    - drm/i915: Rename bw_state to new_bw_state
+    - drm/i915: Introduce skl_plane_wm_level accessor.
+    - drm/i915: Extract skl SAGV checking
+    - drm/i915: Make active_pipes check skl specific
+    - drm/i915/gen11: Add additional pcode status values
+    - drm/i915: Added required new PCode commands
+    - drm/i915: Add TGL+ SAGV support
+    - drm/i915: Restrict qgv points which don't have enough bandwidth.
+    - drm/i915: Enable SAGV support for Gen12
 
   * focal/linux-oem-5.6: 5.6.0-1021.21 -proposed tracker (LP: #1889371)
 
