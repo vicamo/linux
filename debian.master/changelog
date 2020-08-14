@@ -1,4 +1,6 @@
-linux (5.4.0-44.48) focal; urgency=medium
+linux (5.4.0-44.48+lp1859140~debug.acpi.ec.dispatch.gpe) focal; urgency=medium
+
+  * debug acpi_ec_dispatch_gpe() (LP: #1859140)
 
   * focal/linux: 5.4.0-44.48 -proposed tracker (LP: #1891049)
 
