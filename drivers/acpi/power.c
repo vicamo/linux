@@ -1038,4 +1038,32 @@ void acpi_turn_off_unused_power_resources(void)
 
 	mutex_unlock(&power_resource_list_lock);
 }
+
+void acpi_turn_off_all_power_resources(void)
+{
+       struct acpi_power_resource *resource;
+
+       mutex_lock(&power_resource_list_lock);
+
+       list_for_each_entry_reverse(resource, &acpi_power_resource_list, list_node) {
+               int result, state;
+
+               mutex_lock(&resource->resource_lock);
+
+               result = acpi_power_get_state(resource->device.handle, &state);
+               if (result) {
+                       mutex_unlock(&resource->resource_lock);
+                       continue;
+               }
+
+               if (state == ACPI_POWER_RESOURCE_STATE_ON) {
+                       dev_info(&resource->device.dev, "Turning OFF\n");
+                       __acpi_power_off(resource);
+               }
+
+               mutex_unlock(&resource->resource_lock);
+       }
+
+       mutex_unlock(&power_resource_list_lock);
+}
 #endif
