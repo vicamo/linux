@@ -1,4 +1,6 @@
-linux-oem-5.6 (5.6.0-1023.23) focal; urgency=medium
+linux-oem-5.6 (5.6.0-2023.23+lp1892827.1) focal; urgency=medium
+
+  * efi/tpm: Verify event log header before parsing (LP: #1892827)
 
   * focal/linux-oem-5.6: 5.6.0-1023.23 -proposed tracker (LP: #1892465)
 
