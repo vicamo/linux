@@ -1,4 +1,16 @@
-linux-oem-5.6 (5.6.0-1023.23) focal; urgency=medium
+linux-oem-5.6 (5.6.0-2023.23+lp1893009.1) focal; urgency=medium
+
+  * VMD MSI Remapping Bypass (LP: #1893009)
+    - PCI: vmd: Filter resource type bits from shadow register
+    - PCI: vmd: Use Shadow MEMBAR registers for QEMU/KVM guests
+    - irqdomain/treewide: Keep firmware node unconditionally allocated
+    - irqdomain/treewide: Free firmware node after domain removal
+    - PCI: vmd: Create physical offset helper
+    - PCI: vmd: Create bus offset configuration helper
+    - PCI: vmd: Create IRQ Domain configuration helper
+    - PCI: vmd: Create IRQ allocation helper
+    - x86/apic/msi: Use Real PCI DMA device when configuring IRTE
+    - PCI: vmd: Disable MSI/X remapping when possible
 
   * focal/linux-oem-5.6: 5.6.0-1023.23 -proposed tracker (LP: #1892465)
 
