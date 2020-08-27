@@ -1,4 +1,4 @@
-linux-oem-5.6 (5.6.0-2023.23+lp1893009.1) focal; urgency=medium
+linux-oem-5.6 (5.6.0-2023.23+lp1893009.lp1893194.1) focal; urgency=medium
 
   * VMD MSI Remapping Bypass (LP: #1893009)
     - PCI: vmd: Filter resource type bits from shadow register
@@ -11,6 +11,8 @@ linux-oem-5.6 (5.6.0-2023.23+lp1893009.1) focal; urgency=medium
     - PCI: vmd: Create IRQ allocation helper
     - x86/apic/msi: Use Real PCI DMA device when configuring IRTE
     - PCI: vmd: Disable MSI/X remapping when possible
+
+  * PCI/ASPM: VMD: Enable ASPM for 8086:a0bc (LP: #1893194)
 
   * focal/linux-oem-5.6: 5.6.0-1023.23 -proposed tracker (LP: #1892465)
 
