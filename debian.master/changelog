@@ -1,4 +1,6 @@
-linux (5.8.0-18.19) groovy; urgency=medium
+linux (5.8.0-2018.19+lp1893194.1) groovy; urgency=medium
+
+  * PCI/ASPM: VMD: Enable ASPM for 8086:a0bc [LP: #1893194]
 
   * groovy/linux: 5.8.0-18.19 -proposed tracker (LP: #1893047)
 
