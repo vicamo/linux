@@ -1,4 +1,6 @@
-linux-oem-5.6 (5.6.0-1023.23) focal; urgency=medium
+linux-oem-5.6 (5.6.0-2023.23+lp1893194.1) focal; urgency=medium
+
+  * PCI/ASPM: VMD: Enable ASPM for 8086:a0bc [LP: #1893194]
 
   * focal/linux-oem-5.6: 5.6.0-1023.23 -proposed tracker (LP: #1892465)
 
