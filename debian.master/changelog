@@ -1,4 +1,8 @@
-linux (5.8.0-18.19) groovy; urgency=medium
+linux (5.8.0-2018.19+lp1890125.ltr.support.1) groovy; urgency=medium
+
+  * Fix Kioxia PC10 issue (LP: #1890125)
+    - UBUNTU: SAUCE: PCI/ASPM: VMD: add ASPM quirk for 8086:a0bc
+    - PCI: Add support for LTR
 
   * groovy/linux: 5.8.0-18.19 -proposed tracker (LP: #1893047)
 
