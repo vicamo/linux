@@ -1330,12 +1330,16 @@ static void pci_save_ltr_state(struct pci_dev *dev)
 	struct pci_cap_saved_state *save_state;
 	u16 *cap;
 
-	if (!pci_is_pcie(dev))
+	if (!pci_is_pcie(dev)) {
+		pci_dbg(dev, "%s: !pci_is_pcie\n", __func__);
 		return;
+	}
 
 	ltr = pci_find_ext_capability(dev, PCI_EXT_CAP_ID_LTR);
-	if (!ltr)
+	if (!ltr) {
+		pci_dbg(dev, "%s: !pci_find_ext_capability\n", __func__);
 		return;
+	}
 
 	save_state = pci_find_saved_ext_cap(dev, PCI_EXT_CAP_ID_LTR);
 	if (!save_state) {
@@ -1346,6 +1350,7 @@ static void pci_save_ltr_state(struct pci_dev *dev)
 	cap = (u16 *)&save_state->cap.data[0];
 	pci_read_config_word(dev, ltr + PCI_LTR_MAX_SNOOP_LAT, cap++);
 	pci_read_config_word(dev, ltr + PCI_LTR_MAX_NOSNOOP_LAT, cap++);
+	pci_dbg(dev, "%s: read 0x%4x, 0x%4x\n", __func__, *(cap - 2), *(cap - 1));
 }
 
 static void pci_restore_ltr_state(struct pci_dev *dev)
@@ -1381,12 +1386,18 @@ int pci_save_state(struct pci_dev *dev)
 	dev->state_saved = true;
 
 	i = pci_save_pcie_state(dev);
-	if (i != 0)
+	if (i != 0) {
+		pci_dbg(dev, "%s: abort, pci_save_pcie_state returns %d\n",
+			__func__, i);
 		return i;
+	}
 
 	i = pci_save_pcix_state(dev);
-	if (i != 0)
+	if (i != 0) {
+		pci_dbg(dev, "%s: abort, pci_save_pcix_state returns %d\n",
+			__func__, i);
 		return i;
+	}
 
 	pci_save_ltr_state(dev);
 	pci_save_dpc_state(dev);
