@@ -1,4 +1,6 @@
-linux (5.8.0-18.19) groovy; urgency=medium
+linux (5.8.0-18.19+lp1894778.1) groovy; urgency=medium
+
+  * PCI: vmd: Add AHCI to fast interrupt list (LP: #1894778)
 
   * groovy/linux: 5.8.0-18.19 -proposed tracker (LP: #1893047)
 
