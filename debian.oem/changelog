@@ -1,4 +1,6 @@
-linux-oem-5.6 (5.6.0-1028.28) focal; urgency=medium
+linux-oem-5.6 (5.6.0-2028.28+lp1895624.1.allow.S0i3.2.subset) focal; urgency=medium
+
+  * e1000e: fix S0ix flow to allow S0i3.2 subset entry (LP: #1895624)
 
   * focal/linux-oem-5.6: 5.6.0-1028.28 -proposed tracker (LP: #1894630)
 
