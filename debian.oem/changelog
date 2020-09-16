@@ -1,4 +1,8 @@
-linux-oem-5.6 (5.6.0-1028.28) focal; urgency=medium
+linux-oem-5.6 (5.6.0-2028.28+lp1895624.2.si0x.with.me) focal; urgency=medium
+
+  * Fix e1000e S0ix with ME (LP: #1895624)
+    - e1000e: disable s0ix entry and exit flows for ME systems
+    - e1000e: allow turning s0ix flows on for systems with ME
 
   * focal/linux-oem-5.6: 5.6.0-1028.28 -proposed tracker (LP: #1894630)
 
