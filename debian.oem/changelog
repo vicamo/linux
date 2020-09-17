@@ -1,4 +1,10 @@
-linux-oem-5.6 (5.6.0-1027.27) focal; urgency=medium
+linux-oem-5.6 (5.6.0-2027.27+lp1895909.3.vmd.sata) focal; urgency=medium
+
+  * After upgrade kernel 5.6.0-1028-oem, system can not reboot: (LP: #1895909)
+    - PCI/ASPM: VMD: add ASPM quirk for 8086:a0bc (LP: #1893194)
+    - PCI: vmd: Add AHCI to fast interrupt list (LP: #1894778)
+    - efi/tpm: Verify event log header before parsing (LP: #1892827)
+    - mei: bus: don't clean driver pointer (LP: #1893609)
 
   * focal/linux-oem-5.6: 5.6.0-1027.27 -proposed tracker (LP: #1894714)
 
