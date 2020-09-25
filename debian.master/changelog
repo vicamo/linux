@@ -1,4 +1,6 @@
-linux (5.8.0-20.21) groovy; urgency=medium
+linux (5.8.0-2020.21+lp1897501) groovy; urgency=medium
+
+  * drm/i915/psr: Use per-chip default on HP ZBook Studio G7 (LP: #1897501)
 
   * groovy/linux: 5.8.0-20.21 -proposed tracker (LP: #1896668)
 
