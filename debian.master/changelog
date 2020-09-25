@@ -1,4 +1,8 @@
-linux-5.9 (5.9.0-1.2) groovy; urgency=medium
+linux-5.9 (5.9.0-2001.2+lp1897501.1) groovy; urgency=medium
+
+  * Enable PSR on HP ZBook Studio G7 (LP: #1897501)
+    - UBUNTU: SAUCE: drm/i915/psr: allow overriding PSR disable param by quirk
+    - UBUNTU: SAUCE: drm/dp: add DP_QUIRK_FORCE_PSR_ENABLE quirk to CMN prod-ID 19-15
 
   * Miscellaneous Ubuntu changes
     - [Config] Update configs after rebase to 5.9-rc6
