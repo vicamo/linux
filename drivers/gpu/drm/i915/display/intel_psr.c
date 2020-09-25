@@ -22,6 +22,7 @@
  */
 
 #include <drm/drm_atomic_helper.h>
+#include <linux/dmi.h>
 
 #include "display/intel_dp.h"
 
@@ -60,6 +61,25 @@
  * issues the self-refresh re-enable code is done from a work queue, which
  * must be correctly synchronized/cancelled when shutting down the pipe."
  */
+
+static int intel_enable_psr_dmi_callback(const struct dmi_system_id *id)
+{
+	DRM_INFO("Use per-chip default for PSR on %s\n", id->ident);
+	return 1;
+}
+
+static const struct dmi_system_id intel_enable_psr[] = {
+	{
+		.callback = intel_enable_psr_dmi_callback,
+		.ident = "HP ZBook Studio G7",
+		.matches = {
+			DMI_MATCH(DMI_SYS_VENDOR, "HP"),
+			DMI_MATCH(DMI_PRODUCT_NAME, "HP ZBook Studio G7"),
+		},
+	},
+
+	{ }	/* terminating entry */
+};
 
 static bool psr_global_enabled(u32 debug)
 {
@@ -1422,6 +1442,16 @@ void intel_psr_init(struct drm_i915_private *dev_priv)
 		 * in transcoder space results in the right offset for HSW
 		 */
 		dev_priv->hsw_psr_mmio_adjust = _SRD_CTL_EDP - _HSW_EDP_PSR_BASE;
+
+	/*
+	 * PSR was disabled in Ubuntu 5.0 kernels and on, but some platforms
+	 * might depend on them. If so, use per-chip default to probe that
+	 * automatically.
+	 */
+	if (dmi_check_system(intel_enable_psr) &&
+	    (i915_modparams.enable_psr == 0)) {
+		i915_modparams.enable_psr = -1;
+	}
 
 	if (i915_modparams.enable_psr == -1)
 		if (INTEL_GEN(dev_priv) < 9 || !dev_priv->vbt.psr.enable)
