@@ -1,4 +1,8 @@
-linux (5.4.0-49.53) focal; urgency=medium
+linux (5.4.0-2049.53+lp1897501.1) focal; urgency=medium
+
+  * Enable PSR on HP ZBook Studio G7 (LP: #1897501)
+    - UBUNTU: SAUCE: drm/i915/psr: allow overriding PSR disable param by quirk
+    - UBUNTU: SAUCE: drm/dp: add DP_QUIRK_FORCE_PSR_ENABLE quirk to CMN prod-ID 19-15
 
   * focal/linux: 5.4.0-49.53 -proposed tracker (LP: #1896007)
 
