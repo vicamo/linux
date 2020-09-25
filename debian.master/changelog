@@ -1,4 +1,8 @@
-linux (5.8.0-20.21) groovy; urgency=medium
+linux (5.8.0-2020.21+lp1897501.1) groovy; urgency=medium
+
+  * Enable PSR on HP ZBook Studio G7 (LP: #1897501)
+    - UBUNTU: SAUCE: drm/i915/psr: allow overriding PSR disable param by quirk
+    - UBUNTU: SAUCE: drm/dp: add DP_QUIRK_FORCE_PSR_ENABLE quirk to CMN prod-ID 19-15
 
   * groovy/linux: 5.8.0-20.21 -proposed tracker (LP: #1896668)
 
