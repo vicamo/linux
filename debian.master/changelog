@@ -1,4 +1,6 @@
-linux-5.9 (5.9.0-1.2) groovy; urgency=medium
+linux-5.9 (5.9.0-2001.2+lp1897501) groovy; urgency=medium
+
+  * drm/i915/psr: Use per-chip default on HP ZBook Studio G7 (LP: #1897501)
 
   * Miscellaneous Ubuntu changes
     - [Config] Update configs after rebase to 5.9-rc6
