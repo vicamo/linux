@@ -1,4 +1,19 @@
-linux-oem-5.6 (5.6.0-1029.29) focal; urgency=medium
+linux-oem-5.6 (5.6.0-2029.29+lp1894184.lp1896929.1) focal; urgency=medium
+
+  * TGL SoundWire Support (LP: #1894184)
+    - ASoC: Intel: common: add match table for TGL MAX98373 + RT5682 SoundWire driver
+    - ASoC: Intel: soc-acpi: mirror CML and TGL configurations
+    - ASoC: SOF: topology: send ipc for all found DAIs in sof_set_dai_config
+    - ASoC: topology: set component dai_index to ipc dai config dai_index
+    - ASoC: Intel: add codec name prefix to ACPI machine description
+    - ASoC: Intel: sof_sdw: remove hard-coded codec_conf table
+    - ASoC: Intel: sof_sdw_rt700: add codec prefix
+    - ASoC: Intel: add support for new SoundWire hardware layout on TGL
+    - UBUNTU: SAUCE: add a tgl sdw machine to the sdw support tbl
+    - ASoC: intel: sof_sdw_rt711: remove hard-coded codec name
+
+  * TGL SoundWire Support (LP: #1896929)
+    - ASoC: Intel: Correct codec name prefix to ACPI machine description
 
   * focal/linux-oem-5.6: 5.6.0-1029.29 -proposed tracker (LP: #1895982)
 
