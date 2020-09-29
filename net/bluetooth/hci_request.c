@@ -398,16 +398,22 @@ static void __hci_update_background_scan(struct hci_request *req)
 	    hci_dev_test_flag(hdev, HCI_SETUP) ||
 	    hci_dev_test_flag(hdev, HCI_CONFIG) ||
 	    hci_dev_test_flag(hdev, HCI_AUTO_OFF) ||
-	    hci_dev_test_flag(hdev, HCI_UNREGISTER))
+	    hci_dev_test_flag(hdev, HCI_UNREGISTER)) {
+		BT_DBG("%s return", hdev->name);
 		return;
+	}
 
 	/* No point in doing scanning if LE support hasn't been enabled */
-	if (!hci_dev_test_flag(hdev, HCI_LE_ENABLED))
+	if (!hci_dev_test_flag(hdev, HCI_LE_ENABLED)) {
+		BT_DBG("%s return", hdev->name);
 		return;
+	}
 
 	/* If discovery is active don't interfere with it */
-	if (hdev->discovery.state != DISCOVERY_STOPPED)
+	if (hdev->discovery.state != DISCOVERY_STOPPED) {
+		BT_DBG("%s return", hdev->name);
 		return;
+	}
 
 	/* Reset RSSI and UUID filters when starting background scanning
 	 * since these filters are meant for service discovery only.
@@ -426,8 +432,10 @@ static void __hci_update_background_scan(struct hci_request *req)
 		 */
 
 		/* If controller is not scanning we are done. */
-		if (!hci_dev_test_flag(hdev, HCI_LE_SCAN))
+		if (!hci_dev_test_flag(hdev, HCI_LE_SCAN)) {
+			BT_DBG("%s return", hdev->name);
 			return;
+		}
 
 		hci_req_add_le_scan_disable(req);
 
@@ -441,8 +449,10 @@ static void __hci_update_background_scan(struct hci_request *req)
 		 * since some controllers are not able to scan and connect at
 		 * the same time.
 		 */
-		if (hci_lookup_le_connect(hdev))
+		if (hci_lookup_le_connect(hdev)) {
+			BT_DBG("%s return", hdev->name);
 			return;
+		}
 
 		/* If controller is currently scanning, we stop it to ensure we
 		 * don't miss any advertising (due to duplicates filter).
@@ -812,6 +822,8 @@ static void hci_req_start_scan(struct hci_request *req, u8 type, u16 interval,
 {
 	struct hci_dev *hdev = req->hdev;
 
+	BT_DBG("%s own_addr_type=%d", hdev->name, own_addr_type);
+
 	/* Use ext scanning if set ext scan param and ext scan enable is
 	 * supported
 	 */
@@ -892,6 +904,8 @@ void hci_req_add_le_passive_scan(struct hci_request *req)
 	u8 filter_policy;
 	u16 window, interval;
 
+	dump_stack();
+
 	if (hdev->scanning_paused) {
 		bt_dev_dbg(hdev, "Scanning is paused for suspend");
 		return;
@@ -904,8 +918,10 @@ void hci_req_add_le_passive_scan(struct hci_request *req)
 	 * by the controller.
 	 */
 	if (hci_update_random_address(req, false, scan_use_rpa(hdev),
-				      &own_addr_type))
+				      &own_addr_type)) {
+		BT_DBG("%s return", hdev->name);
 		return;
+	}
 
 	/* Adding or removing entries from the white list must
 	 * happen before enabling scanning. The controller does
@@ -998,6 +1014,8 @@ static void hci_req_set_event_filter(struct hci_request *req)
 
 static void hci_req_config_le_suspend_scan(struct hci_request *req)
 {
+	BT_DBG("%s", req->hdev->name);
+
 	/* Can't change params without disabling first */
 	hci_req_add_le_scan_disable(req);
 
@@ -2273,6 +2291,8 @@ static int connectable_update(struct hci_request *req, unsigned long opt)
 {
 	struct hci_dev *hdev = req->hdev;
 
+	BT_DBG("%s", hdev->name);
+
 	hci_dev_lock(hdev);
 
 	__hci_req_update_scan(req);
@@ -2518,6 +2538,7 @@ int hci_abort_conn(struct hci_conn *conn, u8 reason)
 
 static int update_bg_scan(struct hci_request *req, unsigned long opt)
 {
+	BT_DBG("%s", req->hdev->name);
 	hci_dev_lock(req->hdev);
 	__hci_update_background_scan(req);
 	hci_dev_unlock(req->hdev);
@@ -2728,6 +2749,7 @@ static int active_scan(struct hci_request *req, unsigned long opt)
 	int err;
 
 	BT_DBG("%s", hdev->name);
+	dump_stack();
 
 	/* If controller is scanning, it means the background scanning is
 	 * running. Thus, we should temporarily stop it in order to set the
@@ -2742,8 +2764,10 @@ static int active_scan(struct hci_request *req, unsigned long opt)
 	 */
 	err = hci_update_random_address(req, true, scan_use_rpa(hdev),
 					&own_addr_type);
-	if (err < 0)
+	BT_DBG("%s, own_addr_type=%d, err=%d", hdev->name, own_addr_type, err);
+	if (err < 0) {
 		own_addr_type = ADDR_LE_DEV_PUBLIC;
+	}
 
 	hci_req_start_scan(req, LE_SCAN_ACTIVE, interval, DISCOV_LE_SCAN_WIN,
 			   own_addr_type, filter_policy);

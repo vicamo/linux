@@ -2833,6 +2833,7 @@ static void hci_disconn_complete_evt(struct hci_dev *hdev, struct sk_buff *skb)
 		case HCI_AUTO_CONN_DIRECT:
 		case HCI_AUTO_CONN_ALWAYS:
 			list_del_init(&params->action);
+			BT_DBG("%s add pend_le_conns", hdev->name);
 			list_add(&params->action, &hdev->pend_le_conns);
 			hci_update_background_scan(hdev);
 			break;

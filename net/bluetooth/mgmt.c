@@ -5925,19 +5925,26 @@ static int hci_conn_params_set(struct hci_dev *hdev, bdaddr_t *addr,
 		/* If auto connect is being disabled when we're trying to
 		 * connect to device, keep connecting.
 		 */
-		if (params->explicit_connect)
+		if (params->explicit_connect) {
+			bt_dev_dbg(hdev, "add pend_le_conns");
 			list_add(&params->action, &hdev->pend_le_conns);
+		}
 		break;
 	case HCI_AUTO_CONN_REPORT:
-		if (params->explicit_connect)
+		if (params->explicit_connect) {
+			bt_dev_dbg(hdev, "add pend_le_conns");
 			list_add(&params->action, &hdev->pend_le_conns);
-		else
+		} else {
+			bt_dev_dbg(hdev, "add pend_le_reports");
 			list_add(&params->action, &hdev->pend_le_reports);
+		}
 		break;
 	case HCI_AUTO_CONN_DIRECT:
 	case HCI_AUTO_CONN_ALWAYS:
-		if (!is_connected(hdev, addr, addr_type))
+		if (!is_connected(hdev, addr, addr_type)) {
+			bt_dev_dbg(hdev, "add pend_le_conns");
 			list_add(&params->action, &hdev->pend_le_conns);
+		}
 		break;
 	}
 
@@ -7380,9 +7387,11 @@ static void restart_le_actions(struct hci_dev *hdev)
 		switch (p->auto_connect) {
 		case HCI_AUTO_CONN_DIRECT:
 		case HCI_AUTO_CONN_ALWAYS:
+			bt_dev_dbg(hdev, "add pend_le_conns");
 			list_add(&p->action, &hdev->pend_le_conns);
 			break;
 		case HCI_AUTO_CONN_REPORT:
+			bt_dev_dbg(hdev, "add pend_le_reports");
 			list_add(&p->action, &hdev->pend_le_reports);
 			break;
 		default:

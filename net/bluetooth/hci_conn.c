@@ -99,9 +99,11 @@ static void hci_connect_le_scan_cleanup(struct hci_conn *conn)
 		return;
 	case HCI_AUTO_CONN_DIRECT:
 	case HCI_AUTO_CONN_ALWAYS:
+		BT_DBG("%s add pend_le_conns", hdev->name);
 		list_add(&params->action, &hdev->pend_le_conns);
 		break;
 	case HCI_AUTO_CONN_REPORT:
+		BT_DBG("%s add pend_le_reports", hdev->name);
 		list_add(&params->action, &hdev->pend_le_reports);
 		break;
 	default:
@@ -1166,6 +1168,7 @@ static int hci_explicit_conn_params_set(struct hci_dev *hdev,
 	    params->auto_connect == HCI_AUTO_CONN_REPORT ||
 	    params->auto_connect == HCI_AUTO_CONN_EXPLICIT) {
 		list_del_init(&params->action);
+		BT_DBG("%s add pend_le_conns", hdev->name);
 		list_add(&params->action, &hdev->pend_le_conns);
 	}
 
