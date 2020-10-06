@@ -130,7 +130,7 @@ static const struct snd_soc_acpi_adr_device rt1308_1_group1_adr[] = {
 		.adr = 0x000110025D130800,
 		.num_endpoints = 1,
 		.endpoints = &spk_l_endpoint,
-		.name_prefix = "rt1316-1"
+		.name_prefix = "rt1308-1"
 	}
 };
 
@@ -139,7 +139,7 @@ static const struct snd_soc_acpi_adr_device rt1308_2_group1_adr[] = {
 		.adr = 0x000210025D130800,
 		.num_endpoints = 1,
 		.endpoints = &spk_r_endpoint,
-		.name_prefix = "rt1316-2"
+		.name_prefix = "rt1308-2"
 	}
 };
 
@@ -148,7 +148,7 @@ static const struct snd_soc_acpi_adr_device rt715_3_adr[] = {
 		.adr = 0x000310025D071500,
 		.num_endpoints = 1,
 		.endpoints = &single_endpoint,
-		.name_prefix = "rt714"
+		.name_prefix = "rt715"
 	}
 };
 
