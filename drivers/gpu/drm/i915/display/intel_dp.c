@@ -4437,6 +4437,8 @@ intel_edp_init_dpcd(struct intel_dp *intel_dp)
 static bool
 intel_dp_get_dpcd(struct intel_dp *intel_dp)
 {
+	intel_dp_lttpr_init(intel_dp);
+
 	if (!intel_dp_read_dpcd(intel_dp))
 		return false;
 
