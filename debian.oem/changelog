@@ -1,4 +1,6 @@
-linux-oem-5.6 (5.6.0-1030.30) focal; urgency=medium
+linux-oem-5.6 (5.6.0-2030.30+lp1895909.1) focal; urgency=medium
+
+  * debug reboot (LP: #1895909)
 
   * focal/linux-oem-5.6: 5.6.0-1030.30 -proposed tracker (LP: #1898714)
 
