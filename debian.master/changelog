@@ -1,4 +1,175 @@
-linux-5.9 (5.9.0-2.3) groovy; urgency=medium
+linux-5.9 (5.9.0-2002.3+lp1879633.3.ath11k.202011301608) groovy; urgency=medium
+
+  * Support Qualcomm Killer 500s (QCA6390) (LP: #1879633)
+    - ath11k: update firmware files read path
+    - ath11k: rename default board file
+    - ath11k: ahb: call ath11k_core_init() before irq configuration
+    - ath11k: convert ath11k_hw_params to an array
+    - ath11k: define max_radios in hw_params
+    - ath11k: add hw_ops for pdev id to hw_mac mapping
+    - ath11k: Add bdf-addr in hw_params
+    - ath11k: create a common function to request all firmware files
+    - ath11k: don't use defines for hw specific firmware directories
+    - ath11k: change ath11k_core_fetch_board_data_api_n() to use ath11k_core_create_firmware_path()
+    - ath11k: remove useless info messages
+    - ath11k: qmi: cleanup info messages
+    - ath11k: don't use defines in hw_params
+    - ath11k: remove define ATH11K_QMI_DEFAULT_CAL_FILE_NAME
+    - ath11k: do not depend on ARCH_QCOM for ath11k
+    - ath11k: add hw_params entry for QCA6390
+    - ath11k: move ring mask definitions to hw_params
+    - ath11k: add simple PCI client driver for QCA6390 chipset
+    - ath11k: pci: setup resources
+    - ath11k: pci: add MSI config initialisation
+    - ath11k: implement ath11k_core_pre_init()
+    - ath11k: register MHI controller device for QCA6390
+    - ath11k: pci: add HAL, CE and core initialisation
+    - ath11k: use remoteproc only with AHB devices
+    - ath11k: add support for m3 firmware
+    - ath11k: add board file support for PCI devices
+    - ath11k: fill appropriate QMI service instance id for QCA6390
+    - ath11k: pci: add read32() and write32() hif operations
+    - ath11k: configure copy engine msi address in CE srng
+    - ath11k: setup ce tasklet for control path
+    - ath11k: allocate smaller chunks of memory for firmware
+    - ath11k: fix memory OOB access in qmi_decode
+    - ath11k: fix KASAN warning of ath11k_qmi_wlanfw_wlan_cfg_send
+    - ath11k: enable internal sleep clock
+    - ath11k: hal: create hw_srng_config dynamically
+    - ath11k: hal: create register values dynamically
+    - ath11k: hal: cleanup dynamic register macros
+    - ath11k: ce: support different CE configurations
+    - ath11k: ce: remove host_ce_config_wlan macro
+    - ath11k: ce: remove CE_COUNT() macro
+    - ath11k: hal: assign msi_addr and msi_data to srng
+    - ath11k: ce: get msi_addr and msi_data before srng setup
+    - ath11k: disable CE interrupt before hif start
+    - ath11k: force single pdev only for QCA6390
+    - ath11k: initialize wmi config based on hw_params
+    - ath11k: wmi: put hardware to DBS mode
+    - ath11k: dp: redefine peer_map and peer_unmap
+    - ath11k: enable DP interrupt setup for QCA6390
+    - ath11k: don't initialize rxdma1 related ring
+    - ath11k: setup QCA6390 rings for both rxdmas
+    - ath11k: refine the phy_id check in ath11k_reg_chan_list_event
+    - ath11k: delay vdev_start for QCA6390
+    - ath11k: assign correct search flag and type for QCA6390
+    - ath11k: process both lmac rings for QCA6390
+    - ath11k: use TCL_DATA_RING_0 for QCA6390
+    - ath11k: reset MHI during power down and power up
+    - ath11k: Fix possible memleak in ath11k_qmi_init_service
+    - ath11k: Use fallthrough pseudo-keyword
+    - net: ath11k: constify ath11k_thermal_ops
+    - ath11k: return error if firmware request fails
+    - ath11k: return -ENOMEM on allocation failure
+    - mac80211: rename csa counters to countdown counters
+    - ath11k: convert tasklets to use new tasklet_setup() API
+    - ath11k: fix spelling mistake "moniter" -> "monitor"
+    - ath11k: fix missing error check on call to ath11k_pci_get_user_msi_assignment
+    - ath11k: fix a double free and a memory leak
+    - ath11k: fix uninitialized return in ath11k_spectral_process_data()
+    - ath11k: Add peer max mpdu parameter in peer assoc command
+    - Bluetooth: hci_qca: remove redundant null check
+    - Bluetooth: hci_qca: Remove duplicate power off in proto close
+    - ath11k: move target ce configs to hw_params
+    - ath11k: add ipq6018 support
+    - ath11k: add raw mode and software crypto support
+    - ath11k: remove calling ath11k_init_hw_params() second time
+    - ath11k: fix link error when CONFIG_REMOTEPROC is disabled
+    - ath11k: Remove unused inline function htt_htt_stats_debug_dump()
+    - mac80211: add missing queue/hash initialization to 802.3 xmit
+    - mac80211: check and refresh aggregation session in encap offload tx
+    - mac80211: skip encap offload for tx multicast/control packets
+    - mac80211: set info->control.hw_key for encap offload packets
+    - mac80211: rework tx encapsulation offload API
+    - mac80211: reduce duplication in tx status functions
+    - mac80211: remove tx status call to ieee80211_sta_register_airtime
+    - mac80211: swap NEED_TXPROCESSING and HW_80211_ENCAP tx flags
+    - mac80211: notify the driver when a sta uses 4-address mode
+    - mac80211: optimize station connection monitor
+    - mac80211: unify 802.3 (offload) and 802.11 tx status codepath
+    - mac80211: support using ieee80211_tx_status_ext to free skbs without status info
+    - mac80211: extend ieee80211_tx_status_ext to support bulk free
+    - mac80211: reorganize code to remove a forward declaration
+    - ath11k: Remove rproc references from common core layer
+    - ath11k: Add checked value for ath11k_ahb_remove
+    - ath11k: refactor debugfs code into debugfs.c
+    - ath11k: debugfs: use ath11k_debugfs_ prefix
+    - ath11k: rename debug_htt_stats.[c|h] to debugfs_htt_stats.[c|h]
+    - ath11k: debugfs: move some function declarations to correct header files
+    - ath11k: Add support spectral scan for IPQ6018
+    - ath11k: wmi: remove redundant configuration values from init
+    - ath11k: remove redundant num_keep_alive_pattern assignment
+    - ath11k: Remove unused function ath11k_htc_restore_tx_skb()
+    - ath11k: fix undefined reference to 'ath11k_debugfs_htt_ext_stats_handler'
+    - ath11k: Move non-fatal warn logs to dbg level
+    - ath11k: mac: fix parenthesis alignment
+    - ath11k: Correctly check errors for calls to debugfs_create_dir()
+    - ath11k: support loading ELF board files
+    - ath11k: fix AP mode for QCA6390
+    - ath11k: add interface_modes to hw_params
+    - ath11k: pci: check TCSR_SOC_HW_VERSION
+    - ath11k: disable monitor mode on QCA6390
+    - ath11k: change to disable softirqs for ath11k_regd_update to solve deadlock
+    - ath11k: Use GFP_ATOMIC instead of GFP_KERNEL in ath11k_dp_htt_get_ppdu_desc
+    - ath11k: Use GFP_ATOMIC instead of GFP_KERNEL in idr_alloc
+    - ath11k: add packet log support for QCA6390
+    - ath11k: pci: fix rmmod crash
+    - ath11k: mac: remove unused conf_mutex to solve a deadlock
+    - ath11k: fix warning caused by lockdep_assert_held
+    - ath11k: debugfs: fix crash during rmmod
+    - ath11k: read and write registers below unwindowed address
+    - ath11k: enable shadow register configuration and access
+    - ath11k: set WMI pipe credit to 1 for QCA6390
+    - ath11k: start a timer to update TCL HP
+    - ath11k: start a timer to update REO cmd ring
+    - ath11k: start a timer to update HP for CE pipe 4
+    - ath11k: enable idle power save mode
+    - ath11k: remove unnecessary casts to u32
+    - bus: mhi: core: Remove double occurrence for mhi_ctrl_ev_task() declaration
+    - bus: mhi: core: Abort suspends due to outgoing pending packets
+    - bus: mhi: core: Use helper API to trigger a non-blocking host resume
+    - bus: mhi: core: Trigger host resume if suspended during mhi_device_get()
+    - bus: mhi: core: Use generic name field for an MHI device
+    - bus: mhi: core: Introduce helper function to check device state
+    - bus: mhi: core: Introduce counters to track MHI device state transitions
+    - bus: mhi: core: Read and save device hardware information from BHI
+    - bus: mhi: core: Introduce APIs to allocate and free the MHI controller
+    - bus: mhi: core: Add const qualifier to MHI config information
+    - bus: mhi: Fix entries based on Kconfig coding style
+    - bus: mhi: core: Introduce debugfs entries for MHI
+    - bus: mhi: core: Introduce sysfs entries for MHI
+    - bus: mhi: core: Allow shared IRQ for event rings
+    - bus: mhi: Remove unused nr_irqs_req variable
+    - bus: mhi: core: Fix the building of MHI module
+    - bus: mhi: debugfs: Print channel context read-pointer
+    - ath11k: Fix memory leak on error path
+    - ath11k: add 64bit check before reading msi high addr
+    - ath11k: pci: support platforms with one MSI vector
+    - ath11k: try to allocate big block of dma memory firstly
+    - ath11k: dp_rx: fix monitor status dma unmap direction
+    - ath11k: hook mhi suspend and resume
+    - ath11k: implement hif suspend and resume functions.
+    - ath11k: read select_window register to ensure write is finished
+    - ath11k: implement htc suspend related callbacks
+    - ath11k: put target to suspend when system enters suspend state
+    - ath11k: pci: print a warning if firmware crashed
+    - ath11k: qmi: print allocated memory segment addresses and sizes
+    - HACK: ath11k: add delays to suspend and resume handlers
+    - ath11k: put hw to DBS using WMI_PDEV_SET_HW_MODE_CMDID
+    - ath11k: fix pcie link unstable issue
+    - ath11k: fix PCI L1ss clock unstable problem
+    - ath11k: disable OTP write privilege
+    - ath11k: disable ASPM L0sLs before downloading firmware
+    - ath11k: purge rx pktlog when entering suspend
+    - ath11k: set credit_update flag for flow controlled ep only
+    - ath11k: implement wow enable and wow wakeup command
+    - ath11k: add ce irq enable and disable hif layer functions
+    - ath11k: put target to wow state when suspend happens
+    - ath11k: Fix incorrect tlvs in scan start command
+    - ath11k: vdev delete synchronization with firmware
+    - ath11k: peer delete synchronization with firmware
+    - UBUNTU: [Config] enable ath11k WiFi driver
 
   * Fix system reboot when disconnecting WiFi (LP: #1899726)
     - iwlwifi: msix: limit max RX queues for 9000 family
