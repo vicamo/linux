@@ -1,4 +1,32 @@
-linux-5.10 (5.10.0-6.7) hirsute; urgency=medium
+linux-5.10 (5.10.0-2006.7+lp1879633.1.ath11k.202011301608) hirsute; urgency=medium
+
+  * Support Qualcomm Killer 500s (QCA6390) (LP: #1879633)
+    - ath11k: add 64bit check before reading msi high addr
+    - ath11k: pci: support platforms with one MSI vector
+    - ath11k: try to allocate big block of dma memory firstly
+    - ath11k: dp_rx: fix monitor status dma unmap direction
+    - ath11k: hook mhi suspend and resume
+    - ath11k: implement hif suspend and resume functions.
+    - ath11k: read select_window register to ensure write is finished
+    - ath11k: implement htc suspend related callbacks
+    - ath11k: put target to suspend when system enters suspend state
+    - ath11k: pci: print a warning if firmware crashed
+    - ath11k: qmi: print allocated memory segment addresses and sizes
+    - HACK: ath11k: add delays to suspend and resume handlers
+    - ath11k: put hw to DBS using WMI_PDEV_SET_HW_MODE_CMDID
+    - ath11k: fix pcie link unstable issue
+    - ath11k: fix PCI L1ss clock unstable problem
+    - ath11k: disable OTP write privilege
+    - ath11k: disable ASPM L0sLs before downloading firmware
+    - ath11k: purge rx pktlog when entering suspend
+    - ath11k: set credit_update flag for flow controlled ep only
+    - ath11k: implement wow enable and wow wakeup command
+    - ath11k: add ce irq enable and disable hif layer functions
+    - ath11k: put target to wow state when suspend happens
+    - ath11k: Fix incorrect tlvs in scan start command
+    - ath11k: vdev delete synchronization with firmware
+    - ath11k: peer delete synchronization with firmware
+    - [Config] enable ath11k debugfs/tracing
 
   * Packaging resync (LP: #1786013)
     - update dkms package versions
