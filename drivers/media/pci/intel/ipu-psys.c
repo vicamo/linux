@@ -364,8 +364,7 @@ static void *ipu_dma_buf_vmap(struct dma_buf *dmabuf)
 	if (!ipu_attach || !ipu_attach->pages || !ipu_attach->npages)
 		return NULL;
 
-	return vm_map_ram(ipu_attach->pages,
-			  ipu_attach->npages, 0, PAGE_KERNEL);
+	return vm_map_ram(ipu_attach->pages, ipu_attach->npages, 0);
 }
 
 static void ipu_dma_buf_vunmap(struct dma_buf *dmabuf, void *vaddr)
