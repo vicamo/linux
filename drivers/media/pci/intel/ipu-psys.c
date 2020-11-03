@@ -162,7 +162,7 @@ static int ipu_psys_get_userpages(struct ipu_dma_buf_attach *attach)
 	if (!pages)
 		goto free_sgt;
 
-	down_read(&current->mm->mmap_sem);
+	mmap_read_lock(current->mm);
 	vma = find_vma(current->mm, start);
 	if (!vma) {
 		ret = -EFAULT;
@@ -201,7 +201,7 @@ static int ipu_psys_get_userpages(struct ipu_dma_buf_attach *attach)
 		if (nr < npages)
 			goto error_up_read;
 	}
-	up_read(&current->mm->mmap_sem);
+	mmap_read_unlock(current->mm);
 
 	attach->pages = pages;
 	attach->npages = npages;
@@ -218,7 +218,7 @@ skip_pages:
 	return 0;
 
 error_up_read:
-	up_read(&current->mm->mmap_sem);
+	mmap_read_unlock(current->mm);
 error:
 	if (!attach->vma_is_io)
 		while (nr > 0)
