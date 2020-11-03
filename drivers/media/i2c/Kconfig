@@ -1163,6 +1163,16 @@ config VIDEO_ST_MIPID02
 	  To compile this driver as a module, choose M here: the
 	  module will be called st-mipid02.
 
+config VIDEO_OV01A1S
+	tristate "OmniVision OV01A1S sensor support"
+	depends on VIDEO_V4L2 && I2C
+	depends on MEDIA_CAMERA_SUPPORT
+	help
+	  This is a Video4Linux2 sensor driver for the OmniVision
+	  OV01A1S camera.
+
+	  To compile this driver as a module, choose M here: the
+	  module will be called ov01a1s.
 endmenu
 
 endif
