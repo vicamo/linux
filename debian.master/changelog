@@ -1,4 +1,7 @@
-linux-5.10 (5.10.0-1.2) hirsute; urgency=medium
+linux-5.10 (5.10.0-2001.2+lp1902848.test.4020.1) hirsute; urgency=medium
+
+  * Support AX210 (LP: #1902848)
+    - add subsystem ID 8086:4020
 
   * Packaging resync (LP: #1786013)
     - update dkms package versions
