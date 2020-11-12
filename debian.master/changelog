@@ -1,4 +1,75 @@
-linux-5.7 (5.7.0-16.17) groovy; urgency=medium
+linux-5.7 (5.7.0-2016.17+lp1903969.LTTPR.2) groovy; urgency=medium
+
+  * drm/i915: Add support for LTTPR non-transparent link training mode (LP: #1903969)
+    - drm/i915/mst: Use .compute_config_late() to compute master transcoder
+    - drm/i915: Move TRANS_DDI_FUNC_CTL2 programming where it belongs
+    - drm/i915: Drop usless master_transcoder assignments
+    - drm/i915: Move icl_get_trans_port_sync_config() into the DDI code
+    - drm/i915: Use REG_FIELD_PREP() & co. for TRANS_DDI_FUNC_CTL2
+    - drm/i915: Include port sync state in the state dump
+    - drm/i915: Implement port sync for SKL+
+    - drm/i915: Eliminate port sync copy pasta
+    - drm/i915: Fix port sync code to work with >2 pipes
+    - drm/i915: Do pipe updates after enables for everyone
+    - drm/i915: Pass atomic state to encoder hooks
+    - drm/i915: Move the port sync DP_TP_CTL stuff to the encoder hook
+    - drm/i915: Add a retry counter for hotplug detect retries
+    - drm/i915: Extend hotplug detect retry on TypeC connectors to 5 seconds
+    - drm/amd/display: Align macro name as per DP spec
+    - drm/dp: get/set phy compliance pattern
+    - drm/i915/dp: Made intel_dp_adjust_train() non-static
+    - drm/i915/dp: Preparation for DP phy compliance auto test
+    - drm/i915/dp: Add debugfs entry for DP phy compliance
+    - drm/i915/dp: Register definition for DP compliance register
+    - drm/i915/dp: Program vswing, pre-emphasis, test-pattern
+    - drm/i915: remove redundant assignment to variable test_result
+    - drm/i915: Flatten intel_dp_check_mst_status() a bit
+    - drm/i915: Push MST link retraining to the hotplug work
+    - drm/i915: Introduce .set_link_train() vfunc
+    - drm/i915: Introduce .set_signal_levels() vfunc
+    - drm/i915: Introduce .set_idle_link_train() vfunc
+    - drm/i915/dp/ehl: Update vswing table for HBR and RBR
+    - drm/i915/tc/icl: Update TC vswing tables
+    - drm/i915/tgl: Update TC DP vswing table
+    - drm/i915/tgl: Add HBR and HBR2+ voltage swing table
+    - drm/i915/display: Fix the encoder type check
+    - drm/i915/display: remove alias to dig_port
+    - drm/i915/display: Replace drm_i915_private in voltage swing functions by intel_encoder
+    - drm/i915: Fix cpt/ppt max pre-emphasis
+    - drm/i915: Fix ibx max vswing/preemph
+    - drm/i915: Fix ivb cpu edp vswing
+    - drm/i915: Add {preemph,voltage}_max() vfuncs
+    - drm/i915: Reverse preemph vs. voltage swing preference
+    - drm/i915: Replace some hand rolled max()s
+    - drm/i915: HDCP: retry link integrity check on failure
+    - drm/i915/display: prefer dig_port to reference intel_digital_port
+    - drm/i915/display: Remove port and phy from voltage swing functions
+    - drm/i915/bios: Parse HOBL parameter
+    - drm/i915: Fix DP_TRAIN_MAX_{PRE_EMPHASIS,SWING}_REACHED handling
+    - drm/i915/ddi: Don't frob the DP link scramble disabling flag
+    - drm/i915/ddi: Don't rewrite DDI_BUF_CTL reg during DP link training
+    - drm/i915/display: Implement HOBL
+    - drm/i915/tgl: Set subplatforms
+    - drm/i915/tgl: Add new voltage swing table
+    - drm/i915/display/tgl: Use TGL DP tables for eDP ports without low power support
+    - drm/i915/display/ehl: Use EHL DP tables for eDP ports without low power support
+    - drm/i915/ehl: Update voltage swing table
+    - drm/i915: Fix TGL DKL PHY DP vswing handling
+    - drm/i915: s/old_crtc_state/crtc_state/
+    - drm/i915: Make intel_dp_process_phy_request() static
+    - drm/i915: Shove the PHY test into the hotplug work
+    - drm/i915: Split ICL combo PHY buf trans per output type
+    - drm/i915: Split ICL MG PHY buf trans per output type
+    - drm/i915: Split EHL combo PHY buf trans per output type
+    - drm/i915: Split TGL combo PHY buf trans per output type
+    - drm/i915: Split TGL DKL PHY buf trans per output type
+    - drm/i915: Plumb crtc_state to link training
+    - drm/i915: Fix DP link training pattern mask
+    - drm/i915: Simplify the link training functions
+    - drm/i915: Factor out a helper to disable the DPCD training pattern
+    - drm/dp: Add LTTPR helpers
+    - drm/i915: Switch to LTTPR transparent mode link training
+    - drm/i915: Switch to LTTPR non-transparent mode link training
 
   * Groovy update: v5.7.8 upstream stable release (LP: #1887353)
     - exfat: Set the unused characters of FileName field to the value 0000h
