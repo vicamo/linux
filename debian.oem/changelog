@@ -1,4 +1,21 @@
-linux-oem-5.10 (5.10.0-1004.5) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2004.5+lp1903969.LTTPR.2) focal; urgency=medium
+
+  * drm/i915: Add support for LTTPR non-transparent link training mode (LP: #1903969)
+    - drm/i915: s/old_crtc_state/crtc_state/
+    - drm/i915: Make intel_dp_process_phy_request() static
+    - drm/i915: Shove the PHY test into the hotplug work
+    - drm/i915: Split ICL combo PHY buf trans per output type
+    - drm/i915: Split ICL MG PHY buf trans per output type
+    - drm/i915: Split EHL combo PHY buf trans per output type
+    - drm/i915: Split TGL combo PHY buf trans per output type
+    - drm/i915: Split TGL DKL PHY buf trans per output type
+    - drm/i915: Plumb crtc_state to link training
+    - drm/i915: Fix DP link training pattern mask
+    - drm/i915: Simplify the link training functions
+    - drm/i915: Factor out a helper to disable the DPCD training pattern
+    - drm/dp: Add LTTPR helpers
+    - drm/i915: Switch to LTTPR transparent mode link training
+    - drm/i915: Switch to LTTPR non-transparent mode link training
 
   * focal/linux-oem-5.10: 5.10.0-1004.5 -proposed tracker (LP: #1904402)
 
