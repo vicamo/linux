@@ -1,4 +1,44 @@
-linux (5.8.0-30.32) groovy; urgency=medium
+linux (5.8.0-2030.32+lp1903969.LTTPR.2) groovy; urgency=medium
+
+  * drm/i915: Add support for LTTPR non-transparent link training mode (LP: #1903969)
+    - drm/i915/tgl: Update TC DP vswing table
+    - drm/i915/tgl: Add HBR and HBR2+ voltage swing table
+    - drm/i915/display: Replace drm_i915_private in voltage swing functions by intel_encoder
+    - drm/i915: Fix cpt/ppt max pre-emphasis
+    - drm/i915: Fix ibx max vswing/preemph
+    - drm/i915: Fix ivb cpu edp vswing
+    - drm/i915: Add {preemph,voltage}_max() vfuncs
+    - drm/i915: Reverse preemph vs. voltage swing preference
+    - drm/i915: Replace some hand rolled max()s
+    - drm/i915: HDCP: retry link integrity check on failure
+    - drm/i915/display: prefer dig_port to reference intel_digital_port
+    - drm/i915/display: Remove port and phy from voltage swing functions
+    - drm/i915/bios: Parse HOBL parameter
+    - drm/i915: Fix DP_TRAIN_MAX_{PRE_EMPHASIS,SWING}_REACHED handling
+    - drm/i915/ddi: Don't frob the DP link scramble disabling flag
+    - drm/i915/ddi: Don't rewrite DDI_BUF_CTL reg during DP link training
+    - drm/i915/display: Implement HOBL
+    - drm/i915/tgl: Set subplatforms
+    - drm/i915/tgl: Add new voltage swing table
+    - drm/i915/display/tgl: Use TGL DP tables for eDP ports without low power support
+    - drm/i915/display/ehl: Use EHL DP tables for eDP ports without low power support
+    - drm/i915/ehl: Update voltage swing table
+    - drm/i915: Fix TGL DKL PHY DP vswing handling
+    - drm/i915: s/old_crtc_state/crtc_state/
+    - drm/i915: Make intel_dp_process_phy_request() static
+    - drm/i915: Shove the PHY test into the hotplug work
+    - drm/i915: Split ICL combo PHY buf trans per output type
+    - drm/i915: Split ICL MG PHY buf trans per output type
+    - drm/i915: Split EHL combo PHY buf trans per output type
+    - drm/i915: Split TGL combo PHY buf trans per output type
+    - drm/i915: Split TGL DKL PHY buf trans per output type
+    - drm/i915: Plumb crtc_state to link training
+    - drm/i915: Fix DP link training pattern mask
+    - drm/i915: Simplify the link training functions
+    - drm/i915: Factor out a helper to disable the DPCD training pattern
+    - drm/dp: Add LTTPR helpers
+    - drm/i915: Switch to LTTPR transparent mode link training
+    - drm/i915: Switch to LTTPR non-transparent mode link training
 
   * groovy/linux: 5.8.0-30.32 -proposed tracker (LP: #1903194)
 
