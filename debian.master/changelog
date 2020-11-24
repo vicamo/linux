@@ -1,4 +1,9 @@
-linux-5.10 (5.10.0-6.7) hirsute; urgency=medium
+linux-5.10 (5.10.0-2006.7+lp1902848.3.iwlwifi.ax210) hirsute; urgency=medium
+
+  * Support Intel AX210 (LP: #1902848)
+    - iwlwifi: pcie: add one missing entry for AX210
+    - iwlwifi: pcie: invert values of NO_160 device config entries
+    - iwlwifi: pcie: add some missing entries for AX210
 
   * Packaging resync (LP: #1786013)
     - update dkms package versions
