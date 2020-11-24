@@ -1,4 +1,9 @@
-linux-oem-5.10 (5.10.0-1005.6) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2005.6+lp1902848.3.iwlwifi.ax210) focal; urgency=medium
+
+  * Support Intel AX210 (LP: #1902848)
+    - iwlwifi: pcie: add one missing entry for AX210
+    - iwlwifi: pcie: invert values of NO_160 device config entries
+    - iwlwifi: pcie: add some missing entries for AX210
 
   * focal/linux-oem-5.10: 5.10.0-1005.6 -proposed tracker (LP: #1905570)
 
