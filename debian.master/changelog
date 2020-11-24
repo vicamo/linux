@@ -1,4 +1,8 @@
-linux (5.8.0-30.32) groovy; urgency=medium
+linux (5.8.0-2030.32+lp1902848.2.iwlwifi.ax210) groovy; urgency=medium
+
+  * Support Intel AX210 (LP: #1902848)
+    - iwlwifi: move SnJ and So rules to the new tables
+    - iwlwifi: add AX210 QS PCI ID 2725:4020
 
   * groovy/linux: 5.8.0-30.32 -proposed tracker (LP: #1903194)
 
