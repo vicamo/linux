@@ -1,4 +1,8 @@
-linux-5.10 (5.10.0-5.6) hirsute; urgency=medium
+linux-5.10 (5.10.0-2005.6+lp1902848.2.iwlwifi.ax210) hirsute; urgency=medium
+
+  * Support Intel AX210 (LP: #1902848)
+    - iwlwifi: move SnJ and So rules to the new tables
+    - iwlwifi: add AX210 QS PCI ID 2725:4020
 
   * Miscellaneous Ubuntu changes
     - [Config] add CONFIG_INFINIBAND_VIRT_DMA
