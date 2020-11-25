@@ -1,4 +1,11 @@
-linux-5.10 (5.10.0-2006.7+lp1902848.3.iwlwifi.ax210) hirsute; urgency=medium
+linux-5.10 (5.10.0-2006.7+lp1902848.lp1890130.4.ax210.iwlwifi.bluetooth) hirsute; urgency=medium
+
+  * Fix Intel AX210 Bluetooth (LP: #1890130)
+    - Bluetooth: btintel: Fix endianness issue for TLV version information
+    - Bluetooth: btusb: Add *setup* function for new generation Intel controllers
+    - Bluetooth: btusb: Define a function to construct firmware filename
+    - Bluetooth: btusb: Helper function to download firmware to Intel adapters
+    - Bluetooth: btusb: Map Typhoon peak controller to BTUSB_INTEL_NEWGEN
 
   * Support Intel AX210 (LP: #1902848)
     - iwlwifi: pcie: add one missing entry for AX210
