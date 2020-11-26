@@ -1,4 +1,14 @@
-linux-5.10 (5.10.0-3.4) hirsute; urgency=medium
+linux-5.10 (5.10.0-3003.4+lp1903969.1.fdo.2645.comment.706482) hirsute; urgency=medium
+
+  * https://gitlab.freedesktop.org/drm/intel/-/issues/2645#note_706482 (LP: #1903969)
+    - drm/i915: s/old_crtc_state/crtc_state/
+    - drm/i915: Make intel_dp_process_phy_request() static
+    - drm/i915: Shove the PHY test into the hotplug work
+    - drm/i915: Split ICL combo PHY buf trans per output type
+    - drm/i915: Split ICL MG PHY buf trans per output type
+    - drm/i915: Split EHL combo PHY buf trans per output type
+    - drm/i915: Split TGL combo PHY buf trans per output type
+    - drm/i915: Split TGL DKL PHY buf trans per output type
 
   * Packaging resync (LP: #1786013)
     - update dkms package versions
