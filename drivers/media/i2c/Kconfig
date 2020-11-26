@@ -1245,6 +1245,39 @@ config VIDEO_S5C73M3
 	  This is a V4L2 sensor driver for Samsung S5C73M3
 	  8 Mpixel camera.
 
+config PMIC_DSC1
+	tristate "PMIC-CRDG DSC1 gpio control"
+	help
+	  This is a PMIC-CRDG DSC1 driver for power control. This driver
+	  is used to control power for sensor conneted to GPIO, such
+	  as HM11B1, OV01A1S.
+
+	  To compile this driver as a module, choose M here: the
+	  module will be called pmic_dsc1.
+
+config VIDEO_OV01A1S
+	tristate "OmniVision OV01A1S sensor support"
+	depends on VIDEO_V4L2 && I2C
+	help
+	  This is a Video4Linux2 sensor driver for the OmniVision
+	  OV01A1S camera.
+
+	  To compile this driver as a module, choose M here: the
+	  module will be called ov01a1s.
+
+config VIDEO_HM11B1
+       tristate "Himax HM11B1 sensor support"
+       depends on VIDEO_V4L2 && I2C
+       select MEDIA_CONTROLLER
+       select VIDEO_V4L2_SUBDEV_API
+       select V4L2_FWNODE
+       help
+         This is a Video4Linux2 sensor driver for the Himax
+         HM11B1 camera.
+
+         To compile this driver as a module, choose M here: the
+         module will be called hm11b1.
+
 endmenu
 
 menu "Lens drivers"
