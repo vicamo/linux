@@ -1,4 +1,19 @@
-linux-oem-5.10 (5.10.0-1005.6) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2005.6+lp1906236.2.intel.maple.ridge) focal; urgency=medium
+
+  * Support Intel Maple Ridge (LP: #1906236)
+    - thunderbolt: Move max_boot_acl field to correct place in struct icm
+    - thunderbolt: Log which connection manager implementation is used
+    - thunderbolt: Log adapter numbers in decimal in path activation/deactivation
+    - thunderbolt: Keep the parent runtime resumed for a while on device disconnect
+    - thunderbolt: Return -ENOTCONN when ERR_CONN is received
+    - thunderbolt: Perform USB4 router NVM upgrade in two phases
+    - thunderbolt: Pass metadata directly to usb4_switch_op()
+    - thunderbolt: Pass TX and RX data directly to usb4_switch_op()
+    - thunderbolt: Add connection manager specific hooks for USB4 router operations
+    - thunderbolt: Move constants for USB4 router operations to tb_regs.h
+    - thunderbolt: Add USB4 router operation proxy for firmware connection manager
+    - thunderbolt: Add support for Intel Maple Ridge
+    - xhci-pci: Allow host runtime PM as default for Intel Maple Ridge xHCI
 
   * focal/linux-oem-5.10: 5.10.0-1005.6 -proposed tracker (LP: #1905570)
 
