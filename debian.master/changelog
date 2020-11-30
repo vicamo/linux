@@ -1,4 +1,19 @@
-linux-5.10 (5.10.0-6.7) hirsute; urgency=medium
+linux-5.10 (5.10.0-2006.7+lp1906236.3.intel.maple.ridge) hirsute; urgency=medium
+
+  * Support Intel Maple Ridge (LP: #1906236)
+    - thunderbolt: Move max_boot_acl field to correct place in struct icm
+    - thunderbolt: Log which connection manager implementation is used
+    - thunderbolt: Log adapter numbers in decimal in path activation/deactivation
+    - thunderbolt: Keep the parent runtime resumed for a while on device disconnect
+    - thunderbolt: Return -ENOTCONN when ERR_CONN is received
+    - thunderbolt: Perform USB4 router NVM upgrade in two phases
+    - thunderbolt: Pass metadata directly to usb4_switch_op()
+    - thunderbolt: Pass TX and RX data directly to usb4_switch_op()
+    - thunderbolt: Add connection manager specific hooks for USB4 router operations
+    - thunderbolt: Move constants for USB4 router operations to tb_regs.h
+    - thunderbolt: Add USB4 router operation proxy for firmware connection manager
+    - thunderbolt: Add support for Intel Maple Ridge
+    - xhci-pci: Allow host runtime PM as default for Intel Maple Ridge xHCI
 
   * Packaging resync (LP: #1786013)
     - update dkms package versions
