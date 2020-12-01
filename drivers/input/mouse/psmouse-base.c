@@ -1194,6 +1194,7 @@ static int psmouse_extensions(struct psmouse *psmouse,
 			return PSMOUSE_TOUCHKIT_PS2;
 	}
 
+#if 0
 	/*
 	 * Try Finger Sensing Pad. We do it here because its probe upsets
 	 * Trackpoint devices (causing TP_READ_ID command to time out).
@@ -1203,6 +1204,7 @@ static int psmouse_extensions(struct psmouse *psmouse,
 				 &max_proto, set_properties, true)) {
 		return PSMOUSE_FSP;
 	}
+#endif
 
 	/*
 	 * Reset to defaults in case the device got confused by extended
