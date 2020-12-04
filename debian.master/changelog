@@ -1,4 +1,4 @@
-linux-5.10 (5.10.0-2006.7+lp1879633.1.ath11k.202011301608) hirsute; urgency=medium
+linux-5.10 (5.10.0-2006.7+lp1879633.1.ath11k.202011301608.debug) hirsute; urgency=medium
 
   * Support Qualcomm Killer 500s (QCA6390) (LP: #1879633)
     - ath11k: add 64bit check before reading msi high addr
