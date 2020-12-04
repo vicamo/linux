@@ -1,4 +1,4 @@
-linux-oem-5.6 (5.6.0-2036.39+lp1879633.1.ath11k.202011301608) focal; urgency=medium
+linux-oem-5.6 (5.6.0-2036.39+lp1879633.1.ath11k.202011301608.debug) focal; urgency=medium
 
   * Support Qualcomm Killer 500s (QCA6390) (LP: #1879633)
     - Bluetooth: btusb: Add flag to define wideband speech capability
