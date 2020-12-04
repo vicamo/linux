@@ -1,4 +1,4 @@
-linux-oem-5.10 (5.10.0-2005.6+lp1879633.1.ath11k.202011301608) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2005.6+lp1879633.1.ath11k.202011301608.debug) focal; urgency=medium
 
   * Support Qualcomm Killer 500s (QCA6390) (LP: #1879633)
     - ath11k: add 64bit check before reading msi high addr
