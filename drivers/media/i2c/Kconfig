@@ -1001,6 +1001,19 @@ config VIDEO_OV01A1S
 
 	  To compile this driver as a module, choose M here: the
 	  module will be called ov01a1s.
+
+config VIDEO_HM11B1
+       tristate "Himax HM11B1 sensor support"
+       depends on VIDEO_V4L2 && I2C
+       select MEDIA_CONTROLLER
+       select VIDEO_V4L2_SUBDEV_API
+       select V4L2_FWNODE
+       help
+         This is a Video4Linux2 sensor driver for the Himax
+         HM11B1 camera.
+
+         To compile this driver as a module, choose M here: the
+         module will be called hm11b1.
 endif
 
 comment "Lens drivers"
