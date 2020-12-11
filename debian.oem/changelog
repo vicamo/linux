@@ -1,4 +1,10 @@
-linux-oem-5.10 (5.10.0-1008.9) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2008.9+lp1905893.1.cmls.tgl) focal; urgency=medium
+
+  * Enable CML CPU + TGL PCH (LP: #1905893)
+    - drm/i915/cml : CML-CPU TGP PCH, enable all ports
+    - drm/i915/cml : Enable HDMI on CML+TGP
+    - drm/i915/cml : HPD pin mapping update for Port C and D
+    - Revert "UBUNTU: SAUCE: drm/i915/rkl: new rkl ddc map for different PCH"
 
   * focal/linux-oem-5.10: 5.10.0-1008.9 -proposed tracker (LP: #1908114)
 
