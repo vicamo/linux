@@ -1,4 +1,6 @@
-linux-oem-5.10 (5.10.0-1008.9) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2008.9+lp1907534.i915.link.rate.270000.1) focal; urgency=medium
+
+  * i915: fix max link rate to 270000 (LP: #1907534)
 
   * focal/linux-oem-5.10: 5.10.0-1008.9 -proposed tracker (LP: #1908114)
 
