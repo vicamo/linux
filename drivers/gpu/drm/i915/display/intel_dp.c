@@ -157,6 +157,8 @@ static void intel_dp_unset_edid(struct intel_dp *intel_dp);
 /* update sink rates from dpcd */
 static void intel_dp_set_sink_rates(struct intel_dp *intel_dp)
 {
+	struct intel_digital_port *dig_port = dp_to_dig_port(intel_dp);
+	struct drm_i915_private *dev_priv = to_i915(dig_port->base.base.dev);
 	static const int dp_rates[] = {
 		162000, 270000, 540000, 810000
 	};
@@ -176,9 +178,11 @@ static void intel_dp_set_sink_rates(struct intel_dp *intel_dp)
 
 	max_rate = drm_dp_bw_code_to_link_rate(intel_dp->dpcd[DP_MAX_LINK_RATE]);
 	max_lttpr_rate = drm_dp_lttpr_max_link_rate(intel_dp->lttpr_common_caps);
+	drm_info(&dev_priv->drm, "max_rate: %d, max_lttpr_rate: %d, fix to 270000\n");
 	if (max_lttpr_rate)
 		max_rate = min(max_rate, max_lttpr_rate);
 
+	max_rate = 270000;
 	for (i = 0; i < ARRAY_SIZE(dp_rates); i++) {
 		if (dp_rates[i] > max_rate)
 			break;
@@ -4704,6 +4708,17 @@ intel_edp_init_dpcd(struct intel_dp *intel_dp)
 	 * Use DP_LINK_RATE_SET if DP_SUPPORTED_LINK_RATES are available,
 	 * default to DP_MAX_LINK_RATE and DP_LINK_BW_SET otherwise.
 	 */
+	if (intel_dp->num_sink_rates) {
+		int i;
+
+		drm_dbg_kms(&dev_priv->drm, "max_rate: %d from eDP 1.4+\n",
+			    intel_dp->sink_rates[intel_dp->num_sink_rates - 1]);
+		for (i = 0; i < intel_dp->num_sink_rates; i++)
+			if (intel_dp->sink_rates[i] > 270000)
+				break;
+		intel_dp->num_sink_rates = i;
+	}
+
 	if (intel_dp->num_sink_rates)
 		intel_dp->use_rate_select = true;
 	else
