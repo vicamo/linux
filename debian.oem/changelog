@@ -1,4 +1,6 @@
-linux-oem-5.10 (5.10.0-1008.9) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2008.9+lp1894778.1.vmd.ssd) focal; urgency=medium
+
+  * PCI: vmd: Offset Client VMD MSI-X vectors (LP: #1894778)
 
   * focal/linux-oem-5.10: 5.10.0-1008.9 -proposed tracker (LP: #1908114)
 
