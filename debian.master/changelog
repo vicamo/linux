@@ -1,4 +1,6 @@
-linux (5.10.0-9.10) hirsute; urgency=medium
+linux (5.10.0-2009.10+lp1894778.1.vmd.ssd) hirsute; urgency=medium
+
+  * PCI: vmd: Offset Client VMD MSI-X vectors (LP: #1894778)
 
   * Use INTx for Pericom USB controllers (LP: #1906839)
     - PCI: Disable MSI for Pericom PCIe-USB adapter
