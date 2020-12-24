@@ -1,4 +1,8 @@
-linux-oem-5.10 (5.10.0-1008.9) focal; urgency=medium
+linux-oem-5.10 (5.10.0-3008.9+pnp.debug.1) focal; urgency=medium
+
+  * debug 8250 pnp
+    - serial: 8250_pnp: debug probe
+    - UBUNTU: [Config] enable PNP debug messages
 
   * focal/linux-oem-5.10: 5.10.0-1008.9 -proposed tracker (LP: #1908114)
 
