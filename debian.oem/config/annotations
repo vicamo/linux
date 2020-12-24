@@ -7113,7 +7113,7 @@ CONFIG_MLXBF_BOOTCTL                            policy<{'arm64': 'm'}>
 
 # Menu: Device Drivers >> Plug and Play support
 CONFIG_PNP                                      policy<{'amd64': 'y', 'arm64': 'y'}>
-CONFIG_PNP_DEBUG_MESSAGES                       policy<{'amd64': 'n', 'arm64': 'n'}>
+CONFIG_PNP_DEBUG_MESSAGES                       policy<{'amd64': 'y', 'arm64': 'n'}>
 
 # Menu: Device Drivers >> Power supply class support
 CONFIG_POWER_SUPPLY                             policy<{'amd64': 'y', 'arm64': 'y', 'armhf': 'y', 'ppc64el': 'y', 's390x': 'n'}>
