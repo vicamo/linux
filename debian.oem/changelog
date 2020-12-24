@@ -1,4 +1,6 @@
-linux-oem-5.10 (5.10.0-1008.9) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2008.9+lp1904538.3.disable.dell.wmi.aio) focal; urgency=medium
+
+  * UBUNTU: [Config] disable CONFIG_DELL_WMI_AIO (LP: #1904538)
 
   * focal/linux-oem-5.10: 5.10.0-1008.9 -proposed tracker (LP: #1908114)
 
