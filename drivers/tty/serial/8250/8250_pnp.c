@@ -394,6 +394,7 @@ static bool check_name(const char *name)
 		if (strstr(name, *tmp))
 			return true;
 
+	pr_debug("check_name(.name='%s') not found\n", name);
 	return false;
 }
 
@@ -407,6 +408,8 @@ static bool check_resources(struct pnp_dev *dev)
 			return true;
 	}
 
+	dev_dbg(&dev->dev, "check_resources(.name='%s') failed\n",
+		pnp_dev_name(dev));
 	return false;
 }
 
@@ -439,10 +442,14 @@ serial_pnp_probe(struct pnp_dev *dev, const struct pnp_device_id *dev_id)
 	struct uart_8250_port uart, *port;
 	int ret, line, flags = dev_id->driver_data;
 
+	dev_dbg(&dev->dev, "serial_pnp_probe(%s, %s)\n", dev->name, dev_id->id);
 	if (flags & UNKNOWN_DEV) {
 		ret = serial_pnp_guess_board(dev);
-		if (ret < 0)
+		if (ret < 0) {
+			dev_dbg(&dev->dev, "no known board for %s\n",
+				pnp_dev_name(dev));
 			return ret;
+		}
 	}
 
 	memset(&uart, 0, sizeof(uart));
@@ -458,8 +465,11 @@ serial_pnp_probe(struct pnp_dev *dev, const struct pnp_device_id *dev_id)
 		uart.port.mapbase = pnp_mem_start(dev, 0);
 		uart.port.iotype = UPIO_MEM;
 		uart.port.flags = UPF_IOREMAP;
-	} else
+	} else {
+		dev_dbg(&dev->dev, "invalid resources for %s\n",
+			pnp_dev_name(dev));
 		return -ENODEV;
+	}
 
 	dev_dbg(&dev->dev,
 		 "Setup PNP port: port %#lx, mem %#llx, irq %u, type %u\n",

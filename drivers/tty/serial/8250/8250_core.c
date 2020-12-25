@@ -808,6 +808,7 @@ static int serial8250_probe(struct platform_device *dev)
 	struct uart_8250_port uart;
 	int ret, i, irqflag = 0;
 
+	dev_dbg(&dev->dev, "serial8250_probe(%s)\n", dev->name);
 	memset(&uart, 0, sizeof(uart));
 
 	if (share_irqs)
