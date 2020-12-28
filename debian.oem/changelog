@@ -1,4 +1,9 @@
-linux-oem-5.10 (5.10.0-1008.9) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2008.9+lp1908337.1.soundwire.tglh) focal; urgency=medium
+
+  * Soundwire support on TGL-H (LP: #1908337)
+    - ASoC: SOF: allow soundwire use desc->default_fw_filename
+    - ASoC: Intel: tgl: remove sof_fw_filename set for tgl_3_in_1_default
+    - ASoC: Intel: sof_sdw: set proper flags for Dell SKU 0A5E
 
   * focal/linux-oem-5.10: 5.10.0-1008.9 -proposed tracker (LP: #1908114)
 
