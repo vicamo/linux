@@ -1,4 +1,4 @@
-linux-oem-5.10 (5.10.0-1010.11) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2010.11+lp1912311.debug.1) focal; urgency=medium
 
   * focal/linux-oem-5.10: 5.10.0-1010.11 -proposed tracker (LP: #1911233)
 

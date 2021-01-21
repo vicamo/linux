@@ -1015,6 +1015,9 @@ static int iwl_pci_probe(struct pci_dev *pdev, const struct pci_device_id *ent)
 	 * full cfg structs.
 	 */
 	const struct iwl_cfg *cfg = (struct iwl_cfg *)(ent->driver_data);
+	pr_info("iwlwifi: probe [%04x:%04x], name '%s', fw_name_pre '%s'\n",
+		pdev->device, pdev->subsystem_device,
+		cfg->name, cfg->fw_name_pre);
 
 	/* make sure trans is the first element in iwl_cfg */
 	BUILD_BUG_ON(offsetof(struct iwl_cfg, trans));
@@ -1053,6 +1056,11 @@ static int iwl_pci_probe(struct pci_dev *pdev, const struct pci_device_id *ent)
 		     IWL_SUBDEVICE_CORES(pdev->subsystem_device))) {
 			iwl_trans->cfg = dev_info->cfg;
 			iwl_trans->name = dev_info->name;
+			pr_info("iwlwifi: took dev info[%d], name %s, fw_name_pre %s\n",
+				i, dev_info->name, dev_info->cfg->fw_name_pre);
+		} else {
+			pr_info("iwlwifi: skip dev info[%d], name %s, fw_name_pre %s\n",
+				i, dev_info->name, dev_info->cfg->fw_name_pre);
 		}
 	}
 
@@ -1126,6 +1134,8 @@ static int iwl_pci_probe(struct pci_dev *pdev, const struct pci_device_id *ent)
 	if (!iwl_trans->name)
 		iwl_trans->name = iwl_trans->cfg->name;
 
+	pr_info("iwlwifi: probed name %s, fw_name_pre %s\n",
+		iwl_trans->name, iwl_trans->cfg->fw_name_pre);
 	if (iwl_trans->trans_cfg->mq_rx_supported) {
 		if (WARN_ON(!iwl_trans->cfg->num_rbds)) {
 			ret = -EINVAL;
