@@ -1,4 +1,7 @@
-linux-oem-5.10 (5.10.0-1010.11) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2010.11+lp1913259.fix.iwlwifi.IWL.SUBDEVICE.NO.160) focal; urgency=medium
+
+  * iwlwifi: Fix IWL_SUBDEVICE_NO_160 macro to use the correct bit
+    (LP: #1913259)
 
   * focal/linux-oem-5.10: 5.10.0-1010.11 -proposed tracker (LP: #1911233)
 
