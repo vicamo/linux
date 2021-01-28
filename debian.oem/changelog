@@ -1,4 +1,11 @@
-linux-oem-5.10 (5.10.0-1011.12) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2011.12+lp1912299.2.revert.uefi.mmap.attr.support) focal; urgency=medium
+
+  * Revert UEFI memory map attributes support (LP: #1912299)
+    - Revert "efi: avoid error message when booting under Xen"
+    - Revert "fbdev/efifb: Ignore framebuffer memmap entries that lack any memory types"
+    - Revert "efifb: Omit memory map check on legacy boot"
+    - Revert "efifb: BGRT: Add nobgrt option"
+    - Revert "fbdev/efifb: Honour UEFI memory map attributes when mapping the FB"
 
   * focal/linux-oem-5.10: 5.10.0-1011.12 -proposed tracker (LP: #1913030)
 
