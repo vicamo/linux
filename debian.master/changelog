@@ -1,4 +1,7 @@
-linux (5.4.0-66.74) focal; urgency=medium
+linux (5.4.0-2066.74+lp1914543.add.ish.43fc) focal; urgency=medium
+
+  * UBUNTU: SAUCE: HID: intel-ish-hid: ipc: Add Tiger Lake H PCI device ID
+    (LP: #1914543)
 
   * focal/linux: 5.4.0-66.74 -proposed tracker (LP: #1913152)
 
