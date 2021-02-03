@@ -1,4 +1,7 @@
-linux (5.11.0-7.8) hirsute; urgency=medium
+linux (5.11.0-2007.8+lp1914543.add.ish.43fc) hirsute; urgency=medium
+
+  * UBUNTU: SAUCE: HID: intel-ish-hid: ipc: Add Tiger Lake H PCI device ID
+    (LP: #1914543)
 
   * Packaging resync (LP: #1786013)
     - update dkms package versions
