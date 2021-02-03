@@ -1,4 +1,7 @@
-linux (5.8.0-43.49) groovy; urgency=medium
+linux (5.8.0-2043.49+lp1914543.add.ish.43fc) groovy; urgency=medium
+
+  * UBUNTU: SAUCE: HID: intel-ish-hid: ipc: Add Tiger Lake H PCI device ID
+    (LP: #1914543)
 
   * groovy/linux: 5.8.0-43.49 -proposed tracker (LP: #1914689)
 
