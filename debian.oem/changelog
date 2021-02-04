@@ -1,4 +1,12 @@
-linux-oem-5.10 (5.10.0-1017.18) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2017.18+lp1916554.cirrus.CS8409.CS42L42.8) focal; urgency=medium
+
+  * ALSA: hda/cirrus - Add HDA support for CS8409/CS42L42 codecs (LP: #1916554)
+    - ALSA: hda/cirrus: Increase AUTO_CFG_MAX_INS from 8 to 18
+    - ALSA: hda/cirrus: Add support for CS8409 HDA bridge and CS42L42
+      companion codec.
+    - ALSA: hda/cirrus: Add jack detect interrupt support from CS42L42
+      companion codec.
+    - ALSA: hda/cirrus: Add Headphone and Headset MIC Volume Control
 
   * focal/linux-oem-5.10: 5.10.0-1017.18 -proposed tracker (LP: #1917468)
 
