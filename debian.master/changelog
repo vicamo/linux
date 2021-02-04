@@ -1,4 +1,13 @@
-linux (5.11.0-11.12) hirsute; urgency=medium
+linux (5.11.0-2011.12+lp1916554.lp1918378.cirrus.1) hirsute; urgency=medium
+
+  * ALSA: hda/cirrus: Fix Headset Mic volume control name (LP: #1918378)
+  * ALSA: hda/cirrus - Add HDA support for CS8409/CS42L42 codecs (LP: #1916554)
+    - ALSA: hda/cirrus: Increase AUTO_CFG_MAX_INS from 8 to 18
+    - ALSA: hda/cirrus: Add support for CS8409 HDA bridge and CS42L42
+      companion codec.
+    - ALSA: hda/cirrus: Add jack detect interrupt support from CS42L42
+      companion codec.
+    - ALSA: hda/cirrus: Add Headphone and Headset MIC Volume Control
 
   * hirsute/linux: 5.11.0-11.12 -proposed tracker (LP: #1917335)
 
