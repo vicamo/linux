@@ -1,4 +1,11 @@
-linux-oem-5.10 (5.10.0-1014.15) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2014.15+lp1913523.cirrus.CS8409.CS42L42.5) focal; urgency=medium
+
+  * ALSA: hda/cirrus - Add HDA support for CS8409/CS42L42 codecs (LP: #1913523)
+    - Add HDA support for CS8409/CS42L42 codecs
+    - Fixed SND_PCI_QUIRK tables to add all known CS8409 Dell models
+    - Update patch, fixing DMIC capture issue
+    - Enable/Disable Codec on init/suspend
+    - Add cs42l42 reset/init on resume
 
   * focal/linux-oem-5.10: 5.10.0-1014.15 -proposed tracker (LP: #1913154)
 
