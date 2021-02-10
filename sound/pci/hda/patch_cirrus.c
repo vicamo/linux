@@ -1250,6 +1250,7 @@ static int patch_cs4213(struct hda_codec *codec)
 #define GPIO5_INT (1 << 5)
 
 #define CS42L42_I2C_ADDR	(0x48 << 1)
+#define TAS5825_I2C_ADDR	(0x4c << 1)
 
 #define CIR_I2C_ADDR	0x0059
 #define CIR_I2C_DATA	0x005A
@@ -1283,6 +1284,7 @@ enum {
 	CS8409_BULLSEYE,
 	CS8409_WARLOCK,
 	CS8409_CYBORG,
+	CS8409_UPXTREME,
 	CS8409_VERBS,
 };
 
@@ -1336,6 +1338,9 @@ static const struct snd_pci_quirk cs8409_fixup_tbl[] = {
 	SND_PCI_QUIRK(0x1028, 0x0AEE, "Cyborg.N.15.TGL.H35", CS8409_CYBORG),
 	SND_PCI_QUIRK(0x1028, 0x0AEF, "Cyborg.V.14.TGL.H35", CS8409_CYBORG),
 	SND_PCI_QUIRK(0x1028, 0x0AF0, "Cyborg.V.15.TGL.H35", CS8409_CYBORG),
+	/* UP Xtreme with CDB42L42 board */
+	SND_PCI_QUIRK(PCI_VENDOR_ID_CIRRUS, 0x8409,
+			"UPXtreme", CS8409_UPXTREME),
 	{} /* terminator */
 };
 
@@ -1393,6 +1398,11 @@ static const struct hda_fixup cs8409_fixups[] = {
 		.chain_id = CS8409_VERBS,
 	},
 	[CS8409_CYBORG] = {
+		.type = HDA_FIXUP_PINS,
+		.v.pins = cs8409_cs42l42_pincfgs,
+		.chain_id = CS8409_VERBS,
+	},
+	[CS8409_UPXTREME] = {
 		.type = HDA_FIXUP_PINS,
 		.v.pins = cs8409_cs42l42_pincfgs,
 		.chain_id = CS8409_VERBS,
@@ -1457,7 +1467,42 @@ static const struct cs8409_i2c_param cs42l42_init_reg_seq[] = {
 	{} /* Terminator */
 };
 
-/* Vendor specific hw configuration for CS8409 */
+/* TI TAS5825 setup */
+static const struct cs8409_i2c_param tas5825_reg_init_A[] = {
+	{ 0x00, 0x00 },
+	{ 0x7f, 0x00 },
+	{ 0x03, 0x02 },
+	{ 0x01, 0x11 },
+	{ 0x00, 0x00 },
+	{ 0x7f, 0x00 },
+	{ 0x46, 0x11 },
+	{ 0x00, 0x00 },
+	{ 0x02, 0x00 },
+	{ 0x54, 0x00 },
+	{ 0x29, 0x7c },
+	{ 0x03, 0x02 },
+};
+
+static const struct cs8409_i2c_param tas5825_reg_init_B[] = {
+	{ 0x00, 0x00 },
+	{ 0x29, 0x00 },
+	{ 0x00, 0x00 },
+	{ 0x7f, 0x00 },
+	{ 0x7d, 0x11 },
+	{ 0x7e, 0xff },
+	{ 0x00, 0x01 },
+	{ 0x51, 0x05 },
+	{ 0x00, 0x02 },
+	{ 0x19, 0x80 },
+	{ 0x00, 0x00 },
+	{ 0x7f, 0x00 },
+	{ 0x03, 0x03 },
+	{ 0x00, 0x00 },
+	{ 0x7f, 0x00 },
+	{ 0x78, 0x80 },
+};
+
+/* Vendor specific hw configuration for CS42L42 */
 static const struct cs8409_cir_param cs8409_cs42l42_hw_cfg[] = {
 	{ 0x47, 0x00, 0xb008 }, /* +PLL1/2_EN, +I2C_EN */
 	{ 0x47, 0x01, 0x0002 }, /* ASP1/2_EN=0, ASP1_STP=1 */
@@ -1751,6 +1796,34 @@ static const struct snd_kcontrol_new cs8409_cs42l42_amic_volume_mixer = {
 		| HDA_AMP_VAL_MIN_MUTE
 };
 
+/* TI TAS5825 init for UPXTREME with CDB42L42 devboard */
+static int cs8409_tas5825_init(struct hda_codec *codec)
+{
+	const struct cs8409_i2c_param* seq = tas5825_reg_init_A;
+	int len = (sizeof(tas5825_reg_init_A) / sizeof(struct cs8409_i2c_param));
+	int i = 0;
+
+	codec_dbg(codec, "%s()\n", __func__);
+
+	mutex_lock(&cs8409_i2c_mux);
+
+	for(i = 0; i < len; i++, seq++)
+		cs8409_i2c_write(codec, TAS5825_I2C_ADDR, seq->addr, seq->reg, 0);
+
+	/* sleep 5ms */
+	usleep_range(5000, 5500);
+
+	seq = tas5825_reg_init_B;
+	len = (sizeof(tas5825_reg_init_B) / sizeof(struct cs8409_i2c_param));
+
+	for(i = 0; i < len; i++, seq++)
+		cs8409_i2c_write(codec, TAS5825_I2C_ADDR, seq->addr, seq->reg, 0);
+
+	mutex_unlock(&cs8409_i2c_mux);
+
+	return 0;
+}
+
 /* Assert/release RTS# line to CS42L42 */
 static void cs8409_cs42l42_reset(struct hda_codec *codec)
 {
@@ -2027,6 +2100,7 @@ static void cs8409_enable_ur(struct hda_codec *codec, int flag)
 static int cs8409_cs42l42_hw_init(struct hda_codec *codec)
 {
 	const struct cs8409_cir_param *seq = cs8409_cs42l42_hw_cfg;
+	unsigned int reg = 0;
 
 	for (; seq->nid; seq++)
 		cs_vendor_coef_set(codec, seq->cir, seq->coeff);
@@ -2049,6 +2123,15 @@ static int cs8409_cs42l42_hw_init(struct hda_codec *codec)
 		mutex_unlock(&cs8409_i2c_mux);
 		/* DMIC1_MO=00b, DMIC1/2_SR=1 */
 		cs_vendor_coef_set(codec, 0x09, 0x0003);
+	}
+
+	/* Required only for UPXTREME/CDB42L42 board */
+	if(codec->fixup_id == CS8409_UPXTREME) {
+		cs8409_tas5825_init(codec);
+		/* On CDB42L42 board TIP_SENSE is inverted */
+		reg = cs8409_i2c_read(codec, CS42L42_I2C_ADDR, 0x1b73, 1);
+		reg |= 0x0020;
+		reg = cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x1b73, reg, 1);
 	}
 
 	cs8409_cs42l42_enable_jack_detect(codec);
