@@ -1,4 +1,7 @@
-linux-oem-5.10 (5.10.0-1014.15) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2014.15+lp1916467.disable.maple.ridge.runtime.pm) focal; urgency=medium
+
+  * Revert "xhci-pci: Allow host runtime PM as default for Intel Maple Ridge
+    xHCI" (LP: #1916467)
 
   * focal/linux-oem-5.10: 5.10.0-1014.15 -proposed tracker (LP: #1913154)
 
