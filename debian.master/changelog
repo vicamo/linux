@@ -1,4 +1,6 @@
-linux (5.8.0-45.51) groovy; urgency=medium
+linux (5.8.0-2045.51+lp1913259.new.card.so.qu) groovy; urgency=medium
+
+  * iwlwifi: add new cards for So and Qu family (LP: #1913259)
 
   * groovy/linux: 5.8.0-45.51 -proposed tracker (LP: #1916143)
 
