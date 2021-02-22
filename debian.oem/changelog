@@ -1,4 +1,7 @@
-linux-oem-5.10 (5.10.0-1017.18) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2017.18+lp1913259.1.new.card.so.qu) focal; urgency=medium
+
+  * Intel AX201 Wi-Fi [8086:43f0] subsystem [1a56:1652] (LP: #1913259)
+    - iwlwifi: add new cards for So and Qu family
 
   * focal/linux-oem-5.10: 5.10.0-1017.18 -proposed tracker (LP: #1917468)
 
