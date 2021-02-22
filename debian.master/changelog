@@ -1,4 +1,8 @@
-linux-unstable (5.11.0-10.11) hirsute; urgency=medium
+linux-unstable (5.11.0-2010.11+lp1913259.new.card.so.qu) hirsute; urgency=medium
+
+  * Intel AX201 Wi-Fi [8086:43f0] subsystem [1a56:1652] (LP: #1913259)
+    - iwlwifi: move SnJ and So rules to the new tables
+    - iwlwifi: add new cards for So and Qu family
 
   * Packaging resync (LP: #1786013)
     - [Packaging] update variants
