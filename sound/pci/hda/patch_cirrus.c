@@ -4,6 +4,7 @@
  *
  * Copyright (c) 2009 Takashi Iwai <tiwai@suse.de>
  */
+#define DEBUG 1
 
 #include <linux/init.h>
 #include <linux/slab.h>
@@ -20,11 +21,6 @@
 
 /*
  */
-struct unsol_item {
-        struct list_head list;
-        unsigned int idx;
-        unsigned int res;
-};
 
 struct cs_spec {
 	struct hda_gen_spec gen;
@@ -41,19 +37,20 @@ struct cs_spec {
 	unsigned int sense_b:1;
 	hda_nid_t vendor_nid;
 
-    /* digital beep */
-    hda_nid_t beep_nid;
-
 	/* for MBP SPDIF control */
 	int (*spdif_sw_put)(struct snd_kcontrol *kcontrol,
 			    struct snd_ctl_elem_value *ucontrol);
 
-	unsigned int hs_adc_boost;
-	unsigned int hs_adc_volume;
-	unsigned int ts_invert;
-	unsigned int pcm_playback;
-	unsigned int pcm_capture;
-	unsigned int hs_jack;
+	unsigned int cs42l42_hp_jack_in:1;
+	unsigned int cs42l42_mic_jack_in:1;
+
+	unsigned int pcm_playback:1;
+	unsigned int pcm_capture:1;
+
+	/* verb exec op override */
+	int (*exec_verb)(struct hdac_device *dev, unsigned int cmd,
+				 unsigned int flags, unsigned int *res);
+
 };
 
 /* available models with CS420x */
@@ -142,10 +139,6 @@ enum {
 /* Cirrus Logic CS4213 is like CS4210 but does not have SPDIF input/output */
 #define CS4213_VENDOR_NID	0x09
 
-/* CS8409 */
-#define CS8409_IDX_DEV_CFG     0x01
-#define CS8409_VENDOR_NID      0x47
-#define CS8409_BEEP_NID        0x46
 
 static inline int cs_vendor_coef_get(struct hda_codec *codec, unsigned int idx)
 {
@@ -347,8 +340,6 @@ static int cs_init(struct hda_codec *codec)
 static int cs_build_controls(struct hda_codec *codec)
 {
 	int err;
-
-	codec_info(codec, "%s()\n", __func__);
 
 	err = snd_hda_gen_build_controls(codec);
 	if (err < 0)
@@ -1242,283 +1233,358 @@ static int patch_cs4213(struct hda_codec *codec)
 	return err;
 }
 
-/*
- * Cirrus Logic CS8409 HDA bridge and CS42L42 slave codec
- *
- */
+/* Cirrus Logic CS8409 HDA bridge with
+ * companion chip CS42L42 */
 
-#define CS8409_VER_DEBUG  1
+#define CS8409_VENDOR_NID 0x47
+#define DEBUG_CS24L42_I2C
 
-enum {
-	DELL_BULLSEYE,
-	DELL_WARLOCK,
-	DELL_CYBORG,
-	UPXTREME_CDB42L42,
-	CS8409_VERBS,
-};
+#define CS8409_CS42L42_HP_PIN_NID	0x24
+#define CS8409_CS42L42_SPK_PIN_NID	0x2c
+#define CS8409_CS42L42_AMIC_PIN_NID	0x34
+#define CS8409_CS42L42_DMIC_PIN_NID	0x44
 
-/* CS8409/CS42L42 variants */
-static const struct hda_model_fixup cs8409_models[] = {
-	{ .id = DELL_BULLSEYE, .name = "bulleseye" },
-	{ .id = DELL_WARLOCK, .name = "warlock" },
-	{ .id = DELL_CYBORG, .name = "cyborg" },
-	{ .id = UPXTREME_CDB42L42, .name = "upxtreme" },
-	{}
-};
+static struct mutex cs8409_i2c_mux;
 
-/*
- * TODO: Not sure what values should be there for DELL platforms
- * It works on UPXtreme development board
- * */
-static const struct snd_pci_quirk cs8409_fixup_tbl[] = {
-	/* Known Bulleseye models from INF file */
-	SND_PCI_QUIRK(0x1028, 0x0A11, "Bullseye V3 14 AMD", DELL_BULLSEYE),
-	SND_PCI_QUIRK(0x1028, 0x0A12, "Bullseye N3 15 AMD", DELL_BULLSEYE),
-	SND_PCI_QUIRK(0x1028, 0x0A23, "Bullseye V3 14 TGL", DELL_BULLSEYE),
-	SND_PCI_QUIRK(0x1028, 0x0A24, "Bullseye V3 15 TGL", DELL_BULLSEYE),
-	SND_PCI_QUIRK(0x1028, 0x0A25, "Bullseye N3 15 TGL", DELL_BULLSEYE),
-	SND_PCI_QUIRK(0x1028, 0x0A29, "Bullseye V3 14 ICL", DELL_BULLSEYE),
-	SND_PCI_QUIRK(0x1028, 0x0A2A, "Bullseye V3 15 ICL", DELL_BULLSEYE),
-	SND_PCI_QUIRK(0x1028, 0x0A2B, "Bullseye N3 15 ICL", DELL_BULLSEYE),
-	/* Subvendor, Subdevice */
-	SND_PCI_QUIRK(0x1013, 0x8409, "Dell Bullseye GN", DELL_BULLSEYE),
-	SND_PCI_QUIRK(0x1028, 0x8409, "Dell Bullseye GN", DELL_BULLSEYE),
-	/* Known Warlock models from INF file */
-	SND_PCI_QUIRK(0x1028, 0x0AB0, "Warlock N3 15 TGL", DELL_WARLOCK),
-	SND_PCI_QUIRK(0x1028, 0x0AB2, "Warlock V3 15 TGL", DELL_WARLOCK),
-	SND_PCI_QUIRK(0x1028, 0x0AB1, "Warlock N3 15 ICL", DELL_WARLOCK),
-	SND_PCI_QUIRK(0x1028, 0x0AB3, "Warlock V3 15 ICL", DELL_WARLOCK),
-	SND_PCI_QUIRK(0x1028, 0x0AB4, "Warlock N3 15 AMD", DELL_WARLOCK),
-	SND_PCI_QUIRK(0x1028, 0x0AB5, "Warlock V3 15 AMD", DELL_WARLOCK),
-	SND_PCI_QUIRK(0x1028, 0x0AD9, "Warlock N3 15 TGL-U", DELL_WARLOCK),
-	SND_PCI_QUIRK(0x1028, 0x0ADA, "Warlock N3 15 ICL-U", DELL_WARLOCK),
-	SND_PCI_QUIRK(0x1028, 0x0ADB, "Warlock V3 15 TGL-U", DELL_WARLOCK),
-	SND_PCI_QUIRK(0x1028, 0x0ADC, "Warlock V3 15 ICL-U", DELL_WARLOCK),
-	/* Subvendor Subdevice */
-	SND_PCI_QUIRK(0x1013, 0x8409, "Dell Warlock GN", DELL_WARLOCK),
-	SND_PCI_QUIRK(0x1028, 0x8409, "Dell Warlock GN", DELL_WARLOCK),
-	/* Known Cyborg models from INF file */
-	SND_PCI_QUIRK(0x1028, 0x0A77, "Cyborg N 14 AMD", DELL_CYBORG),
-	SND_PCI_QUIRK(0x1028, 0x0A78, "Cyborg N 15 AMD", DELL_CYBORG),
-	SND_PCI_QUIRK(0x1028, 0x0A79, "Cyborg V 14 AMD", DELL_CYBORG),
-	SND_PCI_QUIRK(0x1028, 0x0A7A, "Cyborg V 15 AMD", DELL_CYBORG),
-	SND_PCI_QUIRK(0x1028, 0x0A7D, "Cyborg N 14 TGL", DELL_CYBORG),
-	SND_PCI_QUIRK(0x1028, 0x0A7E, "Cyborg N 15 TGL", DELL_CYBORG),
-	SND_PCI_QUIRK(0x1028, 0x0A7F, "Cyborg V 14 TGL", DELL_CYBORG),
-	SND_PCI_QUIRK(0x1028, 0x0A80, "Cyborg V 15 TGL", DELL_CYBORG),
-	/* Subvendor Subdevice */
-	SND_PCI_QUIRK(0x1013, 0x8409, "Dell Cyborg GN", DELL_CYBORG),
-	SND_PCI_QUIRK(0x1028, 0x8409, "Dell Cyborg GN", DELL_CYBORG),
-	/* UPXtreme development board */
-	SND_PCI_QUIRK(0x1013, 0x8409, "UPXtreme", UPXTREME_CDB42L42),
-	SND_PCI_QUIRK_VENDOR(0x1028, "Dell", DELL_BULLSEYE),
-	{} /* terminator */
-};
+#define SLAVE_HSDET_AUTO_DONE	0x02
+#define SLAVE_HSTYPE_MASK		0x03
 
-static struct mutex i2cm;
-static struct mutex pcmm;
+#define SLAVE_JACK_INSERTED	0x0C
+#define SLAVE_JACK_REMOVED	0x00
+
+#define GPIO3_INT (1 << 3)
+#define GPIO4_INT (1 << 4)
+#define GPIO5_INT (1 << 5)
 
 #define CS42L42_I2C_ADDR	(0x48 << 1)
-#define AMPL_I2C_ADDR		(0x50 << 1)
-#define AMPR_I2C_ADDR		(0x52 << 1)
+#define TAS5825_I2C_ADDR	(0x4c << 1)
+
+#define CIR_I2C_ADDR	0x0059
+#define CIR_I2C_DATA	0x005A
+#define CIR_I2C_CTRL	0x005B
+#define CIR_I2C_STATUS	0x005C
+#define CIR_I2C_QWRITE	0x005D
+#define CIR_I2C_QREAD	0x005E
 
 struct cs8409_i2c_param {
 	unsigned int addr;
 	unsigned int reg;
 };
 
-struct cs8409_vpw_param {
+struct cs8409_cir_param {
 	unsigned int nid;
 	unsigned int cir;
 	unsigned int coeff;
 };
 
-/* Initial configuration */
-static const struct hda_verb cs8409_init_verbs[] = {
-	{0x01, AC_VERB_SET_POWER_STATE, 0x00000000 }, 	 /* AFG: D0 */
-	{0x01, AC_VERB_SET_GPIO_DIRECTION, 0x00000020 }, /* GPIO5 out, GPIO 3,4,2,1,0 in */
-	{0x01, AC_VERB_SET_GPIO_DATA,  0x00000000 },  	 /* GPIO's data 0 */
-	{0x01, AC_VERB_SET_GPIO_MASK,  0x0000003f },  	 /* Enable GPIO 0,1,2,3,4,5 */
-	{0x01, AC_VERB_SET_GPIO_WAKE_MASK, 0x00000018},  /* Enable WAKE from GPIO 3,4 */
-	{0x47, AC_VERB_SET_PROC_STATE, 0x00000001 }, 	 /* VPW: processing on */
-	{0x47, AC_VERB_SET_COEF_INDEX, 0x00000002 }, 	 /* Configure GPIO6/7 */
-	{0x47, AC_VERB_SET_PROC_COEF,  0x00000080 },  	 /* GPIO6/7 I2C mode */
-	{0x47, AC_VERB_SET_COEF_INDEX, 0x0000005b }, 	 /* Set I2C bus speed *400KHz */
-	{0x47, AC_VERB_SET_PROC_COEF,  0x00000010 },
+enum {
+	CS8409_BULLSEYE,
+	CS8409_WARLOCK,
+	CS8409_CYBORG,
+	CS8409_UPXTREME,
+	CS8409_VERBS,
+};
+
+/* Dell and UP Xtreame models */
+static const struct hda_model_fixup cs8409_models[] = {
+	{ .id = CS8409_BULLSEYE, .name = "bulleseye" },
+	{ .id = CS8409_WARLOCK, .name = "warlock" },
+	{ .id = CS8409_CYBORG, .name = "cyborg" },
+	{ .id = CS8409_UPXTREME, .name = "upxtreme" },
+	{}
+};
+
+/* Dell platforms and UP Xtreame development board */
+static const struct snd_pci_quirk cs8409_fixup_tbl[] = {
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0A11,
+			"Bullseye V3 14 AMD", CS8409_BULLSEYE),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0A12,
+			"Bullseye N3 15 AMD", CS8409_BULLSEYE),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0A23,
+			"Bullseye V3 14 TGL", CS8409_BULLSEYE),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0A24,
+			"Bullseye V3 15 TGL", CS8409_BULLSEYE),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0A25,
+			"Bullseye N3 15 TGL", CS8409_BULLSEYE),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0A29,
+			"Bullseye V3 14 ICL", CS8409_BULLSEYE),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0A2A,
+			"Bullseye V3 15 ICL", CS8409_BULLSEYE),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0A2B,
+			"Bullseye N3 15 ICL", CS8409_BULLSEYE),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0AB0,
+			"Warlock N3 15 TGL", CS8409_WARLOCK),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0AB2,
+			"Warlock V3 15 TGL", CS8409_WARLOCK),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0AB1,
+			"Warlock N3 15 ICL", CS8409_WARLOCK),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0AB3,
+			"Warlock V3 15 ICL", CS8409_WARLOCK),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0AB4,
+			"Warlock N3 15 AMD", CS8409_WARLOCK),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0AB5,
+			"Warlock V3 15 AMD", CS8409_WARLOCK),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0AD9,
+			"Warlock N3 15 TGLU", CS8409_WARLOCK),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0ADA,
+			"Warlock N3 15 ICLU", CS8409_WARLOCK),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0ADB,
+			"Warlock V3 15 TGLU", CS8409_WARLOCK),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0ADC,
+			"Warlock V3 15 ICLU", CS8409_WARLOCK),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0A77,
+			"Cyborg N 14 AMD", CS8409_CYBORG),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0A78,
+			"Cyborg N 15 AMD", CS8409_CYBORG),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0A79,
+			"Cyborg V 14 AMD", CS8409_CYBORG),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0A7A,
+			"Cyborg V 15 AMD", CS8409_CYBORG),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0A7D,
+			"Cyborg N 14 TGL", CS8409_CYBORG),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0A7E,
+			"Cyborg N 15 TGL", CS8409_CYBORG),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0A7F,
+			"Cyborg V 14 TGL", CS8409_CYBORG),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0A80,
+			"Cyborg V 15 TGL", CS8409_CYBORG),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0ADF,
+			"Cyborg N 14 TGL APO", CS8409_CYBORG),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0AE0,
+			"Cyborg N 15 TGL APO", CS8409_CYBORG),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0AE1,
+			"Cyborg V 14 TGL APO", CS8409_CYBORG),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0AE2,
+			"Cyborg V 15 TGL APO", CS8409_CYBORG),
+	/* UP Xtreme with CDB42L42 board */
+	SND_PCI_QUIRK(PCI_VENDOR_ID_CIRRUS, 0x8409,
+			"UPXtreme", CS8409_UPXTREME),
 	{} /* terminator */
 };
 
-/* CS8409 pin configuration  */
-static const struct hda_pintbl cs8409_pincfgs[] = {
+static const struct hda_verb cs8409_cs42l42_init_verbs[] = {
+	{ 0x01, AC_VERB_SET_POWER_STATE, 0x0000 },    /* AFG: D0 */
+	{ 0x01, AC_VERB_SET_GPIO_DIRECTION, 0x0020 }, /* GPIO 5 out, 3,4 in */
+	{ 0x01, AC_VERB_SET_GPIO_DATA, 0x0000 },      /* GPIO  data 0 */
+	{ 0x01, AC_VERB_SET_GPIO_MASK, 0x003f },      /* Enable GPIO */
+	{ 0x01, AC_VERB_SET_GPIO_WAKE_MASK, 0x0018 }, /* WAKE from GPIO 3,4 */
+	{ 0x47, AC_VERB_SET_PROC_STATE, 0x0001 },     /* Enable VPW processing  */
+	{ 0x47, AC_VERB_SET_COEF_INDEX, 0x0002 },     /* Configure GPIO 6,7 */
+	{ 0x47, AC_VERB_SET_PROC_COEF,  0x0080 },     /* I2C mode */
+	{ 0x47, AC_VERB_SET_COEF_INDEX, 0x005b },     /* Set I2C bus speed */
+	{ 0x47, AC_VERB_SET_PROC_COEF,  0x0000 },     /* 100kHz */
+	{} /* terminator */
+};
+
+static const struct hda_pintbl cs8409_cs42l42_pincfgs[] = {
 	{ 0x24, 0x042120f0 }, /* ASP-1-TX */
-	{ 0x34, 0x04a120f0 }, /* ASP-1-RX */
+	{ 0x34, 0x04a12050 }, /* ASP-1-RX */
 	{ 0x2c, 0x901000f0 }, /* ASP-2-TX */
-	{ 0x44, 0x90a000f0 }, /* DMIC-1 */
+	{ 0x44, 0x90a00090 }, /* DMIC-1 */
 	{} /* terminator */
 };
 
-static const struct hda_verb cs8409_verbs[] = {
-	{0x24, 0x71c, 0xF0}, /* Widget node ASP-1-TX */
-	{0x24, 0x71d, 0x20},
-	{0x24, 0x71e, 0x21},
-	{0x24, 0x71f, 0x04},
-	{0x34, 0x71c, 0xf0}, /* Widget node ASP-1-RX0 */
-	{0x34, 0x71d, 0x20},
-	{0x34, 0x71e, 0xa1},
-	{0x34, 0x71f, 0x04},
-	{0x2C, 0x71c, 0xF0}, /* Widget node ASP-2-TX */
-	{0x2C, 0x71d, 0x00},
-	{0x2C, 0x71e, 0x10},
-	{0x2C, 0x71f, 0x90},
-	{0x44, 0x71c, 0xF0}, /* Widget node DMIC-1 enable */
-	{0x44, 0x71d, 0x00},
-	{0x44, 0x71e, 0xA0},
-	{0x44, 0x71f, 0x90},
+static const struct hda_verb cs8409_cs42l42_add_verbs[] = {
+	{ 0x24, 0x71c, 0xF0 }, /* Widget node ASP-1-TX */
+	{ 0x24, 0x71d, 0x20 },
+	{ 0x24, 0x71e, 0x21 },
+	{ 0x24, 0x71f, 0x04 },
+	{ 0x34, 0x71c, 0x50 }, /* Widget node ASP-1-RX0 */
+	{ 0x34, 0x71d, 0x20 },
+	{ 0x34, 0x71e, 0xa1 },
+	{ 0x34, 0x71f, 0x04 },
+	{ 0x2C, 0x71c, 0xF0 }, /* Widget node ASP-2-TX */
+	{ 0x2C, 0x71d, 0x00 },
+	{ 0x2C, 0x71e, 0x10 },
+	{ 0x2C, 0x71f, 0x90 },
+	{ 0x44, 0x71c, 0x90 }, /* Widget node DMIC-1 */
+	{ 0x44, 0x71d, 0x00 },
+	{ 0x44, 0x71e, 0xA0 },
+	{ 0x44, 0x71f, 0x90 },
 	{} /* terminator */
 };
 
 static const struct hda_fixup cs8409_fixups[] = {
-	[DELL_BULLSEYE] = {
+	[CS8409_BULLSEYE] = {
 		.type = HDA_FIXUP_PINS,
-		.v.pins = cs8409_pincfgs,
+		.v.pins = cs8409_cs42l42_pincfgs,
+		.chain_id = CS8409_VERBS,
 	},
-	[DELL_WARLOCK] = {
+	[CS8409_WARLOCK] = {
 		.type = HDA_FIXUP_PINS,
-		.v.pins = cs8409_pincfgs,
+		.v.pins = cs8409_cs42l42_pincfgs,
+		.chain_id = CS8409_VERBS,
 	},
-	[DELL_CYBORG] = {
+	[CS8409_CYBORG] = {
 		.type = HDA_FIXUP_PINS,
-		.v.pins = cs8409_pincfgs,
+		.v.pins = cs8409_cs42l42_pincfgs,
+		.chain_id = CS8409_VERBS,
 	},
-	[UPXTREME_CDB42L42] = {
+	[CS8409_UPXTREME] = {
 		.type = HDA_FIXUP_PINS,
-		.v.pins = cs8409_pincfgs,
+		.v.pins = cs8409_cs42l42_pincfgs,
 		.chain_id = CS8409_VERBS,
 	},
 	[CS8409_VERBS] = {
 		.type = HDA_FIXUP_VERBS,
-		.v.verbs = cs8409_verbs,
+		.v.verbs = cs8409_cs42l42_add_verbs,
 	},
 };
 
-/* CS42L42 initial registers setup */
-static const struct cs8409_i2c_param cs42l42_init_seq[] = {
-		{ 0x1010, 0xB0 }, /* MAS_I2C_NACK=1, MAS_TO_DIS=0, MAS_TO_SEL=11, ACC_TO_DIS=0, ACC_TO_SEL=000 [REED-832] */
-		{ 0x1D01, 0x00 }, /* ADC_MODE=00 (auto)	[requires REED-800 patch enabled in driver] */
-		{ 0x1D02, 0x06 }, /* ADC_SOFTRAMP_EN=1 */
-		{ 0x1107, 0x01 }, /* SCLK_PRESENT=1 */
-		{ 0x1009, 0x02 }, /* MCLKDIV=000, INTERNAL_FS=1, SCLK_DIS=0 */
-		{ 0x1007, 0x03 }, /* EQ_BYPASS=0, I2C_DRIVE=0, ASP_DRIVE=0, SRC_BYPASS_DAC=1, SRC_BYPASS_ADC=1 */
-		{ 0x1201, 0x00 }, /* MCLKDIV=0, MCLK_SRC_SEL=0 (SCLK) */
-		{ 0x1208, 0x13 }, /* ASP_STP=1, ASP_5050=0, ASP_FSD=011 */
-		{ 0x1205, 0xFF }, /* FSYNC_PERIOD_LB=FFh must set FSYNC_PERIOD, otherwise reports ASP_RX/TX errors and TX data are incorrect */
-		{ 0x1206, 0x00 }, /* FSYNC_PERIOD_UB=00h */
-		{ 0x1207, 0x20 }, /* ASP_SCLK_EN=1, ASP_HYBRID_MODE=0, ASP_SCPOL_IN_ADC/DAC=0, ASP_LCPOL_OUT/IN=0 must set SCLK_EN, otherwise ASP is non-functional */
-		{ 0x1202, 0x0D }, /* SPDIF_CLK_DIV=001, SPDIF_LRCK_SRC_SEL=1, SPDIF_LRCK_CPOL=0, SPDIF_CLK_SRC_SEL=1	must use SCLK, otherwise 130C reports spdif_txfifo errors */
-		{ 0x2A02, 0x02 }, /* ASP_RX0_CH1_AP=0, ASP_RX0_CH1_RES=10  */
-		{ 0x2A03, 0x00 }, /* ASP_RX0_CH1_BIT_ST_MSB=0 */
-		{ 0x2A04, 0x00 }, /* ASP_RX0_CH1_BIT_ST_LSB=00h */
-		{ 0x2A05, 0x02 }, /* ASP_RX0_CH2_AP=0, ASP_RX0_CH2_RES=10 */
-		{ 0x2A06, 0x00 }, /* ASP_RX0_CH2_BIT_ST_MSB=0 */
-		{ 0x2A07, 0x20 }, /* ASP_RX0_CH2_BIT_ST_LSB=20h */
-		{ 0x2A08, 0x02 }, /* ASP_RX0_CH3_AP=0, ASP_RX0_CH2_RES=10 */
-		{ 0x2A09, 0x00 }, /* ASP_RX0_CH3_BIT_ST_MSB=0 */
-		{ 0x2A0A, 0x80 }, /* ASP_RX0_CH3_BIT_ST_LSB=80h */
-		{ 0x2A0B, 0x02 }, /* ASP_RX0_CH4_AP=0, ASP_RX0_CH2_RES=10 */
-		{ 0x2A0C, 0x00 }, /* ASP_RX0_CH4_BIT_ST_MSB=0 */
-		{ 0x2A0D, 0xA0 }, /* ASP_RX0_CH4_BIT_ST_LSB=A0h */
-		{ 0x2A01, 0x0C }, /* ASP_RX1_CH_EN=00, ASP_RX0_CH_EN=0011, ASP_RX1_2FS=0, ASP_RX0_2FS=0 */
-		{ 0x2902, 0x01 }, /* ASP_TX_CH2_EN=0, ASP_TX_CH1_EN=1 */
-		{ 0x2903, 0x02 }, /* ASP_TX_CH_AP=0, ASP_TX_RES=10 */
-		{ 0x2904, 0x00 }, /* ASP_TX_BIT_ST_MSB=0 */
-		{ 0x2905, 0x00 }, /* ASP_TX_BIT_ST_LSB=00h */
-		{ 0x2901, 0x01 }, /* ASP_TX_2FS=0, ASP_TX_EN=1 */
-		{ 0x1101, 0x0A }, /* ASP_DAO_PDN=0, ASP_DAI_PDN=0, MIXER_PDN=0, EQ_PDN=0, HP_PDN=1, ADC_PDN=0, PDN_ALL=0 */
-		{ 0x1102, 0x84 }, /* PDN_OTP_CTRL=1, DISCHARGE_FILT+=0, SRC_PDN_OVERRIDE=0, ASP_DAI1_PDN=1, DAC/ADC_SRC_PDNB=0 */
-		{ 0x2301, 0x00 }, /* MIXER_CHA_VOL=00h (0 dB) */
-		{ 0x2303, 0x00 }, /* MIXER_CHB_VOL=00h (0 dB) */
-		{ 0x2302, 0x3f }, /* MIXER_ADC_VOL=3Fh (mute) */
-		{ 0x2001, 0x03 }, /* ANA_MUTE_A/B=0, FULL_SCALE_VOL=1, DRE_EN=1 */
-		{ 0x1B75, 0xB6 }, /* LATCH_TO_VP=1, HS_DETECT_LEVEL=36h */
-		{ 0x1B73, 0xE2 }, /* TIP_SENSE_CTRL=11, TIP_SENSE_INV=1, TIP_SENSE_DEBOUNCE=10 */
-		{ 0x1129, 0x01 }, /* HS_CLAMP_DISABLE=1 */
-		{ 0x1121, 0xF3 }, /* SW_REF_HSx=1, SW_HSB_FILT_HSx=1, SW_HSB_HSx=0, SW_GNDHS_HSx=1 */
-		{ 0x1103, 0x20 }, /* SW_CLK_STP_STAT_SEL=01, VPMON_PDNB=0, RING_SENSE_PDNB=0 */
-		{ 0x1105, 0x00 }, /* TS_RS_GATE=0 */
-		{ 0x1112, 0xC0 }, /* RS_INV=1, RS_PU_EN=1, RS_FALL_DBNCE_TIME=000, RS_RISE_DBNCE_TIME=000 */
-		{ 0x1113, 0x80 }, /* TS_INV=1, TS_FALL_DBNCE_TIME=000, TS_RISE_DBNCE_TIME=000 */
-		{ 0x1C03, 0xC0 }, /* HSBIAS_CAPLESS_EN=1, HSBIAS_RAMP=00 */
-		{ 0x1105, 0x00 },
-		{ 0x1112, 0xC0 },
-		{} /* Terminator */
+/* Vendor specific HW configuration for CS42L42 */
+static const struct cs8409_i2c_param cs42l42_init_reg_seq[] = {
+	{ 0x1010, 0xB0 },
+	{ 0x1D01, 0x00 },
+	{ 0x1D02, 0x06 },
+	{ 0x1D03, 0x00 },
+	{ 0x1107, 0x01 },
+	{ 0x1009, 0x02 },
+	{ 0x1007, 0x03 },
+	{ 0x1201, 0x00 },
+	{ 0x1208, 0x13 },
+	{ 0x1205, 0xFF },
+	{ 0x1206, 0x00 },
+	{ 0x1207, 0x20 },
+	{ 0x1202, 0x0D },
+	{ 0x2A02, 0x02 },
+	{ 0x2A03, 0x00 },
+	{ 0x2A04, 0x00 },
+	{ 0x2A05, 0x02 },
+	{ 0x2A06, 0x00 },
+	{ 0x2A07, 0x20 },
+	{ 0x2A08, 0x02 },
+	{ 0x2A09, 0x00 },
+	{ 0x2A0A, 0x80 },
+	{ 0x2A0B, 0x02 },
+	{ 0x2A0C, 0x00 },
+	{ 0x2A0D, 0xA0 },
+	{ 0x2A01, 0x0C },
+	{ 0x2902, 0x01 },
+	{ 0x2903, 0x02 },
+	{ 0x2904, 0x00 },
+	{ 0x2905, 0x00 },
+	{ 0x2901, 0x01 },
+	{ 0x1101, 0x0A },
+	{ 0x1102, 0x84 },
+	{ 0x2301, 0x00 },
+	{ 0x2303, 0x00 },
+	{ 0x2302, 0x3f },
+	{ 0x2001, 0x03 },
+	{ 0x1B75, 0xB6 },
+	{ 0x1B73, 0xC2 },
+	{ 0x1129, 0x01 },
+	{ 0x1121, 0xF3 },
+	{ 0x1103, 0x20 },
+	{ 0x1105, 0x00 },
+	{ 0x1112, 0xC0 },
+	{ 0x1113, 0x80 },
+	{ 0x1C03, 0xC0 },
+	{ 0x1105, 0x00 },
+	{ 0x1112, 0xC0 },
+	{} /* Terminator */
 };
 
-/* CS8409 initial CIR(s) setup */
-static const struct cs8409_vpw_param cs8409_init_seq[] = {
-		{ 0x47, 0x00, 0xb008 }, /* CIR=00h, coeff=B008h (+PLL1/2_EN, +I2C_EN) */
-		{ 0x47, 0x01, 0x0002 }, /* CIR=01h, coeff=0002h (ASP1/2_EN = 0, ASP1_STP = 1) */
-		{ 0x47, 0x02, 0x0a80 }, /* CIR=02h, coeff=0A80h (ASP1/2_BUS_IDLE = 10, +GPIO_I2C) */
-		{ 0x47, 0x19, 0x0800 }, /* CIR=19h, coeff=0800h (ASP1.A: TX.LAP = 0, TX.LSZ = 24 bits, TX.LCS = 0) */
-		{ 0x47, 0x1a, 0x0820 }, /* CIR=1Ah, coeff=0820h (ASP1.A: TX.RAP = 0, TX.RSZ = 24 bits, TX.RCS = 32) */
-		{ 0x47, 0x29, 0x0800 }, /* CIR=29h, coeff=0800h (ASP2.A: TX.LAP = 0, TX.LSZ = 24 bits, TX.LCS = 0) */
-		{ 0x47, 0x2a, 0x2800 }, /* CIR=2Ah, coeff=2800h (ASP2.A: TX.RAP = 1, TX.RSZ = 24 bits, TX.RCS = 0) */
-		{ 0x47, 0x39, 0x0800 }, /* CIR=39h, coeff=0800h (ASP1.A: RX.LAP = 0, RX.LSZ = 24 bits, RX.LCS = 0) */
-		{ 0x47, 0x3a, 0x0800 }, /* CIR=3Ah, coeff=0800h (ASP1.A: RX.RAP = 0, RX.RSZ = 24 bits, RX.RCS = 0) */
-		{ 0x47, 0x03, 0x8000 }, /* CIR=03h, coeff=8000h (ASP1: LCHI = 00h) */
-		{ 0x47, 0x04, 0x28ff }, /* CIR=04h, coeff=28FFh (ASP1: MC/SC_SRCSEL = PLL1, LCPR = FFh) */
-		{ 0x47, 0x05, 0x0062 }, /* CIR=05h, coeff=0062h (ASP1: MCEN = 0, FSD = 011, SCPOL_IN/OUT = 0, SCDIV = 1:4) */
-		{ 0x47, 0x06, 0x801f }, /* CIR=06h, coeff=801Fh (ASP2: LCHI = 1Fh) */
-		{ 0x47, 0x07, 0x283f }, /* CIR=07h, coeff=283Fh (ASP2: MC/SC_SRCSEL = PLL1, LCPR = 3Fh) */
-		{ 0x47, 0x08, 0x805c }, /* CIR=08h, coeff=805Ch (ASP2: 5050 = 1, MCEN = 0, FSD = 010, SCPOL_IN/OUT = 1, SCDIV = 1:16) */
-		{ 0x47, 0x09, 0x0023 }, /* CIR=09h, coeff=0023h (DMIC1_MO = 10b, DMIC1/2_SR = 1) */
-		{ 0x47, 0x0a, 0x0000 }, /* CIR=0Ah, coeff=0000h (ASP1/2_BEEP = 0) */
-		{ 0x47, 0x01, 0x0062 }, /* CIR=01h, coeff=0062h (ASP1/2_EN = 1, ASP1_STP = 1) */
-		{ 0x47, 0x00, 0x9008 }, /* CIR=00h, coeff=9008h (-PLL2_EN) */
-		{ 0x47, 0x68, 0x0000 }, /* CIR=68h, coeff=0000h (TX2.A: pre-scale att. = 0 dB) */
-		{ 0x47, 0x82, 0xfc01 }, /* CIR=82h, coeff=FC01h (ASP1/2_xxx_EN = 1, ASP1/2_MCLK_EN = 0, DMIC1_SCL_EN = 1) */
-		{ 0x47, 0xc0, 0x9999 }, /* CIR=C0h, coeff=9999h (test mode on) */
-		{ 0x47, 0xc5, 0x0000 }, /* CIR=C5h, coeff=0000h [0004h] (GPIO hysteresis = 30 us) */
-		{ 0x47, 0xc0, 0x0000 }, /* CIR=C0h, coeff=0000h (test mode off) */
-		{} /* Terminator */
+/* TI TAS5825 setup */
+static const struct cs8409_i2c_param tas5825_reg_init_A[] = {
+	{ 0x00, 0x00 },
+	{ 0x7f, 0x00 },
+	{ 0x03, 0x02 },
+	{ 0x01, 0x11 },
+	{ 0x00, 0x00 },
+	{ 0x7f, 0x00 },
+	{ 0x46, 0x11 },
+	{ 0x00, 0x00 },
+	{ 0x02, 0x00 },
+	{ 0x54, 0x00 },
+	{ 0x29, 0x7c },
+	{ 0x03, 0x02 },
+};
+
+static const struct cs8409_i2c_param tas5825_reg_init_B[] = {
+	{ 0x00, 0x00 },
+	{ 0x29, 0x00 },
+	{ 0x00, 0x00 },
+	{ 0x7f, 0x00 },
+	{ 0x7d, 0x11 },
+	{ 0x7e, 0xff },
+	{ 0x00, 0x01 },
+	{ 0x51, 0x05 },
+	{ 0x00, 0x02 },
+	{ 0x19, 0x80 },
+	{ 0x00, 0x00 },
+	{ 0x7f, 0x00 },
+	{ 0x03, 0x03 },
+	{ 0x00, 0x00 },
+	{ 0x7f, 0x00 },
+	{ 0x78, 0x80 },
+};
+
+/* Vendor specific hw configuration for CS42L42 */
+static const struct cs8409_cir_param cs8409_cs42l42_hw_cfg[] = {
+	{ 0x47, 0x00, 0xb008 }, /* +PLL1/2_EN, +I2C_EN */
+	{ 0x47, 0x01, 0x0002 }, /* ASP1/2_EN=0, ASP1_STP=1 */
+	{ 0x47, 0x02, 0x0a80 }, /* ASP1/2_BUS_IDLE=10, +GPIO_I2C */
+	{ 0x47, 0x19, 0x0800 }, /* ASP1.A: TX.LAP=0, TX.LSZ=24 bits, TX.LCS=0 */
+	{ 0x47, 0x1a, 0x0820 }, /* ASP1.A: TX.RAP=0, TX.RSZ=24 bits, TX.RCS=32 */
+	{ 0x47, 0x29, 0x0800 }, /* ASP2.A: TX.LAP=0, TX.LSZ=24 bits, TX.LCS=0 */
+	{ 0x47, 0x2a, 0x2800 }, /* ASP2.A: TX.RAP=1, TX.RSZ=24 bits, TX.RCS=0 */
+	{ 0x47, 0x39, 0x0800 }, /* ASP1.A: RX.LAP=0, RX.LSZ=24 bits, RX.LCS=0 */
+	{ 0x47, 0x3a, 0x0800 }, /* ASP1.A: RX.RAP=0, RX.RSZ=24 bits, RX.RCS=0 */
+	{ 0x47, 0x03, 0x8000 }, /* ASP1: LCHI = 00h */
+	{ 0x47, 0x04, 0x28ff }, /* ASP1: MC/SC_SRCSEL=PLL1, LCPR=FFh */
+	{ 0x47, 0x05, 0x0062 }, /* ASP1: MCEN=0, FSD=011, SCPOL_IN/OUT=0, SCDIV=1:4 */
+	{ 0x47, 0x06, 0x801f }, /* ASP2: LCHI=1Fh */
+	{ 0x47, 0x07, 0x283f }, /* ASP2: MC/SC_SRCSEL=PLL1, LCPR=3Fh */
+	{ 0x47, 0x08, 0x805c }, /* ASP2: 5050=1, MCEN=0, FSD=010, SCPOL_IN/OUT=1, SCDIV=1:16 */
+	{ 0x47, 0x09, 0x0023 }, /* DMIC1_MO=10b, DMIC1/2_SR=1 */
+	{ 0x47, 0x0a, 0x0000 }, /* ASP1/2_BEEP=0 */
+	{ 0x47, 0x01, 0x0062 }, /* ASP1/2_EN=1, ASP1_STP=1 */
+	{ 0x47, 0x00, 0x9008 }, /* -PLL2_EN */
+	{ 0x47, 0x68, 0x0000 }, /* TX2.A: pre-scale att.=0 dB */
+	{ 0x47, 0x82, 0xfc03 }, /* ASP1/2_xxx_EN=1, ASP1/2_MCLK_EN=0, DMIC1_SCL_EN=1 */
+	{ 0x47, 0xc0, 0x9999 }, /* test mode on */
+	{ 0x47, 0xc5, 0x0000 }, /* GPIO hysteresis = 30 us */
+	{ 0x47, 0xc0, 0x0000 }, /* test mode off */
+	{} /* Terminator */
 };
 
 /* Enable I2C clocks */
-static inline void cs8409_enableI2Cclock(struct hda_codec *codec, unsigned int flag)
+static void cs8409_enable_i2c_clock(struct hda_codec *codec, unsigned int flag)
 {
 	unsigned int retval = 0;
-    unsigned int newval = 0;
+	unsigned int newval = 0;
 
 	retval = cs_vendor_coef_get(codec, 0x0);
 	newval = (flag) ? (retval | 0x8) : (retval & 0xfffffff7);
 	cs_vendor_coef_set(codec, 0x0, newval);
-	retval = cs_vendor_coef_get(codec, 0x0);
 }
 
 /* Wait I2C transaction  */
-static int cs8409_i2cWaitComplete(struct hda_codec *codec)
+static int cs8409_i2c_wait_complete(struct hda_codec *codec)
 {
 	int repeat = 5;
 	unsigned int retval = 0;
 
 	do {
-		retval = cs_vendor_coef_get(codec, 0x5c);
-		if ((retval & 0x18) != 0x18)
-		{
+		retval = cs_vendor_coef_get(codec, CIR_I2C_STATUS);
+		if ((retval & 0x18) != 0x18) {
 			usleep_range(2000,4000);
 			--repeat;
 		}
 		else break;
+
 	} while(repeat);
 
 	if( repeat == 0) {
 		codec_err(codec, "%s() i2c transaction failed\n", __func__);
 		return -1;
 	}
+
 	return 0;
 }
 
 /* CS8409 slave i2cRead */
-static unsigned int cs8409_i2cRead(struct hda_codec *codec,
+static unsigned int cs8409_i2c_read(struct hda_codec *codec,
 		unsigned int i2c_address,
 		unsigned int i2c_reg,
 		unsigned int paged)
@@ -1526,32 +1592,33 @@ static unsigned int cs8409_i2cRead(struct hda_codec *codec,
 	unsigned int i2c_reg_data;
 	unsigned int retval;
 
-	cs8409_enableI2Cclock(codec, 1);
-	cs_vendor_coef_set(codec, 0x59, i2c_address);
+	cs8409_enable_i2c_clock(codec, 1);
+	cs_vendor_coef_set(codec, CIR_I2C_ADDR, i2c_address);
 
-	if (paged)
-	{
-		cs_vendor_coef_set(codec, 0x5d, i2c_reg >> 8);
-		cs8409_i2cWaitComplete(codec);
+	if (paged) {
+		cs_vendor_coef_set(codec, CIR_I2C_QWRITE, i2c_reg >> 8);
+		cs8409_i2c_wait_complete(codec);
 	}
 
 	i2c_reg_data = (i2c_reg << 8) & 0x0ffff;
-	cs_vendor_coef_set(codec, 0x5e, i2c_reg_data);
-	cs8409_i2cWaitComplete(codec);
-	/* Register in bits 15-8 and the data in 7-0 */
-	retval = cs_vendor_coef_get(codec, 0x5e);
-	retval &=0x0ff;
-	cs8409_enableI2Cclock(codec, 0);
+	cs_vendor_coef_set(codec, CIR_I2C_QREAD, i2c_reg_data);
+	cs8409_i2c_wait_complete(codec);
 
-#ifdef CS8409_VER_DEBUG
-	codec_info(codec,"%s() 0x%04x : 0x%04x = 0x%04x", __func__,
-			i2c_address, i2c_reg, retval);
+	/* Register in bits 15-8 and the data in 7-0 */
+	retval = cs_vendor_coef_get(codec, CIR_I2C_QREAD);
+	retval &=0x0ff;
+
+	cs8409_enable_i2c_clock(codec, 0);
+
+#ifdef DEBUG_CS24L42_I2C
+	codec_dbg(codec,"%s() 0x%02x : 0x%04x = 0x%02x",
+			__func__, i2c_address, i2c_reg, retval);
 #endif
 	return retval;
 }
 
 /* CS8409 slave i2cWrite */
-static unsigned int cs8409_i2cWrite(struct hda_codec *codec,
+static unsigned int cs8409_i2c_write(struct hda_codec *codec,
 		unsigned int i2c_address, unsigned int i2c_reg,
 		unsigned int i2c_data,
 		unsigned int paged)
@@ -1559,219 +1626,279 @@ static unsigned int cs8409_i2cWrite(struct hda_codec *codec,
 	unsigned int retval = 0;
 	unsigned int i2c_reg_data = 0;
 
-	cs8409_enableI2Cclock(codec, 1);
-	cs_vendor_coef_set(codec, 0x59, i2c_address);
+	cs8409_enable_i2c_clock(codec, 1);
+	cs_vendor_coef_set(codec, CIR_I2C_ADDR, i2c_address);
 
-	if (paged)
-	{
-		cs_vendor_coef_set(codec, 0x5d, i2c_reg >> 8);
-		cs8409_i2cWaitComplete(codec);
+	if (paged) {
+		cs_vendor_coef_set(codec, CIR_I2C_QWRITE, i2c_reg >> 8);
+		cs8409_i2c_wait_complete(codec);
 	}
 
-	i2c_reg_data = ((i2c_reg << 8) & 0x0ff00) | ( i2c_data & 0x0ff);
-	cs_vendor_coef_set(codec, 0x5d, i2c_reg_data);
+	i2c_reg_data = ((i2c_reg << 8) & 0x0ff00) | (i2c_data & 0x0ff);
+	cs_vendor_coef_set(codec, CIR_I2C_QWRITE, i2c_reg_data);
 
-	cs8409_i2cWaitComplete(codec);
-	cs8409_enableI2Cclock(codec, 0);
+	cs8409_i2c_wait_complete(codec);
+	cs8409_enable_i2c_clock(codec, 0);
 
-#ifdef CS8409_VER_DEBUG
-    codec_info(codec, "%s() 0x%04x 0x%04x: 0x%04x %d\n",__func__,
-    		i2c_address, i2c_reg, i2c_data, paged);
+#ifdef DEBUG_CS24L42_I2C
+	codec_dbg(codec, "%s() 0x%02x 0x%04x: 0x%02x %d\n",
+			__func__, i2c_address, i2c_reg, i2c_data, paged);
 #endif
-	return retval;
+    return retval;
 }
 
-/* Set power states D0,D2,D3,D3hot */
 static void cs8409_set_power_mode(struct hda_codec *codec, int mode)
 {
-	codec_info(codec, "%s()\n", __func__);
+	codec_dbg(codec, "%s()\n", __func__);
 
 	snd_hda_codec_write(codec, codec->core.afg,
 			0, AC_VERB_SET_POWER_STATE, mode);
 	return;
 }
 
-/* Initialise CS8409 */
-static int cs8409_init(struct hda_codec *codec)
+/* TI TAS5825 init for UPXTREME with CDB42L42 devboard */
+static int cs8409_tas5825_init(struct hda_codec *codec)
 {
-	codec_info(codec, "%s()\n", __func__);
+	const struct cs8409_i2c_param* seq = tas5825_reg_init_A;
+	int len = (sizeof(tas5825_reg_init_A) / sizeof(struct cs8409_i2c_param));
+	int i = 0;
 
-	snd_hda_gen_init(codec);
+	codec_dbg(codec, "%s()\n", __func__);
+
+	mutex_lock(&cs8409_i2c_mux);
+
+	for(i = 0; i < len; i++, seq++)
+		cs8409_i2c_write(codec, TAS5825_I2C_ADDR, seq->addr, seq->reg, 0);
+
+	/* sleep 5ms */
+	usleep_range(5000, 5500);
+
+	seq = tas5825_reg_init_B;
+	len = (sizeof(tas5825_reg_init_B) / sizeof(struct cs8409_i2c_param));
+
+	for(i = 0; i < len; i++, seq++)
+		cs8409_i2c_write(codec, TAS5825_I2C_ADDR, seq->addr, seq->reg, 0);
+
+	mutex_unlock(&cs8409_i2c_mux);
 
 	return 0;
 }
 
-/* Run CS42L42 jack auto detect */
-static void cs8409_run_jack_autodetect(struct hda_codec *codec)
+/* Assert/release RTS# line to CS42L42 */
+static void cs8409_cs42l42_reset(struct hda_codec *codec)
 {
-	codec_info(codec, "%s()\n", __func__);
+	codec_dbg(codec, "%s()\n", __func__);
 
-	mutex_lock(&i2cm);
+	/* Assert RTS# line */
+	snd_hda_codec_write(codec,
+			codec->core.afg, 0, AC_VERB_SET_GPIO_DATA, 0);
+	/* wait ~10ms */
+	usleep_range(10000, 15000);
+	/* Release RTS# line */
+	snd_hda_codec_write(codec,
+			codec->core.afg, 0, AC_VERB_SET_GPIO_DATA, GPIO5_INT);
+	/* wait ~100ms */
+	usleep_range(10000, 15000);
 
-	/* Clear interrupts status */
-	cs8409_i2cRead(codec, CS42L42_I2C_ADDR, 0x1308, 1);
-	cs8409_i2cRead(codec, CS42L42_I2C_ADDR, 0x1b77, 1);
-
-	cs8409_i2cWrite(codec, CS42L42_I2C_ADDR, 0x1102, 0x87, 1);
-	cs8409_i2cWrite(codec, CS42L42_I2C_ADDR, 0x1f06, 0x86, 1);
-	cs8409_i2cWrite(codec, CS42L42_I2C_ADDR, 0x1b74, 0x07, 1);
-	cs8409_i2cWrite(codec, CS42L42_I2C_ADDR, 0x131b, 0x01, 1);
-	cs8409_i2cWrite(codec, CS42L42_I2C_ADDR, 0x1120, 0x80, 1);
-
-	/* Wait ~110ms*/
-	usleep_range(110000, 200000);
-
-	cs8409_i2cWrite(codec, CS42L42_I2C_ADDR, 0x111f, 0x77, 1);
-	cs8409_i2cWrite(codec, CS42L42_I2C_ADDR, 0x1120, 0xc0, 1);
-
-	mutex_unlock(&i2cm);
-
-	/* Wait ~10ms */
-	usleep_range(10000,25000);
+	mutex_lock(&cs8409_i2c_mux);
+	/* Clear interrupts, by reading interrup status registers */
+	cs8409_i2c_read(codec, CS42L42_I2C_ADDR, 0x1308, 1);
+	cs8409_i2c_read(codec, CS42L42_I2C_ADDR, 0x1309, 1);
+	cs8409_i2c_read(codec, CS42L42_I2C_ADDR, 0x130A, 1);
+	cs8409_i2c_read(codec, CS42L42_I2C_ADDR, 0x130F, 1);
+	mutex_unlock(&cs8409_i2c_mux);
 
 	return;
 }
 
+/* Configure CS42L42 slave codec for jack autodetect */
+static int cs8409_cs42l42_enable_jack_detect(struct hda_codec *codec)
+{
+	codec_dbg(codec, "%s()\n", __func__);
+
+	mutex_lock(&cs8409_i2c_mux);
+	/* Set TIP_SENSE_EN for analog front-end of tip sense. */
+	cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x1b70, 0x0020, 1);
+	/* Clear WAKE# */
+	cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x1b71, 0x0001, 1);
+	/* Wait ~2.5ms */
+	usleep_range(2500,3000);
+	/* Set mode WAKE# output follows the combination logic directly */
+	cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x1b71, 0x0020, 1);
+	/* Clear interrupts status */
+	cs8409_i2c_read(codec, CS42L42_I2C_ADDR, 0x130f, 1);
+	cs8409_i2c_read(codec, CS42L42_I2C_ADDR, 0x1b7b, 1);
+	/* Enable interrupt */
+	cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x1320, 0x03, 1);
+	cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x1b79, 0x00, 1);
+	mutex_unlock(&cs8409_i2c_mux);
+
+	return 0;
+}
+
+/* Enable and run CS42L42 slave codec jack auto detect */
+static void cs8409_cs42l42_run_jack_detect(struct hda_codec *codec)
+{
+	codec_dbg(codec, "%s()\n", __func__);
+
+	cs8409_set_power_mode(codec, 1);
+
+	mutex_lock(&cs8409_i2c_mux);
+	/* Clear interrupts */
+	cs8409_i2c_read(codec, CS42L42_I2C_ADDR, 0x1308, 1);
+	cs8409_i2c_read(codec, CS42L42_I2C_ADDR, 0x1b77, 1);
+
+	cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x1102, 0x87, 1);
+	cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x1f06, 0x86, 1);
+	cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x1b74, 0x07, 1);
+	cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x131b, 0x01, 1);
+	cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x1120, 0x80, 1);
+	/* Wait ~110ms*/
+	usleep_range(110000, 200000);
+	cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x111f, 0x77, 1);
+	cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x1120, 0xc0, 1);
+	/* Wait ~10ms */
+	usleep_range(10000,25000);
+	mutex_unlock(&cs8409_i2c_mux);
+
+	return;
+}
+
+static void cs8409_cs42l42_init(struct hda_codec *codec,
+		const struct cs8409_i2c_param* seq)
+{
+	codec_dbg(codec, "%s()\n", __func__);
+
+	for (; seq->addr; seq++)
+		cs8409_i2c_write(codec, CS42L42_I2C_ADDR, seq->addr, seq->reg, 1);
+
+	return;
+}
+
+/*
+ * In case of CS8409 we do not have unsol events from NID's 0x24 and 0x34
+ * where hs mic and hp are connected. Companion codec CS42L42 will generate
+ * interrupt via gpio 4 to notify jack events. We have to overwrite standard
+ * snd_hda_jack_unsol_event() and read CS42L42 jack detect registers and
+ * notify status via snd_jack_report() call
+ */
 void cs8409_jack_unsol_event(struct hda_codec *codec, unsigned int res)
 {
 	struct cs_spec *spec = codec->spec;
-	static int jack = 0;
-	unsigned int reg = 0;
+	int status_changed = 0;
+	unsigned int reg_cdc_status = 0;
+	unsigned int reg_hs_status = 0;
+	unsigned int reg_ts_status = 0;
 	int type = 0;
-	struct hda_jack_tbl *jk;
-	unsigned int gpio4 = (res & (1 << 4));
 
-	codec_info(codec, "{{{ %s() gpio4=%08x\n", __func__, gpio4);
+	codec_dbg(codec, "%s() gpio4=%08x\n",
+			__func__, (res & (1 << 4)));
 
-	cs8409_set_power_mode(codec,1);
+	cs8409_set_power_mode(codec, 1);
 
-	/* gpio4 line goes up as a result of
-	 * reading interrupt status registers,
-	 * we are not interested.
-	 * */
-	if( gpio4 ) {
-		codec_info(codec, "}}} %s() gpio4 is set, ignoring event\n", __func__);
+	/* jack_unsol_event() will be called every time gpio line changing state.
+	 * In this case gpio4 line goes up as a result of reading interrupt status
+	 * registers in previous cs8409_jack_unsol_event() call.
+	 * We don't need to handle this event, ignoring...
+	 */
+	if((res & (1 << 4))) {
+		codec_dbg(codec, "%s()\n", __func__);
 		return;
 	}
 
-	mutex_lock(&i2cm);
-	/*
-	 * Interrupt from HSDET_AUTO_DONE
-	 * */
-	reg = cs8409_i2cRead(codec, CS42L42_I2C_ADDR, 0x1308, 1);
+	mutex_lock(&cs8409_i2c_mux);
 
-   	if( reg & 0x02 ) {
-		/* Read HS type */
-		reg = cs8409_i2cRead(codec, CS42L42_I2C_ADDR, 0x1124, 1);
-		/* HS types:
-		 * 0x00 - 1 : LRGM / 0x01 - 2 : LRMG
-		 * 0x10 - 3 : LRGG / 0x11 - 4 : Optical
-		 * */
-		type = ((reg & 0x03) + 1);
-
-		codec_info(codec, "%s() HSDET_AUTO_DONE: TYPE = %d\n",__func__, type);
-		/* Clear interrupts */
-		cs8409_i2cRead(codec, CS42L42_I2C_ADDR, 0x1b7b, 1);
-		cs8409_i2cRead(codec, CS42L42_I2C_ADDR, 0x130f, 1);
-
-		mutex_unlock(&i2cm);
-
-		/* This is an error on boot, no HS!!! */
-		if(type != 4) {
-
-			spec->hs_jack = 1;
-
-			snd_hda_codec_write(codec, 0x24, 0, 0x707, 0x00000040);
-			snd_hda_codec_write(codec, 0x2c, 0, 0x707, 0x00000000);
-
-			/* Report jack detect */
-			jk = snd_hda_jack_tbl_get_mst(codec, 0x24, 0);
-
-			if(jk) {
-				codec_info(codec, "%s() SND_JACK_HEADPHONE\n",__func__);
-				snd_jack_report(jk->jack, SND_JACK_HEADPHONE);
-			}
-
-			jk = snd_hda_jack_tbl_get_mst(codec, 0x34, 0);
-
-			if(jk && !(type & 0x10)) {
-				codec_info(codec, "%s() SND_JACK_MICROPHONE\n",__func__);
-				snd_jack_report(jk->jack, SND_JACK_MICROPHONE);
-			}
-
-			codec_info(codec, "%s() }}}\n", __func__);
-
-			return;
-		}
-   	}
-	/*
-	 * Interrupt from TIP_SENSE INSERT/REMOVE
-	 * */
+	/* Read jack detect status registers */
+	reg_cdc_status = cs8409_i2c_read(codec, CS42L42_I2C_ADDR, 0x1308, 1);
+	reg_hs_status = cs8409_i2c_read(codec, CS42L42_I2C_ADDR, 0x1124, 1);
+	reg_ts_status = cs8409_i2c_read(codec, CS42L42_I2C_ADDR, 0x130f, 1);
 
 	/* Clear interrupts */
-	cs8409_i2cRead(codec, CS42L42_I2C_ADDR, 0x1b7b, 1);
-	cs8409_i2cRead(codec, CS42L42_I2C_ADDR, 0x1308, 1);
+	cs8409_i2c_read(codec, CS42L42_I2C_ADDR, 0x1b7b, 1);
+	cs8409_i2c_read(codec, CS42L42_I2C_ADDR, 0x130f, 1);
+	cs8409_i2c_read(codec, CS42L42_I2C_ADDR, 0x1308, 1);
 
-	/* Read HS status */
-	reg = cs8409_i2cRead(codec, CS42L42_I2C_ADDR, 0x130f, 1);
-	mutex_unlock(&i2cm);
+	mutex_unlock(&cs8409_i2c_mux);
 
-	codec_info(codec, "%s() reg=0x%08x\n", __func__, reg);
+	/* HSDET_AUTO_DONE */
+	if(reg_cdc_status & SLAVE_HSDET_AUTO_DONE) {
 
-	/* Status 0x0c - jack fully inserted */
-	if( reg == 0xc && !jack ) {
+		type = ((reg_hs_status & SLAVE_HSTYPE_MASK) + 1);
 
-		cs8409_run_jack_autodetect(codec);
-		jack = 1;
+		codec_dbg(codec, "%s() HSDET_AUTO_DONE: TYPE = %d\n", __func__, type);
+
+		/* CS42L42 reports optical jack as type 4
+		 * We don't handle optical jack */
+		if(type != 4) {
+			if(!spec->cs42l42_hp_jack_in) {
+				status_changed = 1;
+				spec->cs42l42_hp_jack_in = 1;
+			}
+			/* type = 3 has no mic */
+			if((!spec->cs42l42_mic_jack_in) && (type != 3)) {
+				status_changed = 1;
+				spec->cs42l42_mic_jack_in = 1;
+			}
+		}
 
 	} else {
+		/* TIP_SENSE INSERT/REMOVE */
+		codec_dbg(codec, "%s() reg_ts_status=0x%08x\n",
+				__func__, reg_ts_status);
 
-		if(reg == 0) {
+		switch(reg_ts_status) {
 
-			spec->hs_jack = 0;
-			snd_hda_codec_write(codec, 0x24, 0, 0x707, 0x00000000);
-			snd_hda_codec_write(codec, 0x2c, 0, 0x707, 0x00000040);
+		case SLAVE_JACK_INSERTED:
+			cs8409_cs42l42_run_jack_detect(codec);
+			break;
 
-			/* Report NO jacks */
-			jk = snd_hda_jack_tbl_get_mst(codec, 0x24, 0);
-
-			if(jk) {
-				codec_info(codec, "%s() SND_JACK_NONE\n",__func__);
-				snd_jack_report(jk->jack, 0);
+		case SLAVE_JACK_REMOVED:
+			if (spec->cs42l42_hp_jack_in || spec->cs42l42_mic_jack_in) {
+				status_changed = 1;
+				spec->cs42l42_hp_jack_in = 0;
+				spec->cs42l42_mic_jack_in = 0;
 			}
+			break;
 
-			jk = snd_hda_jack_tbl_get_mst(codec, 0x34, 0);
-
-			if(jk) {
-				codec_info(codec, "%s() SND_JACK_NONE\n",__func__);
-				snd_jack_report(jk->jack, 0);
-			}
-			jack = 0;
+		default:
+			/* jack in transition */
+			status_changed = 0;
+			break;
 		}
 	}
 
-	codec_info(codec, "}}} %s() HP %s\n", __func__, (jack)?"Plugged":"Unplugged");
+	if(status_changed) {
+
+		codec_dbg(codec, "%s() Jack status has changed\n", __func__);
+
+		/* Report jack*/
+		snd_hda_set_pin_ctl(codec, CS8409_CS42L42_SPK_PIN_NID,
+				(spec->cs42l42_hp_jack_in)?0 : PIN_OUT);
+
+		snd_hda_set_pin_ctl(codec, CS8409_CS42L42_DMIC_PIN_NID,
+				(spec->cs42l42_mic_jack_in)?0 : PIN_IN);
+
+
+	}
+
+	snd_hda_jack_set_dirty_all(codec);
+	snd_hda_jack_poll_all(codec);
+
+	usleep_range(1000,1500);
+
+	status_changed = 0;
+
+	codec_dbg(codec, "%s() HP: %s, MIC: %s\n",	__func__,
+			(spec->cs42l42_hp_jack_in)?"Plugged":"Unplugged",
+			(spec->cs42l42_mic_jack_in)?"Plugged":"Unplugged");
+
 
 	return;
 }
 
-static int cs8409_build_controls(struct hda_codec *codec)
+static int cs8409_cs42l42_build_controls(struct hda_codec *codec)
 {
 	int err;
-
-	codec_info(codec, "%s()\n", __func__);
-
-	/* CS8409 nid(s) 0x24 and 0x34 have no DETECT capabilities, so snd_hda_gen_build_controls()
-	 * will mark them as non detectable phantom jacks,
-	 * We have to force create these inputs with correct type before we call
-	 * snd_hda_gen_build_controls() otherwise they will not be created as input devices.
-	 *
-	 */
-	snd_hda_jack_add_kctl_mst(codec, 0x24, 0,
-			"Headphone",0, SND_JACK_HEADPHONE, 0);
-
-	snd_hda_jack_add_kctl_mst(codec, 0x34, 0,
-			"Headset Mic",0, SND_JACK_MICROPHONE , 0);
 
 	err = snd_hda_gen_build_controls(codec);
 	if (err < 0)
@@ -1779,17 +1906,29 @@ static int cs8409_build_controls(struct hda_codec *codec)
 
 	snd_hda_apply_fixup(codec, HDA_FIXUP_ACT_BUILD);
 
+	/* Run jack auto detect first time on boot
+	 * after controls have been added, to check if jack has
+	 * been already plugged in */
+	cs8409_cs42l42_run_jack_detect(codec);
+	usleep_range(100000,150000);
+
 	return 0;
 }
 
 #ifdef CONFIG_PM
-static int cs8409_suspend(struct hda_codec *codec);
+/* 	Manage PDREF, when transition to D3hot */
+static int cs8409_suspend(struct hda_codec *codec)
+{
+	codec_dbg(codec, "%s()\n", __func__);
+	snd_hda_shutup_pins(codec);
+	return 0;
+}
 #endif
 
-static const struct hda_codec_ops cs8409_patch_ops = {
-	.build_controls = cs8409_build_controls,
+static const struct hda_codec_ops cs8409_cs42l42_patch_ops = {
+	.build_controls = cs8409_cs42l42_build_controls,
 	.build_pcms = snd_hda_gen_build_pcms,
-	.init = cs8409_init,
+	.init = snd_hda_gen_init,
 	.free = cs_free,
 	.unsol_event = cs8409_jack_unsol_event,
 #ifdef CONFIG_PM
@@ -1797,242 +1936,101 @@ static const struct hda_codec_ops cs8409_patch_ops = {
 #endif
 };
 
-
-#ifdef CONFIG_PM
-/* 	Manage PDREF, when transitioning to D3hot */
-static int cs8409_suspend(struct hda_codec *codec)
+static void cs8409_cs42l42_power_up(struct hda_codec *codec)
 {
-	codec_info(codec, "%s()\n", __func__);
-	snd_hda_shutup_pins(codec);
-	return 0;
-}
-#endif
+	codec_dbg(codec, "%s()\n", __func__);
 
-static int cs8409_function_reset(struct hda_codec *codec)
-{
-	codec_info(codec, "%s()\n", __func__);
+	/* Power up ASP/EQ/MIX/HP */
+	codec_dbg(codec, "Power up ASP/EQ/MIX/HP\n");
 
-	snd_hda_codec_write(codec,
-			codec->core.afg, 0, 0x7ff, 0x00000000);
+	mutex_lock(&cs8409_i2c_mux);
+	cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x1101, 0x02,1);
+	/* MIXER_CHA_VOL=00h (0 dB) */
+	cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x2301, 0x00,1);
+	/* MIXER_CHB_VOL=00h (0 dB) */
+	cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x2303, 0x00,1);
+	/* MIXER_ADC_VOL=00h (0 dB) */
+	cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x2302, 0x00,1);
 
-	return 0;
-}
-
-/* Placeholder for AMP(s) reset if we need it */
-static int cs8409_reset_amps(struct hda_codec *codec)
-{
-	codec_info(codec, "%s()\n", __func__);
-	return 0;
-}
-
-/* Set CS8409 for HS autodetect */
-static int cs8409_enable_jack_detect(struct hda_codec *codec)
-{
-	unsigned int reg = 0;
-
-	codec_info(codec, "%s()\n", __func__);
-
-	mutex_lock(&i2cm);
-
-	/* Set TIP_SENSE_EN for analog front-end of tip sense. */
-	cs8409_i2cWrite(codec, CS42L42_I2C_ADDR, 0x1b70, 0x0020, 1);
-	/* Clear WAKE# */
-	cs8409_i2cWrite(codec, CS42L42_I2C_ADDR, 0x1b71, 0x0001, 1);
-	/* Wait ~2.5ms */
-	usleep_range(2500,3000);
-	/* Set mode WAKE# output follows the combination logic directly */
-	cs8409_i2cWrite(codec, CS42L42_I2C_ADDR, 0x1b71, 0x0020, 1);
-	/* Clear interrupts staus */
-	reg = cs8409_i2cRead(codec, CS42L42_I2C_ADDR, 0x130f, 1);
-	reg = cs8409_i2cRead(codec, CS42L42_I2C_ADDR, 0x1b7b, 1);
-	/* Enable interrupt */
-	cs8409_i2cWrite(codec, CS42L42_I2C_ADDR, 0x1320, 0x03, 1);
-	cs8409_i2cWrite(codec, CS42L42_I2C_ADDR, 0x1b79, 0x00, 1);
-
-	mutex_unlock(&i2cm);
-
-	return 0;
-}
-
-static void cs8409_vpw_set_processing_state(struct hda_codec *codec, int state)
-{
-	codec_info(codec, "%s() state=%d\n", __func__, state);
-	snd_hda_codec_write(codec, 0x47,
-			0, AC_VERB_SET_PROC_STATE, state);
-	return;
-}
-
-/* Enable Unsolicited Response for gpio(s) 3,4 */
-static int cs8409_enable_ur(struct hda_codec *codec, int flag)
-{
-	codec_info(codec, "%s() %d\n", __func__, flag);
-
-	if( flag ) {
-		/* Enable and unmask GPIO4 INT# and GPIO3 WAKE# UR(s) */
-		snd_hda_codec_write(codec, codec->core.afg, 0, 0x708, 0x080);
-		snd_hda_codec_write(codec, codec->core.afg, 0, 0x719, 0x018);
-	} else {
-		/* Disable UR(s) */
-		snd_hda_codec_write(codec, codec->core.afg, 0, 0x708, 0x0000);
-		snd_hda_codec_write(codec, codec->core.afg, 0, 0x719, 0x0000);
-	}
-	return 0;
-}
-
-/* Assert/release RTS# line to CS42L42 */
-static void cs8409_reset_cs42l42(struct hda_codec *codec)
-{
-	codec_info(codec, "%s()\n", __func__);
-
-	/* Assert RTS# line */
-	snd_hda_codec_write(codec,
-			codec->core.afg, 0, AC_VERB_SET_GPIO_DATA, 0x00000000);
-	/* wait ~100ms */
-	usleep_range(100000,150000);
-	/* Release RTS# line */
-	snd_hda_codec_write(codec,
-			codec->core.afg, 0, AC_VERB_SET_GPIO_DATA, 0x00000020);
-	/* wait ~100ms */
-	usleep_range(100000,150000);
+	mutex_unlock(&cs8409_i2c_mux);
 
 	return;
 }
 
-static int cs8409_hp_power_up(struct hda_codec *codec)
+static void cs8409_cs42l42_power_down(struct hda_codec *codec)
 {
-	struct cs_spec *spec = codec->spec;
+	codec_dbg(codec, "%s()\n", __func__);
+	codec_dbg(codec, "Power down ASP/EQ/MIX/HP\n");
 
-	codec_info(codec, "%s()\n", __func__);
+	mutex_lock(&cs8409_i2c_mux);
+	/* MIXER_ADC_VOL=3Fh (mute) */
+	cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x2302, 0x3f,1);
+	/* Power down CS42L42 ASP/EQ/MIX/HP */
+	cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x1101, 0xfe,1);
 
-	mutex_lock(&pcmm);
+	mutex_unlock(&cs8409_i2c_mux);
 
-	if(!spec->pcm_playback) {
-
-		codec_info(codec, "Enable ASP\n");
-
-		mutex_lock(&i2cm);
-		cs8409_i2cWrite(codec, CS42L42_I2C_ADDR, 0x1101, 0x02,1);
-		mutex_unlock(&i2cm);
-
-	} else
-		codec_info(codec, "ASP is already enabled, ignore...\n");
-
-	mutex_unlock(&pcmm);
-
-	return 0;
+	return;
 }
 
-static int cs8409_hp_power_down(struct hda_codec *codec)
-{
-	struct cs_spec *spec = codec->spec;
-
-	codec_info(codec, "%s()\n", __func__);
-
-	mutex_lock(&pcmm);
-
-	if( !spec->pcm_playback ) {
-
-		codec_info(codec, "Disable ASP\n");
-
-		mutex_lock(&i2cm);
-		cs8409_i2cWrite(codec, CS42L42_I2C_ADDR, 0x1101, 0x0a, 1);
-		mutex_unlock(&i2cm);
-
-	} else
-		codec_info(codec, "Playback is still active, ignoring...\n");
-
-	mutex_unlock(&pcmm);
-
-	return 0;
-
-}
-
-static void cs8409_playback_pcm_hook(struct hda_pcm_stream *hinfo,
+static void cs8409_cs42l42_playback_pcm_hook(struct hda_pcm_stream *hinfo,
 				   struct hda_codec *codec,
 				   struct snd_pcm_substream *substream,
 				   int action)
 {
 	struct cs_spec *spec = codec->spec;
 
-	codec_info(codec, "%s() action=%d, nid=%04x (0)\n", __func__,  action, hinfo->nid);
+	codec_dbg(codec, "%s() action=%d, nid=%04x (0)\n",
+			__func__,  action, hinfo->nid);
 
 	switch(action) {
 
 	case HDA_GEN_PCM_ACT_PREPARE:
-
-		/* TODO: For now just base on HS status, needs to be fixed */
-		if(!spec->hs_jack) {
-			snd_hda_codec_write(codec, 0x24, 0, 0x707, 0x00000000);
-			snd_hda_codec_write(codec, 0x2c, 0, 0x707, 0x00000040);
-		} else {
-			snd_hda_codec_write(codec, 0x24, 0, 0x707, 0x00000040);
-			snd_hda_codec_write(codec, 0x2c, 0, 0x707, 0x00000000);
-		}
-
-		mutex_lock(&i2cm);
-		/* MIXER_CHA_VOL=00h (0 dB) */
-		cs8409_i2cWrite(codec, CS42L42_I2C_ADDR,0x2301,0x00,1);
-		/* MIXER_CHB_VOL=00h (0 dB) */
-		cs8409_i2cWrite(codec, CS42L42_I2C_ADDR,0x2303,0x00,1);
-		mutex_unlock(&i2cm);
-
-		cs8409_hp_power_up(codec);
+		codec_dbg(codec, "%s(), %08x\n", __func__, spec->gen.active_streams);
 		spec->pcm_playback = 1;
-
+		if(!spec->pcm_capture)
+			cs8409_cs42l42_power_up(codec);
 		break;
 
 	case HDA_GEN_PCM_ACT_CLEANUP:
-
-		snd_hda_codec_write(codec, 0x24, 0, 0x707, 0x00000040);
-		snd_hda_codec_write(codec, 0x2c, 0, 0x707, 0x00000040);
-
-		mutex_lock(&i2cm);
-		/* MIXER_CHA_VOL=3Fh (mute) */
-		cs8409_i2cWrite(codec, CS42L42_I2C_ADDR,0x2301,0x3f,1);
-		/* MIXER_CHB_VOL=3Fh (mute) */
-		cs8409_i2cWrite(codec, CS42L42_I2C_ADDR,0x2303,0x3f,1);
-		mutex_unlock(&i2cm);
-
+		codec_dbg(codec, "%s(), %08x\n", __func__, spec->gen.active_streams);
 		spec->pcm_playback = 0;
-		cs8409_hp_power_down(codec);
-
+		if(!spec->pcm_capture)
+			cs8409_cs42l42_power_down(codec);
 		break;
 
 	default:
 		break;
 
 	}
+
 	return;
 }
 
-static void cs8409_capture_pcm_hook(struct hda_pcm_stream *hinfo,
+static void cs8409_cs42l42_capture_pcm_hook(struct hda_pcm_stream *hinfo,
 				  struct hda_codec *codec,
 				  struct snd_pcm_substream *substream,
 				  int action)
 {
-	codec_info(codec, "%s() action=%d, nid=%04x\n", __func__,  action, hinfo->nid);
+	struct cs_spec *spec = codec->spec;
+
+	codec_dbg(codec, "%s() action=%d, nid=%04x\n",
+			__func__,  action, hinfo->nid);
 
 	switch(action) {
 
 		case HDA_GEN_PCM_ACT_PREPARE:
-
-			/* TODO: For now just base on HS status, needs to be fixed */
-			mutex_lock(&i2cm);
-			/* MIXER_ADC_VOL=00h (0 dB) */
-			cs8409_i2cWrite(codec, CS42L42_I2C_ADDR, 0x2302, 0x00,1);
-			mutex_unlock(&i2cm);
-
-			cs8409_hp_power_up(codec);
+			codec_dbg(codec, "%s(), %08x\n", __func__, spec->gen.active_streams);
+			spec->pcm_capture = 1;
+			if(!spec->pcm_playback)
+				cs8409_cs42l42_power_up(codec);
 			break;
 
 		case HDA_GEN_PCM_ACT_CLEANUP:
-
-			mutex_lock(&i2cm);
-			/* MIXER_ADC_VOL=3Fh (mute) */
-			cs8409_i2cWrite(codec, CS42L42_I2C_ADDR, 0x2302, 0x3f,1);
-			mutex_unlock(&i2cm);
-
-			cs8409_hp_power_down(codec);
+			codec_dbg(codec, "%s(), %08x\n", __func__, spec->gen.active_streams);
+			spec->pcm_capture = 0;
+			if(!spec->pcm_playback)
+				cs8409_cs42l42_power_down(codec);
 			break;
 
 		default:
@@ -2041,152 +2039,231 @@ static void cs8409_capture_pcm_hook(struct hda_pcm_stream *hinfo,
 	return;
 }
 
-static void cs8409_init_cirs(struct hda_codec *codec,
-		const struct cs8409_vpw_param *seq)
+/* Enable/Disable Unsolicited Response for gpio(s) 3,4 */
+static void cs8409_enable_UR(struct hda_codec *codec, int flag)
 {
-	codec_info(codec, "%s()\n", __func__);
+	codec_dbg(codec, "%s() %d\n", __func__, flag);
 
-	/* set power state D0 */
-	cs8409_set_power_mode(codec, 0);
-	/* set VPF */
-	cs8409_vpw_set_processing_state(codec, 1);
+	/* GPIO4 INT# and GPIO3 WAKE# */
+	snd_hda_codec_write(codec, codec->core.afg,
+			0, AC_VERB_SET_GPIO_UNSOLICITED_RSP_MASK,
+			flag?(GPIO3_INT | GPIO4_INT) : 0);
 
-	for (; seq->nid; seq++)
-		cs_vendor_coef_set(codec, seq->cir, seq->coeff);
-
-	  return;
-}
-
-static void cs8409_init_cs42l42(struct hda_codec *codec,
-		const struct cs8409_i2c_param* seq)
-{
-	struct cs_spec *spec = codec->spec;
-
-	codec_info(codec, "%s()\n", __func__);
-
-	mutex_lock(&i2cm);
-
-	for (; seq->addr; seq++)
-		cs8409_i2cWrite(codec, CS42L42_I2C_ADDR, seq->addr, seq->reg, 1);
-
-	codec_info(codec, "%s() TIP_SENCE inverted %d\n", __func__, spec->ts_invert);
-
-	if(codec->fixup_id == UPXTREME_CDB42L42)
-		cs8409_i2cWrite(codec, CS42L42_I2C_ADDR, 0x1B73, 0xE2, 1);
-	else
-		cs8409_i2cWrite(codec, CS42L42_I2C_ADDR, 0x1B73, 0xC2, 1);
-
-	/* ADC_DIG_BOOST=1, ADC_FORCE_WEAK_VCM=1, ADC_INV=0 */
-	cs8409_i2cWrite(codec, CS42L42_I2C_ADDR, 0x1d01, spec->hs_adc_boost, 1);
-	/* ADC_VOL=0011 1111 ( +12dB ) */
-	cs8409_i2cWrite(codec, CS42L42_I2C_ADDR, 0x1d03, spec->hs_adc_volume, 1);
-
-	mutex_unlock(&i2cm);
+	snd_hda_codec_write(codec, codec->core.afg,
+			0, AC_VERB_SET_UNSOLICITED_ENABLE,
+			flag?AC_UNSOL_ENABLED : 0);
 
 	return;
 }
 
-/* Configuration on boot */
-static int cs8409_on_boot(struct hda_codec *codec)
+/* Vendor specific hw configuration
+ * PLL, ASP, I2C, SPI, GPIOs, DMIC etc... */
+static int cs8409_cs42l42_on_boot(struct hda_codec *codec,
+		const struct cs8409_cir_param *seq)
 {
-	codec_info(codec, "%s()\n", __func__);
+	unsigned int reg = 0;
 
-	/* set power state D0 */
-	cs8409_set_power_mode(codec, 1);
-	/* Disable UR during boot */
-	cs8409_enable_ur(codec,0);
-	/* Initialise CS8409 */
-	cs8409_init_cirs(codec, cs8409_init_seq);
+	codec_dbg(codec, "%s()\n", __func__);
+
+	for (; seq->nid; seq++)
+		cs_vendor_coef_set(codec, seq->cir, seq->coeff);
+
+	/* Disable Unsolicited Response during boot */
+	cs8409_enable_UR(codec, 0);
+
 	/* Reset CS42L42 */
-	cs8409_reset_cs42l42(codec);
-	/* Initialise CS42L42 */
-	cs8409_init_cs42l42(codec, cs42l42_init_seq);
-	/* Reset AMPs */
-	cs8409_reset_amps(codec);
-	/* Enable UR */
-	cs8409_enable_ur(codec,1);
-	/* Enable auto jack tetect */
-	cs8409_enable_jack_detect(codec);
-	usleep_range(1000,1500);
-	/* Run autodetect */
-	cs8409_run_jack_autodetect(codec);
+	cs8409_cs42l42_reset(codec);
 
-	return 0;
+	/* Initialise CS42L42 companion codec */
+	cs8409_cs42l42_init(codec, cs42l42_init_reg_seq);
+
+	/* Required only for UPXTREME/CDB42L42 board */
+	if(codec->fixup_id == CS8409_UPXTREME) {
+		cs8409_tas5825_init(codec);
+		/* On CDB42L42 board TIP_SENSE is inverted */
+		reg = cs8409_i2c_read(codec, CS42L42_I2C_ADDR, 0x1b73, 1);
+		reg |= 0x0020;
+		reg = cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x1b73, reg, 1);
+	}
+	cs8409_cs42l42_enable_jack_detect(codec);
+
+	/* Enable Unsolicited Response */
+	cs8409_enable_UR(codec, 1);
+
+	return 1;
+
 }
 
-static int patch_cs8409(struct hda_codec *codec)
+static int cs8409_cs42l42_fixup(struct hda_codec *codec,
+		const struct hda_verb *seq,
+		const struct hda_verb *verbs)
 {
-	struct cs_spec *spec;
-	int err;
+	int err = 0;
+	struct cs_spec *spec = codec->spec;
+	unsigned int pincap = 0;
 
-	codec_info(codec, "%s()\n", __func__);
+	codec_dbg(codec, "%s()\n", __func__);
 
-	spec = cs_alloc_spec(codec, CS8409_VENDOR_NID);
-	if (!spec)
-		return -ENOMEM;
+	/* Basic initial sequence for specific hw configuration */
+	snd_hda_sequence_write(codec, seq);
 
-	spec->gen.beep_nid = 0x46;
-	spec->gen.pcm_playback_hook = cs8409_playback_pcm_hook;
-	spec->gen.pcm_capture_hook = cs8409_capture_pcm_hook;
+	/* Add additional verbs for init() and resume() calls */
+	snd_hda_add_verbs(codec, verbs);
 
-	codec->patch_ops = cs8409_patch_ops;
+	/* CS8409 is simple HDA bridge and intended to be used with a remote
+	 * companion codec. Most of input/output PIN(s) have only basic
+	 * capabilities. NID(s) 0x24 and 0x34 have only OUTC and INC
+	 * capabilities and no presence detect capable (PDC) and call to
+	 * snd_hda_gen_build_controls() will mark them as non detectable
+	 * phantom jacks. However, in this configuration companion codec
+	 * CS42L42 is connected to these pins and will have jack detect
+	 * capabilities. We have to override pin capabilities,
+	 * otherwise they will not be created as input devices.
+	 */
+	_snd_hdac_read_parm(&codec->core,
+			CS8409_CS42L42_HP_PIN_NID, AC_PAR_PIN_CAP, &pincap);
 
-	cs8409_function_reset(codec);
+	pincap |= (AC_PINCAP_IMP_SENSE | AC_PINCAP_PRES_DETECT);
 
-	usleep_range(25000,50000);
+	snd_hdac_override_parm(&codec->core,
+			CS8409_CS42L42_HP_PIN_NID,AC_PAR_PIN_CAP, pincap);
 
-	cs8409_set_power_mode(codec, 1);
+	_snd_hdac_read_parm(&codec->core, CS8409_CS42L42_AMIC_PIN_NID,
+			AC_PAR_PIN_CAP, &pincap);
 
-	/* Initial cs8409 verbs configuration */
-	snd_hda_sequence_write(codec, cs8409_init_verbs);
-	/* ADC_DIG_BOOST=1,
-	 * ADC_FORCE_WEAK_VCM=1,
-	 * ADC_INV=0 */
-	// --VCM, ++BOOST
-	spec->hs_adc_boost = 0x0001;
-	/* ADC_VOL=0000 0000 0dB */
-	spec->hs_adc_volume = 0x0000;
-	spec->hs_jack = 0;
+	pincap |= (AC_PINCAP_IMP_SENSE | AC_PINCAP_PRES_DETECT);
 
-	snd_hda_add_verbs(codec, cs8409_verbs);
+	snd_hdac_override_parm(&codec->core,
+			CS8409_CS42L42_AMIC_PIN_NID, AC_PAR_PIN_CAP, pincap);
 
-	codec_info(codec, "Vendor = %08x, id = %08x, subid=%08x\n",
-			codec->bus->pci->subsystem_vendor,
-			codec->bus->pci->subsystem_device,
-			codec->core.subsystem_id);
+	snd_hda_override_wcaps(codec, 0x24,
+			get_wcaps(codec, 0x24) | AC_WCAP_UNSOL_CAP);
 
-	snd_hda_pick_fixup(codec, cs8409_models, cs8409_fixup_tbl,
-			   cs8409_fixups);
-
-	/* UPXTREME_CDB42L42 board
-	 * TIP_SENSE pin is inverted */
-	if(codec->fixup_id == UPXTREME_CDB42L42)
-		spec->ts_invert = 1;
-
-	codec_info(codec,"picked fixups id=%d, name=%s, ts_inv=%d\n",
-			codec->fixup_id, codec->fixup_name, spec->ts_invert);
+	snd_hda_override_wcaps(codec, 0x34,
+			get_wcaps(codec, 0x34) | AC_WCAP_UNSOL_CAP);
 
 	snd_hda_apply_fixup(codec, HDA_FIXUP_ACT_PRE_PROBE);
 
 	err = snd_hda_parse_pin_defcfg(codec, &spec->gen.autocfg, 0, 0);
 	if (err < 0)
-		goto error;
+		return err;
 
 	err = snd_hda_gen_parse_auto_config(codec, &spec->gen.autocfg);
 	if (err < 0)
-		goto error;
+		return err;
 
 	snd_hda_apply_fixup(codec, HDA_FIXUP_ACT_PROBE);
 
-	mutex_init(&i2cm);
-	mutex_init(&pcmm);
+	return err;
+}
 
-	cs8409_on_boot(codec);
+static int cs8409_cs42l42_exec_verb_filter(struct hdac_device *dev,
+		unsigned int cmd, unsigned int flags, unsigned int *res)
+{
+	struct hda_codec *codec = container_of(dev, struct hda_codec, core);
+	struct cs_spec *spec = codec->spec;
 
-	return 0;
+	unsigned int addr = 0;
+	unsigned int nid = 0;
+	unsigned int verb = 0;
+	unsigned int param = 0;
 
- error:
-	cs_free(codec);
+	addr = ((cmd >> 28) & 0x0f);
+	nid = ((cmd >> 20) & 0x07f);
+	verb = ((cmd >> 8) & 0x0fff);
+	param = (cmd & 0x0ff);
+
+	switch(nid) {
+	case CS8409_CS42L42_HP_PIN_NID:
+		if (verb == AC_VERB_GET_PIN_SENSE) {
+			*res = (spec->cs42l42_hp_jack_in)?AC_PINSENSE_PRESENCE:0;
+			return 0;
+		}
+		break;
+
+	case CS8409_CS42L42_AMIC_PIN_NID:
+		if (verb == AC_VERB_GET_PIN_SENSE) {
+			*res = (spec->cs42l42_mic_jack_in)?AC_PINSENSE_PRESENCE:0;
+			return 0;
+		}
+		break;
+
+	default:
+		break;
+	}
+
+	return spec->exec_verb(dev, cmd, flags, res);
+}
+
+static int patch_cs8409(struct hda_codec *codec)
+{
+	struct cs_spec *spec;
+	int err = -EINVAL;
+
+	codec_dbg(codec, "%s()\n", __func__);
+
+	spec = cs_alloc_spec(codec, CS8409_VENDOR_NID);
+	if (!spec)
+		return -ENOMEM;
+
+	snd_hda_pick_fixup(codec,
+			cs8409_models, cs8409_fixup_tbl, cs8409_fixups);
+
+	codec_dbg(codec, "Picked ID=%d, VID=%08x, DEV=%08x\n",
+			codec->fixup_id,
+			codec->bus->pci->subsystem_vendor,
+			codec->bus->pci->subsystem_device);
+
+	switch(codec->fixup_id) {
+	/* Dell and UPXTREME patforms
+	 * with CS42L42 companion codec */
+	case CS8409_BULLSEYE:
+	case CS8409_WARLOCK:
+	case CS8409_CYBORG:
+	case CS8409_UPXTREME:
+
+		snd_hda_codec_set_name(codec, "CS8409/CS42L42");
+
+		/* verb exec op override */
+		spec->exec_verb = codec->core.exec_verb;
+		codec->core.exec_verb = cs8409_cs42l42_exec_verb_filter;
+
+		mutex_init(&cs8409_i2c_mux);
+
+		codec->patch_ops = cs8409_cs42l42_patch_ops;
+
+		spec->gen.pcm_playback_hook = cs8409_cs42l42_playback_pcm_hook;
+		spec->gen.pcm_capture_hook = cs8409_cs42l42_capture_pcm_hook;
+
+		spec->gen.suppress_auto_mute = 1;
+		spec->gen.no_primary_hp = 1;
+
+		spec->cs42l42_hp_jack_in = 0;
+		spec->cs42l42_mic_jack_in = 0;
+
+		err = cs8409_cs42l42_fixup(codec,
+				cs8409_cs42l42_init_verbs, cs8409_cs42l42_add_verbs);
+
+		if(codec->fixup_id == CS8409_WARLOCK
+				|| codec->fixup_id == CS8409_CYBORG) {
+
+			codec_dbg(codec,"Fix DMIC for WARLOCK & CYBORG\n");
+			/* DMIC1_MO=00b, DMIC1/2_SR=1 */
+			cs_vendor_coef_set(codec, 0x09, 0x0003);
+		}
+		if(err > 0)
+			err = cs8409_cs42l42_on_boot(codec, cs8409_cs42l42_hw_cfg);
+		break;
+
+	default:
+		codec_err(codec, "VID=%08x, DEV=%08x not supported\n",
+				codec->bus->pci->subsystem_vendor,
+				codec->bus->pci->subsystem_device);
+		break;
+	}
+	if(err < 0)
+		cs_free(codec);
+
 	return err;
 }
 
