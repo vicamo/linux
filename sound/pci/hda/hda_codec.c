@@ -4,6 +4,7 @@
  *
  * Copyright (c) 2004 Takashi Iwai <tiwai@suse.de>
  */
+#define DEBUG 1
 
 #include <linux/init.h>
 #include <linux/delay.h>
