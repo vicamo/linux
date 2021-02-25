@@ -44,9 +44,6 @@ struct cs_spec {
 	unsigned int cs42l42_hp_jack_in:1;
 	unsigned int cs42l42_mic_jack_in:1;
 
-	unsigned int pcm_playback:1;
-	unsigned int pcm_capture:1;
-
 	/* verb exec op override */
 	int (*exec_verb)(struct hdac_device *dev, unsigned int cmd,
 				 unsigned int flags, unsigned int *res);
@@ -1815,7 +1812,7 @@ void cs8409_jack_unsol_event(struct hda_codec *codec, unsigned int res)
 	 * We don't need to handle this event, ignoring...
 	 */
 	if((res & (1 << 4))) {
-		codec_dbg(codec, "%s()\n", __func__);
+		codec_dbg(codec, "%s() exit\n", __func__);
 		return;
 	}
 
@@ -1884,7 +1881,6 @@ void cs8409_jack_unsol_event(struct hda_codec *codec, unsigned int res)
 
 		codec_dbg(codec, "%s() Jack status has changed\n", __func__);
 
-		/* Report jack*/
 		snd_hda_set_pin_ctl(codec, CS8409_CS42L42_SPK_PIN_NID,
 				(spec->cs42l42_hp_jack_in)?0 : PIN_OUT);
 
@@ -1894,7 +1890,7 @@ void cs8409_jack_unsol_event(struct hda_codec *codec, unsigned int res)
 			snd_hda_jack_unsol_event(codec,
 				(jk->tag << AC_UNSOL_RES_TAG_SHIFT) & AC_UNSOL_RES_TAG);
 		}
-
+		/* Report jack*/
 		jk = snd_hda_jack_tbl_get_mst(codec, CS8409_CS42L42_AMIC_PIN_NID, 0);
 		if(jk) {
 			snd_hda_jack_unsol_event(codec,
@@ -1902,14 +1898,11 @@ void cs8409_jack_unsol_event(struct hda_codec *codec, unsigned int res)
 		}
 	}
 
-	usleep_range(1000,1500);
-
 	status_changed = 0;
 
-	codec_dbg(codec, "%s() HP: %s, MIC: %s\n",	__func__,
+	codec_dbg(codec, "%s() exit: HP: %s, MIC: %s\n", __func__,
 			(spec->cs42l42_hp_jack_in)?"Plugged":"Unplugged",
 			(spec->cs42l42_mic_jack_in)?"Plugged":"Unplugged");
-
 
 	return;
 }
@@ -1938,10 +1931,10 @@ static int cs8409_cs42l42_build_controls(struct hda_codec *codec)
 static int cs8409_suspend(struct hda_codec *codec)
 {
 	codec_dbg(codec, "%s()\n", __func__);
-	codec_dbg(codec, "Power down ASP/EQ/MIX/HP\n");
 
 	mutex_lock(&cs8409_i2c_mux);
 	/* Power down CS42L42 ASP/EQ/MIX/HP */
+	codec_dbg(codec, "%s() Power down CS42L42\n", __func__);
 	cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x1101, 0xfe,1);
 	mutex_unlock(&cs8409_i2c_mux);
 	snd_hda_shutup_pins(codec);
@@ -1971,38 +1964,9 @@ static void cs8409_cs42l42_cap_sync_hook(struct hda_codec *codec,
 					   spec->gen.cur_adc_format);
 		}
     }
+
 	return;
 }
-
-static int cs8409_cs42l42_init(struct hda_codec *codec)
-{
-	int ret;
-	codec_dbg(codec, "%s()\n", __func__);
-
-	ret = snd_hda_gen_init(codec);
-
-	if (!ret) {
-		/* Power up ASP/EQ/MIX/HP */
-		codec_dbg(codec, "Power up ASP/EQ/MIX/HP\n");
-
-		mutex_lock(&cs8409_i2c_mux);
-		cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x1101, 0x02,1);
-		mutex_unlock(&cs8409_i2c_mux);
-	}
-
-	return ret;
-}
-
-static const struct hda_codec_ops cs8409_cs42l42_patch_ops = {
-	.build_controls = cs8409_cs42l42_build_controls,
-	.build_pcms = snd_hda_gen_build_pcms,
-	.init = cs8409_cs42l42_init,
-	.free = cs_free,
-	.unsol_event = cs8409_jack_unsol_event,
-#ifdef CONFIG_PM
-	.suspend = cs8409_suspend,
-#endif
-};
 
 /* Enable/Disable Unsolicited Response for gpio(s) 3,4 */
 static void cs8409_enable_UR(struct hda_codec *codec, int flag)
@@ -2020,6 +1984,54 @@ static void cs8409_enable_UR(struct hda_codec *codec, int flag)
 
 	return;
 }
+
+static int cs8409_cs42l42_init(struct hda_codec *codec)
+{
+	int ret;
+	codec_dbg(codec, "%s()\n", __func__);
+
+	ret = snd_hda_gen_init(codec);
+
+	if (!ret) {
+
+		/* Disable Unsolicited Response */
+		cs8409_enable_UR(codec, 0);
+
+		/* Reset/init and power up CS42L42 ASP/EQ/MIX/HP */
+		codec_dbg(codec, "Power up CS42L42\n");
+		/* Reset cs42l42 */
+		cs8409_cs42l42_reset(codec);
+
+		usleep_range(150000,200000);
+
+		/* Initialise CS42L42 companion codec */
+		cs8409_cs42l42_init_seq(codec, cs42l42_init_reg_seq);
+
+		mutex_lock(&cs8409_i2c_mux);
+		cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x1101, 0x02,1);
+		mutex_unlock(&cs8409_i2c_mux);
+
+		cs8409_cs42l42_enable_jack_detect(codec);
+		/* Enable Unsolicited Response */
+		cs8409_enable_UR(codec, 1);
+
+		cs8409_cs42l42_run_jack_detect(codec);
+		usleep_range(100000,150000);
+	}
+
+	return ret;
+}
+
+static const struct hda_codec_ops cs8409_cs42l42_patch_ops = {
+	.build_controls = cs8409_cs42l42_build_controls,
+	.build_pcms = snd_hda_gen_build_pcms,
+	.init = cs8409_cs42l42_init,
+	.free = cs_free,
+	.unsol_event = cs8409_jack_unsol_event,
+#ifdef CONFIG_PM
+	.suspend = cs8409_suspend,
+#endif
+};
 
 /* Vendor specific hw configuration
  * PLL, ASP, I2C, SPI, GPIOs, DMIC etc... */
@@ -2140,6 +2152,7 @@ static int cs8409_cs42l42_exec_verb_filter(struct hdac_device *dev,
 	param = (cmd & 0x0ffff);
 
 	switch(nid) {
+
 	case CS8409_CS42L42_HP_PIN_NID:
 		if (verb == AC_VERB_GET_PIN_SENSE) {
 			*res = (spec->cs42l42_hp_jack_in)?AC_PINSENSE_PRESENCE:0;
@@ -2175,11 +2188,6 @@ static int patch_cs8409(struct hda_codec *codec)
 	snd_hda_pick_fixup(codec,
 			cs8409_models, cs8409_fixup_tbl, cs8409_fixups);
 
-	codec_dbg(codec, "Picked ID=%d, VID=%08x, DEV=%08x\n",
-			codec->fixup_id,
-			codec->bus->pci->subsystem_vendor,
-			codec->bus->pci->subsystem_device);
-
 	switch(codec->fixup_id) {
 	/* Dell and UPXTREME patforms
 	 * with CS42L42 companion codec */
@@ -2198,8 +2206,6 @@ static int patch_cs8409(struct hda_codec *codec)
 
 		codec->patch_ops = cs8409_cs42l42_patch_ops;
 
-		// spec->gen.pcm_playback_hook = cs8409_cs42l42_playback_pcm_hook;
-		// spec->gen.pcm_capture_hook = cs8409_cs42l42_capture_pcm_hook;
 		spec->gen.cap_sync_hook = cs8409_cs42l42_cap_sync_hook;
 
 		spec->gen.suppress_auto_mute = 1;
