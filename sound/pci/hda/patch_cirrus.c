@@ -1252,6 +1252,7 @@ static struct mutex cs8409_i2c_mux;
 #define GPIO5_INT (1 << 5)
 
 #define CS42L42_I2C_ADDR	(0x48 << 1)
+#define TAS5825_I2C_ADDR	(0x4c << 1)
 
 #define CIR_I2C_ADDR	0x0059
 #define CIR_I2C_DATA	0x005A
@@ -1259,6 +1260,14 @@ static struct mutex cs8409_i2c_mux;
 #define CIR_I2C_STATUS	0x005C
 #define CIR_I2C_QWRITE	0x005D
 #define CIR_I2C_QREAD	0x005E
+
+#define CS8409_CS42L42_HP_VOL_REAL_MIN   (-63)
+#define CS8409_CS42L42_HP_VOL_REAL_MAX   (0)
+#define CS8409_CS42L42_AMIC_VOL_REAL_MIN (-97)
+#define CS8409_CS42L42_AMIC_VOL_REAL_MAX (12)
+#define CS8409_CS42L42_REG_HS_VOLUME_CHA (0x2301)
+#define CS8409_CS42L42_REG_HS_VOLUME_CHB (0x2303)
+#define CS8409_CS42L42_REG_AMIC_VOLUME   (0x1D03)
 
 struct cs8409_i2c_param {
 	unsigned int addr;
@@ -1284,7 +1293,6 @@ static const struct hda_model_fixup cs8409_models[] = {
 	{ .id = CS8409_BULLSEYE, .name = "bullseye" },
 	{ .id = CS8409_WARLOCK, .name = "warlock" },
 	{ .id = CS8409_CYBORG, .name = "cyborg" },
-	{ .id = CS8409_UPXTREME, .name = "upxtreme" },
 	{}
 };
 
@@ -1366,6 +1374,9 @@ static const struct snd_pci_quirk cs8409_fixup_tbl[] = {
 			"Cyborg V 14 TGL H35", CS8409_CYBORG),
 	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0AF0,
 			"Cyborg V 15 TGL H35", CS8409_CYBORG),
+	/* UP Xtreme with CDB42L42 board */
+	SND_PCI_QUIRK(PCI_VENDOR_ID_CIRRUS, 0x8409,
+			"UPXtreme", CS8409_UPXTREME),
 	{} /* terminator */
 };
 
@@ -1423,6 +1434,11 @@ static const struct hda_fixup cs8409_fixups[] = {
 		.chain_id = CS8409_VERBS,
 	},
 	[CS8409_CYBORG] = {
+		.type = HDA_FIXUP_PINS,
+		.v.pins = cs8409_cs42l42_pincfgs,
+		.chain_id = CS8409_VERBS,
+	},
+	[CS8409_UPXTREME] = {
 		.type = HDA_FIXUP_PINS,
 		.v.pins = cs8409_cs42l42_pincfgs,
 		.chain_id = CS8409_VERBS,
@@ -1487,7 +1503,42 @@ static const struct cs8409_i2c_param cs42l42_init_reg_seq[] = {
 	{} /* Terminator */
 };
 
-/* Vendor specific hw configuration for CS8409 */
+/* TI TAS5825 setup */
+static const struct cs8409_i2c_param tas5825_reg_init_A[] = {
+	{ 0x00, 0x00 },
+	{ 0x7f, 0x00 },
+	{ 0x03, 0x02 },
+	{ 0x01, 0x11 },
+	{ 0x00, 0x00 },
+	{ 0x7f, 0x00 },
+	{ 0x46, 0x11 },
+	{ 0x00, 0x00 },
+	{ 0x02, 0x00 },
+	{ 0x54, 0x00 },
+	{ 0x29, 0x7c },
+	{ 0x03, 0x02 },
+};
+
+static const struct cs8409_i2c_param tas5825_reg_init_B[] = {
+	{ 0x00, 0x00 },
+	{ 0x29, 0x00 },
+	{ 0x00, 0x00 },
+	{ 0x7f, 0x00 },
+	{ 0x7d, 0x11 },
+	{ 0x7e, 0xff },
+	{ 0x00, 0x01 },
+	{ 0x51, 0x05 },
+	{ 0x00, 0x02 },
+	{ 0x19, 0x80 },
+	{ 0x00, 0x00 },
+	{ 0x7f, 0x00 },
+	{ 0x03, 0x03 },
+	{ 0x00, 0x00 },
+	{ 0x7f, 0x00 },
+	{ 0x78, 0x80 },
+};
+
+/* Vendor specific hw configuration for CS42L42 */
 static const struct cs8409_cir_param cs8409_cs42l42_hw_cfg[] = {
 	{ 0x47, 0x00, 0xb008 }, /* +PLL1/2_EN, +I2C_EN */
 	{ 0x47, 0x01, 0x0002 }, /* ASP1/2_EN=0, ASP1_STP=1 */
@@ -1615,6 +1666,198 @@ static unsigned int cs8409_i2c_write(struct hda_codec *codec,
 	cs8409_enable_i2c_clock(codec, 0);
 
     return retval;
+}
+
+static int cs8409_cs42l42_volume_info(struct snd_kcontrol *kcontrol,
+				  struct snd_ctl_elem_info *uinfo)
+{
+	struct hda_codec *codec = snd_kcontrol_chip(kcontrol);
+	u16 nid = get_amp_nid(kcontrol);
+	u8 chs = get_amp_channels(kcontrol);
+
+	codec_dbg(codec, "%s() nid: %d\n", __func__, nid);
+	switch(nid)
+	{
+	case CS8409_CS42L42_HP_PIN_NID:
+		uinfo->type = SNDRV_CTL_ELEM_TYPE_INTEGER;
+		uinfo->count = chs == 3 ? 2 : 1;
+		uinfo->value.integer.min = CS8409_CS42L42_HP_VOL_REAL_MIN;
+		uinfo->value.integer.max = CS8409_CS42L42_HP_VOL_REAL_MAX;
+		break;
+	case CS8409_CS42L42_AMIC_PIN_NID:
+		uinfo->type = SNDRV_CTL_ELEM_TYPE_INTEGER;
+		uinfo->count = chs == 3 ? 2 : 1;
+		uinfo->value.integer.min = CS8409_CS42L42_AMIC_VOL_REAL_MIN;
+		uinfo->value.integer.max = CS8409_CS42L42_AMIC_VOL_REAL_MAX;
+		break;
+	default:
+		break;
+	}
+	return 0;
+}
+
+static int cs8409_cs42l42_volume_get(struct snd_kcontrol *kcontrol,
+				 struct snd_ctl_elem_value *ucontrol)
+{
+	struct hda_codec *codec = snd_kcontrol_chip(kcontrol);
+	hda_nid_t nid = get_amp_nid(kcontrol);
+	int chs = get_amp_channels(kcontrol);
+	long *valp = ucontrol->value.integer.value;
+	char vol = 0;
+
+	codec_dbg(codec, "%s() nid: %d\n", __func__, nid);
+	snd_hda_power_up(codec);
+	switch(nid)
+	{
+	case CS8409_CS42L42_HP_PIN_NID:
+		mutex_lock(&cs8409_i2c_mux);
+		if (chs & 1) {
+			vol = -(cs8409_i2c_read(codec, CS42L42_I2C_ADDR,
+				CS8409_CS42L42_REG_HS_VOLUME_CHA, 1));
+			codec_dbg(codec, "%s() vol(a) = %d\n", __func__, vol);
+			*valp++ = vol;
+		}
+		if (chs & 2) {
+			vol = -(cs8409_i2c_read(codec, CS42L42_I2C_ADDR,
+				CS8409_CS42L42_REG_HS_VOLUME_CHB, 1));
+			codec_dbg(codec, "%s() vol(b) = %d\n", __func__, vol);
+			*valp++ = vol;
+		}
+		mutex_unlock(&cs8409_i2c_mux);
+		break;
+	case CS8409_CS42L42_AMIC_PIN_NID:
+		mutex_lock(&cs8409_i2c_mux);
+		if (chs & 1) {
+			vol = cs8409_i2c_read(codec, CS42L42_I2C_ADDR,
+				CS8409_CS42L42_REG_AMIC_VOLUME, 1);
+			codec_dbg(codec, "%s() vol() = %d\n", __func__, vol);
+			*valp++ = vol;
+		}
+		mutex_unlock(&cs8409_i2c_mux);
+		break;
+	default:
+		break;
+	}
+	snd_hda_power_down(codec);
+	return 0;
+}
+
+static int cs8409_cs42l42_volume_put(struct snd_kcontrol *kcontrol,
+				 struct snd_ctl_elem_value *ucontrol)
+{
+	struct hda_codec *codec = snd_kcontrol_chip(kcontrol);
+	hda_nid_t nid = get_amp_nid(kcontrol);
+	int chs = get_amp_channels(kcontrol);
+	long *valp = ucontrol->value.integer.value;
+	int change = 0;
+	char vol = 0;
+
+	codec_dbg(codec, "%s() nid: %d\n", __func__, nid);
+	snd_hda_power_up(codec);
+	switch(nid)
+	{
+	case CS8409_CS42L42_HP_PIN_NID:
+		mutex_lock(&cs8409_i2c_mux);
+		if (chs & 1) {
+			vol = -(*valp);
+			codec_dbg(codec, "%s() vol(a) = %d\n", __func__, vol);
+			change = cs8409_i2c_write(codec, CS42L42_I2C_ADDR,
+				CS8409_CS42L42_REG_HS_VOLUME_CHA, vol, 1);
+			valp++;
+		}
+		if (chs & 2)
+		{
+			vol = -(*valp);
+			codec_dbg(codec, "%s() vol(b) = %d\n", __func__, vol);
+			change |= cs8409_i2c_write(codec, CS42L42_I2C_ADDR,
+				CS8409_CS42L42_REG_HS_VOLUME_CHB, vol, 1);
+		}
+		mutex_unlock(&cs8409_i2c_mux);
+		break;
+	case CS8409_CS42L42_AMIC_PIN_NID:
+		mutex_lock(&cs8409_i2c_mux);
+		if (chs & 1) {
+			codec_dbg(codec, "%s() vol() = %d\n", __func__, (char)*valp);
+			change = cs8409_i2c_write(
+				codec, CS42L42_I2C_ADDR,
+				CS8409_CS42L42_REG_AMIC_VOLUME, (char)*valp, 1);
+			valp++;
+		}
+		mutex_unlock(&cs8409_i2c_mux);
+		break;
+	default:
+		break;
+	}
+	snd_hda_power_down(codec);
+	return change;
+}
+
+static const DECLARE_TLV_DB_SCALE(
+	cs8409_cs42l42_hp_db_scale,
+	CS8409_CS42L42_HP_VOL_REAL_MIN * 100, 100, 1);
+
+static const DECLARE_TLV_DB_SCALE(
+	cs8409_cs42l42_amic_db_scale,
+	CS8409_CS42L42_AMIC_VOL_REAL_MIN * 100, 100, 1);
+
+static const struct snd_kcontrol_new cs8409_cs42l42_hp_volume_mixer = {
+	.iface = SNDRV_CTL_ELEM_IFACE_MIXER,
+	.index = 0,
+	.name = "Headphone Playback Volume",
+	.subdevice = (HDA_SUBDEV_AMP_FLAG | HDA_SUBDEV_NID_FLAG),
+	.access = (SNDRV_CTL_ELEM_ACCESS_READWRITE
+			 | SNDRV_CTL_ELEM_ACCESS_TLV_READ),
+	.info = cs8409_cs42l42_volume_info,
+	.get = cs8409_cs42l42_volume_get,
+	.put = cs8409_cs42l42_volume_put,
+	.tlv = { .p = cs8409_cs42l42_hp_db_scale },
+	.private_value = HDA_COMPOSE_AMP_VAL(
+		CS8409_CS42L42_HP_PIN_NID, 3, 0, HDA_OUTPUT)
+		| HDA_AMP_VAL_MIN_MUTE
+};
+
+static const struct snd_kcontrol_new cs8409_cs42l42_amic_volume_mixer = {
+	.iface = SNDRV_CTL_ELEM_IFACE_MIXER,
+	.index = 0,
+	.name = "Headset Mic Capture Volume",
+	.subdevice = (HDA_SUBDEV_AMP_FLAG | HDA_SUBDEV_NID_FLAG),
+	.access = (SNDRV_CTL_ELEM_ACCESS_READWRITE
+			 | SNDRV_CTL_ELEM_ACCESS_TLV_READ),
+	.info = cs8409_cs42l42_volume_info,
+	.get = cs8409_cs42l42_volume_get,
+	.put = cs8409_cs42l42_volume_put,
+	.tlv = { .p = cs8409_cs42l42_amic_db_scale },
+	.private_value = HDA_COMPOSE_AMP_VAL(
+		CS8409_CS42L42_AMIC_PIN_NID, 1, 0, HDA_INPUT)
+		| HDA_AMP_VAL_MIN_MUTE
+};
+
+/* TI TAS5825 init for UPXTREME with CDB42L42 devboard */
+static int cs8409_tas5825_init(struct hda_codec *codec)
+{
+	const struct cs8409_i2c_param* seq = tas5825_reg_init_A;
+	int len = (sizeof(tas5825_reg_init_A) / sizeof(struct cs8409_i2c_param));
+	int i = 0;
+
+	codec_dbg(codec, "%s()\n", __func__);
+
+	mutex_lock(&cs8409_i2c_mux);
+
+	for(i = 0; i < len; i++, seq++)
+		cs8409_i2c_write(codec, TAS5825_I2C_ADDR, seq->addr, seq->reg, 0);
+
+	/* sleep 5ms */
+	usleep_range(5000, 5500);
+
+	seq = tas5825_reg_init_B;
+	len = (sizeof(tas5825_reg_init_B) / sizeof(struct cs8409_i2c_param));
+
+	for(i = 0; i < len; i++, seq++)
+		cs8409_i2c_write(codec, TAS5825_I2C_ADDR, seq->addr, seq->reg, 0);
+
+	mutex_unlock(&cs8409_i2c_mux);
+
+	return 0;
 }
 
 /* Assert/release RTS# line to CS42L42 */
@@ -1909,6 +2152,8 @@ static void cs8409_enable_ur(struct hda_codec *codec, int flag)
 static int cs8409_cs42l42_hw_init(struct hda_codec *codec,
 		const struct cs8409_cir_param *seq)
 {
+	unsigned int reg = 0;
+
 	codec_dbg(codec, "%s()\n", __func__);
 
 	for (; seq->nid; seq++)
@@ -1931,6 +2176,15 @@ static int cs8409_cs42l42_hw_init(struct hda_codec *codec,
 		cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x2001, 0x01, 1);
 	}
 	mutex_unlock(&cs8409_i2c_mux);
+
+	/* Required only for UPXTREME/CDB42L42 board */
+	if(codec->fixup_id == CS8409_UPXTREME) {
+		cs8409_tas5825_init(codec);
+		/* On CDB42L42 board TIP_SENSE is inverted */
+		reg = cs8409_i2c_read(codec, CS42L42_I2C_ADDR, 0x1b73, 1);
+		reg |= 0x0020;
+		reg = cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x1b73, reg, 1);
+	}
 
 	cs8409_cs42l42_enable_jack_detect(codec);
 
@@ -2034,6 +2288,14 @@ static int cs8409_cs42l42_fixup(struct hda_codec *codec,
 	if (err < 0)
 		return err;
 
+	if (!snd_hda_gen_add_kctl(
+			&spec->gen, NULL, &cs8409_cs42l42_hp_volume_mixer))
+		return -1;
+
+	if (!snd_hda_gen_add_kctl(
+			&spec->gen, NULL, &cs8409_cs42l42_amic_volume_mixer))
+		return -1;
+
 	snd_hda_apply_fixup(codec, HDA_FIXUP_ACT_PROBE);
 
 
@@ -2095,12 +2357,10 @@ static int patch_cs8409(struct hda_codec *codec)
 			codec->bus->pci->subsystem_device);
 
 	switch(codec->fixup_id) {
-	/* Dell and UPXTREME patforms
-	 * with CS42L42 companion codec */
+	/* Dell platforms with CS42L42 companion codec */
 	case CS8409_BULLSEYE:
 	case CS8409_WARLOCK:
 	case CS8409_CYBORG:
-	case CS8409_UPXTREME:
 
 		snd_hda_codec_set_name(codec, "CS8409/CS42L42");
 
@@ -2116,6 +2376,7 @@ static int patch_cs8409(struct hda_codec *codec)
 
 		spec->gen.suppress_auto_mute = 1;
 		spec->gen.no_primary_hp = 1;
+		spec->gen.suppress_vmaster = 1;
 
 		spec->cs42l42_hp_jack_in = 0;
 		spec->cs42l42_mic_jack_in = 0;
