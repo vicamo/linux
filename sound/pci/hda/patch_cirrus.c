@@ -1293,6 +1293,7 @@ static const struct hda_model_fixup cs8409_models[] = {
 	{}
 };
 
+
 /* Dell platforms and UP Xtreame development board */
 static const struct snd_pci_quirk cs8409_fixup_tbl[] = {
 	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0A11,
@@ -1355,6 +1356,22 @@ static const struct snd_pci_quirk cs8409_fixup_tbl[] = {
 			"Cyborg V 14 TGL APO", CS8409_CYBORG),
 	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0AE2,
 			"Cyborg V 15 TGL APO", CS8409_CYBORG),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0AE9,
+			"Cyborg N 14 AMD", CS8409_CYBORG),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0AEA,
+			"Cyborg N 15 AMD", CS8409_CYBORG),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0AEB,
+			"Cyborg V 14 AMD", CS8409_CYBORG),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0AEC,
+			"Cyborg V 15 AMD", CS8409_CYBORG),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0AED,
+			"Cyborg N 14 TGL H35", CS8409_CYBORG),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x00AEE,
+			"Cyborg N 15 TGL H35", CS8409_CYBORG),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0AEF,
+			"Cyborg V 14 TGL H35", CS8409_CYBORG),
+	SND_PCI_QUIRK(PCI_VENDOR_ID_DELL, 0x0AF0,
+			"Cyborg V 15 TGL H35", CS8409_CYBORG),
 	/* UP Xtreme with CDB42L42 board */
 	SND_PCI_QUIRK(PCI_VENDOR_ID_CIRRUS, 0x8409,
 			"UPXtreme", CS8409_UPXTREME),
@@ -1985,54 +2002,6 @@ static void cs8409_enable_UR(struct hda_codec *codec, int flag)
 	return;
 }
 
-static int cs8409_cs42l42_init(struct hda_codec *codec)
-{
-	int ret;
-	codec_dbg(codec, "%s()\n", __func__);
-
-	ret = snd_hda_gen_init(codec);
-
-	if (!ret) {
-
-		/* Disable Unsolicited Response */
-		cs8409_enable_UR(codec, 0);
-
-		/* Reset/init and power up CS42L42 ASP/EQ/MIX/HP */
-		codec_dbg(codec, "Power up CS42L42\n");
-		/* Reset cs42l42 */
-		cs8409_cs42l42_reset(codec);
-
-		usleep_range(150000,200000);
-
-		/* Initialise CS42L42 companion codec */
-		cs8409_cs42l42_init_seq(codec, cs42l42_init_reg_seq);
-
-		mutex_lock(&cs8409_i2c_mux);
-		cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x1101, 0x02,1);
-		mutex_unlock(&cs8409_i2c_mux);
-
-		cs8409_cs42l42_enable_jack_detect(codec);
-		/* Enable Unsolicited Response */
-		cs8409_enable_UR(codec, 1);
-
-		cs8409_cs42l42_run_jack_detect(codec);
-		usleep_range(100000,150000);
-	}
-
-	return ret;
-}
-
-static const struct hda_codec_ops cs8409_cs42l42_patch_ops = {
-	.build_controls = cs8409_cs42l42_build_controls,
-	.build_pcms = snd_hda_gen_build_pcms,
-	.init = cs8409_cs42l42_init,
-	.free = cs_free,
-	.unsol_event = cs8409_jack_unsol_event,
-#ifdef CONFIG_PM
-	.suspend = cs8409_suspend,
-#endif
-};
-
 /* Vendor specific hw configuration
  * PLL, ASP, I2C, SPI, GPIOs, DMIC etc... */
 static int cs8409_cs42l42_on_boot(struct hda_codec *codec,
@@ -2054,16 +2023,29 @@ static int cs8409_cs42l42_on_boot(struct hda_codec *codec,
 	/* Initialise CS42L42 companion codec */
 	cs8409_cs42l42_init_seq(codec, cs42l42_init_reg_seq);
 
+	mutex_lock(&cs8409_i2c_mux);
 	/* Required only for UPXTREME/CDB42L42 board */
 	if(codec->fixup_id == CS8409_UPXTREME) {
 		cs8409_tas5825_init(codec);
 		/* On CDB42L42 board TIP_SENSE is inverted */
-		mutex_lock(&cs8409_i2c_mux);
+
 		reg = cs8409_i2c_read(codec, CS42L42_I2C_ADDR, 0x1b73, 1);
 		reg |= 0x0020;
 		reg = cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x1b73, reg, 1);
-		mutex_unlock(&cs8409_i2c_mux);
 	}
+
+	if(codec->fixup_id == CS8409_WARLOCK ||
+			codec->fixup_id == CS8409_CYBORG) {
+
+		/* FULL_SCALE_VOL = 0 for Warlock / Cyborg */
+		cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x2001, 0x01, 1);
+
+		codec_dbg(codec,"Fix DMIC for WARLOCK & CYBORG\n");
+		/* DMIC1_MO=00b, DMIC1/2_SR=1 */
+		cs_vendor_coef_set(codec, 0x09, 0x0003);
+	}
+	mutex_unlock(&cs8409_i2c_mux);
+
 	cs8409_cs42l42_enable_jack_detect(codec);
 
 	/* Enable Unsolicited Response */
@@ -2071,6 +2053,37 @@ static int cs8409_cs42l42_on_boot(struct hda_codec *codec,
 
 	return 1;
 }
+
+static int cs8409_cs42l42_init(struct hda_codec *codec)
+{
+	int ret;
+	codec_dbg(codec, "%s()\n", __func__);
+
+	ret = snd_hda_gen_init(codec);
+
+	if (!ret) {
+		/* Basic initial sequence for specific hw configuration */
+		codec_dbg(codec, "%s() Re-initialise CS8409\n", __func__);
+		snd_hda_sequence_write(codec, cs8409_cs42l42_init_verbs);
+		snd_hda_sequence_write(codec, cs8409_cs42l42_add_verbs);
+		cs8409_cs42l42_on_boot(codec, cs8409_cs42l42_hw_cfg);
+		cs8409_cs42l42_run_jack_detect(codec);
+		usleep_range(100000,150000);
+	}
+
+	return ret;
+}
+
+static const struct hda_codec_ops cs8409_cs42l42_patch_ops = {
+	.build_controls = cs8409_cs42l42_build_controls,
+	.build_pcms = snd_hda_gen_build_pcms,
+	.init = cs8409_cs42l42_init,
+	.free = cs_free,
+	.unsol_event = cs8409_jack_unsol_event,
+#ifdef CONFIG_PM
+	.suspend = cs8409_suspend,
+#endif
+};
 
 static int cs8409_cs42l42_fixup(struct hda_codec *codec,
 		const struct hda_verb *seq,
@@ -2131,6 +2144,7 @@ static int cs8409_cs42l42_fixup(struct hda_codec *codec,
 		return err;
 
 	snd_hda_apply_fixup(codec, HDA_FIXUP_ACT_PROBE);
+
 
 	return err;
 }
@@ -2217,13 +2231,6 @@ static int patch_cs8409(struct hda_codec *codec)
 		err = cs8409_cs42l42_fixup(codec,
 				cs8409_cs42l42_init_verbs, cs8409_cs42l42_add_verbs);
 
-		if(codec->fixup_id == CS8409_WARLOCK
-				|| codec->fixup_id == CS8409_CYBORG) {
-
-			codec_dbg(codec,"Fix DMIC for WARLOCK & CYBORG\n");
-			/* DMIC1_MO=00b, DMIC1/2_SR=1 */
-			cs_vendor_coef_set(codec, 0x09, 0x0003);
-		}
 		if(err > 0)
 			err = cs8409_cs42l42_on_boot(codec, cs8409_cs42l42_hw_cfg);
 		break;
