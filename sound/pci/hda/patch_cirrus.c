@@ -4,6 +4,7 @@
  *
  * Copyright (c) 2009 Takashi Iwai <tiwai@suse.de>
  */
+#define DEBUG 1
 
 #include <linux/init.h>
 #include <linux/slab.h>
@@ -1232,6 +1233,7 @@ static int patch_cs4213(struct hda_codec *codec)
  * companion codec CS42L42 */
 
 #define CS8409_VENDOR_NID 0x47
+#define DEBUG_CS24L42_I2C 1
 
 #define CS8409_CS42L42_HP_PIN_NID	0x24
 #define CS8409_CS42L42_SPK_PIN_NID	0x2c
@@ -1595,6 +1597,10 @@ static unsigned int cs8409_i2c_read(struct hda_codec *codec,
 
 	cs8409_enable_i2c_clock(codec, 0);
 
+#ifdef DEBUG_CS24L42_I2C
+	codec_dbg(codec,"%s() 0x%02x : 0x%04x = 0x%02x",
+			__func__, i2c_address, i2c_reg, retval);
+#endif
 	return retval;
 }
 
@@ -1629,6 +1635,10 @@ static unsigned int cs8409_i2c_write(struct hda_codec *codec,
 
 	cs8409_enable_i2c_clock(codec, 0);
 
+#ifdef DEBUG_CS24L42_I2C
+	codec_dbg(codec, "%s() 0x%02x 0x%04x: 0x%02x %d\n",
+			__func__, i2c_address, i2c_reg, i2c_data, paged);
+#endif
     return retval;
 }
 
@@ -1640,6 +1650,7 @@ static int cs8409_cs42l42_volume_info(struct snd_kcontrol *kcontrol,
 	u8 chs = get_amp_channels(kcontrol);
 
 	codec_dbg(codec, "%s() nid: %d\n", __func__, nid);
+
 	switch(nid)
 	{
 	case CS8409_CS42L42_HP_PIN_NID:
@@ -1670,6 +1681,7 @@ static int cs8409_cs42l42_volume_get(struct snd_kcontrol *kcontrol,
 	char vol = 0;
 
 	codec_dbg(codec, "%s() nid: %d\n", __func__, nid);
+
 	snd_hda_power_up(codec);
 	switch(nid)
 	{
@@ -1717,6 +1729,7 @@ static int cs8409_cs42l42_volume_put(struct snd_kcontrol *kcontrol,
 	char vol = 0;
 
 	codec_dbg(codec, "%s() nid: %d\n", __func__, nid);
+
 	snd_hda_power_up(codec);
 	switch(nid)
 	{
@@ -1827,6 +1840,8 @@ static int cs8409_tas5825_init(struct hda_codec *codec)
 /* Assert/release RTS# line to CS42L42 */
 static void cs8409_cs42l42_reset(struct hda_codec *codec)
 {
+	codec_dbg(codec, "%s()\n", __func__);
+
 	/* Assert RTS# line */
 	snd_hda_codec_write(codec,
 			codec->core.afg, 0, AC_VERB_SET_GPIO_DATA, 0);
@@ -1854,6 +1869,8 @@ static void cs8409_cs42l42_reset(struct hda_codec *codec)
 /* Configure CS42L42 slave codec for jack autodetect */
 static int cs8409_cs42l42_enable_jack_detect(struct hda_codec *codec)
 {
+	codec_dbg(codec, "%s()\n", __func__);
+
 	mutex_lock(&cs8409_i2c_mux);
 
 	/* Set TIP_SENSE_EN for analog front-end of tip sense. */
@@ -1879,6 +1896,8 @@ static int cs8409_cs42l42_enable_jack_detect(struct hda_codec *codec)
 /* Enable and run CS42L42 slave codec jack auto detect */
 static void cs8409_cs42l42_run_jack_detect(struct hda_codec *codec)
 {
+	codec_dbg(codec, "%s()\n", __func__);
+
 	mutex_lock(&cs8409_i2c_mux);
 
 	/* Clear interrupts */
@@ -1905,6 +1924,8 @@ static void cs8409_cs42l42_run_jack_detect(struct hda_codec *codec)
 static void cs8409_cs42l42_reg_setup(struct hda_codec *codec)
 {
 	const struct cs8409_i2c_param* seq = cs42l42_init_reg_seq;
+
+	codec_dbg(codec, "%s()\n", __func__);
 
 	mutex_lock(&cs8409_i2c_mux);
 
@@ -1933,13 +1954,18 @@ void cs8409_jack_unsol_event(struct hda_codec *codec, unsigned int res)
 	int type = 0;
 	struct hda_jack_tbl *jk;
 
+	codec_dbg(codec, "%s() gpio4=%08x\n",
+			__func__, (res & (1 << 4)));
+
 	/* jack_unsol_event() will be called every time gpio line changing state.
 	 * In this case gpio4 line goes up as a result of reading interrupt status
 	 * registers in previous cs8409_jack_unsol_event() call.
 	 * We don't need to handle this event, ignoring...
 	 */
-	if((res & (1 << 4)))
+	if((res & (1 << 4))) {
+		codec_dbg(codec, "%s() exit\n", __func__);
 		return;
+	}
 
 	mutex_lock(&cs8409_i2c_mux);
 
@@ -1959,6 +1985,7 @@ void cs8409_jack_unsol_event(struct hda_codec *codec, unsigned int res)
 	if(reg_cdc_status & CS42L42_HSDET_AUTO_DONE) {
 
 		type = ((reg_hs_status & CS42L42_HSTYPE_MASK) + 1);
+		codec_dbg(codec, "%s() HSDET_AUTO_DONE: TYPE = %d\n", __func__, type);
 		/* CS42L42 reports optical jack as type 4
 		 * We don't handle optical jack */
 		if(type != 4) {
@@ -1975,6 +2002,9 @@ void cs8409_jack_unsol_event(struct hda_codec *codec, unsigned int res)
 
 	} else {
 		/* TIP_SENSE INSERT/REMOVE */
+		codec_dbg(codec, "%s() reg_ts_status=0x%08x\n",
+				__func__, reg_ts_status);
+
 		switch(reg_ts_status) {
 
 		case CS42L42_JACK_INSERTED:
@@ -1998,6 +2028,7 @@ void cs8409_jack_unsol_event(struct hda_codec *codec, unsigned int res)
 
 	if(status_changed) {
 
+		codec_dbg(codec, "%s() Jack status has changed\n", __func__);
 		snd_hda_set_pin_ctl(codec, CS8409_CS42L42_SPK_PIN_NID,
 				(spec->cs42l42_hp_jack_in)?0 : PIN_OUT);
 
@@ -2017,12 +2048,19 @@ void cs8409_jack_unsol_event(struct hda_codec *codec, unsigned int res)
 
 	status_changed = 0;
 
+	codec_dbg(codec, "%s() HP: %s, MIC: %s\n",	__func__,
+			(spec->cs42l42_hp_jack_in)?"Plugged":"Unplugged",
+			(spec->cs42l42_mic_jack_in)?"Plugged":"Unplugged");
+
+
 	return;
 }
 
 static int cs8409_cs42l42_build_controls(struct hda_codec *codec)
 {
 	int err;
+
+	codec_dbg(codec, "%s()\n", __func__);
 
 	err = snd_hda_gen_build_controls(codec);
 	if (err < 0)
@@ -2043,8 +2081,11 @@ static int cs8409_cs42l42_build_controls(struct hda_codec *codec)
 /* 	Manage PDREF, when transition to D3hot */
 static int cs8409_suspend(struct hda_codec *codec)
 {
+	codec_dbg(codec, "%s()\n", __func__);
+
 	mutex_lock(&cs8409_i2c_mux);
 	/* Power down CS42L42 ASP/EQ/MIX/HP */
+	codec_dbg(codec, "Power down ASP/EQ/MIX/HP\n");
 	cs8409_i2c_write(codec, CS42L42_I2C_ADDR, 0x1101, 0xfe,1);
 	mutex_unlock(&cs8409_i2c_mux);
 
@@ -2060,6 +2101,9 @@ static void cs8409_cs42l42_cap_sync_hook(struct hda_codec *codec,
 {
 	struct cs_spec *spec = codec->spec;
 	unsigned int curval, expval;
+
+	codec_dbg(codec, "%s()\n", __func__);
+
 	/* CS8409 DMIC Pin only allows the setting of the Stream Parameters in
 	 * Power State D0. When a headset is unplugged, and the path is switched to
 	 * the DMIC, the Stream is restarted with the new ADC, but this is done in
@@ -2101,6 +2145,8 @@ static int cs8409_cs42l42_hw_init(struct hda_codec *codec)
 {
 	const struct cs8409_cir_param *seq = cs8409_cs42l42_hw_cfg;
 	unsigned int reg = 0;
+
+	codec_dbg(codec, "%s()\n", __func__);
 
 	for (; seq->nid; seq++)
 		cs_vendor_coef_set(codec, seq->cir, seq->coeff);
@@ -2146,6 +2192,8 @@ static int cs8409_cs42l42_init(struct hda_codec *codec)
 {
 	int ret = 0;
 
+	codec_dbg(codec, "%s()\n", __func__);
+
 	ret = snd_hda_gen_init(codec);
 
 	if (!ret) {
@@ -2181,6 +2229,8 @@ static int cs8409_cs42l42_fixup(struct hda_codec *codec)
 	int err = 0;
 	struct cs_spec *spec = codec->spec;
 	unsigned int pincap = 0;
+
+	codec_dbg(codec, "%s()\n", __func__);
 
 	/* Basic initial sequence for specific hw configuration */
 	snd_hda_sequence_write(codec, cs8409_cs42l42_init_verbs);
@@ -2260,6 +2310,8 @@ static int cs8409_cs42l42_exec_verb(struct hdac_device *dev,
 	case CS8409_CS42L42_HP_PIN_NID:
 		if (verb == AC_VERB_GET_PIN_SENSE) {
 			*res = (spec->cs42l42_hp_jack_in)?AC_PINSENSE_PRESENCE:0;
+			codec_dbg(codec, "%s() AC_VERB_GET_PIN_SENSE=%08x\n",
+					__func__, spec->cs42l42_hp_jack_in);
 			return 0;
 		}
 		break;
@@ -2267,6 +2319,8 @@ static int cs8409_cs42l42_exec_verb(struct hdac_device *dev,
 	case CS8409_CS42L42_AMIC_PIN_NID:
 		if (verb == AC_VERB_GET_PIN_SENSE) {
 			*res = (spec->cs42l42_mic_jack_in)?AC_PINSENSE_PRESENCE:0;
+			codec_dbg(codec, "%s() AC_VERB_GET_PIN_SENSE=%08x\n",
+					__func__, spec->cs42l42_mic_jack_in);
 			return 0;
 		}
 		break;
@@ -2282,6 +2336,8 @@ static int patch_cs8409(struct hda_codec *codec)
 {
 	struct cs_spec *spec;
 	int err = -EINVAL;
+
+	codec_dbg(codec, "%s()\n", __func__);
 
 	spec = cs_alloc_spec(codec, CS8409_VENDOR_NID);
 	if (!spec)
