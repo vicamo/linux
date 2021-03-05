@@ -1,4 +1,6 @@
-linux-oem-5.10 (5.10.0-1016.17) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2016.17+lp1917843.jsl.force.probe) focal; urgency=medium
+
+  * UBUNTU: SAUCE: drm/i915: Drop require_force_probe from JSL (LP: #1917843)
 
   * focal/linux-oem-5.10: 5.10.0-1016.17 -proposed tracker (LP: #1917307)
 
