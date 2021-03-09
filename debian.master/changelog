@@ -1,4 +1,7 @@
-linux-unstable (5.11.0-10.11) hirsute; urgency=medium
+linux-unstable (5.11.0-2010.11+lp1916467.1.fix.xhci.wake) hirsute; urgency=medium
+
+  * xhci: Fix repeated xhci wake after suspend due to uncleared internal wake
+    state (LP: #1916467)
 
   * Packaging resync (LP: #1786013)
     - [Packaging] update variants
