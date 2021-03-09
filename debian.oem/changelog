@@ -1,4 +1,7 @@
-linux-oem-5.10 (5.10.0-1017.18) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2017.18+lp1916467.1.fix.xhci.wake) focal; urgency=medium
+
+  * xhci: Fix repeated xhci wake after suspend due to uncleared internal wake
+    state (LP: #1916467)
 
   * focal/linux-oem-5.10: 5.10.0-1017.18 -proposed tracker (LP: #1917468)
 
