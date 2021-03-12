@@ -1,4 +1,7 @@
-linux-oem-5.10 (5.10.0-1008.9) focal; urgency=medium
+linux-oem-5.10 (5.10.0-3008.9+lp1918091.revert.e1000e.s0ix) focal; urgency=medium
+
+  * Revert "UBUNTU: SAUCE: e1000e: Add more Dell AIO systems into s0ix
+    heuristics" (LP: #1918091)
 
   * focal/linux-oem-5.10: 5.10.0-1008.9 -proposed tracker (LP: #1908114)
 
