@@ -1,4 +1,7 @@
-linux-oem-5.10 (5.10.0-1017.18) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2017.18+lp1914760.1.move.resume.delay.ahead) focal; urgency=medium
+
+  * usb: hub: move resume delay at the head of all USB access functions
+    (LP: #1914760)
 
   * focal/linux-oem-5.10: 5.10.0-1017.18 -proposed tracker (LP: #1917468)
 
