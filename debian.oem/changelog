@@ -1,4 +1,6 @@
-linux-oem-5.10 (5.10.0-1017.18) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2017.18+lp1914760.1.wait.port.u3) focal; urgency=medium
+
+  * xhci: wait port U3 (LP: #1914760)
 
   * focal/linux-oem-5.10: 5.10.0-1017.18 -proposed tracker (LP: #1917468)
 
