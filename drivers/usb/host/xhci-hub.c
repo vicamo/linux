@@ -10,6 +10,7 @@
 
 
 #include <linux/slab.h>
+#include <linux/iopoll.h>
 #include <asm/unaligned.h>
 
 #include "xhci.h"
@@ -1599,6 +1600,7 @@ int xhci_bus_suspend(struct usb_hcd *hcd)
 	struct xhci_port **ports;
 	u32 portsc_buf[USB_MAXCHILDREN];
 	bool wake_enabled;
+	u32 portsc;
 
 	rhub = xhci_get_rhub(hcd);
 	ports = rhub->ports;
@@ -1713,8 +1715,17 @@ retry:
 	bus_state->next_statechange = jiffies + msecs_to_jiffies(10);
 	spin_unlock_irqrestore(&xhci->lock, flags);
 
-	if (bus_state->bus_suspended)
-		usleep_range(5000, 10000);
+	port_index = max_ports;
+	while (port_index--) {
+		if (!portsc_buf[port_index])
+			continue;
+
+		if (readl_poll_timeout(ports[port_index]->addr, portsc,
+				(portsc & PORT_PLS_MASK) == XDEV_U3,
+				100, 10000))
+			xhci_warn(xhci, "KHFENG: port %d-%d still not suspended\n",
+				 hcd->self.busnum, port_index + 1);
+	}
 
 	return 0;
 }
