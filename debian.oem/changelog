@@ -1,4 +1,39 @@
-linux-oem-5.10 (5.10.0-1020.21) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2020.21+lp1922042.1.sync.ath11k) focal; urgency=medium
+
+  * Sync ath11k driver (LP: #1922042)
+    - Revert "UBUNTU: SAUCE: ath11k: put target to wow state when suspend happens"
+    - Revert "UBUNTU: SAUCE: ath11k: add ce irq enable and disable hif layer functions"
+    - Revert "UBUNTU: SAUCE: ath11k: implement wow enable and wow wakeup command"
+    - Revert "UBUNTU: SAUCE: ath11k: purge rx pktlog when entering suspend"
+    - Revert "UBUNTU: SAUCE: ath11k: disable ASPM L0sLs before downloading firmware"
+    - Revert "UBUNTU: SAUCE: ath11k: disable OTP write privilege"
+    - Revert "UBUNTU: SAUCE: ath11k: fix PCI L1ss clock unstable problem"
+    - Revert "UBUNTU: SAUCE: ath11k: fix pcie link unstable issue"
+    - Revert "UBUNTU: SAUCE: ath11k: put hw to DBS using WMI_PDEV_SET_HW_MODE_CMDID"
+    - Revert "UBUNTU: SAUCE: HACK: ath11k: add delays to suspend and resume handlers"
+    - Revert "UBUNTU: SAUCE: ath11k: qmi: print allocated memory segment addresses and sizes"
+    - Revert "UBUNTU: SAUCE: ath11k: put target to suspend when system enters suspend state"
+    - Revert "UBUNTU: SAUCE: ath11k: implement htc suspend related callbacks"
+    - Revert "UBUNTU: SAUCE: ath11k: implement hif suspend and resume functions."
+    - Revert "UBUNTU: SAUCE: ath11k: hook mhi suspend and resume"
+    - Revert "UBUNTU: SAUCE: ath11k: pci: support platforms with one MSI vector"
+    - ath11k: Fix single phy hw mode
+    - ath11k: put hw to DBS using WMI_PDEV_SET_HW_MODE_CMDID
+    - ath11k: pci: fix hot reset stability issues
+    - ath11k: pci: fix L1ss clock unstable problem
+    - ath11k: pci: disable VDD4BLOW
+    - ath11k: mhi: hook suspend and resume
+    - ath11k: hif: implement suspend and resume functions
+    - ath11k: htc: remove unused struct ath11k_htc_ops
+    - ath11k: htc: implement suspend handling
+    - ath11k: dp: stop rx pktlog before suspend
+    - ath11k: implement WoW enable and wakeup commands
+    - ath11k: hif: add ce irq enable and disable functions
+    - ath11k: implement suspend for QCA6390 PCI devices
+    - ath11k: Fix error code in ath11k_core_suspend()
+    - ath11k: Fix ath11k_pci_fix_l1ss()
+    - ath11k: pci: disable ASPM L0sLs before downloading firmware
+    - ath11k: qmi: add debug message for allocated memory segment addresses and sizes
 
   * focal/linux-oem-5.10: 5.10.0-1020 -proposed tracker (LP: #1921041)
 
