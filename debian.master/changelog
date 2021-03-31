@@ -1,4 +1,6 @@
-linux-unstable (5.12.0-5.5) hirsute; urgency=medium
+linux-unstable (5.12.0-2005.5+lp1922033.1.ath11k.debugfs) hirsute; urgency=medium
+
+  * UBUNTU: [Config] enable ath11k debugfs/tracing (LP: #1922033)
 
   * Packaging resync (LP: #1786013)
     - update dkms package versions
