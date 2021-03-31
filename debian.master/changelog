@@ -1,4 +1,6 @@
-linux (5.11.0-13.14) hirsute; urgency=medium
+linux (5.11.0-1013.14+lp1922033.1.ath11k.debugfs) hirsute; urgency=medium
+
+  * UBUNTU: [Config] enable ath11k debugfs/tracing (LP: #1922033)
 
   * CVE-2020-27170
     - bpf: Prohibit alu ops for pointer types not defining ptr_limit
