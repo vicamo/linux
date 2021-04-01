@@ -1,4 +1,8 @@
-linux-unstable (5.12.0-5.5) hirsute; urgency=medium
+linux-unstable (5.12.0-2005.5+lp1913281.1.tweaked.all.pchs) hirsute; urgency=medium
+
+  * Tweaked Wa_14010685332 for all PCHs (LP: #1913281)
+    - drm/i915/gen9bc: Handle TGP PCH during suspend/resume
+    - drm/i915: Tweaked Wa_14010685332 for all PCHs
 
   * Packaging resync (LP: #1786013)
     - update dkms package versions
