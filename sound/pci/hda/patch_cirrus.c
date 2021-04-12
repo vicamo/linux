@@ -2172,6 +2172,11 @@ static void cs8409_cs42l42_fixups(struct hda_codec *codec,
 			(get_wcaps(codec, CS8409_CS42L42_AMIC_PIN_NID) | AC_WCAP_UNSOL_CAP));
 		break;
 	case HDA_FIXUP_ACT_PROBE:
+
+		if (codec->fixup_id == CS8409_BULLSEYE)
+			/* set dmic volume to 16% (-26 dB) using direct control */
+			snd_hda_codec_write(codec, CS8409_CS42L42_DMIC_ADC_PIN_NID,
+					0, AC_VERB_SET_VOLUME_KNOB_CONTROL, 0xcb);
 		snd_hda_gen_add_kctl(&spec->gen,
 			NULL, &cs8409_cs42l42_hp_volume_mixer);
 		snd_hda_gen_add_kctl(&spec->gen,
