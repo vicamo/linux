@@ -424,9 +424,10 @@ void dcn31_link_encoder_enable_dp_output(
 				LINK_RATE_REF_FREQ_IN_KHZ / 10;
 		dpia_control.hpdsel = 5; /* Unused by DPIA */
 
-		if (link)
+		if (link) {
 			dpia_control.dpia_id = link->ddc_hw_inst;
-		else {
+			dpia_control.fec_rdy = link->fec_state == dc_link_fec_ready ? 1 : 0;
+		} else {
 			DC_LOG_ERROR("%s: Failed to execute DPIA enable DMUB command.\n", __func__);
 			BREAK_TO_DEBUGGER();
 			return;
@@ -467,9 +468,10 @@ void dcn31_link_encoder_enable_dp_mst_output(
 				LINK_RATE_REF_FREQ_IN_KHZ / 10;
 		dpia_control.hpdsel = 5; /* Unused by DPIA */
 
-		if (link)
+		if (link) {
 			dpia_control.dpia_id = link->ddc_hw_inst;
-		else {
+			dpia_control.fec_rdy = link->fec_state == dc_link_fec_ready ? 1 : 0;
+		} else {
 			DC_LOG_ERROR("%s: Failed to execute DPIA enable DMUB command.\n", __func__);
 			BREAK_TO_DEBUGGER();
 			return;
