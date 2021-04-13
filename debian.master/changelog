@@ -1,4 +1,7 @@
-linux-unstable (5.12.0-9.9) hirsute; urgency=medium
+linux-unstable (5.12.0-1009.9+lp1923557.1.initial.input.vol) hirsute; urgency=medium
+
+  * UBUNTU: SAUCE: ALSA: hda/cirrus: Set Initial DMIC volume for Bullseye to
+    -26 dB (LP: #1923557)
 
   [ Upstream Kernel Changes ]
 
