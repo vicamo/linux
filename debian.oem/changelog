@@ -1,4 +1,7 @@
-linux-oem-5.10 (5.10.0-1025.26) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2025.26+lp1923557.2.initial.input.vol) focal; urgency=medium
+
+  * UBUNTU: SAUCE: ALSA: hda/cirrus: Set Initial DMIC volume for Bullseye to
+    -26 dB (LP: #1923557)
 
   * focal/linux-oem-5.10: 5.10.0-1025.26 -proposed tracker (LP: #1926155)
 
