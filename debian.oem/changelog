@@ -1,4 +1,7 @@
-linux-oem-5.10 (5.10.0-1024.25) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2024.25+lp1924997.2.cirrus.crack.sound) focal; urgency=medium
+
+  * ALSA: hda/cirrus: Use CS8409 Equalizer to fix abnormal sounds on Bullseye
+    (LP: #1924997)
 
   * focal/linux-oem-5.10: 5.10.0-1024.25 -proposed tracker (LP: #1923782)
 
