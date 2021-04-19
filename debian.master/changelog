@@ -1,4 +1,7 @@
-linux (5.11.0-16.17) hirsute; urgency=medium
+linux (5.11.0-1016.17+lp1924997.2.cirrus.crack.sound) hirsute; urgency=medium
+
+  * ALSA: hda/cirrus: Use CS8409 Equalizer to fix abnormal sounds on Bullseye
+    (LP: #1924997)
 
   * hirsute beta desktop AMD64 ISO kernel panic on boot when booting using UEFI
     (LP: #1922403)
