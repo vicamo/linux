@@ -1,4 +1,7 @@
-linux-oem-5.10 (5.10.0-1024.25) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2024.25+lp1917691.1.intel.ipu6) focal; urgency=medium
+
+  * Staging fixes for IPU6 camera (LP: #1917691)
+    - UBUNTU: SAUCE: Fix ov01a1s IQ issues
 
   * focal/linux-oem-5.10: 5.10.0-1024.25 -proposed tracker (LP: #1923782)
 
