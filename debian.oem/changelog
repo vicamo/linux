@@ -1,4 +1,7 @@
-linux-oem-5.10 (5.10.0-1026.27) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2026.27+lp1926275.1.fix.ov01a1s.iq) focal; urgency=medium
+
+  * Staging fixes for IPU6 camera (LP: #1926275)
+    - UBUNTU: SAUCE: Fix ov01a1s IQ issues
 
   * CVE-2021-3491
     - io_uring: fix overflows checks in provide buffers
