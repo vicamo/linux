@@ -1,3 +1,9 @@
+linux-intel (5.11.0-1000.0) focal; urgency=medium
+
+  * Empty entry
+
+ -- Andrea Righi <andrea.righi@canonical.com>  Wed, 28 Apr 2021 13:29:48 +0200
+
 linux-hwe-5.11 (5.11.0-16.17~20.04.5) focal; urgency=medium
 
   * Miscellaneous Ubuntu changes
