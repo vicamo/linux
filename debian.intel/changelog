@@ -1,3 +1,9 @@
+linux-intel (5.11.0-16.17~20.04.1) focal; urgency=medium
+
+  * Empty entry
+
+ -- Andrea Righi <andrea.righi@canonical.com>  Thu, 29 Apr 2021 11:52:50 +0200
+
 linux-intel (5.11.0-1001.1) focal; urgency=medium
 
   * Packaging resync (LP: #1786013)
