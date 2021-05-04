@@ -67,7 +67,6 @@ static enum link_training_result dpia_configure_link(struct dc_link *link,
 	dp_decide_training_settings(
 		link,
 		link_setting,
-		&link->preferred_training_settings,
 		lt_settings);
 
 	status = dpcd_configure_channel_coding(link, lt_settings);
