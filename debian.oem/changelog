@@ -1,4 +1,9 @@
-linux-oem-5.10 (5.10.0-1025.26) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2025.26+lp1909044.1.iwlwifi.pnvm) focal; urgency=medium
+
+  * Test iwlwifi pnvm loading (LP: #1909044)
+    - iwlwifi: pnvm: move file loading code to a separate function
+    - iwlwifi: pnvm: implement reading PNVM from UEFI
+    - iwlwifi: fix ARCH=i386 compilation warnings
 
   * focal/linux-oem-5.10: 5.10.0-1025.26 -proposed tracker (LP: #1926155)
 
