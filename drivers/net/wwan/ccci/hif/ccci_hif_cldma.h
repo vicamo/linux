@@ -7,11 +7,11 @@
 #ifndef __MODEM_CD_H__
 #define __MODEM_CD_H__
 
-#include "ccci_config.h"
-#include "ccci_bm.h"
+#include "../ccci_core/ccci_config.h"
+#include "../ccci_core/ccci_bm.h"
 #include "ccci_hif_internal.h"
-#include "ccci_driver_cldma.h"
-#include "mtk-pci.h"
+#include "ccci_hw_driver/ccci_driver_cldma.h"
+#include "../mtk_pci.h"
 
 #define CLDMA_TXQ_NUM CLDMA_TQ_NUM
 #define CLDMA_RXQ_NUM CLDMA_RQ_NUM
@@ -55,6 +55,7 @@ enum cldma_ring_type {
 
 struct md_cd_queue;
 
+/* cldma_ring is quite light, most of ring buffer opertions require queue struct. */
 struct cldma_ring {
 	struct list_head gpd_ring;	/* ring of struct cldma_request */
 	int length;		/* number of struct cldma_request */
@@ -115,7 +116,9 @@ struct md_cd_ctrl {
 	struct dma_pool *gpd_dmapool;
 	struct cldma_ring normal_tx_ring[NORMAL_TXQ_NUM];
 	struct cldma_ring normal_rx_ring[NORMAL_RXQ_NUM];
+#ifdef CONFIG_PM
 	struct md_pm_entity *pm_entity;
+#endif
 	struct ccci_hif_ops *ops;
 	void *hif_hw_info;
 	unsigned char is_late_init;

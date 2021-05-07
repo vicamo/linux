@@ -7,9 +7,9 @@
 #ifndef __CCCI_HIF_H__
 #define __CCCI_HIF_H__
 
-#include "ccci_modem.h"
-#include "ccci_core.h"
-#include "mtk-pci.h"
+#include "../ccci_core/ccci_modem.h"
+#include "../ccci_core/ccci_core.h"
+#include "../mtk_pci.h"
 
 #define GET_PATH_FLAG(path_id) (1 << (path_id))
 #define GET_HIF_ID(md_id, path_id) (ccci_hif_path[md_id][path_id])
@@ -19,7 +19,6 @@ enum hif_id_type {
 	HIF_ID_CLDMA_PCIE = 1,
 	HIF_ID_DPMAIF_PCIE = 2,
 	HIF_ID_PCIE = 3,
-	HIF_ID_CLDMA = 4,
 	HIF_ID_MAX,
 };
 

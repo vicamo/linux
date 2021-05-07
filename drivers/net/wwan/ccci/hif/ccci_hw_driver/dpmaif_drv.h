@@ -140,8 +140,6 @@ struct dpmaif_hw_intr_st_para {
 /******************************************************************************
  *		Export APIs to Hif Layer
  ******************************************************************************/
-int drv_dpmaif_hw_addr_init(struct dpmaif_hw_info *dpmaif_hw_info,
-			    struct pcie_hw_info *pcie_hw_info);
 void drv_dpmaif_hw_init(struct dpmaif_hw_info *hw_info, void *para);
 
 void drv_dpmaif_hw_stop_tx_queue(struct dpmaif_hw_info *hw_info);

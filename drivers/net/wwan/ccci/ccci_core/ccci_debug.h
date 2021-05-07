@@ -7,7 +7,7 @@
 #ifndef __CCCI_DEBUG_H__
 #define __CCCI_DEBUG_H__
 
-#include "mtk_util_log.h"
+#include "../mtk_util_log.h"
 
 /* log tag definitions */
 #define CORE "CCCI_CORE"

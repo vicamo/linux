@@ -14,7 +14,6 @@
 #include "ccci_bm.h"
 
 #define CCCI_MAGIC_NUM 0xFFFFFFFF
-
 /* port->minor is configured in-sequence, but when we use it in code
  * it should be unique among all ports for addressing.
  */

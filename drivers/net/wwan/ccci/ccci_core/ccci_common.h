@@ -11,8 +11,7 @@
 
 extern unsigned short brom_dl_flag;
 
-/* All code owned by CCCI should use modem index starting from ZERO
- */
+/* All code owned by CCCI should use modem index starting from ZERO */
 enum MD_SYS {
 	/* MD SYS name starts at "1", but internal index starts from 0 */
 	MD_SYS1 = 0,

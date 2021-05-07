@@ -4,7 +4,7 @@
  * Copyright (c) 2021, Intel Corporation.
  */
 #include "ccci_util_lib_sys.h"
-#include "ccci_common.h"
+#include "../ccci_core/ccci_common.h"
 #include "ccci_util_lib_main.h"
 
 /**************************************************************/

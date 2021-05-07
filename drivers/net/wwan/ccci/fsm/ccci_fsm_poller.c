@@ -15,8 +15,8 @@ int ccci_fsm_recv_status_packet(int md_id, struct sk_buff *skb)
 		return -CCCI_ERR_INVALID_PARAM;
 	poller_ctl = &ctl->poller_ctl;
 
-	MTK_INFO_LOG(FSM, "received MD status response %x\n",
-		     *(((u32 *)skb->data) + 2));
+	MTK_PR_INFO(FSM, "received MD status response %x\n",
+		    *(((u32 *)skb->data) + 2));
 	poller_ctl->poller_state = FSM_POLLER_RECEIVED_RESPONSE;
 	wake_up(&poller_ctl->status_rx_wq);
 	ccci_free_skb(skb);

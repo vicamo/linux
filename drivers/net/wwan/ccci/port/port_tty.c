@@ -9,9 +9,9 @@
 #include <linux/spinlock.h>
 #include <linux/types.h>
 
-#include "ccci_bm.h"
-#include "ccci_config.h"
-#include "ccci_fsm.h"
+#include "../ccci_core/ccci_bm.h"
+#include "../ccci_core/ccci_config.h"
+#include "../fsm/ccci_fsm.h"
 #include "port_proxy.h"
 #include "port_tty.h"
 
@@ -37,7 +37,7 @@ static int ccci_tty_send_pkt(int md_id,
 	/* find ccci port */
 	port = find_tty_port_by_tty_idx(md_id, tty_port_idx);
 	if (!port) {
-		MTK_ERR_LOG(TTY, "ccci port is NULL, idx=%d\n", tty_port_idx);
+		MTK_PR_ERR(TTY, "ccci port is NULL, idx=%d\n", tty_port_idx);
 		return -1;
 	}
 	if (port->flags & PORT_F_RAW_DATA) {
@@ -63,7 +63,7 @@ static int ccci_tty_send_pkt(int md_id,
 			ccci_h->reserved = 0;
 		}
 	} else {
-		MTK_ERR_LOG(TTY, "alloc skb from pool failed\n");
+		MTK_PR_ERR(TTY, "alloc skb from pool failed\n");
 		return -2;
 	}
 
@@ -74,7 +74,7 @@ static int ccci_tty_send_pkt(int md_id,
 	port_inc_tx_seq_num(port, ccci_h);
 	ret = port_send_skb_to_md(port, skb, blocking);
 	if (ret) {
-		MTK_ERR_LOG(TTY, "failed to send skb to md, ret = %d\n", ret);
+		MTK_PR_ERR(TTY, "failed to send skb to md, ret = %d\n", ret);
 		return ret;
 	}
 
@@ -122,7 +122,7 @@ static int port_tty_recv_skb(struct port_t *port, struct sk_buff *skb)
 		GET_TTY_IDX(port), skb->data, skb->len);
 
 	if (actual_recv_len != skb->len) {
-		MTK_ERR_LOG(TTY, "ccci port[%s] recv skb fail\n", port->name);
+		MTK_PR_ERR(TTY, "ccci port[%s] recv skb fail\n", port->name);
 		skb_push(skb, sizeof(struct ccci_header));
 		return -CCCI_ERR_PORT_RX_FULL;
 	}
@@ -142,7 +142,7 @@ static void port_tty_md_state_notify(struct port_t *port, unsigned int state)
 {
 	if (state == READY) {
 		if (port->chan_enable == CCCI_CHAN_ENABLE) {
-			MTK_DEBUG_LOG(TTY, "%s is created\n", port->name);
+			MTK_PR_DBG(TTY, "%s is created\n", port->name);
 			port->flags &= ~PORT_F_ALLOW_DROP;
 			/* creat a tty port */
 			tty_ops.tty_port_create(port->md_id,
@@ -153,7 +153,7 @@ static void port_tty_md_state_notify(struct port_t *port, unsigned int state)
 			port->chn_crt_stat = CCCI_CHAN_ENABLE;
 			spin_unlock(&port->port_update_lock);
 		} else {
-			MTK_DEBUG_LOG(TTY, "Dummy Function\n");
+			MTK_PR_DBG(TTY, "Dummy Function\n");
 		}
 	}
 }
@@ -212,7 +212,7 @@ static int port_tty_disable_chl(struct port_t *port)
 	port->chan_enable = CCCI_CHAN_DISABLE;
 	spin_unlock(&port->port_update_lock);
 
-	MTK_DEBUG_LOG(TTY, "Dummy Function\n");
+	MTK_PR_DBG(TTY, "Dummy Function\n");
 	return 0;
 }
 

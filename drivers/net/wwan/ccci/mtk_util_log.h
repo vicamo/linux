@@ -7,89 +7,26 @@
 #ifndef __MTK_UTIL_LOG_H__
 #define __MTK_UTIL_LOG_H__
 
-/* host driver dump log level */
-enum {
-	MTK_LOG_EMERG = 0,
-	MTK_LOG_ALERT,
-	MTK_LOG_CRIT,
-	MTK_LOG_ERR,
-	MTK_LOG_WARN,
-	MTK_LOG_NOTICE,
-	MTK_LOG_INFO,
-	MTK_LOG_DEBUG,
-};
+#define CCCI_TAG		"ccci"
 
-extern unsigned int mtk_log_level;
-extern unsigned int dynamic_log_level;
+#define MTK_CRIT(pdev, tag, fmt, args...)  pci_crit(pdev, "%s:%s: " fmt, tag, __func__, ##args)
+#define MTK_ERR(pdev, tag, fmt, args...)   pci_err(pdev, "%s:%s: " fmt, tag, __func__, ##args)
+#define MTK_NOTICE(pdev, tag, fmt, args...) \
+	pci_notice(pdev, "%s:%s: " fmt, tag, __func__, ##args)
+#define MTK_INFO(pdev, tag, fmt, args...)  pci_info(pdev, "%s:%s: " fmt, tag, __func__, ##args)
+#define MTK_DBG(pdev, tag, fmt, args...)   pci_dbg(pdev, "%s: " fmt, tag, ##args)
 
-#define MTK_LOG_TAG		"[CCCI]"
+#define MTK_DINFO(dev, tag, fmt, args...)  dev_info(dev, "%s:%s: " fmt, tag, __func__, ##args)
 
-/* host driver dump log API */
-#define MTK_CRIT_LOG(tag, fmt, args...) \
-do { \
-	if (mtk_log_level >= MTK_LOG_CRIT) { \
-		pr_crit(MTK_LOG_TAG "[%s][%s][%d]:" fmt,\
-			tag, __func__, __LINE__, ##args);\
-	} \
-} while (0)
-
-#define MTK_ERR_LOG(tag, fmt, args...) \
-do { \
-	if (mtk_log_level >= MTK_LOG_ERR) { \
-		pr_err(MTK_LOG_TAG "[%s][%s][%d]:" fmt,\
-			tag, __func__, __LINE__, ##args);\
-	} \
-} while (0)
-
-#define MTK_WARN_LOG(tag, fmt, args...) \
-do { \
-	if (mtk_log_level >= MTK_LOG_WARN) { \
-		pr_warn(MTK_LOG_TAG "[%s][%s][%d]:" fmt,\
-			tag, __func__, __LINE__, ##args);\
-	} \
-} while (0)
-
-#define MTK_NOTICE_LOG(tag, fmt, args...) \
-do { \
-	if (mtk_log_level >= MTK_LOG_NOTICE) { \
-		pr_notice(MTK_LOG_TAG "[%s][%s][%d]:" fmt,\
-			tag, __func__, __LINE__, ##args);\
-	} \
-} while (0)
-
-#define MTK_INFO_LOG(tag, fmt, args...) \
-do { \
-	if (mtk_log_level >= MTK_LOG_INFO) { \
-		pr_info(MTK_LOG_TAG "[%s][%s][%d]:" fmt,\
-			tag, __func__, __LINE__, ##args);\
-	} \
-} while (0)
-
-#define MTK_INFO_LIMITED_LOG(tag, fmt, args...) \
-do { \
-	if (mtk_log_level >= MTK_LOG_INFO) { \
-		pr_info_ratelimited(MTK_LOG_TAG "[%s][%s][%d]:" fmt,\
-			tag, __func__, __LINE__, ##args);\
-	} \
-} while (0)
-
-#define MTK_DEBUG_LOG(tag, fmt, args...) \
-do { \
-	if (mtk_log_level >= MTK_LOG_DEBUG) { \
-		pr_debug(MTK_LOG_TAG "[%s][%s][%d]:" fmt,\
-			tag, __func__, __LINE__, ##args);\
-	} \
-} while (0)
-
-#define MTK_DEBUG_LIMITED_LOG(tag, fmt, args...) \
-do { \
-	if (mtk_log_level >= MTK_LOG_DEBUG) { \
-		pr_debug_ratelimited(MTK_LOG_TAG "[%s][%s][%d]:" fmt,\
-			tag, __func__, __LINE__, ##args);\
-	} \
-} while (0)
-
-/* init mtk host driver log level */
-void init_log_level(void);
+#define MTK_PR_CRIT(tag, fmt, args...)   pr_crit(CCCI_TAG ":%s:%s: " fmt, tag, __func__, ##args)
+#define MTK_PR_ERR(tag, fmt, args...)    pr_err(CCCI_TAG ":%s:%s: " fmt, tag, __func__, ##args)
+#define MTK_PR_WARN(tag, fmt, args...)   pr_warn(CCCI_TAG ":%s:%s: " fmt, tag, __func__, ##args)
+#define MTK_PR_NOTICE(tag, fmt, args...) \
+	pr_notice(CCCI_TAG ":%s:%s: " fmt, tag, __func__, ##args)
+#define MTK_PR_INFO(tag, fmt, args...)   pr_info(CCCI_TAG ":%s:%s: " fmt, tag, __func__, ##args)
+#define MTK_PR_INFO_RL(tag, fmt, args...) \
+	pr_info_ratelimited(CCCI_TAG ":%s:%s: " fmt, tag, __func__, ##args)
+#define MTK_PR_DBG(tag, fmt, args...)    pr_debug("%s: " fmt, tag, ##args)
+#define MTK_PR_DBG_RL(tag, fmt, args...)    pr_debug_ratelimited("%s: " fmt, tag, ##args)
 
 #endif /*__MTK_UTIL_LOG_H__ */

@@ -54,8 +54,6 @@
 #define MHCCIF_D2H_REG_PCIE_PM_MSG		(1)
 #define MHCCIF_D2H_REG_PCIE_PM_MSG_AP		(2)
 
-#define H2D_INT_CCCI_EXP_ACK(n)	RC2EP_SW_SET_BSY_N(n)
-
 void mhccif_mask_set(struct mtk_pci_dev *mtk_dev, u32 val);
 void mhccif_mask_clr(struct mtk_pci_dev *mtk_dev, u32 val);
 int mhccif_init(void *param);
@@ -63,6 +61,5 @@ int mhccif_deinit(void *param);
 void mtk_pcie_clear_mhccif_int(struct mtk_pci_dev *mtk_dev, u32 reg);
 bool mhccif_ep2rc_reg_read(struct mtk_pci_dev *mtk_dev, u32 *reg);
 void mhccif_rc2ep_swint_trigger(struct mtk_pci_dev *mtk_dev, u32 channel);
-void __mhccif_rc2ep_swint_trigger(struct mtk_pci_dev *mtk_dev, u32 channel);
 
 #endif /*__MHCCIF_H__*/

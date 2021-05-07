@@ -11,21 +11,20 @@
 #include "ccci_common.h"
 #include "ccci_core.h"
 #include "ccci_debug.h"
-#include "ccci_driver.h"
-#include "ccci_driver_cldma.h"
-#include "ccci_fsm_internal.h"
-#include "ccci_hif.h"
-#include "ccci_hif_cldma.h"
-#include "ccci_modem.h"
-#include "ccci_port.h"
-#include "ccmni.h"
-#include "common.h"
 #include "md_sys1_platform.h"
-#include "mhccif_reg.h"
 #include "modem_sys.h"
 #include "modem_sys_1.h"
-#include "mtk-pci-rescan.h"
-#include "port_proxy.h"
+#include "ccci_modem.h"
+#include "../hif/ccci_hw_driver/ccci_driver.h"
+#include "../hif/ccci_hw_driver/ccci_driver_cldma.h"
+#include "../hif/ccci_hif.h"
+#include "../hif/ccci_hif_cldma.h"
+#include "../fsm/ccci_fsm_internal.h"
+#include "../port/ccci_port.h"
+#include "../port/port_proxy.h"
+#include "../ccmni/ccmni.h"
+#include "../mhccif/mhccif_reg.h"
+#include "../mtk_pci_rescan.h"
 
 #define TAG "CCCI_SYS1"
 
@@ -35,17 +34,15 @@ static void dump_runtime_rawdata(unsigned char *start, int length)
 	u32 *tmp_ptr;
 
 	tmp_ptr = (u32 *)start;
-	MTK_DEBUG_LOG(TAG, "dump runtime data start\n");
+	MTK_PR_DBG(TAG, "dump runtime data start\n");
 	for (i = 0; i < (length / 32); i++) {
-		MTK_DEBUG_LOG(TAG,
-			      "0x%x 0x%x 0x%x 0x%x 0x%x 0x%x 0x%x 0x%x\n",
-			      (u32)*tmp_ptr, (u32)*(tmp_ptr + 1), (u32)*(tmp_ptr + 2),
-			      (u32)*(tmp_ptr + 3), (u32)*(tmp_ptr + 4), (u32)*(tmp_ptr + 5),
-			      (u32)*(tmp_ptr + 6), (u32)*(tmp_ptr + 7)
-		);
+		MTK_PR_DBG(TAG, "0x%x 0x%x 0x%x 0x%x 0x%x 0x%x 0x%x 0x%x\n",
+			   (u32)*tmp_ptr, (u32)*(tmp_ptr + 1), (u32)*(tmp_ptr + 2),
+			   (u32)*(tmp_ptr + 3), (u32)*(tmp_ptr + 4), (u32)*(tmp_ptr + 5),
+			   (u32)*(tmp_ptr + 6), (u32)*(tmp_ptr + 7));
 		tmp_ptr += 8;
 	}
-	MTK_DEBUG_LOG(TAG, "dump runtime data end\n");
+	MTK_PR_DBG(TAG, "dump runtime data end\n");
 }
 
 static void ex_enable_irq(struct ccci_modem *md)
@@ -54,7 +51,7 @@ static void ex_enable_irq(struct ccci_modem *md)
 
 	if (atomic_cmpxchg(&md_info->md_ex_irq_enabled, 0, 1) == 0) {
 		enable_irq(md_info->md_ex_irq_id);
-		MTK_DEBUG_LOG(TAG, "enable ex irq\n");
+		MTK_DBG(md->mtk_dev->pdev, TAG, "enable ex irq\n");
 	}
 }
 
@@ -64,19 +61,20 @@ static int pcie_mhccif_isr(void *data)
 	struct md_sys1_info *md_info = (struct md_sys1_info *)md->private_data;
 	unsigned int hif_id = GET_HIF_ID(md->index, HIF_PATH_EX);//EX HIF
 	struct ccci_fsm_ctl *ctl = fsm_get_entity_by_md_id(md->index);
+	struct mtk_pci_dev *mtk_dev = (struct mtk_pci_dev *)md->mtk_dev;
 	unsigned long flags;
 	unsigned int int_sta;
 
 	if (unlikely(!ctl)) {
-		MTK_ERR_LOG(TAG, "Invalid Arguments. ccci_fsm_ctl is null");
+		MTK_ERR(mtk_dev->pdev, TAG, "Invalid Arguments. ccci_fsm_ctl is null");
 		return -EINVAL;
 	}
 
 	spin_lock_irqsave(&md_info->exp_spinlock, flags);
 	int_sta = ccci_hif_get_event_id(md->index, hif_id);
 	md_info->exp_id |= int_sta;
-	MTK_INFO_LIMITED_LOG(TAG, "mhccif = 0x%x, exp_id = 0x%x\n",
-			     int_sta, md_info->exp_id);
+	MTK_PR_INFO_RL(TAG, "mhccif = 0x%x, exp_id = 0x%x\n",
+		       int_sta, md_info->exp_id);
 
 	if (md_info->exp_id & (1 << PORT_ENUM_SIGNAL)) {
 		md_info->exp_id &= ~(1 << PORT_ENUM_SIGNAL);
@@ -112,33 +110,31 @@ static int pcie_mhccif_isr(void *data)
 	return 0;
 }
 
-static int __ccci_rgu_get_pcie_dev_info(struct mtk_pci_dev *mtk_dev,
-					void __iomem **out, u32 phy_addr)
+static int ccci_rgu_get_pcie_dev_info(struct mtk_pci_dev *mtk_dev,
+				      void __iomem **out)
 {
-	struct mtk_addr_base *base_addr_ptr;
+	struct mtk_addr_base *pbase_addr;
 
-	base_addr_ptr = &mtk_dev->base_addr;
-	(*out) = (void __iomem *)(base_addr_ptr->pcie_ext_reg_base +
-				  (phy_addr - base_addr_ptr->pcie_dev_reg_trsl_addr));
+	pbase_addr = &mtk_dev->base_addr;
+	*out = pbase_addr->pcie_ext_reg_base + TOPRGU_CH_PCIE_IRQ_STA -
+	       pbase_addr->pcie_dev_reg_trsl_addr;
 
 	return 0;
 }
 
-static void __clr_device_irq_via_pcie(struct mtk_pci_dev *mtk_dev)
+static void clr_device_irq_via_pcie(struct mtk_pci_dev *mtk_dev)
 {
-	u32 val;
 	int err;
 	void __iomem *rgu_pciesta_reg;
 
-	err = __ccci_rgu_get_pcie_dev_info(mtk_dev, &rgu_pciesta_reg, TOPRGU_CH_PCIE_IRQ_STA);
+	err = ccci_rgu_get_pcie_dev_info(mtk_dev, &rgu_pciesta_reg);
 	if (err) {
-		MTK_ERR_LOG(TAG, "Could not remap RGU regs\n");
+		MTK_ERR(mtk_dev->pdev, TAG, "Could not remap RGU regs\n");
 		return;
 	}
 
 	/* clear RGU PCIe IRQ state */
-	val = rgu_read32(rgu_pciesta_reg, 0x00);
-	rgu_write32(rgu_pciesta_reg, 0x00, val);
+	iowrite32(ioread32(rgu_pciesta_reg), rgu_pciesta_reg);
 }
 
 int remove_driver_f(struct mtk_pci_dev *mtk_dev)
@@ -155,9 +151,9 @@ int remove_driver_r(struct mtk_pci_dev *mtk_dev)
 
 void mtk_clear_rgu_irq(struct mtk_pci_dev *mtk_dev)
 {
-	MTK_INFO_LOG(TAG, "Clear RGU IRQ\n");
+	MTK_INFO(mtk_dev->pdev, TAG, "Clear RGU IRQ\n");
 	/* clear L2 */
-	__clr_device_irq_via_pcie(mtk_dev);
+	clr_device_irq_via_pcie(mtk_dev);
 	/* clear L1 */
 	mtk_pcie_clr_ext_int_sts(mtk_dev, SAP_RGU_INT);
 }
@@ -172,12 +168,12 @@ int mtk_acpi_fldr_func(struct mtk_pci_dev *mtk_dev)
 	acpi_status acpi_ret;
 
 	if (acpi_disabled) {
-		MTK_ERR_LOG(TAG, "acpi function isn't enable\n");
+		MTK_ERR(mtk_dev->pdev, TAG, "acpi function isn't enable\n");
 		ret = -1;
 	} else {
 		handle = ACPI_HANDLE(dev);
 		if (!handle) {
-			MTK_INFO_LOG(TAG, "acpi handle isn't found\n");
+			MTK_INFO(mtk_dev->pdev, TAG, "acpi handle isn't found\n");
 			ret = -1;
 		} else {
 			/* check if _RST method exists */
@@ -188,22 +184,21 @@ int mtk_acpi_fldr_func(struct mtk_pci_dev *mtk_dev)
 								"\\_SB.PC00.RP04.PXSX._RST",
 								NULL, &buffer);
 				if (ACPI_FAILURE(acpi_ret)) {
-					MTK_INFO_LOG(TAG,
-						     "_RST method fail: %s\n",
-						     acpi_format_exception(acpi_ret));
+					MTK_INFO(mtk_dev->pdev, TAG, "_RST method fail: %s\n",
+						 acpi_format_exception(acpi_ret));
 					ret = -1;
 				} else {
-					MTK_INFO_LOG(TAG,
-						     "_RST Method execute successfully\n");
+					MTK_INFO(mtk_dev->pdev, TAG,
+						 "_RST Method execute successfully\n");
 				}
 			} else {
-				MTK_ERR_LOG(TAG, "_RST method isn't found\n");
+				MTK_ERR(mtk_dev->pdev, TAG, "_RST method isn't found\n");
 				ret = -1;
 			}
 		}
 	}
 #else
-	MTK_INFO_LOG(TAG, "CONFIG ACPI isn't set to 'y'\n");
+	MTK_INFO(mtk_dev->pdev, TAG, "CONFIG ACPI isn't set to 'y'\n");
 #endif
 	return ret;
 }
@@ -218,12 +213,12 @@ int mtk_acpi_pldr_func(struct mtk_pci_dev *mtk_dev)
 	acpi_status acpi_ret;
 
 	if (acpi_disabled) {
-		MTK_ERR_LOG(TAG, "acpi function isn't enable\n");
+		MTK_ERR(mtk_dev->pdev, TAG, "acpi function isn't enable\n");
 		ret = -1;
 	} else {
 		handle = ACPI_HANDLE(dev);
 		if (!handle) {
-			MTK_INFO_LOG(TAG, "acpi handle isn't found\n");
+			MTK_INFO(mtk_dev->pdev, TAG, "acpi handle isn't found\n");
 			ret = -1;
 		} else {
 			/* check if _OFF method exists */
@@ -235,35 +230,33 @@ int mtk_acpi_pldr_func(struct mtk_pci_dev *mtk_dev)
 								"\\_SB.PC00.RP04.PXP._OFF",
 								NULL, &buffer);
 				if (ACPI_FAILURE(acpi_ret)) {
-					MTK_INFO_LOG(TAG,
-						     "The method fail: %s\n",
-						     acpi_format_exception(acpi_ret));
+					MTK_INFO(mtk_dev->pdev, TAG, "The method fail: %s\n",
+						 acpi_format_exception(acpi_ret));
 					return -1;
 				}
 
-				MTK_INFO_LOG(TAG, "_OFF method work successfully\n");
+				MTK_INFO(mtk_dev->pdev, TAG, "_OFF method work successfully\n");
 
 				msleep(500);
 				acpi_ret = acpi_evaluate_object(handle,
 								"\\_SB.PC00.RP04.PXP._ON",
 								NULL, &buffer);
 				if (ACPI_FAILURE(acpi_ret)) {
-					MTK_INFO_LOG(TAG,
-						     "The method fail: %s\n",
-						     acpi_format_exception(acpi_ret));
+					MTK_INFO(mtk_dev->pdev, TAG, "The method fail: %s\n",
+						 acpi_format_exception(acpi_ret));
 					return -1;
 				}
 
-				MTK_INFO_LOG(TAG, "_ON method work successfully\n");
+				MTK_INFO(mtk_dev->pdev, TAG, "_ON method work successfully\n");
 			} else {
-				MTK_ERR_LOG(TAG,
-					    "pldr method isn't supported\n");
+				MTK_ERR(mtk_dev->pdev, TAG,
+					"pldr method isn't supported\n");
 				ret = -1;
 			}
 		}
 	}
 #else
-	MTK_INFO_LOG(TAG, "CONFIG ACPI isn't set to 'y'\n");
+	MTK_INFO(mtk_dev->pdev, TAG, "CONFIG ACPI isn't set to 'y'\n");
 #endif
 	return ret;
 }
@@ -277,22 +270,22 @@ static int reset_device_via_pmic(struct mtk_pci_dev *mtk_dev)
 
 	/*[27:26] 1:cold reset, 2: warm reset, others: cold reset */
 	val = ccci_dummy_register_val_get(md, 0);
-	MTK_INFO_LOG(TAG, "PCI dummy register val = 0x%X\n", val);
+	MTK_INFO(mtk_dev->pdev, TAG, "PCI dummy register val = 0x%X\n", val);
 	val >>= 26;
 	val &= 0x03;
 
 	switch (val) {
 	case 1:
-		MTK_INFO_LOG(TAG, "Cold reset device by PLDR\n");
+		MTK_INFO(mtk_dev->pdev, TAG, "Cold reset device by PLDR\n");
 		mtk_acpi_pldr_func(mtk_dev);
 		break;
 	case 2:
-		MTK_INFO_LOG(TAG, "Warm reset device by FLDR\n");
+		MTK_INFO(mtk_dev->pdev, TAG, "Warm reset device by FLDR\n");
 		mtk_acpi_fldr_func(mtk_dev);
 		break;
 	default:
 		/* fix me, cold reset */
-		MTK_INFO_LOG(TAG, "Unsupported reset request, val = %d\n", val);
+		MTK_INFO(mtk_dev->pdev, TAG, "Unsupported reset request, val = %d\n", val);
 		break;
 	}
 
@@ -312,10 +305,10 @@ static void rgu_irq_work_fn(struct work_struct *work)
 	msleep(20);
 	reset_device_via_pmic(mtk_dev);
 	if (!mtk_dev->hp_enable) {
-		MTK_DEBUG_LOG(TAG, "Re-Scan after RGU IRQ arrived\n");
+		MTK_DBG(mtk_dev->pdev, TAG, "Re-Scan after RGU IRQ arrived\n");
 		mtk_queue_rescan_work(mtk_dev->pdev);
 	} else {
-		MTK_DEBUG_LOG(TAG, "HotPlug Enabled,Not Re-Scan after RGU IRQ arrived\n");
+		MTK_DBG(mtk_dev->pdev, TAG, "HotPlug Enabled,Not Re-Scan after RGU IRQ arrived\n");
 	}
 }
 
@@ -326,13 +319,13 @@ static int rgu_handler_func(void *data)
 
 	mtk_dev = (struct mtk_pci_dev *)data;
 	if (unlikely(!mtk_dev)) {
-		MTK_ERR_LOG(TAG, "Invalid arguments!\n");
+		MTK_PR_ERR(TAG, "Invalid arguments!\n");
 		return -EINVAL;
 	}
 
 	modem = (struct ccci_modem *)mtk_dev->ccci_md;
 
-	MTK_NOTICE_LOG(TAG, "device RGU IRQ arrived\n");
+	MTK_NOTICE(mtk_dev->pdev, TAG, "device RGU IRQ arrived\n");
 	mtk_clear_rgu_irq(mtk_dev);
 
 	if (atomic_read(&mtk_dev->rgu_pci_irq_en) == 0) {
@@ -373,7 +366,7 @@ static void md_exception(struct ccci_modem *md, enum hif_ex_stage stage)
 	int ex_hif_id;
 
 	ex_hif_id = GET_HIF_ID(md->index, HIF_PATH_EX);
-	MTK_INFO_LOG(TAG, "EX CCIF HS state:%d\n", stage);
+	MTK_INFO(md->mtk_dev->pdev, TAG, "EX CCIF HS state:%d\n", stage);
 	switch (stage) {
 	case HIF_EX_INIT:
 		ccci_hif_exception(md->index, HIF_FLAG_CTRL_DATA, HIF_EX_INIT);
@@ -411,9 +404,8 @@ static int wait_hif_ex_hk_event(struct ccci_modem *md, int event_id)
 
 	while (cnt > 0) {
 		if (md_info->exp_id & (1 << event_id)) {
-			MTK_INFO_LOG(TAG,
-				     "EX CCIF HS poll RCHNUM 0x%-4X\n",
-				     md_info->exp_id);
+			MTK_INFO(md->mtk_dev->pdev, TAG, "EX CCIF HS poll RCHNUM 0x%-4X\n",
+				 md_info->exp_id);
 			return 0;
 		}
 		msleep(time_once);
@@ -424,35 +416,36 @@ static int wait_hif_ex_hk_event(struct ccci_modem *md, int event_id)
 
 static int md_ee_handshake(struct ccci_modem *md, int timeout)
 {
+	struct mtk_pci_dev *mtk_dev = (struct mtk_pci_dev *)md->mtk_dev;
 	int ret;
 
-	MTK_NOTICE_LOG(TAG, "EX CCIF HS start\n");
+	MTK_NOTICE(mtk_dev->pdev, TAG, "EX CCIF HS start\n");
 	md_exception(md, HIF_EX_INIT);
 	ret = wait_hif_ex_hk_event(md, EXP_ID_EXCEPTION_INIT_DONE);
 	if (ret == -1) {
-		MTK_ERR_LOG(TAG, "EX CCIF HS timeout, RCHNUM %d\n",
-			    EXP_ID_EXCEPTION_INIT_DONE);
+		MTK_ERR(mtk_dev->pdev, TAG, "EX CCIF HS timeout, RCHNUM %d\n",
+			EXP_ID_EXCEPTION_INIT_DONE);
 	}
 
 	md_exception(md, HIF_EX_INIT_DONE);
 
 	ret = wait_hif_ex_hk_event(md, EXP_ID_EXCEPTION_CLEARQ_DONE);
 	if (ret == -1) {
-		MTK_ERR_LOG(TAG, "EX CCIF HS timeout, RCHNUM %d\n",
-			    EXP_ID_EXCEPTION_CLEARQ_DONE);
+		MTK_ERR(mtk_dev->pdev, TAG, "EX CCIF HS timeout, RCHNUM %d\n",
+			EXP_ID_EXCEPTION_CLEARQ_DONE);
 	}
 
 	md_exception(md, HIF_EX_CLEARQ_DONE);
 
 	ret = wait_hif_ex_hk_event(md, EXP_ID_EXCEPTION_ALLQ_RESET);
 	if (ret == -1) {
-		MTK_ERR_LOG(TAG, "EX CCIF HS timeout, RCHNUM %d\n",
-			    EXP_ID_EXCEPTION_ALLQ_RESET);
+		MTK_ERR(mtk_dev->pdev, TAG, "EX CCIF HS timeout, RCHNUM %d\n",
+			EXP_ID_EXCEPTION_ALLQ_RESET);
 	}
 
 	md_exception(md, HIF_EX_ALLQ_RESET);
 
-	MTK_NOTICE_LOG(TAG, "EX CCIF HS DONE\n");
+	MTK_NOTICE(mtk_dev->pdev, TAG, "EX CCIF HS DONE\n");
 	return 0;
 }
 
@@ -472,7 +465,7 @@ static inline int md_sys1_sw_init(struct ccci_modem *md)
 	ret = mtk_pcie_register_mhccif_ext_int_callback(mtk_dev, CLDMA1_INT,
 							0x1803E, pcie_mhccif_isr, md);
 	if (ret != 0)
-		MTK_ERR_LOG(TAG, "failed to register the mhccif isr!\n");
+		MTK_ERR(mtk_dev->pdev, TAG, "failed to register the mhccif isr!\n");
 	else
 		md_mhccif_mask_set(md, 1 << PORT_ENUM_SIGNAL, 0);
 
@@ -501,8 +494,7 @@ static void prepare_host_rt_data_requry(struct core_sys_info *core)
 				  + sizeof(struct feature_query);
 	skb = ccci_alloc_skb(packet_size, 0, 1);
 	if (!skb) {
-		MTK_ERR_LOG(TAG, "core%d, can't send hs1 message\n",
-			    core->index);
+		MTK_PR_ERR(TAG, "core%d, can't send hs1 message\n", core->index);
 		return;
 	}
 	skb_put(skb, packet_size);
@@ -513,7 +505,7 @@ static void prepare_host_rt_data_requry(struct core_sys_info *core)
 	ccci_h->channel = core->ctl_port->tx_ch;
 	ccci_h->seq_num = 0;
 	ccci_h->reserved = 0;
-	/* fild control message */
+	/* fill control message */
 	ctrl_msg_h = (struct ctrl_msg_header *)(skb->data +
 						sizeof(struct ccci_header));
 	ctrl_msg_h->ctrl_msg_id = CTL_ID_HS1_MSG;
@@ -546,8 +538,7 @@ static int prepare_device_rt_data(struct core_sys_info *core, void *data,
 
 	skb = ccci_alloc_skb(SKB_4K, 0, 1);
 	if (!skb) {
-		MTK_ERR_LOG(TAG, "core%d, can't send hs1 message\n",
-			    core->index);
+		MTK_PR_ERR(TAG, "core%d, can't send hs1 message\n", core->index);
 		return -1;
 	}
 	/* fill ccci header */
@@ -568,9 +559,8 @@ static int prepare_device_rt_data(struct core_sys_info *core, void *data,
 	md_feature = (struct feature_query *)data;
 	if (md_feature->head_pattern != MD_FEATURE_QUERY_PATTERN ||
 	    md_feature->tail_pattern != MD_FEATURE_QUERY_PATTERN) {
-		MTK_ERR_LOG(TAG,
-			    "md_feature pattern is wrong: head 0x%x, tail 0x%x\n",
-			md_feature->head_pattern, md_feature->tail_pattern);
+		MTK_PR_ERR(TAG, "md_feature pattern is wrong: head 0x%x, tail 0x%x\n",
+			   md_feature->head_pattern, md_feature->tail_pattern);
 		return -1;
 	}
 	/* fill runtime feature */
@@ -654,8 +644,8 @@ static int parse_host_rt_data(struct core_sys_info *core,
 		ft_spt_st = rt_feature->support_info.support_mask;
 		ft_spt_cfg = core->feature_set[ft_id_index].support_mask;
 		ft_data = rt_feature->data;
-		MTK_DEBUG_LOG(TAG, "runtime feature%d (%d,%d)\n",
-			      ft_id_index, ft_spt_cfg, ft_spt_st);
+		MTK_PR_DBG(TAG, "runtime feature%d (%d,%d)\n",
+			   ft_id_index, ft_spt_cfg, ft_spt_st);
 		if (ft_spt_cfg == CCCI_FEATURE_NOT_EXIST ||
 		    ft_spt_cfg == CCCI_FEATURE_NOT_SUPPORT) {
 			offset += sizeof(struct ccci_runtime_feature)
@@ -664,8 +654,8 @@ static int parse_host_rt_data(struct core_sys_info *core,
 		}
 		if (ft_spt_cfg == CCCI_FEATURE_MUST_SUPPORT) {
 			if (ft_spt_st != CCCI_FEATURE_MUST_SUPPORT) {
-				MTK_ERR_LOG(TAG, "dismatch: runtime feature%d (%d,%d)\n",
-					    ft_id_index, ft_spt_cfg, ft_spt_st);
+				MTK_PR_ERR(TAG, "dismatch: runtime feature%d (%d,%d)\n",
+					   ft_id_index, ft_spt_cfg, ft_spt_st);
 				ret = -1;
 				break;
 			}
@@ -676,8 +666,8 @@ static int parse_host_rt_data(struct core_sys_info *core,
 			if (ft_spt_st == CCCI_FEATURE_MUST_SUPPORT) {
 				cur_ft_spt = CCCI_FEATURE_MUST_SUPPORT;
 			} else {
-				MTK_ERR_LOG(TAG, "dismatch: runtime feature%d (%d,%d)\n",
-					    ft_id_index, ft_spt_cfg, ft_spt_st);
+				MTK_PR_ERR(TAG, "dismatch: runtime feature%d (%d,%d)\n",
+					   ft_id_index, ft_spt_cfg, ft_spt_st);
 				ret = -1;
 				break;
 			}
@@ -719,7 +709,7 @@ static void core_reset(struct core_sys_info *core_info)
 	fsm_ctl = fsm_get_entity_by_md_id(0);
 
 	if (!fsm_ctl) {
-		MTK_ERR_LOG(TAG, "fsm ctrl isn't initialized/n");
+		MTK_PR_ERR(TAG, "fsm ctrl isn't initialized/n");
 		return;
 	}
 	/* Append HS2 EXIT event to exit the work "core_hk_handler" if the last
@@ -771,7 +761,7 @@ static void core_hk_handler(struct core_sys_info *core_info,
 	int ret = 0;
 
 	core_info->ops->prepare_requry(core_info);
-	MTK_NOTICE_LOG(TAG, "core%d handshake 1 done", core_info->index);
+	MTK_PR_NOTICE(TAG, "core%d handshake 1 done", core_info->index);
 	while (1) {
 		spin_lock_irqsave(&ctl->event_lock, flags);
 		if (!list_empty(&ctl->event_queue)) {
@@ -779,7 +769,7 @@ static void core_hk_handler(struct core_sys_info *core_info,
 						 struct ccci_fsm_event, entry);
 			if (event->event_id == err_detect) {
 				list_del(&event->entry);
-				MTK_ERR_LOG(TAG, "core:%d handshake 2 exit\n", core_info->index);
+				MTK_PR_ERR(TAG, "core:%d handshake 2 exit\n", core_info->index);
 				spin_unlock_irqrestore(&ctl->event_lock, flags);
 				kfree(event);
 				return;
@@ -793,28 +783,27 @@ static void core_hk_handler(struct core_sys_info *core_info,
 									event->data,
 									event->length);
 				if (ret == 0) {
-					MTK_NOTICE_LOG(TAG, "core:%d handshake 2 done:%d\n",
-						       core_info->index, ret);
+					MTK_PR_NOTICE(TAG, "core:%d handshake 2 done:%d\n",
+						      core_info->index, ret);
 					if (atomic_read(&ctl->exp_flg))
 						return;
 					ret = core_info->ops->prepare_rt_data(core_info,
 									      event->data,
 									      event->length);
 				} else {
-					MTK_ERR_LOG(TAG, "core:%d handshake 2 fail:%d\n",
-						    core_info->index, ret);
+					MTK_PR_ERR(TAG, "core:%d handshake 2 fail:%d\n",
+						   core_info->index, ret);
 				}
 				if (ret == 0) {
-					MTK_NOTICE_LOG(TAG, "core:%d handshake 3 done",
-						       core_info->index);
+					MTK_PR_NOTICE(TAG, "core:%d handshake 3 done",
+						      core_info->index);
 					atomic_set(&core_info->ready, 1);
 					wake_up(&ctl->async_hk_wq);
 				} else {
-					MTK_ERR_LOG(TAG, "core:%d handshake 3 fail:%d",
-						    core_info->index, ret);
+					MTK_PR_ERR(TAG, "core:%d handshake 3 fail:%d",
+						   core_info->index, ret);
 				}
-				MTK_INFO_LOG(FSM, "event %d is completed by %s",
-					     event->event_id, __func__);
+				MTK_PR_INFO(TAG, "event %d is completed", event->event_id);
 				kfree(event);
 				break;
 			}
@@ -836,7 +825,7 @@ static void md_hk_wq(struct work_struct *work)
 	struct ccci_fsm_ctl *ctl = fsm_get_entity_by_md_id(md->index);
 
 	if (unlikely(!ctl)) {
-		MTK_ERR_LOG(TAG, "Invalid Arguments. ccci_fsm_ctl is null");
+		MTK_PR_ERR(TAG, "Invalid Arguments. ccci_fsm_ctl is null");
 		return;
 	}
 
@@ -857,7 +846,7 @@ static void sap_hk_wq(struct work_struct *work)
 	struct ccci_fsm_ctl *ctl = fsm_get_entity_by_md_id(md->index);
 
 	if (unlikely(!ctl)) {
-		MTK_ERR_LOG(TAG, "Invalid Arguments. ccci_fsm_ctl is null");
+		MTK_PR_ERR(TAG, "Invalid Arguments. ccci_fsm_ctl is null");
 		return;
 	}
 	/* Clear the HS2 EXIT event appended in core_reset(). */
@@ -901,25 +890,25 @@ static int md_dump_info(struct ccci_modem *md,
 			enum modem_dump_flag flag, void *buff, int length)
 {
 	if (flag & DUMP_FLAG_CTRL_HIF) {
-		MTK_DEBUG_LOG(TAG, "Dump AP CTRL HIF REG\n");
+		MTK_DBG(md->mtk_dev->pdev, TAG, "Dump AP CTRL HIF REG\n");
 		ccci_hif_dump_status(md->index,
 				     HIF_FLAG_CTRL, DUMP_FLAG_HIF, NULL, 0);
 	}
 
 	if (flag & DUMP_FLAG_DATA_HIF) {
-		MTK_DEBUG_LOG(TAG, "Dump AP DATA HIF REG\n");
+		MTK_DBG(md->mtk_dev->pdev, TAG, "Dump AP DATA HIF REG\n");
 		ccci_hif_dump_status(md->index,
 				     HIF_FLAG_DATA, DUMP_FLAG_HIF, NULL, 0);
 	}
 
 	if (flag & DUMP_FLAG_CTRL_IRQ_STATUS) {
-		MTK_DEBUG_LOG(TAG, "Dump AP CTRL IRQ status\n");
+		MTK_DBG(md->mtk_dev->pdev, TAG, "Dump AP CTRL IRQ status\n");
 		ccci_hif_dump_status(md->index,
 				     HIF_FLAG_CTRL, DUMP_FLAG_IRQ_STATUS, NULL, 0);
 	}
 
 	if (flag & DUMP_FLAG_DATA_IRQ_STATUS) {
-		MTK_DEBUG_LOG(TAG, "Dump AP DATA IRQ status\n");
+		MTK_DBG(md->mtk_dev->pdev, TAG, "Dump AP DATA IRQ status\n");
 		ccci_hif_dump_status(md->index,
 				     HIF_FLAG_DATA, DUMP_FLAG_IRQ_STATUS, NULL, 0);
 	}
@@ -934,7 +923,7 @@ static int md_evt_notify_hd(struct ccci_modem *md, enum md_event_id evt_id)
 	unsigned int hif_id = GET_HIF_ID(md->index, HIF_PATH_EX);//EX HIF
 	unsigned long flags;
 	unsigned int int_sta;
-	u64 mhccif_base;
+	void __iomem *mhccif_base;
 
 	switch (evt_id) {
 	case FSM_PRE_START:
@@ -945,8 +934,8 @@ static int md_evt_notify_hd(struct ccci_modem *md, enum md_event_id evt_id)
 		spin_lock_irqsave(&md_info->exp_spinlock, flags);
 		int_sta = ccci_hif_get_event_id(md->index, hif_id);
 		md_info->exp_id |= int_sta;
-		MTK_INFO_LIMITED_LOG(TAG, "mhccif = 0x%x, exp_id = 0x%x\n",
-				     int_sta, md_info->exp_id);
+		MTK_PR_INFO_RL(TAG, "mhccif = 0x%x, exp_id = 0x%x\n",
+			       int_sta, md_info->exp_id);
 		if (md_info->exp_id & (1 << EXP_ID_EXCEPTION_INIT)) {
 			atomic_set(&ctl->exp_flg, 1);
 			md_info->exp_id &= ~(1 << EXP_ID_EXCEPTION_INIT);
@@ -958,8 +947,8 @@ static int md_evt_notify_hd(struct ccci_modem *md, enum md_event_id evt_id)
 				queue_work(md->core_sap.worker, &md->core_sap.core_work);
 				md_info->exp_id &= ~(1 << ASYNC_SAP_HK_SIGNAL);
 				mhccif_base = md->mtk_dev->base_addr.mhccif_rc_base;
-				REG_IO_WRITE32(REG_EP2RC_SW_INT_ACK(mhccif_base),
-					       1 << ASYNC_SAP_HK_SIGNAL);
+				iowrite32(1 << ASYNC_SAP_HK_SIGNAL,
+					  REG_EP2RC_SW_INT_ACK(mhccif_base));
 				md_mhccif_mask_set(md, 1 << ASYNC_SAP_HK_SIGNAL, 1);
 			} else {
 				/* unmask async handshake interrupt */
@@ -970,8 +959,8 @@ static int md_evt_notify_hd(struct ccci_modem *md, enum md_event_id evt_id)
 				queue_work(md->core_md.worker, &md->core_md.core_work);
 				md_info->exp_id &= ~(1 << ASYNC_MD_HK_SIGNAL);
 				mhccif_base = md->mtk_dev->base_addr.mhccif_rc_base;
-				REG_IO_WRITE32(REG_EP2RC_SW_INT_ACK(mhccif_base),
-					       1 << ASYNC_MD_HK_SIGNAL);
+				iowrite32(1 << ASYNC_MD_HK_SIGNAL,
+					  REG_EP2RC_SW_INT_ACK(mhccif_base));
 				md_mhccif_mask_set(md, 1 << ASYNC_MD_HK_SIGNAL, 1);
 			} else {
 				/* unmask async handshake interrupt */
@@ -1020,7 +1009,7 @@ static ssize_t md_dump_store(struct ccci_modem *md,
 {
 	int qno = 0; /* default qno is 0 */
 
-	mtk_pcie_msix_status_get(md->mtk_dev->base_addr.pcie_mac_ireg_base);
+	mtk_pcie_msix_status_get(IREG_BASE(md->mtk_dev));
 	if (strncmp(buf, "ctrlpath", 8) == 0) {
 		if (count - 1 > strlen("ctrlpath")) {
 			/* one space between "ctrlpath" and "qno" */
@@ -1028,7 +1017,7 @@ static ssize_t md_dump_store(struct ccci_modem *md,
 			if (qno > 7 || qno < 0)
 				qno = -1;
 
-			MTK_DEBUG_LOG(TAG, "dump ctrl path: qno = %d\n", qno);
+			MTK_PR_DBG(TAG, "dump ctrl path: qno = %d\n", qno);
 		}
 		ccci_hif_dump_status(md->index,
 				     HIF_FLAG_CTRL | HIF_FLAG_CTRL_1,
@@ -1040,9 +1029,9 @@ static ssize_t md_dump_store(struct ccci_modem *md,
 				     HIF_FLAG_DATA, DUMP_FLAG_CLDMA, NULL, -1);
 	}
 	if (strncmp(buf, "mhccif", count - 1) == 0) {
-		MTK_NOTICE_LOG(TAG, "control exp_id: %x, dummy_register: %x\n",
-			       ccci_hif_get_event_id(md->index, HIF_ID_PCIE),
-			ccci_dummy_register_val_get(md, 0));
+		MTK_PR_NOTICE(TAG, "control exp_id: %x, dummy_register: %x\n",
+			      ccci_hif_get_event_id(md->index, HIF_ID_PCIE),
+			      ccci_dummy_register_val_get(md, 0));
 	}
 	return count;
 }
@@ -1064,11 +1053,11 @@ static ssize_t md_parameter_store(struct ccci_modem *md,
 
 	switch (id) {
 	case 1:
-		MTK_INFO_LOG(TAG, "set brom dl flag\n");
+		MTK_INFO(md->mtk_dev->pdev, TAG, "set brom dl flag\n");
 		brom_dl_flag = 1;
 		break;
 	case 2:
-		MTK_INFO_LOG(TAG, "clear brom dl flag\n");
+		MTK_INFO(md->mtk_dev->pdev, TAG, "clear brom dl flag\n");
 		brom_dl_flag = 0;
 		break;
 	default:
@@ -1082,19 +1071,20 @@ CCCI_MD_ATTR(NULL, parameter, 0660, md_parameter_show, md_parameter_store);
 
 static void md_sysfs_init(struct ccci_modem *md)
 {
+	struct mtk_pci_dev *mtk_dev = (struct mtk_pci_dev *)md->mtk_dev;
 	int ret;
 
 	ccci_md_attr_dump.modem = md;
 	ret = sysfs_create_file(&md->kobj, &ccci_md_attr_dump.attr);
 	if (ret)
-		MTK_ERR_LOG(TAG, "fail to add sysfs node %s %d\n",
-			    ccci_md_attr_dump.attr.name, ret);
+		MTK_ERR(mtk_dev->pdev, TAG, "fail to add sysfs node %s %d\n",
+			ccci_md_attr_dump.attr.name, ret);
 
 	ccci_md_attr_parameter.modem = md;
 	ret = sysfs_create_file(&md->kobj, &ccci_md_attr_parameter.attr);
 	if (ret)
-		MTK_ERR_LOG(TAG, "fail to add sysfs node %s %d\n",
-			    ccci_md_attr_parameter.attr.name, ret);
+		MTK_ERR(mtk_dev->pdev, TAG, "fail to add sysfs node %s %d\n",
+			ccci_md_attr_parameter.attr.name, ret);
 }
 
 static struct syscore_ops md_cldma_sysops = {
@@ -1110,7 +1100,7 @@ static inline void start_device(unsigned char md_id)
 	struct ccci_modem *md = ccci_md_get_modem_by_id(md_id);
 
 	if (!fsm_ctl) {
-		MTK_ERR_LOG(TAG, "fsm ctrl isn't initialized/n");
+		MTK_PR_ERR(TAG, "fsm ctrl isn't initialized/n");
 		return;
 	}
 
@@ -1118,7 +1108,7 @@ static inline void start_device(unsigned char md_id)
 	dummy_register = ccci_dummy_register_val_get(md, 0);
 
 	if (dummy_register == 0xffffffff) {
-		MTK_ERR_LOG(TAG, "failed to read PCIe register/n");
+		MTK_PR_ERR(TAG, "failed to read PCIe register/n");
 		mtk_pci_read_pcistate_regs(md->mtk_dev);
 		return;
 	}
@@ -1159,7 +1149,7 @@ static int ccci_pci_event_callback(u32 event, void *data)
 	struct ccci_fsm_ctl *fsm_ctl;
 
 	if (unlikely(!data)) {
-		MTK_ERR_LOG(TAG, "Invalid Arguments\n");
+		MTK_PR_ERR(TAG, "Invalid Arguments\n");
 		return -EINVAL;
 	}
 
@@ -1167,12 +1157,12 @@ static int ccci_pci_event_callback(u32 event, void *data)
 	fsm_ctl = fsm_get_entity_by_md_id(md->index);
 
 	switch (event) {
-	case __PCIE_EVENT_L3ENTER:
-		MTK_INFO_LOG(TAG, "PCI L3ENTER EVENT\n");
+	case PCIE_EVENT_L3ENTER:
+		MTK_INFO(mtk_dev->pdev, TAG, "PCI L3ENTER EVENT\n");
 		ret = fsm_append_command(fsm_ctl, CCCI_COMMAND_STOP, 1);
 		break;
-	case __PCIE_EVENT_L3EXIT:
-		MTK_INFO_LOG(TAG, "PCI L3EXIT EVENT\n");
+	case PCIE_EVENT_L3EXIT:
+		MTK_INFO(mtk_dev->pdev, TAG, "PCI L3EXIT EVENT\n");
 		mtk_pcie_set_ext_int_mask(mtk_dev, SAP_RGU_INT, true);
 		mtk_pcie_clr_ext_int_sts(mtk_dev, SAP_RGU_INT);
 		atomic_set(&mtk_dev->rgu_pci_irq_en, 1);
@@ -1180,7 +1170,7 @@ static int ccci_pci_event_callback(u32 event, void *data)
 		ret = fsm_append_command(fsm_ctl, CCCI_COMMAND_PRE_START, 0);
 		break;
 	default:
-		MTK_INFO_LOG(TAG, "Unknown PCI event\n");
+		MTK_INFO(mtk_dev->pdev, TAG, "Unknown PCI event\n");
 		break;
 	}
 	return ret;
@@ -1191,7 +1181,7 @@ int ccci_modem_reset(struct mtk_pci_dev *mtk_dev)
 	struct ccci_modem *md;
 
 	if (unlikely(!mtk_dev)) {
-		MTK_ERR_LOG(TAG, "Invalid arguments");
+		MTK_PR_ERR(TAG, "Invalid arguments");
 		return -EINVAL;
 	}
 	md = mtk_dev->ccci_md;
@@ -1208,7 +1198,7 @@ int ccci_modem_reset(struct mtk_pci_dev *mtk_dev)
 	mtk_dev->ccci_md = md;
 	md->md_init_finish = 1;
 
-	MTK_INFO_LOG(TAG, "ccci modem reset done\n");
+	MTK_INFO(mtk_dev->pdev, TAG, "ccci modem reset done\n");
 
 	core_reset(&md->core_md);
 	core_reset(&md->core_sap);
@@ -1225,14 +1215,14 @@ int ccci_modem_init(struct mtk_pci_dev *mtk_dev)
 	/* allocate and initialize md ctrl memory */
 	md = ccci_md_alloc(sizeof(struct md_sys1_info));
 	if (!md) {
-		MTK_ERR_LOG(TAG,
-			    "failed to alloc memory for modem ctrl structure\n");
+		MTK_ERR(mtk_dev->pdev, TAG,
+			"failed to alloc memory for modem ctrl structure\n");
 		return -1;
 	}
 
 	err = md_get_mdsys1_hw_info(mtk_dev, &dev_cfg, md);
 	if (err) {
-		MTK_ERR_LOG(TAG, "failed to get hw info, err:%d\n", err);
+		MTK_ERR(mtk_dev->pdev, TAG, "failed to get hw info, err:%d\n", err);
 		kfree(md->private_data);
 		kfree(md);
 		return -1;
@@ -1283,11 +1273,11 @@ int ccci_modem_exit(struct mtk_pci_dev *mtk_dev)
 		/* remove the data path */
 		ccmni_exit(md->index, mtk_dev);
 
-		MTK_INFO_LOG(TAG, "ccci modem unregister\n");
+		MTK_INFO(mtk_dev->pdev, TAG, "ccci modem unregister\n");
 		ccci_md_unregister(md);
 
 		unregister_syscore_ops(&md_cldma_sysops);
-		MTK_INFO_LOG(TAG, "ccci hif exit\n");
+		MTK_INFO(mtk_dev->pdev, TAG, "ccci hif exit\n");
 		ccci_hif_uninit(md->index, HIF_FLAG_CTRL_DATA);
 		ccci_hif_uninit(md->index, HIF_FLAG_EX);
 	}

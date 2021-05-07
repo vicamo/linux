@@ -15,8 +15,8 @@
 #include <linux/vmalloc.h>
 
 #include "ccci_util_log.h"
-#include "ccci_common.h"
-#include "mtk_util_log.h"
+#include "../ccci_core/ccci_common.h"
+#include "../mtk_util_log.h"
 
 /************************************************************************/
 /* Dump buffer part, this log type is NON block read                    */
@@ -536,9 +536,9 @@ void ccci_util_mem_dump(int md_id, int buf_type, void *start_addr, int len)
 				"%03X: %08X %08X %08X %08X\n",
 				i * 16, *curr_p, *(curr_p + 1),
 				*(curr_p + 2), *(curr_p + 3));
-		MTK_ERR_LOG("HOST", "%03X: %08X %08X %08X %08X\n",
-			    i * 16, *curr_p, *(curr_p + 1),
-			    *(curr_p + 2), *(curr_p + 3));
+		MTK_PR_ERR("HOST", "%03X: %08X %08X %08X %08X\n",
+			   i * 16, *curr_p, *(curr_p + 1),
+			   *(curr_p + 2), *(curr_p + 3));
 		curr_p += 4;
 	}
 
@@ -556,9 +556,9 @@ void ccci_util_mem_dump(int md_id, int buf_type, void *start_addr, int len)
 				"%03X: %08X %08X %08X %08X\n",
 				i * 16, *curr_p, *(curr_p + 1),
 				*(curr_p + 2), *(curr_p + 3));
-		MTK_ERR_LOG("HOST", "%03X: %08X %08X %08X %08X\n",
-			    i * 16, *curr_p, *(curr_p + 1),
-			    *(curr_p + 2), *(curr_p + 3));
+		MTK_PR_ERR("HOST", "%03X: %08X %08X %08X %08X\n",
+			   i * 16, *curr_p, *(curr_p + 1),
+			   *(curr_p + 2), *(curr_p + 3));
 	}
 }
 
@@ -575,7 +575,7 @@ void ccci_log_init(void)
 
 	ccci_dump_proc = proc_create("ccci_dump", 0444, NULL, &ccci_dump_fops);
 	if (!ccci_dump_proc) {
-		MTK_ERR_LOG("proc", "fail to create proc entry for dump\n");
+		MTK_PR_ERR("proc", "fail to create proc entry for dump\n");
 		return;
 	}
 
@@ -622,9 +622,8 @@ void ccci_log_init(void)
 					ptr->buf_size = node_ptr->init_size;
 					ptr->attr = node_ptr->init_attr;
 				} else {
-					MTK_ERR_LOG("proc",
-						    "fail to allocate buff index %d\n",
-						    node_ptr->index);
+					MTK_PR_ERR("proc", "fail to allocate buff index %d\n",
+						   node_ptr->index);
 				}
 			}
 			node_ptr++;

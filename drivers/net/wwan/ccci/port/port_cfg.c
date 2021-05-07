@@ -4,8 +4,8 @@
  * Copyright (c) 2021, Intel Corporation.
  */
 
-#include "ccci_config.h"
-#include "ccci_hif.h"
+#include "../ccci_core/ccci_config.h"
+#include "../hif/ccci_hif.h"
 #include "port_cfg.h"
 #include "ccci_port.h"
 
@@ -86,15 +86,15 @@ int port_get_cfg(int md_id, struct port_t **ports,
 		default:
 			*ports = md1_ccci_ports;
 			port_number = ARRAY_SIZE(md1_ccci_ports);
-			MTK_NOTICE_LOG(PORT,
-				       "Bad port config id %d\n", cfg_id);
+			MTK_PR_NOTICE(PORT,
+				      "Bad port config id %d\n", cfg_id);
 			break;
 		}
 		break;
 	default:
 		*ports = NULL;
 		port_number = 0;
-		MTK_ERR_LOG(PORT, "Bad modem id %d\n", md_id);
+		MTK_PR_ERR(PORT, "Bad modem id %d\n", md_id);
 		break;
 	}
 	return port_number;
