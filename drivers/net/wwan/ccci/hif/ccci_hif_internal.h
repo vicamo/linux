@@ -7,9 +7,9 @@
 #ifndef __CCCI_HIF_INTERNAL_H__
 #define __CCCI_HIF_INTERNAL_H__
 
-#include "ccci_core.h"
+#include "../ccci_core/ccci_core.h"
+#include "../ccci_core/ccci_modem.h"
 #include "ccci_hif.h"
-#include "ccci_modem.h"
 
 #define MAX_TXQ_NUM (16)
 #define MAX_RXQ_NUM (16)
@@ -95,17 +95,15 @@ static void ccci_md_dump_log_rec(unsigned char md_id, struct ccci_log *log)
 		return;
 	rem_nsec = do_div(ts_nsec, 1000000000);
 	if (!log->dropped)
-		MTK_DEBUG_LOG(CORE,
-			      "%08X %08X %08X %08X  %5lu.%06lu\n",
-			      log->msg.data[0], log->msg.data[1],
-			      *(((u32 *)&log->msg) + 2), log->msg.reserved,
-			      (unsigned long)ts_nsec, rem_nsec / 1000);
+		MTK_PR_DBG(CORE, "%08X %08X %08X %08X  %5lu.%06lu\n",
+			   log->msg.data[0], log->msg.data[1],
+			   *(((u32 *)&log->msg) + 2), log->msg.reserved,
+			   (unsigned long)ts_nsec, rem_nsec / 1000);
 	else
-		MTK_DEBUG_LOG(CORE,
-			      "%08X %08X %08X %08X  %5lu.%06lu -\n",
-			      log->msg.data[0], log->msg.data[1],
-			      *(((u32 *)&log->msg) + 2), log->msg.reserved,
-			      (unsigned long)ts_nsec, rem_nsec / 1000);
+		MTK_PR_DBG(CORE, "%08X %08X %08X %08X  %5lu.%06lu -\n",
+			   log->msg.data[0], log->msg.data[1],
+			   *(((u32 *)&log->msg) + 2), log->msg.reserved,
+			   (unsigned long)ts_nsec, rem_nsec / 1000);
 }
 
 static inline void ccci_md_dump_log_history(unsigned char md_id,
@@ -121,35 +119,31 @@ static inline void ccci_md_dump_log_history(unsigned char md_id,
 
 	if (dump_multi_rec) {
 		for (i = 0; i <= tx_num; i++) {
-			MTK_DEBUG_LOG(CORE,
-				      "dump txq%d packet history, ptr=%d\n",
-				      i, tinfo->tx_history_ptr[i]);
+			MTK_PR_DBG(CORE, "dump txq%d packet history, ptr=%d\n",
+				   i, tinfo->tx_history_ptr[i]);
 			for (j = 0; j < PACKET_HISTORY_DEPTH; j++)
 				ccci_md_dump_log_rec(md_id,
 						     &tinfo->tx_history[i][j]);
 		}
 		for (i = 0; i <= rx_num; i++) {
-			MTK_DEBUG_LOG(CORE,
-				      "dump rxq%d packet history, ptr=%d\n",
-				      i, tinfo->rx_history_ptr[i]);
+			MTK_PR_DBG(CORE, "dump rxq%d packet history, ptr=%d\n",
+				   i, tinfo->rx_history_ptr[i]);
 			for (j = 0; j < PACKET_HISTORY_DEPTH; j++)
 				ccci_md_dump_log_rec(md_id,
 						     &tinfo->rx_history[i][j]);
 		}
 	} else {
 		if (tx_num >= 0) {
-			MTK_DEBUG_LOG(CORE,
-				      "dump txq%d packet history, ptr=%d\n",
-				      tx_num, tinfo->tx_history_ptr[tx_num]);
+			MTK_PR_DBG(CORE, "dump txq%d packet history, ptr=%d\n",
+				   tx_num, tinfo->tx_history_ptr[tx_num]);
 			for (j = 0; j < PACKET_HISTORY_DEPTH; j++)
 				ccci_md_dump_log_rec(md_id,
 						     &tinfo->tx_history[tx_num][j]);
 		}
 
 		if (rx_num >= 0) {
-			MTK_DEBUG_LOG(CORE,
-				      "dump rxq%d packet history, ptr=%d\n",
-				      rx_num, tinfo->rx_history_ptr[rx_num]);
+			MTK_PR_DBG(CORE, "dump rxq%d packet history, ptr=%d\n",
+				   rx_num, tinfo->rx_history_ptr[rx_num]);
 			for (j = 0; j < PACKET_HISTORY_DEPTH; j++)
 				ccci_md_dump_log_rec(md_id,
 						     &tinfo->rx_history[rx_num][j]);
@@ -162,9 +156,7 @@ static inline void *ccci_hif_get_by_id(unsigned char md_id,
 				       unsigned char hif_id)
 {
 	if (md_id >= MAX_MD_NUM || hif_id >= HIF_ID_MAX) {
-		MTK_ERR_LOG(CORE,
-			    "ccci_hif_get_by_id md_id = %u, hif_id = %u\n",
-			    md_id, hif_id);
+		MTK_PR_ERR(CORE, "md_id = %u, hif_id = %u\n", md_id, hif_id);
 		return NULL;
 	} else {
 		return ccci_hif[md_id][hif_id];

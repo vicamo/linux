@@ -30,18 +30,6 @@ enum error_num {
 	ERROR_STOP_MAX, /* -5 */
 };
 
-/*   I/O read and write functions
- */
-#define PLAT_WRITE32(a, v)           writel((v), (void __iomem *)(a))
-#define PLAT_WRITE16(a, v)           writew((v), (void __iomem *)(a))
-#define PLAT_WRITE8(a, v)            writeb((v), (void __iomem *)(a))
-#define PLAT_READ32(a)               readl((void __iomem *)(a))
-#define PLAT_READ16(a)               readw((void __iomem *)(a))
-#define PLAT_READ8(a)                readb((void __iomem *)(a))
-
-#define DPMAIF_REG_IO_WRITE32(a, v)            PLAT_WRITE32(a, v)
-#define DPMAIF_REG_IO_READ32(a)                PLAT_READ32(a)
-
 /***********************************************************************
  *  DPMAIF HW feature
  *
@@ -69,8 +57,8 @@ enum error_num {
 #define DPMAIF_DL_BAT_SIZE (DPMAIF_DL_BAT_ENTRY_SIZE * DPMAIF_DL_BAT_BYTE_SIZE)
 #define DPMAIF_DL_FRG_SIZE (DPMAIF_DL_FRG_ENTRY_SIZE * DPMAIF_DL_FRG_BYTE_SIZE)
 
-#define DPMAIF_DL_PIT_SEQ_VALUE        (251)
-#define DPMF_PIT_SEQ_MAX                DPMAIF_DL_PIT_SEQ_VALUE
+#define DPMAIF_DL_PIT_SEQ_VALUE    (251)
+#define DPMF_PIT_SEQ_MAX           DPMAIF_DL_PIT_SEQ_VALUE
 
 /* Default DPMAIF DL common setting */
 #define DPMAIF_HW_BAT_REMAIN       64
@@ -149,71 +137,22 @@ struct hifdpmaif_property {
 	struct hifdpmaif_dl_hwq	dl_que_hw[MAIFQ_MAX_DLQ_NUM];
 };
 
-struct pcie_hw_info {
-	struct device *pcie_dev;	// pcie device for DMA address mapping
-	u64 hw_base_addr;	// MTK device base address without mapping
-	u64 hw_map_base_addr;	// MTK device base address on eAP after mapping
-};
-
 struct dpmaif_hw_info {
-	u64 pcie_base_offset;
+	void __iomem *pcie_base_offset;
 	struct hifdpmaif_property dpmaif_property;
 	struct dpmaif_drv_priv dpmaif_drv_ctrl;
 };
-
-/***********************************************************************
- *  DPMAIF Register read/write
- *
- ***********************************************************************/
-
-#define dpmaif_write32(addr, data)   DPMAIF_REG_IO_WRITE32(addr, data)
-#define dpmaif_read32(a)             DPMAIF_REG_IO_READ32(a)
-
-#define DPMAIF_READ_PD_MISC(a, b)  dpmaif_read32(((a)->pcie_base_offset) + (b))
-#define DPMAIF_READ_PD_UL(a, b)    dpmaif_read32(((a)->pcie_base_offset) + (b))
-#define DPMAIF_READ_PD_DL(a, b)    dpmaif_read32(((a)->pcie_base_offset) + (b))
-#define DPMAIF_READ_AO_DL(a, b)    dpmaif_read32(((a)->pcie_base_offset) + (b))
-#define DPMAIF_READ_AO_UL(a, b)    dpmaif_read32(((a)->pcie_base_offset) + (b))
-#define DPMAIF_READ_PD_WDMA(a, b)  dpmaif_read32(((a)->pcie_base_offset) + (b))
-
-#define DPMAIF_WRITE_PD_MISC(a, b, v) \
-	dpmaif_write32((((a)->pcie_base_offset) + (b)), v)
-#define DPMAIF_WRITE_PD_UL(a, b, v) \
-	dpmaif_write32((((a)->pcie_base_offset) + (b)), v)
-#define DPMAIF_WRITE_PD_DL(a, b, v) \
-	dpmaif_write32((((a)->pcie_base_offset) + (b)), v)
-#define DPMAIF_WRITE_AO_DL(a, b, v) \
-	dpmaif_write32((((a)->pcie_base_offset) + (b)), v)
-#define DPMAIF_WRITE_AO_UL(a, b, v) \
-	dpmaif_write32((((a)->pcie_base_offset) + (b)), v)
-#define DPMAIF_WRITE_PD_WDMA(a, b, v) \
-	dpmaif_write32((((a)->pcie_base_offset) + (b)), v)
-#define DPMAIF_WRITE_RGU(a, b, v) \
-	dpmaif_write32((((a)->pcie_base_offset) + (b)), v)
 
 /***********************************************************************
  *  Debug
  *
  ***********************************************************************/
 
-#define DPMAIF_ASSERT(hif_ctrl) \
-	do {\
-		dpmaif_dump_status(hif_ctrl, DUMP_FLAG_REG, -1); \
-		MTK_ERR_LOG("HIF-DPMAIF", \
-			"DPMAIF_ASSERT file: %s, function: %s, line %d", \
-			__FILE__, __func__, __LINE__); \
-	} while (0)
+#define DPMAIF_DUMP(hif_ctrl) dpmaif_dump_status(hif_ctrl, DUMP_FLAG_REG, -1)
 
-#define DPMAIF_ASSERT_NODUMP() \
-		MTK_ERR_LOG("HIF-DPMAIF", \
-			"DPMAIF_ASSERT file: %s, function: %s, line %d", \
-			__FILE__, __func__, __LINE__)
-
-#define DPMAIF_HW_ASSERT(hw_info) \
+#define DPMAIF_REG_DUMP(hw_info) \
 	do {\
-		MTK_ERR_LOG("HW-DPMAIF", \
-			"DPMAIF_ASSERT file: %s, function: %s, line %d", \
-			__FILE__, __func__, __LINE__); \
+		MTK_PR_ERR("HW-DPMAIF", "DPMAIF_ASSERT file: %s", __FILE__); \
 		drv_dpmaif_dump_debug_regs(hw_info);\
 	} while (0)
 #endif

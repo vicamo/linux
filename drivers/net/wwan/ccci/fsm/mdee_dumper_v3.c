@@ -36,7 +36,7 @@ int mdee_dumper_v3_alloc(struct ccci_fsm_ee *mdee)
 	/* Allocate port_proxy obj and set all member zero */
 	dumper = kzalloc(sizeof(*dumper), GFP_KERNEL);
 	if (!dumper) {
-		MTK_ERR_LOG(FSM, "failed to alloc mdee_parser_v3\n");
+		MTK_PR_ERR(FSM, "failed to alloc mdee_parser_v3\n");
 		return -1;
 	}
 	mdee->dumper_obj = dumper;

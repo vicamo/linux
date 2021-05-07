@@ -3,10 +3,10 @@
 # WWAN device configuration
 #
 config WWAN
-	bool "Wireless WAN"
-	default n
-	help
-	  This section contains all Wireless WAN driver configurations.
+       bool "Wireless WAN"
+       default n
+       help
+         This section contains all Wireless WAN driver configurations.
 if WWAN
 
 source "drivers/net/wwan/ccci/Kconfig"

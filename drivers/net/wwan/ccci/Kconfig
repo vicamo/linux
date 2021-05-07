@@ -5,4 +5,4 @@ config CCCI
 	tristate "CCCI"
 	default n
 	help
-	Cross Core Communication Interface host driver for MTK WWAN modems.
+	   Cross Core Communication Interface host driver for MTK WWAN modems.

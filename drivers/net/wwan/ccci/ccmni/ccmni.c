@@ -9,7 +9,7 @@
 #include <linux/netdevice.h>
 #include <net/ipv6.h>
 
-#include "ccci_hif_dpmaif.h"
+#include "../hif/ccci_hif_dpmaif.h"
 #include "ccmni.h"
 
 #define TAG "DATA"
@@ -32,8 +32,7 @@ static void ccmni_enable_napi(struct ccmni_ctl_block *ctlb)
 		for (i = 0; i < RXQ_NUM; i++) {
 			napi_enable(ctlb->napi[i]);
 			napi_schedule(ctlb->napi[i]);
-			MTK_DEBUG_LOG(TAG, "enable NAPI %d, 0x%lx\n",
-				      i, ctlb->napi[i]->state);
+			MTK_PR_DBG(TAG, "enable NAPI %d, 0x%lx\n", i, ctlb->napi[i]->state);
 		}
 	}
 }
@@ -46,8 +45,7 @@ static void ccmni_disable_napi(struct ccmni_ctl_block *ctlb)
 		for (i = 0; i < RXQ_NUM; i++) {
 			napi_synchronize(ctlb->napi[i]);
 			napi_disable(ctlb->napi[i]);
-			MTK_DEBUG_LOG(TAG, "disable NAPI %d, 0x%lx\n",
-				      i, ctlb->napi[i]->state);
+			MTK_PR_DBG(TAG, "disable NAPI %d, 0x%lx\n", i, ctlb->napi[i]->state);
 		}
 	}
 }
@@ -139,8 +137,8 @@ static int ccmni_open(struct net_device *dev)
 	int usage_cnt;
 
 	if (unlikely(!ccmni_ctl)) {
-		MTK_ERR_LOG(TAG, "%s_Open: MD%d ctlb is NULL\n",
-			    dev->name, ccmni->md_id);
+		MTK_PR_ERR(TAG, "%s_Open: MD%d ctlb is NULL\n",
+			   dev->name, ccmni->md_id);
 		return -1;
 	}
 
@@ -148,8 +146,8 @@ static int ccmni_open(struct net_device *dev)
 	netif_tx_start_all_queues(dev);
 
 	if (ccmni_ctl->capability & NIC_CAP_NAPI) {
-		MTK_INFO_LOG(TAG, "enable NAPI, napi_usr_refcnt:%d\n",
-			     atomic_read(&ccmni_ctl->napi_usr_refcnt));
+		MTK_PR_INFO(TAG, "enable NAPI, napi_usr_refcnt:%d\n",
+			    atomic_read(&ccmni_ctl->napi_usr_refcnt));
 		if (!atomic_read(&ccmni_ctl->napi_usr_refcnt)) {
 			ccmni_enable_napi(ccmni_ctl);
 			atomic_set(&ccmni_ctl->napi_usr_refcnt, 1);
@@ -165,10 +163,10 @@ static int ccmni_open(struct net_device *dev)
 		atomic_set(&ccmni_tmp->usage, usage_cnt);
 	}
 
-	MTK_DEBUG_LOG(TAG, "%s_Open: cnt=(%d,%d), nic_capability=0x%X\n",
-		      dev->name, atomic_read(&ccmni->usage),
-		      atomic_read(&ccmni_tmp->usage),
-		      ccmni_ctl->capability);
+	MTK_PR_DBG(TAG, "%s_Open: cnt=(%d,%d), nic_capability=0x%X\n",
+		   dev->name, atomic_read(&ccmni->usage),
+		   atomic_read(&ccmni_tmp->usage),
+		   ccmni_ctl->capability);
 	return 0;
 }
 
@@ -181,24 +179,22 @@ static int ccmni_close(struct net_device *dev)
 	int usage_cnt;
 
 	if (unlikely(!ccmni_ctl)) {
-		MTK_ERR_LOG(TAG, "%s_Close: MD%d ctlb is NULL\n",
-			    dev->name, ccmni->md_id);
+		MTK_PR_ERR(TAG, "%s_Close: MD%d ctlb is NULL\n",
+			   dev->name, ccmni->md_id);
 		return -1;
 	}
 
-	MTK_DEBUG_LOG(TAG,
-		      "ccmni%d usage is %d\n", ccmni->index,
-		      atomic_read(&ccmni->usage));
+	MTK_PR_DBG(TAG, "ccmni%d usage is %d\n", ccmni->index,
+		   atomic_read(&ccmni->usage));
 	if (atomic_read(&ccmni->usage) <= 0) {
 		/* this ccmni device has been closed */
-		MTK_INFO_LOG(TAG,
-			     "ccmni%d has already been closed!\n", ccmni->index);
+		MTK_PR_INFO(TAG, "ccmni%d has already been closed!\n", ccmni->index);
 		return 0;
 	}
 
 	if (ccmni_ctl->capability & NIC_CAP_NAPI) {
-		MTK_INFO_LOG(TAG, "disable NAPI, napi_usr_refcnt:%d\n",
-			     atomic_read(&ccmni_ctl->napi_usr_refcnt));
+		MTK_PR_INFO(TAG, "disable NAPI, napi_usr_refcnt:%d\n",
+			    atomic_read(&ccmni_ctl->napi_usr_refcnt));
 		if (atomic_dec_and_test(&ccmni_ctl->napi_usr_refcnt))
 			ccmni_disable_napi(ccmni_ctl);
 	}
@@ -213,9 +209,9 @@ static int ccmni_close(struct net_device *dev)
 	netif_carrier_off(dev);
 	netif_tx_disable(dev);
 
-	MTK_DEBUG_LOG(TAG, "%s_Close: cnt=(%d,%d)\n",
-		      dev->name, atomic_read(&ccmni->usage),
-		      atomic_read(&ccmni_tmp->usage));
+	MTK_PR_DBG(TAG, "%s_Close: cnt=(%d,%d)\n",
+		   dev->name, atomic_read(&ccmni->usage),
+		   atomic_read(&ccmni_tmp->usage));
 
 	return 0;
 }
@@ -241,8 +237,8 @@ static int ccmni_send_packet(int md_id, struct ccmni_instance *ccmni,
 	ccci_h->data[1] = skb->len;
 	ccci_h->reserved = 0;
 
-	MTK_DEBUG_LOG(TAG, "ccmni%d send: %08X, %08X, %08X, %08X\n", ccmni_idx,
-		      ccci_h->data[0], ccci_h->data[1], 0, ccci_h->reserved);
+	MTK_PR_DBG(TAG, "ccmni%d send: %08X, %08X, %08X, %08X\n", ccmni_idx,
+		   ccci_h->data[0], ccci_h->data[1], 0, ccci_h->reserved);
 
 	/* select the HIF TXQ */
 	if (is_ack)
@@ -252,10 +248,9 @@ static int ccmni_send_packet(int md_id, struct ccmni_instance *ccmni,
 	else
 		tx_qno = HIF_NORMAL_QUEUE;
 
-	MTK_DEBUG_LOG(TAG,
-		      "[TX]CCMNI:%d, prio_en:%d, mark:0x%x, protocol:%d, txq:%d\n",
-		      ccmni_idx, ccmni->prio_en,
-		      skb->mark, iph->protocol, tx_qno);
+	MTK_PR_DBG(TAG, "[TX]CCMNI:%d, prio_en:%d, mark:0x%x, protocol:%d, txq:%d\n",
+		   ccmni_idx, ccmni->prio_en,
+		   skb->mark, iph->protocol, tx_qno);
 
 	ret = dpmaif_tx_send_skb(md_id, ctlb->hif_ctrl, tx_qno, skb, 0);
 
@@ -283,18 +278,18 @@ static int ccmni_start_xmit(struct sk_buff *skb, struct net_device *dev)
 
 	/* dev->mtu changed, if dev->mtu changed by upper layer */
 	if (unlikely(skb->len > dev->mtu)) {
-		MTK_ERR_LOG(TAG,
-			    "CCMNI:%d Write Fail:len=0x%x > MTU=(0x%x, 0x%x)\n",
-			    ccmni->index, skb->len, CCMNI_MTU, dev->mtu);
+		MTK_PR_ERR(TAG,
+			   "CCMNI:%d Write Fail:len=0x%x > MTU=(0x%x, 0x%x)\n",
+			   ccmni->index, skb->len, CCMNI_MTU, dev->mtu);
 		dev_kfree_skb(skb);
 		dev->stats.tx_dropped++;
 		return NETDEV_TX_OK;
 	}
 
 	if (unlikely(skb_headroom(skb) < sizeof(struct ccci_header))) {
-		MTK_ERR_LOG(TAG,
-			    "CCMNI:%d Write Fail:header room=%d < ccci_header=%d\n",
-			    ccmni->index, skb_headroom(skb), dev->hard_header_len);
+		MTK_PR_ERR(TAG,
+			   "CCMNI:%d Write Fail:header room=%d < ccci_header=%d\n",
+			   ccmni->index, skb_headroom(skb), dev->hard_header_len);
 		dev_kfree_skb(skb);
 		dev->stats.tx_dropped++;
 		return NETDEV_TX_OK;
@@ -309,9 +304,8 @@ static int ccmni_start_xmit(struct sk_buff *skb, struct net_device *dev)
 		dev_kfree_skb(skb);
 		dev->stats.tx_dropped++;
 		ccmni->tx_busy_cnt[is_ack] = 0;
-		MTK_DEBUG_LOG(TAG,
-			      "[TX]CCMNI:%d Send:tx_pkt=%ld(ack=%d) fail=%d\n",
-			      ccmni->index, (dev->stats.tx_packets + 1), is_ack, ret);
+		MTK_PR_DBG(TAG, "[TX]CCMNI:%d Send:tx_pkt=%ld(ack=%d) fail=%d\n",
+			   ccmni->index, (dev->stats.tx_packets + 1), is_ack, ret);
 		return NETDEV_TX_OK;
 	} else if (ret == CCMNI_ERR_TX_BUSY) {
 		goto tx_busy;
@@ -319,10 +313,10 @@ static int ccmni_start_xmit(struct sk_buff *skb, struct net_device *dev)
 	dev->stats.tx_packets++;
 	dev->stats.tx_bytes += skb_len;
 	if (ccmni->tx_busy_cnt[is_ack] > 10) {
-		MTK_NOTICE_LOG(TAG,
-			       "[TX]CCMNI:%d TX busy:tx_pkt=%ld(ack=%d) retries=%ld\n",
-			       ccmni->index, dev->stats.tx_packets,
-			       is_ack, ccmni->tx_busy_cnt[is_ack]);
+		MTK_PR_NOTICE(TAG,
+			      "[TX]CCMNI:%d TX busy:tx_pkt=%ld(ack=%d) retries=%ld\n",
+			      ccmni->index, dev->stats.tx_packets,
+			      is_ack, ccmni->tx_busy_cnt[is_ack]);
 	}
 	ccmni->tx_busy_cnt[is_ack] = 0;
 
@@ -331,10 +325,10 @@ static int ccmni_start_xmit(struct sk_buff *skb, struct net_device *dev)
 tx_busy:
 	if (unlikely(!(ctlb->capability & NIC_CAP_TXBUSY_STOP))) {
 		if ((ccmni->tx_busy_cnt[is_ack]++) % 100 == 0)
-			MTK_NOTICE_LOG(TAG,
-				       "[TX]CCMNI:%d TX busy:tx_pkt=%ld(ack=%d) retries=%ld\n",
-				       ccmni->index, dev->stats.tx_packets,
-				       is_ack, ccmni->tx_busy_cnt[is_ack]);
+			MTK_PR_NOTICE(TAG,
+				      "[TX]CCMNI:%d TX busy:tx_pkt=%ld(ack=%d) retries=%ld\n",
+				      ccmni->index, dev->stats.tx_packets,
+				      is_ack, ccmni->tx_busy_cnt[is_ack]);
 	} else {
 		ccmni->tx_busy_cnt[is_ack]++;
 	}
@@ -351,8 +345,7 @@ static int ccmni_change_mtu(struct net_device *dev, int new_mtu)
 		return -EINVAL;
 
 	dev->mtu = new_mtu;
-	MTK_DEBUG_LOG(TAG,
-		      "CCMNI:%d Change mtu_siz=%d\n", ccmni->index, new_mtu);
+	MTK_PR_DBG(TAG, "CCMNI:%d Change mtu_siz=%d\n", ccmni->index, new_mtu);
 	return 0;
 }
 
@@ -361,9 +354,9 @@ static void ccmni_tx_timeout(struct net_device *dev, unsigned int __always_unuse
 	struct ccmni_instance *ccmni =
 		(struct ccmni_instance *)netdev_priv(dev);
 
-	MTK_DEBUG_LOG(TAG, "CCMNI:%d TX timeout: usage_cnt=%d, timeout=%ds\n",
-		      ccmni->index, atomic_read(&ccmni->usage),
-		      (ccmni->dev->watchdog_timeo / HZ));
+	MTK_PR_DBG(TAG, "CCMNI:%d TX timeout: usage_cnt=%d, timeout=%ds\n",
+		   ccmni->index, atomic_read(&ccmni->usage),
+		   (ccmni->dev->watchdog_timeo / HZ));
 
 	dev->stats.tx_errors++;
 	if (atomic_read(&ccmni->usage) > 0)
@@ -423,16 +416,16 @@ static int ccmni_ioctl(struct net_device *dev, struct ifreq *ifr, int cmd)
 			}
 		}
 		if (likely(ccmni_tmp)) {
-			MTK_INFO_LOG(TAG,
-				     "SIOCSTXQSTATE: %s_state=0x%x, cnt=(%d, %d)\n",
-				     dev->name, ifr->ifr_ifru.ifru_ivalue,
-				     atomic_read(&ccmni->usage),
-				     atomic_read(&ccmni_tmp->usage));
+			MTK_PR_INFO(TAG,
+				    "SIOCSTXQSTATE: %s_state=0x%x, cnt=(%d, %d)\n",
+				    dev->name, ifr->ifr_ifru.ifru_ivalue,
+				    atomic_read(&ccmni->usage),
+				    atomic_read(&ccmni_tmp->usage));
 		} else {
-			MTK_INFO_LOG(TAG,
-				     "SIOCSTXQSTATE: %s_state=0x%x, cnt=%d\n",
-				     dev->name, ifr->ifr_ifru.ifru_ivalue,
-				     atomic_read(&ccmni->usage));
+			MTK_PR_INFO(TAG,
+				    "SIOCSTXQSTATE: %s_state=0x%x, cnt=%d\n",
+				    dev->name, ifr->ifr_ifru.ifru_ivalue,
+				    atomic_read(&ccmni->usage));
 		}
 		break;
 
@@ -442,13 +435,13 @@ static int ccmni_ioctl(struct net_device *dev, struct ifreq *ifr, int cmd)
 		else
 			ccmni->prio_en = 1;
 
-		MTK_INFO_LOG(TAG,
-			     "%s: SIOCTXQPRIO: ifru_ivalue=%d, prio_en=%d\n",
-			     dev->name, ifr->ifr_ifru.ifru_ivalue, ccmni->prio_en);
+		MTK_PR_INFO(TAG,
+			    "%s: SIOCTXQPRIO: ifru_ivalue=%d, prio_en=%d\n",
+			    dev->name, ifr->ifr_ifru.ifru_ivalue, ccmni->prio_en);
 		break;
 
 	default:
-		MTK_ERR_LOG(TAG, "%s: unknown ioctl cmd=%x\n", dev->name, cmd);
+		MTK_PR_ERR(TAG, "%s: unknown ioctl cmd=%x\n", dev->name, cmd);
 		break;
 	}
 
@@ -497,7 +490,7 @@ static void ccmni_start(struct ccmni_ctl_block *ctlb)
 	struct ccmni_instance *ccmni = NULL;
 
 	if (!ctlb) {
-		MTK_INFO_LOG(TAG, "ctlb is null err\n");
+		MTK_PR_INFO(TAG, "ctlb is null err\n");
 		return;
 	}
 
@@ -505,7 +498,7 @@ static void ccmni_start(struct ccmni_ctl_block *ctlb)
 	for (i = 0; i < ctlb->nic_dev_num; i++) {
 		ccmni = ctlb->ccmni_inst[i];
 		if (unlikely(!ccmni)) {
-			MTK_ERR_LOG(TAG, "ccmni%d is null\n", i);
+			MTK_PR_ERR(TAG, "ccmni%d is null\n", i);
 			continue;
 		}
 
@@ -528,7 +521,7 @@ static void ccmni_pre_stop(struct ccmni_ctl_block *ctlb)
 	struct ccmni_instance *ccmni = NULL;
 
 	if (!ctlb) {
-		MTK_INFO_LOG(TAG, "ctlb is null err\n");
+		MTK_PR_INFO(TAG, "ctlb is null err\n");
 		return;
 	}
 
@@ -536,7 +529,7 @@ static void ccmni_pre_stop(struct ccmni_ctl_block *ctlb)
 	for (i = 0; i < ctlb->nic_dev_num; i++) {
 		ccmni = ctlb->ccmni_inst[i];
 		if (unlikely(!ccmni)) {
-			MTK_ERR_LOG(TAG, "ccmni%d is null\n", i);
+			MTK_PR_ERR(TAG, "ccmni%d is null\n", i);
 			continue;
 		}
 		if (atomic_read(&ccmni->usage) > 0)
@@ -550,7 +543,7 @@ static void ccmni_pos_stop(struct ccmni_ctl_block *ctlb)
 	struct ccmni_instance *ccmni = NULL;
 
 	if (!ctlb) {
-		MTK_INFO_LOG(TAG, "ctlb is null err\n");
+		MTK_PR_INFO(TAG, "ctlb is null err\n");
 		return;
 	}
 
@@ -563,7 +556,7 @@ static void ccmni_pos_stop(struct ccmni_ctl_block *ctlb)
 	for (i = 0; i < ctlb->nic_dev_num; i++) {
 		ccmni = ctlb->ccmni_inst[i];
 		if (unlikely(!ccmni)) {
-			MTK_ERR_LOG(TAG, "ccmni%d is null\n", i);
+			MTK_PR_ERR(TAG, "ccmni%d is null\n", i);
 			continue;
 		}
 
@@ -641,8 +634,7 @@ static int init_dummy_netdev_napi(int md_id, struct ccmni_ctl_block *ctlb)
 				       ctlb->napi_poll,
 				       ctlb->napi_poll_weigh);
 		} else {
-			MTK_ERR_LOG(TAG,
-				    "dpmaif_get_napi failed: napi[%d]\n", i);
+			MTK_PR_ERR(TAG, "dpmaif_get_napi failed: napi[%d]\n", i);
 			goto add_napi_fail;
 		}
 	}
@@ -676,28 +668,28 @@ void dump_skb_info(struct sk_buff *skb, const char *func, int line)
 	struct skb_shared_info *info = NULL;
 
 	if (unlikely(!func)) {
-		MTK_ERR_LOG(TAG, "func is NULL\n");
+		MTK_PR_ERR(TAG, "func is NULL\n");
 		return;
 	}
 
 	if (unlikely(!skb)) {
-		MTK_ERR_LOG(TAG, "skb is NULL\n");
+		MTK_PR_ERR(TAG, "skb is NULL\n");
 		return;
 	}
 
 	info = skb_shinfo(skb);
 	if (unlikely(!info)) {
-		MTK_ERR_LOG(TAG, "skb_shinfo is NULL\n");
+		MTK_PR_ERR(TAG, "skb_shinfo is NULL\n");
 		return;
 	}
 
-	MTK_DEBUG_LOG(TAG, "%s,%d: s%llx,h%llx,d%llx),t%llx,e%llx,l%u,d%u\n",
-		      func, line, (u64)skb, (u64)skb->head, (u64)skb->data,
-		      (u64)skb->tail, (u64)skb->end, (u32)skb->len, (u32)skb->data_len);
+	MTK_PR_DBG(TAG, "%s,%d: s%llx,h%llx,d%llx),t%llx,e%llx,l%u,d%u\n",
+		   func, line, (u64)skb, (u64)skb->head, (u64)skb->data,
+		   (u64)skb->tail, (u64)skb->end, (u32)skb->len, (u32)skb->data_len);
 
-	MTK_DEBUG_LOG(TAG, "s%d,p%x,d%llx,i%llx,f%llx,n%u)\n",
-		      skb->ip_summed, skb->protocol, (u64)skb->dev, (u64)info,
-		      (u64)info->frag_list, (u32)info->nr_frags);
+	MTK_PR_DBG(TAG, "s%d,p%x,d%llx,i%llx,f%llx,n%u)\n",
+		   skb->ip_summed, skb->protocol, (u64)skb->dev, (u64)info,
+		   (u64)info->frag_list, (u32)info->nr_frags);
 }
 
 static void ccmni_dump(struct ccmni_ctl_block *ctlb)
@@ -736,40 +728,40 @@ static void ccmni_dump(struct ccmni_ctl_block *ctlb)
 			 * stats.tx_packets is counted by ccmni,
 			 * bstats.packets is count by qdisc in net device layer
 			 */
-			MTK_INFO_LOG(TAG,
-				     "%s(%d,%d), irat_MD%d, rx=(%ld,%ld,%d), tx=(%ld,%lld,%lld)\n",
-				     dev->name, atomic_read(&ccmni->usage),
-				     atomic_read(&ccmni_tmp->usage), (ccmni->md_id + 1),
-				     dev->stats.rx_packets, dev->stats.rx_bytes,
-				     ccmni->rx_gro_cnt, dev->stats.tx_packets,
-				     qdisc->bstats.packets, ack_qdisc->bstats.packets);
-			MTK_INFO_LOG(TAG,
-				     "txq_len=(%d,%d), tx_drop=(%ld,%d,%d), rx_drop=(%ld,%ld)\n",
-				     qdisc->q.qlen, ack_qdisc->q.qlen,
-				     dev->stats.tx_dropped, qdisc->qstats.drops,
-				     ack_qdisc->qstats.drops, dev->stats.rx_dropped,
-				     atomic_long_read(&dev->rx_dropped));
-			MTK_INFO_LOG(TAG,
-				     "tx_busy=(%ld,%ld), sta=(0x%lx,0x%x,0x%lx,0x%lx)\n",
-				     ccmni->tx_busy_cnt[0], ccmni->tx_busy_cnt[1],
-				     dev->state, dev->flags, dev_queue->state,
-				     ack_queue->state);
+			MTK_PR_INFO(TAG,
+				    "%s(%d,%d), irat_MD%d, rx=(%ld,%ld,%d), tx=(%ld,%lld,%lld)\n",
+				    dev->name, atomic_read(&ccmni->usage),
+				    atomic_read(&ccmni_tmp->usage), (ccmni->md_id + 1),
+				    dev->stats.rx_packets, dev->stats.rx_bytes,
+				    ccmni->rx_gro_cnt, dev->stats.tx_packets,
+				    qdisc->bstats.packets, ack_qdisc->bstats.packets);
+			MTK_PR_INFO(TAG,
+				    "txq_len=(%d,%d), tx_drop=(%ld,%d,%d), rx_drop=(%ld,%ld)\n",
+				    qdisc->q.qlen, ack_qdisc->q.qlen,
+				    dev->stats.tx_dropped, qdisc->qstats.drops,
+				    ack_qdisc->qstats.drops, dev->stats.rx_dropped,
+				    atomic_long_read(&dev->rx_dropped));
+			MTK_PR_INFO(TAG,
+				    "tx_busy=(%ld,%ld), sta=(0x%lx,0x%x,0x%lx,0x%lx)\n",
+				    ccmni->tx_busy_cnt[0], ccmni->tx_busy_cnt[1],
+				    dev->state, dev->flags, dev_queue->state,
+				    ack_queue->state);
 		} else {
-			MTK_INFO_LOG(TAG,
-				     "%s(%d,%d), irat_MD%d, rx=(%ld,%ld,%d), tx=(%ld,%ld)\n",
-				     dev->name, atomic_read(&ccmni->usage),
-				     atomic_read(&ccmni_tmp->usage), (ccmni->md_id + 1),
-				     dev->stats.rx_packets, dev->stats.rx_bytes,
-				     ccmni->rx_gro_cnt, dev->stats.tx_packets,
-				     dev->stats.tx_bytes);
-			MTK_INFO_LOG(TAG,
-				     "txq_len=%d, tx_drop=(%ld,%d), rx_drop=(%ld,%ld)\n",
-				     dev->qdisc->q.qlen, dev->stats.tx_dropped,
-				     dev->qdisc->qstats.drops, dev->stats.rx_dropped,
-				     atomic_long_read(&dev->rx_dropped));
-			MTK_INFO_LOG(TAG, "tx_busy=(%ld,%ld), sta=(0x%lx,0x%x,0x%lx)\n",
-				     ccmni->tx_busy_cnt[0], ccmni->tx_busy_cnt[1],
-				     dev->state, dev->flags, dev_queue->state);
+			MTK_PR_INFO(TAG,
+				    "%s(%d,%d), irat_MD%d, rx=(%ld,%ld,%d), tx=(%ld,%ld)\n",
+				    dev->name, atomic_read(&ccmni->usage),
+				    atomic_read(&ccmni_tmp->usage), (ccmni->md_id + 1),
+				    dev->stats.rx_packets, dev->stats.rx_bytes,
+				    ccmni->rx_gro_cnt, dev->stats.tx_packets,
+				    dev->stats.tx_bytes);
+			MTK_PR_INFO(TAG,
+				    "txq_len=%d, tx_drop=(%ld,%d), rx_drop=(%ld,%ld)\n",
+				    dev->qdisc->q.qlen, dev->stats.tx_dropped,
+				    dev->qdisc->qstats.drops, dev->stats.rx_dropped,
+				    atomic_long_read(&dev->rx_dropped));
+			MTK_PR_INFO(TAG, "tx_busy=(%ld,%ld), sta=(0x%lx,0x%x,0x%lx)\n",
+				    ccmni->tx_busy_cnt[0], ccmni->tx_busy_cnt[1],
+				    dev->state, dev->flags, dev_queue->state);
 		}
 	}
 }
@@ -781,7 +773,7 @@ static int ccmni_netdev_create(struct ccmni_ctl_block *ctlb)
 	struct net_device *dev = NULL;
 
 	if (!ctlb) {
-		MTK_ERR_LOG(TAG, "ctlb null!\n");
+		MTK_PR_ERR(TAG, "ctlb null!\n");
 		return -1;
 	}
 
@@ -796,7 +788,7 @@ static int ccmni_netdev_create(struct ccmni_ctl_block *ctlb)
 		}
 
 		if (unlikely(!dev)) {
-			MTK_ERR_LOG(TAG, "Alloc netdev fail\n");
+			MTK_PR_ERR(TAG, "Alloc netdev fail\n");
 			ret = -ENOMEM;
 			goto alloc_netdev_fail;
 		}
@@ -813,7 +805,7 @@ static int ccmni_netdev_create(struct ccmni_ctl_block *ctlb)
 		ccmni->ctlb = ctlb;
 		ret = ccmni_inst_init(ctlb->md_id, ccmni, dev);
 		if (ret) {
-			MTK_ERR_LOG(TAG, "Initial ccmni instance fail\n");
+			MTK_PR_ERR(TAG, "Initial ccmni instance fail\n");
 			goto alloc_netdev_fail;
 		}
 		ctlb->ccmni_inst[i] = ccmni;
@@ -848,7 +840,7 @@ static int ccmni_md_state_callback(enum MD_STATE state, void *para)
 	struct ccmni_ctl_block *ctlb = (struct ccmni_ctl_block *)para;
 
 	if (unlikely(!ctlb)) {
-		MTK_ERR_LOG(TAG, "Invalid input para, md_sta=%d\n", state);
+		MTK_PR_ERR(TAG, "Invalid input para, md_sta=%d\n", state);
 		ret = -1;
 		goto err;
 	}
@@ -860,8 +852,7 @@ static int ccmni_md_state_callback(enum MD_STATE state, void *para)
 		/* hif layer */
 		ret = dpmaif_md_state_callback(ctlb->md_id, ctlb->hif_ctrl, state);
 		if (ret < 0)
-			MTK_ERR_LOG(TAG,
-				    "dpmaif md state callback err, md_sta=%d\n", state);
+			MTK_PR_ERR(TAG, "dpmaif md state callback err, md_sta=%d\n", state);
 		break;
 
 	case READY:
@@ -869,9 +860,9 @@ static int ccmni_md_state_callback(enum MD_STATE state, void *para)
 		if (!ctlb->nic_dev_created) {
 			ret = ccmni_netdev_create(ctlb);
 			if (unlikely(ret < 0)) {
-				MTK_ERR_LOG(TAG, "failed to create ccmni netdev:%d\n", ret);
+				MTK_PR_ERR(TAG, "failed to create ccmni netdev:%d\n", ret);
 			} else {
-				MTK_INFO_LOG(TAG, "Create ccmni netdev successfully\n");
+				MTK_PR_INFO(TAG, "Create ccmni netdev successfully\n");
 				ctlb->nic_dev_created = true;
 			}
 		}
@@ -886,7 +877,7 @@ static int ccmni_md_state_callback(enum MD_STATE state, void *para)
 		ccmni_pre_stop(ctlb);
 		ret = dpmaif_md_state_callback(ctlb->md_id, ctlb->hif_ctrl, state);
 		if (ret < 0)
-			MTK_ERR_LOG(TAG, "dpmaif md state callback err, md_sta=%d\n", state);
+			MTK_PR_ERR(TAG, "dpmaif md state callback err, md_sta=%d\n", state);
 		ccmni_pos_stop(ctlb);
 		break;
 	case STOPPED:
@@ -894,8 +885,7 @@ static int ccmni_md_state_callback(enum MD_STATE state, void *para)
 		/* hif layer */
 		ret = dpmaif_md_state_callback(ctlb->md_id, ctlb->hif_ctrl, state);
 		if (ret < 0)
-			MTK_ERR_LOG(TAG,
-				    "dpmaif md state callback err, md_sta=%d\n", state);
+			MTK_PR_ERR(TAG, "dpmaif md state callback err, md_sta=%d\n", state);
 		ccmni_pos_stop(ctlb);
 		break;
 
@@ -903,8 +893,7 @@ static int ccmni_md_state_callback(enum MD_STATE state, void *para)
 		/* hif layer */
 		ret = dpmaif_md_state_callback(ctlb->md_id, ctlb->hif_ctrl, state);
 		if (ret < 0)
-			MTK_ERR_LOG(TAG,
-				    "dpmaif md state callback err, md_sta=%d\n", state);
+			MTK_PR_ERR(TAG, "dpmaif md state callback err, md_sta=%d\n", state);
 		break;
 
 	default:
@@ -926,7 +915,7 @@ static int init_md_status_notifier(struct ccmni_ctl_block *ctlb)
 
 	ret = fsm_notifier_register(ctlb->md_id, md_status_notifier);
 	if (ret < 0)
-		MTK_ERR_LOG(TAG, "ccmni fsm_notifier_register fail\n");
+		MTK_PR_ERR(TAG, "ccmni fsm_notifier_register fail\n");
 
 	return ret;
 }
@@ -937,7 +926,7 @@ static int uninit_md_status_notifier(struct ccmni_ctl_block *ctlb)
 
 	ret = fsm_notifier_unregister(ctlb->md_id, &ctlb->md_status_notify);
 	if (ret < 0)
-		MTK_ERR_LOG(TAG, "ccmni fsm_notifier_unregister fail\n");
+		MTK_PR_ERR(TAG, "ccmni fsm_notifier_unregister fail\n");
 
 	return ret;
 }
@@ -945,7 +934,7 @@ static int uninit_md_status_notifier(struct ccmni_ctl_block *ctlb)
 int ccmni_get_nic_cap(struct ccmni_ctl_block *ctlb)
 {
 	if (!ctlb) {
-		MTK_ERR_LOG(TAG, "ctlb NULL err\n");
+		MTK_PR_ERR(TAG, "ctlb NULL err\n");
 		return -EINVAL;
 	}
 
@@ -957,11 +946,11 @@ int ccmni_init(int md_id, struct mtk_pci_dev *mtk_dev)
 	int ret;
 	struct ccmni_ctl_block *ctlb = NULL;
 
-	MTK_INFO_LOG(TAG, "ccmni init start, mtk_dev:0x%llx\n", (u64)mtk_dev);
+	MTK_PR_INFO(TAG, "ccmni init start, mtk_dev:0x%llx\n", (u64)mtk_dev);
 
 	ctlb = kzalloc(sizeof(*ctlb), GFP_KERNEL);
 	if (unlikely(!ctlb)) {
-		MTK_ERR_LOG(TAG, "Alloc ccmni_ctl_block struct fail\n");
+		MTK_PR_ERR(TAG, "Alloc ccmni_ctl_block struct fail\n");
 		return -ENOMEM;
 	}
 
@@ -980,13 +969,13 @@ int ccmni_init(int md_id, struct mtk_pci_dev *mtk_dev)
 
 	ret = dpmaif_hif_init(md_id, ctlb);
 	if (ret < 0) {
-		MTK_ERR_LOG(TAG, "init dpmaif hif fail\n");
+		MTK_PR_ERR(TAG, "init dpmaif hif fail\n");
 		goto alloc_mem_fail;
 	}
 
 	ctlb->nic_dev_num = nic_interface_num;
 	if (ctlb->nic_dev_num > NIC_DEV_MAX) {
-		MTK_ERR_LOG(TAG, "The NIC devices number err, please check(MAX = 20)\n");
+		MTK_PR_ERR(TAG, "The NIC devices number err, please check(MAX = 20)\n");
 		ret = -1;
 		goto alloc_mem_fail;
 	}
@@ -994,18 +983,18 @@ int ccmni_init(int md_id, struct mtk_pci_dev *mtk_dev)
 	if (ctlb->capability & NIC_CAP_NAPI) {
 		init_dummy_netdev_napi(md_id, ctlb);
 		if (ret < 0) {
-			MTK_ERR_LOG(TAG, "initial dummy netdev and napi fail\n");
+			MTK_PR_ERR(TAG, "initial dummy netdev and napi fail\n");
 			goto alloc_mem_fail;
 		}
 	}
 
 	ret = init_md_status_notifier(ctlb);
 	if (ret < 0) {
-		MTK_ERR_LOG(TAG, "initial fsm notifier fail\n");
+		MTK_PR_ERR(TAG, "initial fsm notifier fail\n");
 		goto alloc_mem_fail;
 	}
 
-	MTK_INFO_LOG(TAG, "ccmni init success, ccmni_ctl_block:0x%llx\n", (u64)ctlb);
+	MTK_PR_INFO(TAG, "ccmni init success, ccmni_ctl_block:0x%llx\n", (u64)ctlb);
 	return 0;
 
 alloc_mem_fail:
@@ -1021,16 +1010,16 @@ void ccmni_exit(int md_id, struct mtk_pci_dev *mtk_dev)
 	struct ccmni_ctl_block *ctlb = NULL;
 	struct ccmni_instance *ccmni = NULL;
 
-	MTK_INFO_LOG(TAG, "ccmni exit start\n");
+	MTK_PR_INFO(TAG, "ccmni exit start\n");
 
 	if (!mtk_dev) {
-		MTK_ERR_LOG(TAG, "The mtk_dev is NULL err\n");
+		MTK_PR_ERR(TAG, "The mtk_dev is NULL err\n");
 		return;
 	}
 
 	ctlb = mtk_dev->ccmni_ctlb;
 	if (!ctlb) {
-		MTK_ERR_LOG(TAG, "The mtk_dev ctlb is NULL err\n");
+		MTK_PR_ERR(TAG, "The mtk_dev ctlb is NULL err\n");
 		return;
 	}
 
@@ -1042,8 +1031,8 @@ void ccmni_exit(int md_id, struct mtk_pci_dev *mtk_dev)
 		ccmni = ctlb->ccmni_inst[i];
 		if (ccmni) {
 			if (ccmni->dev) {
-				MTK_INFO_LOG(TAG, "Unregister %s dev\n",
-					     ccmni->dev->name);
+				MTK_PR_INFO(TAG, "Unregister %s dev\n",
+					    ccmni->dev->name);
 				ccmni_close(ccmni->dev);
 				unregister_netdev(ccmni->dev);
 			}
@@ -1059,7 +1048,7 @@ void ccmni_exit(int md_id, struct mtk_pci_dev *mtk_dev)
 	kfree(ctlb);
 	mtk_dev->ccmni_ctlb = NULL;
 
-	MTK_INFO_LOG(TAG, "ccmni exit success\n");
+	MTK_PR_INFO(TAG, "ccmni exit success\n");
 }
 
 #define IPV4_VERSION 0x40
@@ -1091,17 +1080,14 @@ int ccmni_rx_callback(struct ccmni_ctl_block *ctlb,
 	struct napi_struct *napi = (struct napi_struct *)priv_data;
 
 	if (unlikely(!ctlb)) {
-		MTK_ERR_LOG(TAG,
-			    "Invalid CCMNI%d ctrl/ops struct\n", ccmni_idx);
+		MTK_PR_ERR(TAG, "Invalid CCMNI%d ctrl/ops struct\n", ccmni_idx);
 		dev_kfree_skb(skb);
-		DPMAIF_ASSERT_NODUMP();
 		return -1;
 	}
 
 	ccmni = ctlb->ccmni_inst[ccmni_idx];
 	if (!ccmni) {
-		MTK_INFO_LIMITED_LOG(TAG,
-				     "Invalid ccmni pointer,ccmni_idx:%d!\n", ccmni_idx);
+		MTK_PR_INFO_RL(TAG, "Invalid ccmni pointer,ccmni_idx:%d!\n", ccmni_idx);
 		dev_kfree_skb(skb);
 		return 0;
 	}
@@ -1154,12 +1140,12 @@ void ccmni_queue_state_notify(struct ccmni_ctl_block *ctlb,
 	int is_ack = 0;
 
 	if (unlikely(!ctlb)) {
-		MTK_ERR_LOG(TAG, "Invalid ccmni ctrl when hif_sta=%d\n", state);
+		MTK_PR_ERR(TAG, "Invalid ccmni ctrl when hif_sta=%d\n", state);
 		return;
 	}
 
 	if (unlikely(ctlb->md_sta != READY)) {
-		MTK_DEBUG_LOG(TAG, "md state is %d, don't notify NIC txq\n", ctlb->md_sta);
+		MTK_PR_DBG(TAG, "md state is %d, don't notify NIC txq\n", ctlb->md_sta);
 		return;
 	}
 
@@ -1171,7 +1157,7 @@ void ccmni_queue_state_notify(struct ccmni_ctl_block *ctlb,
 	for (ccmni_idx = 0; ccmni_idx < ctlb->nic_dev_num; ccmni_idx++) {
 		ccmni_tmp = ctlb->ccmni_inst[ccmni_idx];
 		if (unlikely(!ccmni_tmp)) {
-			MTK_ERR_LOG(TAG, "ccmni%d is null\n", ccmni_idx);
+			MTK_PR_ERR(TAG, "ccmni%d is null\n", ccmni_idx);
 			continue;
 		}
 
@@ -1200,20 +1186,20 @@ void ccmni_queue_state_notify(struct ccmni_ctl_block *ctlb,
 				if ((ccmni->flags[is_ack] & CCMNI_TX_PRINT_F) ||
 				    time_after(jiffies,	ccmni->tx_irq_tick[is_ack] + 2)) {
 					ccmni->flags[is_ack] &= ~CCMNI_TX_PRINT_F;
-					MTK_DEBUG_LOG(TAG,
-						      "%s=%d, idx=%d, md_sta=TX_IRQ, ack=%d, cnt(%u, %u), time=%lu\n",
-						      ccmni->dev->name,
-						      atomic_read(&ccmni->usage),
-						      ccmni->index, is_ack,
-						      ccmni->tx_full_cnt[is_ack],
-						      ccmni->tx_irq_cnt[is_ack],
-						      (jiffies - ccmni->tx_irq_tick[is_ack]));
+					MTK_PR_DBG(TAG,
+						   "%s=%d, idx=%d, ack=%d, cnt(%u, %u), t=%lu\n",
+						   ccmni->dev->name,
+						   atomic_read(&ccmni->usage),
+						   ccmni->index, is_ack,
+						   ccmni->tx_full_cnt[is_ack],
+						   ccmni->tx_irq_cnt[is_ack],
+						   (jiffies - ccmni->tx_irq_tick[is_ack]));
 				}
 			}
 			break;
 
 		case TX_FULL:
-			MTK_INFO_LOG(TAG, "TX FULL!\n");
+			MTK_PR_INFO(TAG, "TX FULL!\n");
 			if (atomic_read(&ccmni->usage) > 0) {
 				if (ctlb->capability & NIC_CAP_CCMNI_MQ) {
 					if (is_ack)
@@ -1227,20 +1213,20 @@ void ccmni_queue_state_notify(struct ccmni_ctl_block *ctlb,
 					is_ack = 0;
 					netif_stop_queue(ccmni->dev);
 				}
-				MTK_INFO_LOG(TAG, "netif_tx_stop_queue: txq=%d\n", is_ack);
+				MTK_PR_INFO(TAG, "netif_tx_stop_queue: txq=%d\n", is_ack);
 				ccmni->tx_full_cnt[is_ack]++;
 				ccmni->tx_irq_tick[is_ack] = jiffies;
 				if (time_after(jiffies,
 					       ccmni->tx_full_tick[is_ack] + 4)) {
 					ccmni->tx_full_tick[is_ack] = jiffies;
 					ccmni->flags[is_ack] |= CCMNI_TX_PRINT_F;
-					MTK_DEBUG_LOG(TAG,
-						      "%s=%d, idx=%d, hif_sta=TX_FULL, ack=%d, cnt(%u, %u)\n",
-						      ccmni->dev->name,
-						      atomic_read(&ccmni->usage),
-						      ccmni->index, is_ack,
-						      ccmni->tx_full_cnt[is_ack],
-						      ccmni->tx_irq_cnt[is_ack]);
+					MTK_PR_DBG(TAG,
+						   "%s=%d, idx=%d, ack=%d, cnt(%u, %u)\n",
+						   ccmni->dev->name,
+						   atomic_read(&ccmni->usage),
+						   ccmni->index, is_ack,
+						   ccmni->tx_full_cnt[is_ack],
+						   ccmni->tx_irq_cnt[is_ack]);
 				}
 			}
 			break;

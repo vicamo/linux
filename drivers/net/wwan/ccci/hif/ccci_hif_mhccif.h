@@ -7,9 +7,9 @@
 #ifndef __MODEM_MHCCIF_H__
 #define __MODEM_MHCCIF_H__
 
-#include "ccci_config.h"
-#include "ccci_core.h"
-#include "ccci_modem.h"
+#include "../ccci_core/ccci_config.h"
+#include "../ccci_core/ccci_core.h"
+#include "../ccci_core/ccci_modem.h"
 #include "ccci_hif_internal.h"
 
 struct md_mhccif_ctrl {

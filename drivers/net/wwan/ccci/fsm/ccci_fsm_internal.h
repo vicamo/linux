@@ -8,13 +8,12 @@
 #define __CCCI_FSM_INTERNAL_H__
 
 #include <linux/cdev.h>
-#include "ccci_core.h"
 #include "ccci_fsm.h"
-#include "ccci_modem.h"
-#include "modem_sys.h"
-#include "ccci_hif.h"
-
-#include "md_sys1_platform.h"
+#include "../ccci_core/ccci_core.h"
+#include "../ccci_core/ccci_modem.h"
+#include "../ccci_core/modem_sys.h"
+#include "../ccci_core/md_sys1_platform.h"
+#include "../hif/ccci_hif.h"
 
 enum ccci_fsm_state {
 	CCCI_FSM_INIT = 0,

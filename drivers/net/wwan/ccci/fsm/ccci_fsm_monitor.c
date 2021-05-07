@@ -23,7 +23,7 @@ static int dev_char_open(struct inode *inode, struct file *file)
 		return -EBUSY;
 
 	monitor_ctl = &ctl->monitor_ctl;
-	MTK_INFO_LOG(FSM, "monitor node open by %s\n", current->comm);
+	MTK_PR_INFO(FSM, "monitor node open by %s\n", current->comm);
 	atomic_inc(&monitor_ctl->usage_cnt);
 	file->private_data = monitor_ctl;
 	nonseekable_open(inode, file);
@@ -41,7 +41,7 @@ static int dev_char_close(struct inode *inode, struct file *file)
 		ccci_free_skb(skb);
 		clear_cnt++;
 	}
-	MTK_INFO_LOG(FSM, "monitor close, clear_cnt=%d\n", clear_cnt);
+	MTK_PR_INFO(FSM, "monitor close, clear_cnt=%d\n", clear_cnt);
 	return 0;
 }
 
@@ -65,9 +65,8 @@ static ssize_t dev_char_read(struct file *file,
 	if (skb) {
 		read_len = skb->len;
 		if (read_len > count || copy_to_user(buf, skb->data, read_len)) {
-			MTK_ERR_LOG(FSM,
-				    "read on monitor, copy to user failed, %d/%zu\n",
-				    read_len, count);
+			MTK_PR_ERR(FSM, "read on monitor, copy to user failed, %d/%zu\n",
+				   read_len, count);
 			ret = -EFAULT;
 		}
 		ccci_free_skb(skb);
@@ -102,8 +101,8 @@ int fsm_monitor_send_message(int md_id, enum ccci_md_msg  msg, u32 resv)
 		return -CCCI_ERR_INVALID_PARAM;
 
 	if (unlikely(in_interrupt())) {
-		MTK_ERR_LOG(FSM, "sending virtual msg from IRQ context %ps\n",
-			    __builtin_return_address(0));
+		MTK_PR_ERR(FSM, "sending virtual msg from IRQ context %ps\n",
+			   __builtin_return_address(0));
 		return -CCCI_ERR_ASSERT_ERR;
 	}
 
@@ -138,7 +137,7 @@ int fsm_monitor_init(struct ccci_fsm_monitor *monitor_ctl)
 
 	monitor_ctl->char_dev = kmalloc(sizeof(*monitor_ctl->char_dev), GFP_KERNEL);
 	if (unlikely(!monitor_ctl->char_dev)) {
-		MTK_ERR_LOG(FSM, "alloc char_dev fail\n");
+		MTK_PR_ERR(FSM, "alloc char_dev fail\n");
 		return -ENOMEM;
 	}
 	cdev_init(monitor_ctl->char_dev, &char_dev_fops);
@@ -148,16 +147,16 @@ int fsm_monitor_init(struct ccci_fsm_monitor *monitor_ctl)
 	ret = alloc_chrdev_region(&monitor_ctl->dev_n,
 				  monitor_ctl->md_id, 1, tmp_buf);
 	if (ret)
-		MTK_ERR_LOG(FSM, "alloc_chrdev_region fail, ret=%d\n", ret);
+		MTK_PR_ERR(FSM, "alloc_chrdev_region fail, ret=%d\n", ret);
 	ret = cdev_add(monitor_ctl->char_dev, monitor_ctl->dev_n, 1);
 	if (ret)
-		MTK_ERR_LOG(FSM, "cdev_add fail, ret=%d\n", ret);
+		MTK_PR_ERR(FSM, "cdev_add fail, ret=%d\n", ret);
 
 	ret = ccci_register_dev_node(fsm_monitor_name[monitor_ctl->md_id],
 				     MAJOR(monitor_ctl->dev_n),
 				     MINOR(monitor_ctl->dev_n));
 	if (ret)
-		MTK_ERR_LOG(FSM, "device_create fail, ret=%d\n", ret);
+		MTK_PR_ERR(FSM, "device_create fail, ret=%d\n", ret);
 	return ret;
 }
 

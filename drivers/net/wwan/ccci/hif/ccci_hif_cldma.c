@@ -10,17 +10,16 @@
 #include <linux/skbuff.h>
 #include <linux/slab.h>
 
-#include "ccci_core.h"
-#include "ccci_driver.h"
-#include "ccci_fsm.h"
+#include "../ccci_core/ccci_core.h"
+#include "../ccci_core/modem_sys.h"
+#include "../ccci_core/ccci_modem.h"
+#include "ccci_hw_driver/ccci_driver.h"
+#include "../fsm/ccci_fsm.h"
 #include "ccci_hif.h"
 #include "ccci_hif_cldma.h"
-#include "ccci_modem.h"
-#include "mhccif.h"
-#include "modem_sys.h"
-#include "port_proxy.h"
-#include "ccci_port.h"
-#include "sync_write.h"
+#include "../mhccif/mhccif.h"
+#include "../port/port_proxy.h"
+#include "../port/ccci_port.h"
 
 #define TAG "HIF_CLDMA"
 #define MAX_TX_BUDGET 16
@@ -78,38 +77,38 @@ static inline void md_cd_queue_struct_init(struct md_cd_queue *queue,
 static inline void cldma_tgpd_set_data_ptr(struct cldma_tgpd *tgpd,
 					   dma_addr_t data_ptr)
 {
-	cldma_write32(&tgpd->data_buff_bd_ptr_h, 0, (u32)(data_ptr >> 32));
-	cldma_write32(&tgpd->data_buff_bd_ptr_l, 0, (u32)data_ptr);
+	iowrite32((u32)(data_ptr >> 32), &tgpd->data_buff_bd_ptr_h);
+	iowrite32((u32)data_ptr, &tgpd->data_buff_bd_ptr_l);
 }
 
 static inline void cldma_tgpd_set_next_ptr(struct cldma_tgpd *tgpd,
 					   dma_addr_t next_ptr)
 {
-	cldma_write32(&tgpd->next_gpd_ptr_h, 0, (u32)(next_ptr >> 32));
-	cldma_write32(&tgpd->next_gpd_ptr_l, 0, (u32)next_ptr);
+	iowrite32((u32)(next_ptr >> 32), &tgpd->next_gpd_ptr_h);
+	iowrite32((u32)next_ptr, &tgpd->next_gpd_ptr_l);
 }
 
 static inline void cldma_rgpd_set_data_ptr(struct cldma_rgpd *rgpd,
 					   dma_addr_t data_ptr)
 {
-	cldma_write32(&rgpd->data_buff_bd_ptr_h, 0, (u32)(data_ptr >> 32));
-	cldma_write32(&rgpd->data_buff_bd_ptr_l, 0, (u32)data_ptr);
+	iowrite32((u32)(data_ptr >> 32), &rgpd->data_buff_bd_ptr_h);
+	iowrite32((u32)data_ptr, &rgpd->data_buff_bd_ptr_l);
 }
 
 static inline void cldma_rgpd_set_next_ptr(struct cldma_rgpd *rgpd,
 					   dma_addr_t next_ptr)
 {
-	cldma_write32(&rgpd->next_gpd_ptr_h, 0, (u32)(next_ptr >> 32));
-	cldma_write32(&rgpd->next_gpd_ptr_l, 0, (u32)next_ptr);
-	MTK_DEBUG_LOG(TAG, "L:0x%x, H:0x%x, DMA address:0x%llx\n",
-		      rgpd->next_gpd_ptr_l, rgpd->next_gpd_ptr_h, next_ptr);
+	iowrite32((u32)(next_ptr >> 32), &rgpd->next_gpd_ptr_h);
+	iowrite32((u32)next_ptr, &rgpd->next_gpd_ptr_l);
+	MTK_PR_DBG(TAG, "L:0x%x, H:0x%x, DMA address:0x%llx\n",
+		   rgpd->next_gpd_ptr_l, rgpd->next_gpd_ptr_h, next_ptr);
 }
 
 static inline void cldma_tbd_set_next_ptr(struct cldma_tbd *tbd,
 					  dma_addr_t next_ptr)
 {
-	cldma_write32(&tbd->next_bd_ptr_h, 0, (u32)(next_ptr >> 32));
-	cldma_write32(&tbd->next_bd_ptr_l, 0, (u32)next_ptr);
+	iowrite32((u32)(next_ptr >> 32), &tbd->next_bd_ptr_h);
+	iowrite32((u32)next_ptr, &tbd->next_bd_ptr_l);
 }
 
 static inline struct cldma_request *cldma_ring_step_forward(struct cldma_ring *ring,
@@ -155,21 +154,17 @@ static void cldma_dump_gpd_queue(struct md_cd_ctrl *md_ctrl, unsigned int qno)
 	struct cldma_rgpd *rgpd;
 
 	/* use request's link head to traverse */
-	MTK_ERR_LOG(TAG,
-		    " dump txq %u, tr_done=0x%p/0x%llx, tx_xmit=0x%p/0x%llx\n", qno,
-		    md_ctrl->txq[qno].tr_done->gpd,
-		    md_ctrl->txq[qno].tr_done->gpd_addr,
-		    md_ctrl->txq[qno].tx_xmit->gpd,
-		    md_ctrl->txq[qno].tx_xmit->gpd_addr);
+	MTK_PR_ERR(TAG, "dump txq %u, tr_done=0x%p/0x%llx, tx_xmit=0x%p/0x%llx\n", qno,
+		   md_ctrl->txq[qno].tr_done->gpd, md_ctrl->txq[qno].tr_done->gpd_addr,
+		   md_ctrl->txq[qno].tx_xmit->gpd, md_ctrl->txq[qno].tx_xmit->gpd_addr);
 	list_for_each_entry(req, &md_ctrl->txq[qno].tr_ring->gpd_ring, entry) {
 		tmp = (unsigned int *)req->gpd;
 		if (length < (4 * 6))
-			MTK_ERR_LOG(TAG,
-				    "GPD length err: %d < 32 bytes\n", length);
+			MTK_PR_ERR(TAG, "GPD length err: %d < 32 bytes\n", length);
 		for (index_i = 0; index_i < length / (4 * 6); index_i++) {
-			MTK_ERR_LOG(TAG, " 0x%p: %X %X %X %X %X %X\n", req->gpd,
-				    *tmp, *(tmp + 1), *(tmp + 2),
-				    *(tmp + 3), *(tmp + 4), *(tmp + 5));
+			MTK_PR_ERR(TAG, " 0x%p: %X %X %X %X %X %X\n", req->gpd,
+				   *tmp, *(tmp + 1), *(tmp + 2),
+				   *(tmp + 3), *(tmp + 4), *(tmp + 5));
 			tmp += 4;
 		}
 	}
@@ -177,26 +172,22 @@ static void cldma_dump_gpd_queue(struct md_cd_ctrl *md_ctrl, unsigned int qno)
 	/* use request's link head to traverse */
 	/* maybe there is more txq than rxq */
 	if (qno >= CLDMA_RXQ_NUM) {
-		MTK_ERR_LOG(TAG, "invalid rxq%d\n", qno);
+		MTK_PR_ERR(TAG, "invalid rxq%d\n", qno);
 		return;
 	}
-	MTK_ERR_LOG(TAG,
-		    "dump rxq %u, tr_done=0x%p/0x%llx, rx_refill=0x%p/0x%llx\n",
-		    qno, md_ctrl->rxq[qno].tr_done->gpd,
-		    md_ctrl->rxq[qno].tr_done->gpd_addr,
-		    md_ctrl->rxq[qno].rx_refill->gpd,
-		    md_ctrl->rxq[qno].rx_refill->gpd_addr);
+	MTK_PR_ERR(TAG, "dump rxq %u, tr_done=0x%p/0x%llx, rx_refill=0x%p/0x%llx\n",
+		   qno, md_ctrl->rxq[qno].tr_done->gpd, md_ctrl->rxq[qno].tr_done->gpd_addr,
+		   md_ctrl->rxq[qno].rx_refill->gpd, md_ctrl->rxq[qno].rx_refill->gpd_addr);
 	list_for_each_entry(req, &md_ctrl->rxq[qno].tr_ring->gpd_ring, entry) {
 		tmp = (unsigned int *)req->gpd;
-		MTK_ERR_LOG(TAG,
-			    " 0x%p: %X %X %X %X %X %X\n", req->gpd,
-			    *tmp, *(tmp + 1), *(tmp + 2),
-			    *(tmp + 3), *(tmp + 4), *(tmp + 5));
+		MTK_PR_ERR(TAG, "0x%p: %X %X %X %X %X %X\n", req->gpd,
+			   *tmp, *(tmp + 1), *(tmp + 2),
+			   *(tmp + 3), *(tmp + 4), *(tmp + 5));
 		rgpd = (struct cldma_rgpd *)req->gpd;
-		if ((cldma_read8(&rgpd->gpd_flags, 0) & 0x1) == 0 && req->skb) {
+		if ((ioread8(&rgpd->gpd_flags) & 0x1) == 0 && req->skb) {
 			tmp = (unsigned int *)req->skb->data;
-			MTK_ERR_LOG(TAG, " 0x%p: %X %X %X %X\n", req->skb->data,
-				    *tmp, *(tmp + 1), *(tmp + 2), *(tmp + 3));
+			MTK_PR_ERR(TAG, " 0x%p: %X %X %X %X\n", req->skb->data,
+				   *tmp, *(tmp + 1), *(tmp + 2), *(tmp + 3));
 		}
 	}
 }
@@ -214,16 +205,14 @@ static void cldma_dump_packet_history(struct md_cd_ctrl *md_ctrl)
 	int i;
 
 	for (i = 0; i < QUEUE_LEN(md_ctrl->txq); i++) {
-		MTK_ERR_LOG(TAG,
-			    "Current txq%d pos: tr_done=0x%llx, tx_xmit=0x%llx\n",
-			    i, md_ctrl->txq[i].tr_done->gpd_addr,
-			    md_ctrl->txq[i].tx_xmit->gpd_addr);
+		MTK_PR_ERR(TAG, "Current txq%d pos: tr_done=0x%llx, tx_xmit=0x%llx\n",
+			   i, md_ctrl->txq[i].tr_done->gpd_addr,
+			   md_ctrl->txq[i].tx_xmit->gpd_addr);
 	}
 	for (i = 0; i < QUEUE_LEN(md_ctrl->rxq); i++) {
-		MTK_ERR_LOG(TAG,
-			    "Current rxq%d pos: tr_done=0x%llx, rx_refill=0x%llx\n",
-			    i, md_ctrl->rxq[i].tr_done->gpd_addr,
-			    md_ctrl->rxq[i].rx_refill->gpd_addr);
+		MTK_PR_ERR(TAG, "Current rxq%d pos: tr_done=0x%llx, rx_refill=0x%llx\n",
+			   i, md_ctrl->rxq[i].tr_done->gpd_addr,
+			   md_ctrl->rxq[i].rx_refill->gpd_addr);
 	}
 	ccci_md_dump_log_history(md_ctrl->md_id,
 				 &md_ctrl->traffic_info, 1, QUEUE_LEN(md_ctrl->txq),
@@ -233,14 +222,12 @@ static void cldma_dump_packet_history(struct md_cd_ctrl *md_ctrl)
 static void cldma_dump_queue_history(struct md_cd_ctrl *md_ctrl,
 				     unsigned int qno)
 {
-	MTK_DEBUG_LOG(TAG,
-		      "Current txq%u pos: tr_done=0x%llx, tx_xmit=0x%llx\n", qno,
-		      md_ctrl->txq[qno].tr_done->gpd_addr,
-		      md_ctrl->txq[qno].tx_xmit->gpd_addr);
-	MTK_DEBUG_LOG(TAG,
-		      "Current rxq%u pos: tr_done=0x%llx, rx_refill=0x%llx\n", qno,
-		      md_ctrl->rxq[qno].tr_done->gpd_addr,
-		      md_ctrl->rxq[qno].rx_refill->gpd_addr);
+	MTK_PR_DBG(TAG, "Current txq%u pos: tr_done=0x%llx, tx_xmit=0x%llx\n", qno,
+		   md_ctrl->txq[qno].tr_done->gpd_addr,
+		   md_ctrl->txq[qno].tx_xmit->gpd_addr);
+	MTK_PR_DBG(TAG, "Current rxq%u pos: tr_done=0x%llx, rx_refill=0x%llx\n", qno,
+		   md_ctrl->rxq[qno].tr_done->gpd_addr,
+		   md_ctrl->rxq[qno].rx_refill->gpd_addr);
 	ccci_md_dump_log_history(md_ctrl->md_id,
 				 &md_ctrl->traffic_info, 0, qno, qno);
 }
@@ -291,7 +278,7 @@ static int cldma_gpd_rx_collect(struct md_cd_queue *queue, int budget, int block
 	int cpu_num = -1;
 
 	if (unlikely(!md_ctrl || !hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
+		MTK_PR_ERR(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
 		return -1;
 	}
 	hw_info = (struct cldma_hw_info *)hw_ctrl->private;
@@ -300,24 +287,25 @@ again:
 	while (1) {
 		req = queue->tr_done;
 		if (unlikely(!req)) {
-			MTK_ERR_LOG(TAG, "RXQ was released\n");
+			MTK_ERR(hw_ctrl->mtk_dev->pdev, TAG, "RXQ was released\n");
 			return ALL_CLEAR;
 		}
 
 		rgpd = (struct cldma_rgpd *)req->gpd;
-		if (!((cldma_read8(&rgpd->gpd_flags, 0) & 0x1) == 0 && req->skb)) {
-			MTK_DEBUG_LOG(TAG, "=======rx_collect enter gpd_flags %d skb %p\n",
-				      (cldma_read8(&rgpd->gpd_flags, 0) & 0x1), req->skb);
+		if (!((ioread8(&rgpd->gpd_flags) & 0x1) == 0 && req->skb)) {
+			MTK_DBG(hw_ctrl->mtk_dev->pdev, TAG,
+				"=======rx_collect enter gpd_flags %d skb %p\n",
+				(ioread8(&rgpd->gpd_flags) & 0x1), req->skb);
 			/* check addr */
-			gpd_addr_h_inreg = cldma_read32(hw_info->cldma_ap_ao_base,
-							REG_CLDMA_SO_CURRENT_ADDRH_0 +
-							queue->index * 8);
-			gpd_addr_l_inreg = cldma_read32(hw_info->cldma_ap_ao_base,
-							REG_CLDMA_SO_CURRENT_ADDRL_0 +
-							queue->index * 8);
+			gpd_addr_h_inreg = ioread32(hw_info->cldma_ap_ao_base +
+						    REG_CLDMA_SO_CURRENT_ADDRH_0 +
+						    queue->index * 8);
+			gpd_addr_l_inreg = ioread32(hw_info->cldma_ap_ao_base +
+						    REG_CLDMA_SO_CURRENT_ADDRL_0 +
+						    queue->index * 8);
 
 			if (gpd_addr_l_inreg == 0xFFFFFFFF && gpd_addr_h_inreg == 0xFFFFFFFF) {
-				MTK_ERR_LOG(TAG, "PCIe Link disconnect!\n");
+				MTK_ERR(hw_ctrl->mtk_dev->pdev, TAG, "PCIe Link disconnect!\n");
 				return ALL_CLEAR;
 			}
 
@@ -327,12 +315,10 @@ again:
 				udelay(1);
 				continue;
 			}
-			MTK_DEBUG_LOG(TAG,
-				      "hwo_polling_count %d, curr addr:0x%llx, tr_done:0x%llx\n",
-				      hwo_polling_count,
-				      (gpd_addr_h_inreg << 32) +
-				      gpd_addr_l_inreg,
-				      queue->tr_done->gpd_addr);
+			MTK_DBG(hw_ctrl->mtk_dev->pdev, TAG,
+				"hwo_polling_count %d, curr addr:0x%llx, tr_done:0x%llx\n",
+				hwo_polling_count, (gpd_addr_h_inreg << 32) + gpd_addr_l_inreg,
+				queue->tr_done->gpd_addr);
 			hwo_polling_count = 0;
 			break;
 		}
@@ -353,20 +339,20 @@ again:
 		skb_bytes = skb->len;
 		/* check wakeup source */
 		if (atomic_cmpxchg(&md_ctrl->wakeup_src, 1, 0) == 1)
-			MTK_NOTICE_LOG(TAG,
-				       "CLDMA_MD wakeup source:%d\n", queue->index);
+			MTK_NOTICE(hw_ctrl->mtk_dev->pdev, TAG,
+				   "CLDMA_MD wakeup source:%d\n", queue->index);
 
-		MTK_INFO_LIMITED_LOG(TAG, " rxq:%u,%x,%x,cpu:%d\n",
-				     queue->index,
-				     *(unsigned int *)(skb->data + 4),
-				     *(unsigned int *)(skb->data + 8),
-				     cpu_num);
-		MTK_DEBUG_LOG(TAG,
-			      "recv rx msg (refill: 0x%llx, tr_done 0x%llx:)\n",
-			      queue->rx_refill->gpd_addr, queue->tr_done->gpd_addr);
-		MTK_DEBUG_LOG(TAG,
-			      "gpd_rx_len=%u, qtype=%d",
-			      rgpd->data_buff_len, queue->q_type);
+		MTK_PR_INFO_RL(TAG, " rxq:%u,%x,%x,cpu:%d\n",
+			       queue->index,
+			       *(unsigned int *)(skb->data + 4),
+			       *(unsigned int *)(skb->data + 8),
+			       cpu_num);
+		MTK_DBG(hw_ctrl->mtk_dev->pdev, TAG,
+			"recv rx msg (refill: 0x%llx, tr_done 0x%llx:)\n",
+			queue->rx_refill->gpd_addr, queue->tr_done->gpd_addr);
+		MTK_DBG(hw_ctrl->mtk_dev->pdev, TAG,
+			"gpd_rx_len=%u, qtype=%d",
+			rgpd->data_buff_len, queue->q_type);
 
 		/* upload skb */
 		if (queue->q_type == SHARED_Q)
@@ -379,9 +365,8 @@ again:
 			new_skb = ccci_alloc_skb(queue->tr_ring->pkt_size,
 						 1, blocking);
 			if (!new_skb)
-				MTK_ERR_LOG(TAG,
-					    "alloc skb fail on q%d\n",
-					    queue->index);
+				MTK_ERR(hw_ctrl->mtk_dev->pdev, TAG, "alloc skb fail on q%d\n",
+					queue->index);
 		}
 
 		if (new_skb) {
@@ -399,22 +384,21 @@ again:
 				dma_map_single(hw_ctrl->dma_dev, new_skb->data,
 					       skb_data_size(new_skb), DMA_FROM_DEVICE);
 			if (dma_mapping_error(hw_ctrl->dma_dev, req->data_buffer_ptr_saved)) {
-				MTK_ERR_LOG(TAG, "error dma mapping\n");
+				MTK_ERR(hw_ctrl->mtk_dev->pdev, TAG, "error dma mapping\n");
 				req->data_buffer_ptr_saved = 0;
 				ccci_free_skb(new_skb);
 				return -1;
 			}
 
 			cldma_rgpd_set_data_ptr(rgpd, req->data_buffer_ptr_saved);
-			cldma_write16(&rgpd->data_buff_len, 0, 0);
+			iowrite16(0, &rgpd->data_buff_len);
 			/* set HWO, no need to hold ring_lock as no racer */
-			cldma_write8(&rgpd->gpd_flags, 0, 0x81);
+			iowrite8(0x81, &rgpd->gpd_flags);
 			/* mark cldma_request as available */
 			req->skb = new_skb;
 			queue->rx_refill = cldma_ring_step_forward(queue->tr_ring, req);
 		} else {
-			MTK_INFO_LIMITED_LOG(TAG, "alloc skb fail on q%d\n",
-					     queue->index);
+			MTK_PR_INFO_RL(TAG, "alloc skb fail on q%d\n", queue->index);
 			msleep(20);
 			return ONCE_MORE;
 		}
@@ -432,9 +416,9 @@ again:
 	if (md_ctrl->rxq_active & (1 << queue->index)) {
 		/* resume Rx queue */
 		if (!cldma_hw_queue_isactive(hw_ctrl, queue->index, 1)) {
-			MTK_DEBUG_LOG(TAG, "resume queue, L2RISAR0: 0x%x\n",
-				      cldma_hw_int_status(hw_ctrl, 0xFFFF, 1));
-				      cldma_hw_resume_queue(hw_ctrl, queue->index, 1);
+			MTK_DBG(hw_ctrl->mtk_dev->pdev, TAG, "resume queue, L2RISAR0: 0x%x\n",
+				cldma_hw_int_status(hw_ctrl, 0xFFFF, 1));
+			cldma_hw_resume_queue(hw_ctrl, queue->index, 1);
 		}
 		/* greedy mode */
 		L2RISAR0 = cldma_hw_int_status(hw_ctrl, (1 << queue->index), 1);
@@ -443,10 +427,10 @@ again:
 			/* need be scheduled again, avoid the soft lockup */
 			if (L2RISAR0) {
 				cldma_hw_rx_done(hw_ctrl, L2RISAR0);
-				MTK_INFO_LOG(TAG, "ONCE_MORE\n");
+				MTK_INFO(hw_ctrl->mtk_dev->pdev, TAG, "ONCE_MORE\n");
 				ret = ONCE_MORE;
 			} else {
-				MTK_INFO_LOG(TAG, "ALL_CLEAR\n");
+				MTK_INFO(hw_ctrl->mtk_dev->pdev, TAG, "ALL_CLEAR\n");
 				ret = ALL_CLEAR;
 			}
 		} else {
@@ -454,7 +438,7 @@ again:
 				/* clear IP busy register wake up cpu case */
 				cldma_hw_rx_done(hw_ctrl, L2RISAR0);
 				spin_unlock_irqrestore(&md_ctrl->cldma_timeout_lock, flags);
-				MTK_INFO_LIMITED_LOG(TAG, "goto again\n");
+				MTK_PR_INFO_RL(TAG, "goto again\n");
 				goto again;
 			} else {
 				ret = ALL_CLEAR;
@@ -476,7 +460,7 @@ static void cldma_rx_done(struct work_struct *work)
 
 	modem = ccci_md_get_modem_by_id(0);
 	if (unlikely(!modem)) {
-		MTK_ERR_LOG(TAG, "modem is NULL!\n");
+		MTK_PR_ERR(TAG, "modem is NULL!\n");
 		return;
 	}
 
@@ -486,7 +470,7 @@ static void cldma_rx_done(struct work_struct *work)
 	hw_ctrl = ccci_hw_ctrl_get_by_id(modem->index, queue->hif_id);
 
 	if (unlikely(!md_ctrl || !hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
+		MTK_PR_ERR(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
 		return;
 	}
 	md_ctrl->traffic_info.latest_q_rx_time[queue->index] = local_clock();
@@ -523,14 +507,14 @@ static int cldma_gpd_tx_collect(struct md_cd_queue *queue, int budget, int block
 	unsigned int dma_len;
 
 	if (unlikely(!md_ctrl || !hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
+		MTK_PR_ERR(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
 		return -1;
 	}
 	while (1) {
 		spin_lock_irqsave(&queue->ring_lock, flags);
 		req = queue->tr_done;
 		if (unlikely(!req)) {
-			MTK_ERR_LOG(TAG, "TXQ was released\n");
+			MTK_ERR(hw_ctrl->mtk_dev->pdev, TAG, "TXQ was released\n");
 			spin_unlock_irqrestore(&queue->ring_lock, flags);
 			break;
 		}
@@ -545,10 +529,10 @@ static int cldma_gpd_tx_collect(struct md_cd_queue *queue, int budget, int block
 				tgpd->gpd_flags |= 0x80;
 			else
 				tgpd->gpd_flags &= 0x7F;
-			MTK_NOTICE_LOG(TAG,
-				       "qno%u, req->ioc_override=0x%x,tgpd->gpd_flags=0x%x\n",
-				       queue->index, req->ioc_override,
-				       tgpd->gpd_flags);
+			MTK_NOTICE(hw_ctrl->mtk_dev->pdev, TAG,
+				   "qno%u, req->ioc_override=0x%x,tgpd->gpd_flags=0x%x\n",
+				   queue->index, req->ioc_override,
+				   tgpd->gpd_flags);
 		}
 		tgpd->debug_tx = 2;
 		queue->budget++;
@@ -569,14 +553,14 @@ static int cldma_gpd_tx_collect(struct md_cd_queue *queue, int budget, int block
 				 dma_free, dma_len, DMA_TO_DEVICE);
 		/* check wakeup source */
 		if (atomic_cmpxchg(&md_ctrl->wakeup_src, 1, 0) == 1)
-			MTK_NOTICE_LOG(TAG,
-				       "CLDMA_AP wakeup source:%d\n", queue->index);
+			MTK_NOTICE(hw_ctrl->mtk_dev->pdev, TAG,
+				   "CLDMA_AP wakeup source:%d\n", queue->index);
 
-		MTK_INFO_LOG(TAG,
-			     "txq:%u,%d,%x,%x\n",
-			     queue->index, queue->budget,
-			     *(unsigned int *)(skb_free->data + 4),
-			     *(unsigned int *)(skb_free->data + 8));
+		MTK_INFO(hw_ctrl->mtk_dev->pdev, TAG,
+			 "txq:%u,%d,%x,%x\n",
+			 queue->index, queue->budget,
+			 *(unsigned int *)(skb_free->data + 4),
+			 *(unsigned int *)(skb_free->data + 8));
 
 		ccci_free_skb(skb_free);
 	}
@@ -603,7 +587,7 @@ static void cldma_tx_queue_empty_handler(struct md_cd_queue *queue)
 	md_ctrl = (struct md_cd_ctrl *)ccci_hif_get_by_id(md_id, queue->hif_id);
 	hw_ctrl = (struct ccci_hw_ctrl *)ccci_hw_ctrl_get_by_id(md_id, queue->hif_id);
 	if (unlikely(!md_ctrl || !hw_ctrl))	{
-		MTK_ERR_LOG(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
+		MTK_PR_ERR(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
 		return;
 	}
 	hw_info = (struct cldma_hw_info *)hw_ctrl->private;
@@ -620,23 +604,23 @@ static void cldma_tx_queue_empty_handler(struct md_cd_queue *queue)
 		spin_lock_irqsave(&md_ctrl->cldma_timeout_lock, flags);
 		if (pending_gpd) {
 			/* Check current processing TGPD */
-			ul_curr_addr_l = cldma_read32(hw_info->cldma_ap_pdn_base,
-						      REG_CLDMA_UL_CURRENT_ADDRL_0 +
-						      (queue->index) * 8);
-			ul_curr_addr_h = cldma_read32(hw_info->cldma_ap_pdn_base,
-						      REG_CLDMA_UL_CURRENT_ADDRH_0 +
-						      (queue->index) * 8);
+			ul_curr_addr_l = ioread32(hw_info->cldma_ap_pdn_base +
+						  REG_CLDMA_UL_CURRENT_ADDRL_0 +
+						  (queue->index) * 8);
+			ul_curr_addr_h = ioread32(hw_info->cldma_ap_pdn_base +
+						  REG_CLDMA_UL_CURRENT_ADDRH_0 +
+						  (queue->index) * 8);
 			ul_curr_addr = ((dma_addr_t)(ul_curr_addr_h) << 32) |
 					(dma_addr_t)ul_curr_addr_l;
 			if (tgpd_addr != ul_curr_addr) {
-				MTK_ERR_LOG(TAG, "CLDMA%d Q%d TGPD addr, SW:%llX, HW:%llX\n",
-					    hw_ctrl->hif_id, queue->index,
-					    tgpd_addr, ul_curr_addr);
+				MTK_ERR(hw_ctrl->mtk_dev->pdev, TAG,
+					"CLDMA%d Q%d TGPD addr, SW:%llX, HW:%llX\n",
+					hw_ctrl->hif_id, queue->index, tgpd_addr, ul_curr_addr);
 			} else {
 				/* retry */
 				cldma_hw_resume_queue(hw_ctrl, queue->index, 0);
-				MTK_INFO_LIMITED_LOG(TAG, "resume CLDMA%d Q%d in tx empty\n",
-						     hw_ctrl->hif_id, queue->index);
+				MTK_PR_INFO_RL(TAG, "resume CLDMA%d Q%d in tx empty\n",
+					       hw_ctrl->hif_id, queue->index);
 			}
 		}
 		spin_unlock_irqrestore(&md_ctrl->cldma_timeout_lock, flags);
@@ -658,14 +642,14 @@ static void cldma_tx_done(struct work_struct *work)
 
 	modem = ccci_md_get_modem_by_id(0);
 	if (unlikely(!modem)) {
-		MTK_ERR_LOG(TAG, "modem is NULL!\n");
+		MTK_PR_ERR(TAG, "modem is NULL!\n");
 		return;
 	}
 
 	md_ctrl = ccci_hif_get_by_id(modem->index, queue->hif_id);
 	hw_ctrl = ccci_hw_ctrl_get_by_id(modem->index, queue->hif_id);
 	if (unlikely(!md_ctrl || !hw_ctrl))	{
-		MTK_ERR_LOG(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
+		MTK_PR_ERR(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
 		return;
 	}
 
@@ -676,8 +660,8 @@ static void cldma_tx_done(struct work_struct *work)
 	L2TISAR0 = cldma_hw_int_status(hw_ctrl,
 				       (1 << queue->index) |
 					((1 << queue->index) << EQ_STA_BIT_OFFSET), 0);
-	MTK_DEBUG_LOG(TAG, "tx(qno:%d) greedy mode check: L2TISAR0=0x%x\n",
-		      queue->index, L2TISAR0);
+	MTK_DBG(hw_ctrl->mtk_dev->pdev, TAG, "tx(qno:%d) greedy mode check: L2TISAR0=0x%x\n",
+		queue->index, L2TISAR0);
 	if (L2TISAR0 & EMPTY_STATUS_BITMASK & ((1 << queue->index) << EQ_STA_BIT_OFFSET)) {
 		cldma_hw_tx_done(hw_ctrl, ((1 << queue->index) << EQ_STA_BIT_OFFSET));
 		cldma_tx_queue_empty_handler(queue);
@@ -713,7 +697,7 @@ static void cldma_rx_ring_init(struct md_cd_ctrl *md_ctrl,
 		md_ctrl->hif_id);
 
 	if (unlikely(!hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "hw_ctrl is NULL\n");
+		MTK_PR_ERR(TAG, "hw_ctrl is NULL\n");
 		return;
 	}
 	if (ring->type == RING_GPD) {
@@ -723,7 +707,8 @@ static void cldma_rx_ring_init(struct md_cd_ctrl *md_ctrl,
 				item->skb = ccci_alloc_skb(ring->pkt_size, 1,
 							   1);
 				if (unlikely(!item->skb)) {
-					MTK_ERR_LOG(TAG, "invalid input: skb is NULL\n");
+					MTK_ERR(hw_ctrl->mtk_dev->pdev, TAG,
+						"invalid input: skb is NULL\n");
 					kfree(item);
 					return;
 				}
@@ -740,7 +725,8 @@ static void cldma_rx_ring_init(struct md_cd_ctrl *md_ctrl,
 						       DMA_FROM_DEVICE);
 				if (dma_mapping_error(hw_ctrl->dma_dev,
 						      item->data_buffer_ptr_saved)) {
-					MTK_ERR_LOG(TAG, "error dma mapping\n");
+					MTK_ERR(hw_ctrl->mtk_dev->pdev, TAG,
+						"error dma mapping\n");
 					item->data_buffer_ptr_saved = 0;
 					spin_unlock_irqrestore(&md_ctrl->cldma_timeout_lock,
 							       flags);
@@ -765,8 +751,8 @@ static void cldma_rx_ring_init(struct md_cd_ctrl *md_ctrl,
 				list_add_tail(&item->entry, &ring->gpd_ring);
 				prev_gpd = gpd;
 			} else {
-				MTK_ERR_LOG(TAG,
-					    "rx cldma_request alloc fail\n");
+				MTK_ERR(hw_ctrl->mtk_dev->pdev, TAG,
+					"rx cldma_request alloc fail\n");
 				break;
 			}
 		}
@@ -788,7 +774,7 @@ static void cldma_tx_ring_init(struct md_cd_ctrl *md_ctrl,
 		for (i = 0; i < ring->length; i++) {
 			item = kzalloc(sizeof(*item), GFP_KERNEL);
 			if (unlikely(!item)) {
-				MTK_ERR_LOG(FSM, "tx cldma_request alloc fail\n");
+				MTK_PR_ERR(FSM, "tx cldma_request alloc fail\n");
 				continue;
 			}
 			item->gpd = dma_pool_alloc(md_ctrl->gpd_dmapool, GFP_KERNEL,
@@ -814,7 +800,7 @@ static void cldma_tx_ring_init(struct md_cd_ctrl *md_ctrl,
 			item = kzalloc(sizeof(*item),
 				       GFP_KERNEL);
 			if (unlikely(!item)) {
-				MTK_ERR_LOG(FSM, "tx cldma_request alloc fail\n");
+				MTK_PR_ERR(FSM, "tx cldma_request alloc fail\n");
 				continue;
 			}
 			item->gpd = dma_pool_alloc(md_ctrl->gpd_dmapool,
@@ -834,7 +820,7 @@ static void cldma_tx_ring_init(struct md_cd_ctrl *md_ctrl,
 			for (j = 0; j < MAX_BD_NUM + 1; j++) {	/* extra 1 BD for skb head */
 				bd_item = kzalloc(sizeof(*bd_item), GFP_KERNEL);
 				if (unlikely(!bd_item)) {
-					MTK_ERR_LOG(FSM, "tx cldma_request alloc fail\n");
+					MTK_PR_ERR(FSM, "tx cldma_request alloc fail\n");
 					continue;
 				}
 				bd_item->gpd = dma_pool_alloc(md_ctrl->gpd_dmapool, GFP_KERNEL,
@@ -868,9 +854,10 @@ static void cldma_ring_uninit(struct md_cd_ctrl *md_ctrl,
 							      md_ctrl->hif_id);
 
 	if (unlikely(!hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "hw_ctrl is NULL\n");
+		MTK_PR_ERR(TAG, "hw_ctrl is NULL\n");
 		return;
 	}
+
 	if (ring->type == RING_GPD) {
 		list_for_each_entry_safe(req_cur, req_next, &ring->gpd_ring,
 					 entry) {
@@ -888,6 +875,7 @@ static void cldma_ring_uninit(struct md_cd_ctrl *md_ctrl,
 							 DMA_TO_DEVICE);
 				req_cur->data_buffer_ptr_saved = 0;
 			}
+
 			if (req_cur->skb)
 				ccci_free_skb(req_cur->skb);
 
@@ -909,7 +897,7 @@ static void cldma_queue_switch_ring(struct md_cd_queue *queue)
 	struct cldma_request *req;
 
 	if (unlikely(!md_ctrl))	{
-		MTK_ERR_LOG(TAG, "md_ctrl is NULL\n");
+		MTK_PR_ERR(TAG, "md_ctrl is NULL\n");
 		return;
 	}
 	if (queue->dir == MTK_OUT) {
@@ -969,57 +957,44 @@ static void cldma_debug_dump(struct md_cd_ctrl *md_ctrl)
 
 	hw_ctrl = ccci_hw_ctrl_get_by_id(md_ctrl->md_id, md_ctrl->hif_id);
 	if (unlikely(!hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "hw_ctrl is NULL\n");
+		MTK_PR_ERR(TAG, "hw_ctrl is NULL\n");
 		return;
 	}
 	hw_info = (struct cldma_hw_info *)hw_ctrl->private;
 
 	/* INDMA PD	084 UL_STATS (host tx)   active status (device rx out ao 0xF8) */
-	MTK_INFO_LIMITED_LOG(TAG,
-			     "host tx active:0x%X, dev rx active:0x%X, dev out pd 0x14C:0x%X\n",
-			     cldma_read32(hw_info->cldma_ap_pdn_base, 0x84),
-			     cldma_read32(hw_info->cldma_ap_ao_base + RIGHT_CLDMA_OFFSET,
-					  0x400 + 0xF8),
-			     cldma_read32(hw_info->cldma_ap_pdn_base + RIGHT_CLDMA_OFFSET,
-					  0x400 + 0x14C));
+	MTK_PR_INFO_RL(TAG, "host tx active:0x%X, dev rx active:0x%X, dev out pd 0x14C:0x%X\n",
+		       ioread32(hw_info->cldma_ap_pdn_base + 0x84),
+		       ioread32(hw_info->cldma_ap_ao_base + RIGHT_CLDMA_OFFSET + 0x400 + 0xF8),
+		       ioread32(hw_info->cldma_ap_pdn_base + RIGHT_CLDMA_OFFSET + 0x400 + 0x14C));
 
 	/* host side L2 TX interrupt status misc pd 0x10 0x14 0x30 0x34 (optional) */
-	MTK_INFO_LIMITED_LOG(TAG, "host misc pd 0x10:0x%X,0x14:0x%X,0x30:0x%X,0x34:0x%X\n",
-			     cldma_read32(hw_info->cldma_ap_pdn_base, 0x800 + 0x10),
-			     cldma_read32(hw_info->cldma_ap_pdn_base, 0x800 + 0x14),
-			     cldma_read32(hw_info->cldma_ap_pdn_base, 0x800 + 0x30),
-			     cldma_read32(hw_info->cldma_ap_pdn_base, 0x800 + 0x34));
+	MTK_PR_INFO_RL(TAG, "host misc pd 0x10:0x%X,0x14:0x%X,0x30:0x%X,0x34:0x%X\n",
+		       ioread32(hw_info->cldma_ap_pdn_base + 0x800 + 0x10),
+		       ioread32(hw_info->cldma_ap_pdn_base + 0x800 + 0x14),
+		       ioread32(hw_info->cldma_ap_pdn_base + 0x800 + 0x30),
+		       ioread32(hw_info->cldma_ap_pdn_base + 0x800 + 0x34));
 
 	/* device side L2 RX interrupt status */
 	//misc pd 0x50 0x54 0x70 0x74 0xB4
-	MTK_INFO_LIMITED_LOG(TAG,
-			     "dev misc pd 0x50:0x%X,0x54:0x%X,0x70:0x%X,0x74:0x%X,0xB4:0x%X\n",
-			     cldma_read32(hw_info->cldma_ap_pdn_base + RIGHT_CLDMA_OFFSET,
-					  0x800 + 0x50),
-			     cldma_read32(hw_info->cldma_ap_pdn_base + RIGHT_CLDMA_OFFSET,
-					  0x800 + 0x54),
-			     cldma_read32(hw_info->cldma_ap_pdn_base + RIGHT_CLDMA_OFFSET,
-					  0x800 + 0x70),
-			     cldma_read32(hw_info->cldma_ap_pdn_base + RIGHT_CLDMA_OFFSET,
-					  0x800 + 0x74),
-			     cldma_read32(hw_info->cldma_ap_pdn_base + RIGHT_CLDMA_OFFSET,
-					  0x800 + 0xB4));
+	MTK_PR_INFO_RL(TAG, "dev misc pd 0x50:0x%X,0x54:0x%X,0x70:0x%X,0x74:0x%X,0xB4:0x%X\n",
+		       ioread32(hw_info->cldma_ap_pdn_base + RIGHT_CLDMA_OFFSET + 0x800 + 0x50),
+		       ioread32(hw_info->cldma_ap_pdn_base + RIGHT_CLDMA_OFFSET + 0x800 + 0x54),
+		       ioread32(hw_info->cldma_ap_pdn_base + RIGHT_CLDMA_OFFSET + 0x800 + 0x70),
+		       ioread32(hw_info->cldma_ap_pdn_base + RIGHT_CLDMA_OFFSET + 0x800 + 0x74),
+		       ioread32(hw_info->cldma_ap_pdn_base + RIGHT_CLDMA_OFFSET + 0x800 + 0xB4));
 
 	//host/device CLDMA1 Q7 TX/RX start address, current address,
-	MTK_INFO_LIMITED_LOG(TAG, "host tx start addr:0x%X,0x%X, curr addr:0x%X,0x%X\n",
-			     cldma_read32(hw_info->cldma_ap_pdn_base, 0x3C),
-			     cldma_read32(hw_info->cldma_ap_pdn_base, 0x40),
-			     cldma_read32(hw_info->cldma_ap_pdn_base, 0x7C),
-			     cldma_read32(hw_info->cldma_ap_pdn_base, 0x80));
-	MTK_INFO_LIMITED_LOG(TAG, "dev rx start addr:0x%X,0x%X, curr addr:0x%X,0x%X\n",
-			     cldma_read32(hw_info->cldma_ap_ao_base + RIGHT_CLDMA_OFFSET,
-					  0x400 + 0xB0),
-			     cldma_read32(hw_info->cldma_ap_ao_base + RIGHT_CLDMA_OFFSET,
-					  0x400 + 0xB4),
-			     cldma_read32(hw_info->cldma_ap_ao_base + RIGHT_CLDMA_OFFSET,
-					  0x400 + 0xF0),
-			     cldma_read32(hw_info->cldma_ap_ao_base + RIGHT_CLDMA_OFFSET,
-					  0x400 + 0xF4));
+	MTK_PR_INFO_RL(TAG, "host tx start addr:0x%X,0x%X, curr addr:0x%X,0x%X\n",
+		       ioread32(hw_info->cldma_ap_pdn_base + 0x3C),
+		       ioread32(hw_info->cldma_ap_pdn_base + 0x40),
+		       ioread32(hw_info->cldma_ap_pdn_base + 0x7C),
+		       ioread32(hw_info->cldma_ap_pdn_base + 0x80));
+	MTK_PR_INFO_RL(TAG, "dev rx start addr:0x%X,0x%X, curr addr:0x%X,0x%X\n",
+		       ioread32(hw_info->cldma_ap_ao_base + RIGHT_CLDMA_OFFSET + 0x400 + 0xB0),
+		       ioread32(hw_info->cldma_ap_ao_base + RIGHT_CLDMA_OFFSET + 0x400 + 0xB4),
+		       ioread32(hw_info->cldma_ap_ao_base + RIGHT_CLDMA_OFFSET + 0x400 + 0xF0),
+		       ioread32(hw_info->cldma_ap_ao_base + RIGHT_CLDMA_OFFSET + 0x400 + 0xF4));
 }
 
 static int cldma_irq_work_cb(void *data)
@@ -1035,23 +1010,25 @@ static int cldma_irq_work_cb(void *data)
 	md_ctrl = (struct md_cd_ctrl *)data;
 	hw_ctrl = ccci_hw_ctrl_get_by_id(md_ctrl->md_id, md_ctrl->hif_id);
 	if (unlikely(!hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "hw_ctrl is NULL\n");
+		MTK_PR_ERR(TAG, "hw_ctrl is NULL\n");
 		return -1;
 	}
 	hw_info = (struct cldma_hw_info *)hw_ctrl->private;
 	md_ctrl->traffic_info.latest_isr_time = local_clock();
 
 	/* L2 raw interrupt status */
-	L2TISAR0 = cldma_read32(hw_info->cldma_ap_pdn_base, REG_CLDMA_L2TISAR0);
-	L2RISAR0 = cldma_read32(hw_info->cldma_ap_pdn_base, REG_CLDMA_L2RISAR0);
-	L2TIMR0 = cldma_read32(hw_info->cldma_ap_pdn_base, REG_CLDMA_L2TIMR0);
-	L2RIMR0 = cldma_read32(hw_info->cldma_ap_ao_base, REG_CLDMA_L2RIMR0);
+	L2TISAR0 = ioread32(hw_info->cldma_ap_pdn_base + REG_CLDMA_L2TISAR0);
+	L2RISAR0 = ioread32(hw_info->cldma_ap_pdn_base + REG_CLDMA_L2RISAR0);
+	L2TIMR0 = ioread32(hw_info->cldma_ap_pdn_base + REG_CLDMA_L2TIMR0);
+	L2RIMR0 = ioread32(hw_info->cldma_ap_ao_base + REG_CLDMA_L2RIMR0);
 
-	MTK_DEBUG_LOG(TAG, "CLDMA%d L2TISAR0:%X, L2RISAR0:%X, L2TIMR:%X, L2RIMR:%X\n",
-		      md_ctrl->hif_id, L2TISAR0, L2RISAR0, L2TIMR0, L2RIMR0);
+	MTK_DBG(hw_ctrl->mtk_dev->pdev, TAG,
+		"CLDMA%d L2TISAR0:%X, L2RISAR0:%X, L2TIMR:%X, L2RIMR:%X\n",
+		md_ctrl->hif_id, L2TISAR0, L2RISAR0, L2TIMR0, L2RIMR0);
 
 	if (unlikely((L2TISAR0 | L2RISAR0) == 0)) {
-		MTK_ERR_LOG(TAG, "Waring: CLDMA%d false interrupt\n", md_ctrl->hif_id);
+		MTK_ERR(hw_ctrl->mtk_dev->pdev, TAG, "Waring: CLDMA%d false interrupt\n",
+			md_ctrl->hif_id);
 		return 0;
 	}
 
@@ -1063,14 +1040,15 @@ static int cldma_irq_work_cb(void *data)
 			md_ctrl->tx_busy_warn_cnt = 0;
 		if (L2TISAR0 & (TQ_ERR_INT_BITMASK | TQ_ACTIVE_START_ERR_INT_BITMASK)) {
 			/* read and clear L3 TX interrupt status */
-			L3TISAR0 = cldma_read32(hw_info->cldma_ap_pdn_base, REG_CLDMA_L3TISAR0);
-			cldma_write32(hw_info->cldma_ap_pdn_base, REG_CLDMA_L3TISAR0, L3TISAR0);
-			L3TISAR1 = cldma_read32(hw_info->cldma_ap_pdn_base, REG_CLDMA_L3TISAR1);
-			cldma_write32(hw_info->cldma_ap_pdn_base, REG_CLDMA_L3TISAR1, L3TISAR1);
+			L3TISAR0 = ioread32(hw_info->cldma_ap_pdn_base + REG_CLDMA_L3TISAR0);
+			iowrite32(L3TISAR0,
+				  hw_info->cldma_ap_pdn_base + REG_CLDMA_L3TISAR0);
+			L3TISAR1 = ioread32(hw_info->cldma_ap_pdn_base + REG_CLDMA_L3TISAR1);
+			iowrite32(L3TISAR1,
+				  hw_info->cldma_ap_pdn_base + REG_CLDMA_L3TISAR1);
 
-			MTK_INFO_LIMITED_LOG(TAG,
-					     "CLDMA%d TX ERR, L2:0x%X, L3S0:0x%X, L3S1:0x%X\n",
-					     md_ctrl->hif_id, L2TISAR0, L3TISAR0, L3TISAR1);
+			MTK_PR_INFO_RL(TAG, "CLDMA%d TX ERR, L2:0x%X, L3S0:0x%X, L3S1:0x%X\n",
+				       md_ctrl->hif_id, L2TISAR0, L3TISAR0, L3TISAR1);
 			cldma_debug_dump(md_ctrl);
 		}
 		cldma_hw_tx_done(hw_ctrl, L2TISAR0);
@@ -1098,13 +1076,14 @@ static int cldma_irq_work_cb(void *data)
 		/* clear IP busy register wake up cpu case */
 		if (L2RISAR0 & (RQ_ERR_INT_BITMASK | RQ_ACTIVE_START_ERR_INT_BITMASK)) {
 			/* read and clear L3 RX interrupt status */
-			L3RISAR0 = cldma_read32(hw_info->cldma_ap_pdn_base, REG_CLDMA_L3RISAR0);
-			cldma_write32(hw_info->cldma_ap_pdn_base, REG_CLDMA_L3RISAR0, L3RISAR0);
-			L3RISAR1 = cldma_read32(hw_info->cldma_ap_pdn_base, REG_CLDMA_L3RISAR1);
-			cldma_write32(hw_info->cldma_ap_pdn_base, REG_CLDMA_L3RISAR1, L3RISAR1);
-			MTK_INFO_LIMITED_LOG(TAG,
-					     "CLDMA%d RX ERR,L2:0x%X, L3S0:0x%X, L3S1:0x%X\n",
-					     md_ctrl->hif_id, L2RISAR0, L3RISAR0, L3RISAR1);
+			L3RISAR0 = ioread32(hw_info->cldma_ap_pdn_base + REG_CLDMA_L3RISAR0);
+			iowrite32(L3RISAR0,
+				  hw_info->cldma_ap_pdn_base + REG_CLDMA_L3RISAR0);
+			L3RISAR1 = ioread32(hw_info->cldma_ap_pdn_base + REG_CLDMA_L3RISAR1);
+			iowrite32(L3RISAR1,
+				  hw_info->cldma_ap_pdn_base + REG_CLDMA_L3RISAR1);
+			MTK_PR_INFO_RL(TAG, "CLDMA%d RX ERR,L2:0x%X, L3S0:0x%X, L3S1:0x%X\n",
+				       md_ctrl->hif_id, L2RISAR0, L3RISAR0, L3RISAR1);
 			cldma_debug_dump(md_ctrl);
 		}
 		cldma_hw_rx_done(hw_ctrl, L2RISAR0);
@@ -1140,7 +1119,7 @@ static int md_cldma_stop(unsigned char md_id, unsigned char hif_id)
 	hw_ctrl = (struct ccci_hw_ctrl *)ccci_hw_ctrl_get_by_id(md_id, hif_id);
 
 	if (unlikely(!md_ctrl || !hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
+		MTK_PR_ERR(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
 		return -1;
 	}
 
@@ -1182,8 +1161,9 @@ static int md_cldma_stop(unsigned char md_id, unsigned char hif_id)
 	} while (cnt < 500);
 
 	if (tx_active || rx_active) {
-		MTK_ERR_LOG(TAG, "Could not stop CLDMA%d queue,tx=0x%X,rx=0x%X\n",
-			    hw_ctrl->hif_id, tx_active, rx_active);
+		MTK_ERR(hw_ctrl->mtk_dev->pdev, TAG,
+			"Could not stop CLDMA%d queue,tx=0x%X,rx=0x%X\n",
+			hw_ctrl->hif_id, tx_active, rx_active);
 
 		return -EAGAIN;
 	}
@@ -1201,10 +1181,10 @@ static int md_cldma_stop_for_ee(unsigned char md_id, unsigned char hif_id)
 	int index;
 
 	if (unlikely(!md_ctrl || !hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
+		MTK_PR_ERR(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
 		return -1;
 	}
-	MTK_INFO_LOG(TAG, "from %ps\n", __builtin_return_address(0));
+	MTK_INFO(hw_ctrl->mtk_dev->pdev, TAG, "from %ps\n", __builtin_return_address(0));
 	spin_lock_irqsave(&md_ctrl->cldma_timeout_lock, flags);
 	/* stop all Tx and Rx queues, but non-stop Rx ones */
 	md_ctrl->txq_active &= (~TXRX_STATUS_BITMASK);
@@ -1244,7 +1224,7 @@ static inline void ccci_cldma_late_uninit(struct md_cd_ctrl *md_ctrl)
 		md_ctrl->gpd_dmapool = NULL;
 		md_ctrl->is_late_init = 0;
 	}
-	MTK_DEBUG_LOG(TAG, "is_late_init = %d\n", md_ctrl->is_late_init);
+	MTK_PR_DBG(TAG, "is_late_init = %d\n", md_ctrl->is_late_init);
 }
 
 static int md_cldma_hif_sw_reset(unsigned char md_id, unsigned char hif_id)
@@ -1256,7 +1236,7 @@ static int md_cldma_hif_sw_reset(unsigned char md_id, unsigned char hif_id)
 	md_ctrl = (struct md_cd_ctrl *)ccci_hif_get_by_id(md_id, hif_id);
 	hw_ctrl = (struct ccci_hw_ctrl *)ccci_hw_ctrl_get_by_id(md_id, hif_id);
 	if (unlikely(!md_ctrl || !hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
+		MTK_PR_ERR(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
 		return -1;
 	}
 
@@ -1297,7 +1277,7 @@ static int md_cldma_reset(unsigned char md_id,
 		md_cldma_hif_sw_reset(md_id, hif_id);
 	} else if (is_hw == 1) {
 		if (unlikely(!hw_ctrl)) {
-			MTK_ERR_LOG(TAG, "hw_ctrl is NULL\n");
+			MTK_PR_ERR(TAG, "hw_ctrl is NULL\n");
 			return -1;
 		}
 		cldma_hw_reset(hw_ctrl);
@@ -1315,7 +1295,7 @@ static int md_cldma_start(unsigned char md_id, unsigned char hif_id)
 	struct ccci_hw_ctrl *hw_ctrl =
 		(struct ccci_hw_ctrl *)ccci_hw_ctrl_get_by_id(md_id, hif_id);
 	if (unlikely(!md_ctrl || !hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
+		MTK_PR_ERR(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
 		return -1;
 	}
 
@@ -1369,11 +1349,10 @@ static int clear_txq(struct md_cd_ctrl *md_ctrl,
 #endif
 	list_for_each_entry(req, &txq->tr_ring->gpd_ring, entry) {
 		tgpd = (struct cldma_tgpd *)req->gpd;
-		cldma_write8(&tgpd->gpd_flags, 0,
-			     cldma_read8(&tgpd->gpd_flags, 0) & ~0x1);
+		iowrite8(ioread8(&tgpd->gpd_flags) & ~0x1, &tgpd->gpd_flags);
 		if (txq->tr_ring->type != RING_GPD_BD)
 			cldma_tgpd_set_data_ptr(tgpd, 0);
-		cldma_write16(&tgpd->data_buff_len, 0, 0);
+		iowrite16(0, &tgpd->data_buff_len);
 		if (req->skb) {
 			ccci_free_skb(req->skb);
 			req->skb = NULL;
@@ -1401,8 +1380,8 @@ static int clear_rxq(struct md_cd_ctrl *md_ctrl,
 #endif
 	list_for_each_entry(req, &rxq->tr_ring->gpd_ring, entry) {
 		rgpd = (struct cldma_rgpd *)req->gpd;
-		cldma_write8(&rgpd->gpd_flags, 0, 0x81);
-		cldma_write16(&rgpd->data_buff_len, 0, 0);
+		iowrite8(0x81, &rgpd->gpd_flags);
+		iowrite16(0, &rgpd->data_buff_len);
 		if (req->skb) {
 			req->skb->len = 0;
 			skb_reset_tail_pointer(req->skb);
@@ -1413,11 +1392,11 @@ static int clear_rxq(struct md_cd_ctrl *md_ctrl,
 		rgpd = (struct cldma_rgpd *)req->gpd;
 		if (req->skb)
 			continue;
-		MTK_INFO_LOG(TAG, "skb NULL in Rx queue %d/%u\n",
-			     qnum, rxq->index);
+		MTK_INFO(hw_ctrl->mtk_dev->pdev, TAG, "skb NULL in Rx queue %d/%u\n",
+			 qnum, rxq->index);
 		req->skb = ccci_alloc_skb(rxq->tr_ring->pkt_size, 1, 1);
 		if (unlikely(!req->skb)) {
-			MTK_ERR_LOG(TAG, "skb not allocated\n");
+			MTK_ERR(hw_ctrl->mtk_dev->pdev, TAG, "skb not allocated\n");
 			return -1;
 		}
 		req->data_buffer_ptr_saved =
@@ -1426,7 +1405,7 @@ static int clear_rxq(struct md_cd_ctrl *md_ctrl,
 				       DMA_FROM_DEVICE);
 		if (dma_mapping_error(hw_ctrl->dma_dev,
 				      req->data_buffer_ptr_saved)) {
-			MTK_ERR_LOG(TAG, "err dma mapping\n");
+			MTK_ERR(hw_ctrl->mtk_dev->pdev, TAG, "err dma mapping\n");
 			return -1;
 		}
 		cldma_rgpd_set_data_ptr(rgpd, req->data_buffer_ptr_saved);
@@ -1445,7 +1424,7 @@ static int md_cldma_clear_all_queue(unsigned char md_id,
 	int i, ret = 0;
 
 	if (unlikely(!md_ctrl || !hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
+		MTK_PR_ERR(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
 		return -1;
 	}
 	if (dir == MTK_OUT || dir == MTK_INOUT) {
@@ -1470,7 +1449,7 @@ static int md_cldma_stop_queue(unsigned char md_id,
 	unsigned long flags;
 
 	if (unlikely(!md_ctrl || !hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
+		MTK_PR_ERR(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
 		return -1;
 	}
 	if (dir == MTK_IN) {
@@ -1515,7 +1494,7 @@ static int md_cldma_start_queue(unsigned char md_id,
 	enum MD_STATE md_state;
 
 	if (unlikely(!md_ctrl || !hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
+		MTK_PR_ERR(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
 		return -1;
 	}
 	if (dir == MTK_OUT && qno >= QUEUE_LEN(md_ctrl->txq))
@@ -1535,8 +1514,8 @@ static int md_cldma_start_queue(unsigned char md_id,
 		list_for_each_entry(req,
 				    &md_ctrl->txq[qno].tr_ring->gpd_ring, entry) {
 			rgpd = (struct cldma_rgpd *)req->gpd;
-			cldma_write8(&rgpd->gpd_flags, 0, 0x81);
-			cldma_write16(&rgpd->data_buff_len, 0, 0);
+			iowrite8(0x81, &rgpd->gpd_flags);
+			iowrite16(0, &rgpd->data_buff_len);
 			req->skb->len = 0;
 			skb_reset_tail_pointer(req->skb);
 		}
@@ -1566,7 +1545,7 @@ static int md_cldma_give_more(unsigned char md_id,
 	unsigned long flags;
 
 	if (unlikely(!md_ctrl)) {
-		MTK_ERR_LOG(TAG, "invalid input: md_ctrl is NULL\n");
+		MTK_PR_ERR(TAG, "invalid input: md_ctrl is NULL\n");
 		return -1;
 	}
 	if (qno >= QUEUE_LEN(md_ctrl->rxq))
@@ -1585,7 +1564,7 @@ static int md_cldma_write_room(unsigned char md_id,
 		(struct md_cd_ctrl *)ccci_hif_get_by_id(md_id, hif_id);
 
 	if (unlikely(!md_ctrl)) {
-		MTK_ERR_LOG(TAG, "invalid input: md_ctrl is NULL\n");
+		MTK_PR_ERR(TAG, "invalid input: md_ctrl is NULL\n");
 		return -1;
 	}
 	if (qno >= QUEUE_LEN(md_ctrl->txq))
@@ -1614,7 +1593,7 @@ static int cldma_gpd_handle_tx_request(struct md_cd_queue *queue,
 								      queue->hif_id);
 
 	if (unlikely(!md_ctrl || !hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
+		MTK_PR_ERR(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
 		return -1;
 	}
 	tgpd = tx_req->gpd;
@@ -1631,11 +1610,11 @@ static int cldma_gpd_handle_tx_request(struct md_cd_queue *queue,
 	tx_req->data_buffer_ptr_saved =
 		dma_map_single(hw_ctrl->dma_dev, skb->data, skb->len, DMA_TO_DEVICE);
 	if (dma_mapping_error(hw_ctrl->dma_dev, tx_req->data_buffer_ptr_saved)) {
-		MTK_ERR_LOG(TAG, "error dma mapping\n");
+		MTK_ERR(hw_ctrl->mtk_dev->pdev, TAG, "error dma mapping\n");
 		return -1;
 	}
 	cldma_tgpd_set_data_ptr(tgpd, tx_req->data_buffer_ptr_saved);
-	cldma_write16(&tgpd->data_buff_len, 0, skb->len);
+	iowrite16(skb->len, &tgpd->data_buff_len);
 	tgpd->debug_tx = 1;
 	/* set HWO
 	 * use cldma_timeout_lock to avoid race condition with cldma_stop.
@@ -1645,8 +1624,7 @@ static int cldma_gpd_handle_tx_request(struct md_cd_queue *queue,
 	 */
 	spin_lock_irqsave(&md_ctrl->cldma_timeout_lock, flags);
 	if (md_ctrl->txq_active & (1 << queue->index))
-		cldma_write8(&tgpd->gpd_flags, 0,
-			     cldma_read8(&tgpd->gpd_flags, 0) | 0x1);
+		iowrite8(ioread8(&tgpd->gpd_flags) | 0x1, &tgpd->gpd_flags);
 	spin_unlock_irqrestore(&md_ctrl->cldma_timeout_lock, flags);
 	/* mark cldma_request as available */
 	tx_req->skb = skb;
@@ -1664,12 +1642,12 @@ static inline void cldma_hw_start_send(unsigned char md_id,
 	md_ctrl = (struct md_cd_ctrl *)ccci_hif_get_by_id(md_id, hif_id);
 
 	if (unlikely(!md_ctrl || !hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
+		MTK_PR_ERR(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
 		return;
 	}
 	/* check whether the device was powered off */
 	if (unlikely(cldma_hw_pd_check(hw_ctrl, qno) != 0)) {
-		MTK_INFO_LOG(TAG, "device cldma was powered down\n");
+		MTK_INFO(hw_ctrl->mtk_dev->pdev, TAG, "device cldma was powered down\n");
 		cldma_hw_init(hw_ctrl);
 		req = cldma_ring_step_backward(md_ctrl->txq[qno].tr_ring,
 					       md_ctrl->txq[qno].tx_xmit);
@@ -1680,8 +1658,8 @@ static inline void cldma_hw_start_send(unsigned char md_id,
 
 	/* resume or start queue */
 	if (!cldma_hw_queue_isactive(hw_ctrl, qno, 0)) {
-		MTK_DEBUG_LOG(TAG, "CLDMA%d Q%d start_status:0x%X",
-			      hif_id, qno, md_ctrl->txq_started);
+		MTK_DBG(hw_ctrl->mtk_dev->pdev, TAG, "CLDMA%d Q%d start_status:0x%X",
+			hif_id, qno, md_ctrl->txq_started);
 		if (md_ctrl->txq_started & (1 << qno))
 			cldma_hw_resume_queue(hw_ctrl, qno, 0);
 		else
@@ -1704,8 +1682,8 @@ int ccci_cldma_write_room(unsigned char md_id,
 	if (!queue)
 		return -1;
 
-	MTK_DEBUG_LIMITED_LOG(TAG, "write_room:%d budget=%d\n",
-			      da_down_stage_flag, queue->budget);
+	MTK_PR_DBG_RL(TAG, "write_room:%d budget=%d\n",
+		      da_down_stage_flag, queue->budget);
 
 	if (likely(!da_down_stage_flag))
 		return queue->budget;
@@ -1732,14 +1710,14 @@ static int md_cldma_send_skb(unsigned char md_id, unsigned char hif_id,
 	struct ccci_buffer_ctrl *buf_ctrl = NULL;
 
 	if (unlikely(!md_ctrl || !hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
+		MTK_PR_ERR(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
 		return -1;
 	}
 	mtk_pm_runtime_get_sync(hw_ctrl->mtk_dev);
 	mtk_pci_l_resource_lock(hw_ctrl->mtk_dev, L_RES_USER_CTRL);
 	if (qno >= QUEUE_LEN(md_ctrl->txq)) {
 		ret = -CCCI_ERR_INVALID_QUEUE_INDEX;
-		goto __EXIT_FUN;
+		goto exit;
 	}
 
 	if (skb_from_pool && skb_headroom(skb) == NET_SKB_PAD) {
@@ -1749,7 +1727,8 @@ static int md_cldma_send_skb(unsigned char md_id, unsigned char hif_id,
 			ioc_override = buf_ctrl->ioc_override;
 		skb_pull(skb, sizeof(struct ccci_buffer_ctrl));
 	} else {
-		MTK_DEBUG_LOG(TAG, "send request: skb %p use default value!\n", skb);
+		MTK_DBG(hw_ctrl->mtk_dev->pdev, TAG,
+			"send request: skb %p use default value!\n", skb);
 	}
 
 	queue = &md_ctrl->txq[qno];
@@ -1757,10 +1736,11 @@ static int md_cldma_send_skb(unsigned char md_id, unsigned char hif_id,
 	/* check if queue is active */
 	spin_lock_irqsave(&md_ctrl->cldma_timeout_lock, flags);
 	if (!(md_ctrl->txq_active & (1 << qno))) {
-		MTK_DEBUG_LOG(TAG, "Queue %d is inactive, skb fail to send\n", qno);
+		MTK_DBG(hw_ctrl->mtk_dev->pdev, TAG,
+			"Queue %d is inactive, skb fail to send\n", qno);
 		ret = -EBUSY;
 		spin_unlock_irqrestore(&md_ctrl->cldma_timeout_lock, flags);
-		goto __EXIT_FUN;
+		goto exit;
 	}
 	spin_unlock_irqrestore(&md_ctrl->cldma_timeout_lock, flags);
 
@@ -1775,17 +1755,17 @@ static int md_cldma_send_skb(unsigned char md_id, unsigned char hif_id,
 			cldma_ring_step_forward(queue->tr_ring, tx_req);
 		spin_unlock_irqrestore(&queue->ring_lock, flags);
 
-		MTK_DEBUG_LOG(TAG,
-			      "txq:%d, skb:0x%p/0x%llx (0x%x, 0x%x, 0x%x, 0x%x)\n",
-			      qno, skb, tx_req->data_buffer_ptr_saved,
-			      *(unsigned int *)(skb->data),
-			      *(unsigned int *)(skb->data + 4),
-			      *(unsigned int *)(skb->data + 8),
-			      *(unsigned int *)(skb->data + 12));
-		MTK_DEBUG_LOG(TAG,
-			      "tx_xmit:0x%llx, tr_done:0x%llx, budget:%d\n",
-			      queue->tx_xmit->gpd_addr,
-			      queue->tr_done->gpd_addr, queue->budget);
+		MTK_DBG(hw_ctrl->mtk_dev->pdev, TAG,
+			"txq:%d, skb:0x%p/0x%llx (0x%x, 0x%x, 0x%x, 0x%x)\n",
+			qno, skb, tx_req->data_buffer_ptr_saved,
+			*(unsigned int *)(skb->data),
+			*(unsigned int *)(skb->data + 4),
+			*(unsigned int *)(skb->data + 8),
+			*(unsigned int *)(skb->data + 12));
+		MTK_DBG(hw_ctrl->mtk_dev->pdev, TAG,
+			"tx_xmit:0x%llx, tr_done:0x%llx, budget:%d\n",
+			queue->tx_xmit->gpd_addr,
+			queue->tr_done->gpd_addr, queue->budget);
 		mtk_pci_l_resource_wait_complete(hw_ctrl->mtk_dev,
 						 L_RES_USER_CTRL);
 		spin_lock_irqsave(&md_ctrl->cldma_timeout_lock, flags);
@@ -1796,9 +1776,8 @@ static int md_cldma_send_skb(unsigned char md_id, unsigned char hif_id,
 		spin_unlock_irqrestore(&queue->ring_lock, flags);
 		mtk_pci_l_resource_wait_complete(hw_ctrl->mtk_dev,
 						 L_RES_USER_CTRL);
-		MTK_INFO_LIMITED_LOG(TAG,
-				     "txbusy: budget=%d, skb=%p, tx_xmit=0x%p\n",
-				     queue->budget, tx_req->skb, queue->tx_xmit);
+		MTK_PR_INFO_RL(TAG, "txbusy: budget=%d, skb=%p, tx_xmit=0x%p\n",
+			       queue->budget, tx_req->skb, queue->tx_xmit);
 
 		if (likely(ccci_md_get_cap_by_id(md_ctrl->md_id) &
 			MODEM_CAP_TXBUSY_STOP))
@@ -1806,16 +1785,16 @@ static int md_cldma_send_skb(unsigned char md_id, unsigned char hif_id,
 						    TX_FULL, MTK_OUT, queue->index);
 		/* check CLDMA status */
 		if (cldma_hw_queue_isactive(hw_ctrl, qno, 0)) {
-			MTK_DEBUG_LOG(TAG, "qno=%d free slot 0\n", qno);
+			MTK_DBG(hw_ctrl->mtk_dev->pdev, TAG, "qno=%d free slot 0\n", qno);
 			queue->busy_count++;
 			md_ctrl->tx_busy_warn_cnt = 0;
 		} else {
 			if (cldma_hw_queue_ismask(hw_ctrl, qno, 0))
-				MTK_DEBUG_LOG(TAG,
-					      "qno=%d free slot 0\n", qno);
+				MTK_DBG(hw_ctrl->mtk_dev->pdev, TAG,
+					"qno=%d free slot 0\n", qno);
 			if (++md_ctrl->tx_busy_warn_cnt == 1000) {
-				MTK_NOTICE_LOG(TAG,
-					       "tx busy: dump CLDMA and GPD status\n");
+				MTK_NOTICE(hw_ctrl->mtk_dev->pdev, TAG,
+					   "tx busy: dump CLDMA and GPD status\n");
 				md_ctrl->ops->dump_status(md_ctrl->md_id,
 					hif_id, DUMP_FLAG_HIF,
 					NULL, qno);
@@ -1832,17 +1811,17 @@ static int md_cldma_send_skb(unsigned char md_id, unsigned char hif_id,
 								  0));
 			if (ret == -ERESTARTSYS) {
 				ret = -EINTR;
-				goto __EXIT_FUN;
+				goto exit;
 			}
 
 			goto retry;
 		} else {
 			ret = -EBUSY;
-			goto __EXIT_FUN;
+			goto exit;
 		}
 	}
 
- __EXIT_FUN:
+ exit:
 	mtk_pci_l_resource_unlock(hw_ctrl->mtk_dev, L_RES_USER_CTRL);
 	mtk_pm_runtime_put_sync(hw_ctrl->mtk_dev);
 	return ret;
@@ -1854,7 +1833,7 @@ static inline void ccci_cldma_adjust_config(unsigned char md_id,
 	int qno;
 
 	if (cfg_id > HIF_CFG_MAX) {
-		MTK_ERR_LOG(TAG, "invalid input\n");
+		MTK_PR_ERR(TAG, "invalid input\n");
 		return;
 	}
 	/* set back to default set, Because RXQ NUM= TXQ NUM */
@@ -1894,7 +1873,7 @@ static inline void hif_traffic_init(struct ccci_hif_traffic *tinfo)
 	int chn_index;
 
 	if (!tinfo) {
-		MTK_ERR_LOG("hif", "%s parameter error\n", __func__);
+		MTK_PR_ERR("hif", "parameter error\n");
 		return;
 	}
 	tinfo->latest_isr_time = 0;
@@ -1930,11 +1909,11 @@ int ccci_cldma_late_init(unsigned char md_id, unsigned char hif_id)
 	char dma_pool_name[32];
 
 	if (unlikely(!md_ctrl || !hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
+		MTK_PR_ERR(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
 		return -1;
 	}
 	if (md_ctrl->is_late_init == 1) {
-		MTK_ERR_LOG(TAG, "cldma late init has been done\n");
+		MTK_ERR(hw_ctrl->mtk_dev->pdev, TAG, "cldma late init has been done\n");
 		return -1;
 	}
 	atomic_set(&md_ctrl->wakeup_src, 0);
@@ -1947,7 +1926,7 @@ int ccci_cldma_late_init(unsigned char md_id, unsigned char hif_id)
 					       hw_ctrl->dma_dev,
 					       sizeof(struct cldma_tgpd), 16, 0);
 	if (!md_ctrl->gpd_dmapool) {
-		MTK_ERR_LOG(TAG, "dmapool alloc fail\n");
+		MTK_ERR(hw_ctrl->mtk_dev->pdev, TAG, "dmapool alloc fail\n");
 		return -1;
 	};
 	for (i = 0; i < NORMAL_TXQ_NUM; i++) {
@@ -1981,8 +1960,51 @@ int ccci_cldma_late_init(unsigned char md_id, unsigned char hif_id)
 	mutex_unlock(&ctl_cfg_mutex);
 
 	md_ctrl->is_late_init = 1;
-	MTK_INFO_LOG(TAG, "md_ctl %p is_late_init = %d\n", md_ctrl, md_ctrl->is_late_init);
+	MTK_INFO(hw_ctrl->mtk_dev->pdev, TAG, "md_ctl %p is_late_init = %d\n",
+		 md_ctrl, md_ctrl->is_late_init);
 	return 0;
+}
+
+static inline void __iomem *pcie_addr_transfer(void __iomem *addr, u32 addr_trs1, u32 phy_addr)
+{
+	return addr + phy_addr - addr_trs1;
+}
+
+static int ccci_cldma_get_pcie_dev_info(struct ccci_hw_ctrl *hw_ctrl)
+{
+	struct pci_dev *pdev;
+	struct cldma_hw_info *hw_info =
+		(struct cldma_hw_info *)(hw_ctrl->private);
+	struct mtk_pci_dev *mtk_dev;
+	struct mtk_addr_base pbase;
+
+	if (!hw_info) {
+		MTK_PR_ERR(TAG, "Invalid inputs: NULL pointer!");
+		goto error;
+	}
+
+	mtk_dev = hw_ctrl->mtk_dev;
+	pdev = mtk_dev->pdev;
+	pbase = mtk_dev->base_addr;
+
+	if (pdev) {
+		hw_ctrl->dma_dev = &pdev->dev;
+		hw_info->cldma_ap_ao_base = pcie_addr_transfer(pbase.pcie_ext_reg_base,
+							       pbase.pcie_dev_reg_trsl_addr,
+							       hw_info->cldma_phy_ao_base);
+		hw_info->cldma_ap_pdn_base = pcie_addr_transfer(pbase.pcie_ext_reg_base,
+								pbase.pcie_dev_reg_trsl_addr,
+								hw_info->cldma_phy_pd_base);
+		MTK_DBG(hw_ctrl->mtk_dev->pdev, TAG, "OA_base_addr = %p, PD_base_addr = %p\n",
+			hw_info->cldma_ap_ao_base, hw_info->cldma_ap_pdn_base);
+	} else {
+		MTK_ERR(pdev, TAG, "failed to get PCIe device info!");
+		goto error;
+	}
+	return 0;
+
+error:
+	return -1;
 }
 
 void *ccci_cldma_get_hw_info(unsigned char md_id,
@@ -1991,28 +2013,38 @@ void *ccci_cldma_get_hw_info(unsigned char md_id,
 	struct cldma_hw_info *hw_info = NULL;
 	struct md_cd_ctrl *md_ctrl = NULL;
 	struct ccci_hw_ctrl *hw_ctrl = NULL;
+	int ret;
 
 	md_ctrl = kzalloc(sizeof(*md_ctrl), GFP_KERNEL);
 	ccci_hif[md_id][hif_id] = (void *)md_ctrl;
 
 	hw_ctrl = kzalloc(sizeof(*hw_ctrl), GFP_KERNEL);
-	ccci_hw_ctrl_info[md_id][hif_id] = hw_ctrl;
+	ret = ccci_hw_ctrl_set_by_id(md_id, hif_id, hw_ctrl);
 
-	if (hw_ctrl && md_ctrl) {
-		hw_ctrl->hif_id = hif_id;
-		hw_ctrl->mtk_dev = mtk_dev;
-		hw_info = cldma_driver_init(hw_ctrl);
-		md_ctrl->hif_hw_info = (void *)hw_info;
-	} else {
-		MTK_ERR_LOG(TAG, "Malloc Fail, hif_id:%d\n", hif_id);
-		kfree(hw_ctrl);
-		kfree(md_ctrl);
-		return NULL;
+	if (ret || !hw_ctrl || !md_ctrl) {
+		MTK_PR_ERR(TAG, "Malloc Fail, hif_id:%d\n", hif_id);
+		goto err;
 	}
+
+	hw_ctrl->hif_id = hif_id;
+	hw_ctrl->mtk_dev = mtk_dev;
+	hw_info = cldma_driver_init(hw_ctrl);
+	md_ctrl->hif_hw_info = (void *)hw_info;
+
 	if (hw_info)
-		ccci_cldma_get_dev_info(hw_ctrl);
+		ret = ccci_cldma_get_pcie_dev_info(hw_ctrl);
+
+	if (ret) {
+		MTK_PR_ERR(TAG, "Failed to get device info, hif_id:%d\n", hif_id);
+		goto err;
+	}
 
 	return hw_info;
+
+err:
+	kfree(hw_ctrl);
+	kfree(md_ctrl);
+	return NULL;
 }
 
 static int md_cldma_dump_status(unsigned char md_id, unsigned char hif_id,
@@ -2024,16 +2056,17 @@ static int md_cldma_dump_status(unsigned char md_id, unsigned char hif_id,
 		(struct ccci_hw_ctrl *)ccci_hw_ctrl_get_by_id(md_id, hif_id);
 
 	if (unlikely(!md_ctrl || !hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
+		MTK_PR_ERR(TAG, "NULL pointer: md_ctrl %p, hw_ctrl %p\n", md_ctrl, hw_ctrl);
 		return -1;
 	}
-	MTK_DEBUG_LOG(TAG, "is_late_init is set to %d\n",
-		      md_ctrl->is_late_init);
+	MTK_DBG(hw_ctrl->mtk_dev->pdev, TAG, "is_late_init is set to %d\n",
+		md_ctrl->is_late_init);
 	if (md_ctrl->is_late_init && (flag & DUMP_FLAG_HIF)) {
 		mtk_pci_l_resource_lock(hw_ctrl->mtk_dev, L_RES_USER_CTRL);
 		mtk_pci_l_resource_wait_complete(hw_ctrl->mtk_dev, L_RES_USER_CTRL);
 		cldma_hw_dump(hw_ctrl);
 		mtk_pci_l_resource_unlock(hw_ctrl->mtk_dev, L_RES_USER_CTRL);
+
 		if (length == -1) {
 			cldma_dump_packet_history(md_ctrl);
 			cldma_dump_all_gpd(md_ctrl);
@@ -2053,7 +2086,7 @@ int ccci_cldma_exception(unsigned char md_id,
 		(struct ccci_hw_ctrl *)ccci_hw_ctrl_get_by_id(md_id, hif_id);
 
 	if (unlikely(!hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "hw_ctrl is NULL\n");
+		MTK_PR_ERR(TAG, "hw_ctrl is NULL\n");
 		return -1;
 	}
 	switch (stage) {
@@ -2080,7 +2113,7 @@ int ccci_cldma_exception(unsigned char md_id,
 		md_cldma_reset(md_id, hif_id, 1);
 		/* clear the RX queue */
 		md_cldma_clear_all_queue(md_id, hif_id, MTK_IN);
-		MTK_NOTICE_LOG(TAG, "send clearq_ack to MD\n");
+		MTK_NOTICE(hw_ctrl->mtk_dev->pdev, TAG, "send clearq_ack to MD\n");
 		break;
 	case HIF_EX_CLEARQ_ACK:
 		break;
@@ -2108,6 +2141,7 @@ static struct ccci_hif_ops ccci_hif_cldma_ops = {
 	.hif_allqreset_work = &md_cldma_allqreset_work,
 };
 
+#ifdef CONFIG_PM
 static int cldma_resume_early(struct mtk_pci_dev *mtk_dev, void *entity_param)
 {
 	int qno_t;
@@ -2118,7 +2152,7 @@ static int cldma_resume_early(struct mtk_pci_dev *mtk_dev, void *entity_param)
 	unsigned long flags;
 
 	if (unlikely(!hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "hw_ctrl is NULL\n");
+		MTK_PR_ERR(TAG, "hw_ctrl is NULL\n");
 		return -1;
 	}
 	spin_lock_irqsave(&md_ctrl->cldma_timeout_lock, flags);
@@ -2139,8 +2173,8 @@ static int cldma_resume_early(struct mtk_pci_dev *mtk_dev, void *entity_param)
 	cldma_hw_dismask_eqirq(hw_ctrl, 0xFF, 1);
 	cldma_hw_dismask_txrxirq(hw_ctrl, 0xFF, 1);
 	spin_unlock_irqrestore(&md_ctrl->cldma_timeout_lock, flags);
-	MTK_INFO_LOG(TAG, "cldma hif id: %d, isactive: %x\n",
-		     hw_ctrl->hif_id, cldma_hw_queue_isactive(hw_ctrl, 0xFF, 1));
+	MTK_INFO(hw_ctrl->mtk_dev->pdev, TAG, "cldma hif id: %d, isactive: %x\n",
+		 hw_ctrl->hif_id, cldma_hw_queue_isactive(hw_ctrl, 0xFF, 1));
 	return 0;
 }
 
@@ -2153,7 +2187,7 @@ static int cldma_resume(struct mtk_pci_dev *mtk_dev, void *entity_param)
 	unsigned long flags;
 
 	if (unlikely(!hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "hw_ctrl is NULL\n");
+		MTK_PR_ERR(TAG, "hw_ctrl is NULL\n");
 		return -1;
 	}
 	spin_lock_irqsave(&md_ctrl->cldma_timeout_lock, flags);
@@ -2171,8 +2205,8 @@ static int cldma_resume(struct mtk_pci_dev *mtk_dev, void *entity_param)
 		(1 << MHCCIF_D2H_INT_ASYNC_HS_NOTIFY_MD)
 		);
 
-	MTK_INFO_LOG(TAG, "cldma hif id: %d, isactive: %x\n",
-		     hw_ctrl->hif_id, cldma_hw_queue_isactive(hw_ctrl, 0xFF, 0));
+	MTK_INFO(mtk_dev->pdev, TAG, "cldma hif id: %d, isactive: %x\n",
+		 hw_ctrl->hif_id, cldma_hw_queue_isactive(hw_ctrl, 0xFF, 0));
 	return 0;
 }
 
@@ -2185,11 +2219,11 @@ static int cldma_suspend_late(struct mtk_pci_dev *mtk_dev, void *entity_param)
 	unsigned long flags;
 
 	if (unlikely(!hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "hw_ctrl is NULL\n");
+		MTK_PR_ERR(TAG, "hw_ctrl is NULL\n");
 		return -1;
 	}
-	MTK_NOTICE_LOG(TAG, "cldma hif id: %d, isactive: %x\n",
-		       hw_ctrl->hif_id, cldma_hw_queue_isactive(hw_ctrl, 0xFF, 1));
+	MTK_NOTICE(hw_ctrl->mtk_dev->pdev, TAG, "cldma hif id: %d, isactive: %x\n",
+		   hw_ctrl->hif_id, cldma_hw_queue_isactive(hw_ctrl, 0xFF, 1));
 	spin_lock_irqsave(&md_ctrl->cldma_timeout_lock, flags);
 	cldma_hw_mask_eqirq(hw_ctrl, 0xFF, 1);
 	cldma_hw_mask_txrxirq(hw_ctrl, 0xFF, 1);
@@ -2210,11 +2244,11 @@ static int cldma_suspend(struct mtk_pci_dev *mtk_dev, void *entity_param)
 	unsigned long flags;
 
 	if (unlikely(!hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "hw_ctrl is NULL\n");
+		MTK_PR_ERR(TAG, "hw_ctrl is NULL\n");
 		return -1;
 	}
-	MTK_NOTICE_LOG(TAG, "cldma hif id: %d, isactive: %x\n",
-		       hw_ctrl->hif_id, cldma_hw_queue_isactive(hw_ctrl, 0xFF, 0));
+	MTK_NOTICE(mtk_dev->pdev, TAG, "cldma hif id: %d, isactive: %x\n",
+		   hw_ctrl->hif_id, cldma_hw_queue_isactive(hw_ctrl, 0xFF, 0));
 
 	if (hw_ctrl->hif_id == HIF_ID_CLDMA_PCIE)
 		mhccif_mask_set(mtk_dev, (1 << MHCCIF_D2H_INT_EXCEPT_INIT) |
@@ -2236,7 +2270,6 @@ static int cldma_suspend(struct mtk_pci_dev *mtk_dev, void *entity_param)
 	return 0;
 }
 
-#ifdef CONFIG_PM
 static int cldma_pm_init(struct md_cd_ctrl *md_ctrl)
 {
 	int ret;
@@ -2245,7 +2278,7 @@ static int cldma_pm_init(struct md_cd_ctrl *md_ctrl)
 		(struct ccci_hw_ctrl *)ccci_hw_ctrl_get_by_id(md_ctrl->md_id, md_ctrl->hif_id);
 
 	if (unlikely(!hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "hw_ctrl is NULL\n");
+		MTK_PR_ERR(TAG, "hw_ctrl is NULL\n");
 		return -1;
 	}
 	md_ctrl->pm_entity = (struct md_pm_entity *)
@@ -2264,8 +2297,8 @@ static int cldma_pm_init(struct md_cd_ctrl *md_ctrl)
 		ret = mtk_pci_pm_entity_register(hw_ctrl->mtk_dev,
 						 md_ctrl->pm_entity);
 	} else {
-		MTK_ERR_LOG(TAG,
-			    "failed to alloc memory for cldma pm entity\n");
+		MTK_ERR(hw_ctrl->mtk_dev->pdev, TAG,
+			"failed to alloc memory for cldma pm entity\n");
 		ret = -1;
 	}
 	return ret;
@@ -2280,7 +2313,7 @@ static int cldma_pm_uninit(struct md_cd_ctrl *md_ctrl)
 							      md_ctrl->hif_id);
 
 	if (unlikely(!hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "hw_ctrl is NULL\n");
+		MTK_PR_ERR(TAG, "hw_ctrl is NULL\n");
 		return -1;
 	}
 	if (md_ctrl->pm_entity) {
@@ -2294,7 +2327,7 @@ static int cldma_pm_uninit(struct md_cd_ctrl *md_ctrl)
 		kfree_sensitive(md_ctrl->pm_entity);
 	} else {
 		ret = -1;
-		MTK_ERR_LOG(TAG, "pm_entity isn't allocated successfully\n");
+		MTK_ERR(hw_ctrl->mtk_dev->pdev, TAG, "pm_entity isn't allocated successfully\n");
 	}
 	return ret;
 }
@@ -2307,7 +2340,7 @@ int ccci_cldma_hif_hw_init(unsigned char md_id, unsigned char hif_id)
 	hw_ctrl = (struct ccci_hw_ctrl *)ccci_hw_ctrl_get_by_id(md_id, hif_id);
 
 	if (unlikely(!hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "hw_ctrl is NULL\n");
+		MTK_PR_ERR(TAG, "hw_ctrl is NULL\n");
 		return -1;
 	}
 	/* mask cldma interrupt */
@@ -2336,8 +2369,8 @@ int ccci_cldma_hif_init(unsigned char md_id, unsigned char hif_id)
 	md_ctrl = (struct md_cd_ctrl *)ccci_hif_get_by_id(md_id, hif_id);
 	hw_ctrl = (struct ccci_hw_ctrl *)ccci_hw_ctrl_get_by_id(md_id, hif_id);
 	if (unlikely(!md || !md_ctrl || !hw_ctrl)) {
-		MTK_ERR_LOG(TAG, "NULL pointer: md %p, md_ctrl %p, hw_ctrl %p\n",
-			    md, md_ctrl, hw_ctrl);
+		MTK_PR_ERR(TAG, "NULL pointer: md %p, md_ctrl %p, hw_ctrl %p\n",
+			   md, md_ctrl, hw_ctrl);
 		return -1;
 	}
 	md_ctrl->md_id = md_id;
@@ -2384,8 +2417,8 @@ int ccci_cldma_hif_init(unsigned char md_id, unsigned char hif_id)
 	}
 
 	if (!md->mem_layout.ccci_rt_smem_base) {
-		MTK_ERR_LOG(TAG, "failed to kmalloc runtime data, size=%d\n",
-			    md->mem_layout.ccci_rt_smem_size);
+		MTK_ERR(hw_ctrl->mtk_dev->pdev, TAG, "failed to kmalloc runtime data, size=%d\n",
+			md->mem_layout.ccci_rt_smem_size);
 		return -1;
 	}
 
@@ -2424,7 +2457,7 @@ void cldma_hif_exit(unsigned char md_id, unsigned char hif_id)
 	struct ccci_modem *md =
 		(struct ccci_modem *)ccci_md_get_modem_by_id(md_id);
 
-	MTK_INFO_LOG(TAG, "HIF will free CLDMA%d resource\n", hif_id);
+	MTK_PR_INFO(TAG, "HIF will free CLDMA%d resource\n", hif_id);
 	if (md_ctrl) {
 		/* stop cldma work */
 		md_cldma_stop(md_id, hif_id);
@@ -2456,53 +2489,9 @@ void cldma_hif_exit(unsigned char md_id, unsigned char hif_id)
 	if (md && md->mem_layout.ccci_rt_smem_base) {
 		kfree_sensitive(md->mem_layout.ccci_rt_smem_base);
 		md->mem_layout.ccci_rt_smem_base = NULL;
-		MTK_INFO_LOG(TAG, "free ccci_rt_smem_base successfully\n");
+		MTK_INFO(md->mtk_dev->pdev, TAG, "free ccci_rt_smem_base successfully\n");
 	}
 
 	/* free hw_ctrl */
 	ccci_driver_uninit(md_id, hif_id);
-}
-
-int exception_flow_test(int argc, char **argv)
-{
-	ccci_cldma_exception(MD_SYS1, HIF_ID_CLDMA0_PCIE, HIF_EX_INIT);
-	ccci_cldma_exception(MD_SYS1, HIF_ID_CLDMA_PCIE, HIF_EX_INIT);
-	ccci_cldma_exception(MD_SYS1, HIF_ID_CLDMA0_PCIE, HIF_EX_ACK);
-	ccci_cldma_exception(MD_SYS1, HIF_ID_CLDMA_PCIE, HIF_EX_ACK);
-	ccci_cldma_exception(MD_SYS1, HIF_ID_CLDMA0_PCIE, HIF_EX_INIT_DONE);
-	ccci_cldma_exception(MD_SYS1, HIF_ID_CLDMA_PCIE, HIF_EX_INIT_DONE);
-	ccci_cldma_exception(MD_SYS1, HIF_ID_CLDMA0_PCIE, HIF_EX_CLEARQ_DONE);
-	ccci_cldma_exception(MD_SYS1, HIF_ID_CLDMA_PCIE, HIF_EX_CLEARQ_DONE);
-	ccci_cldma_exception(MD_SYS1, HIF_ID_CLDMA0_PCIE, HIF_EX_CLEARQ_ACK);
-	ccci_cldma_exception(MD_SYS1, HIF_ID_CLDMA_PCIE, HIF_EX_CLEARQ_ACK);
-	ccci_cldma_exception(MD_SYS1, HIF_ID_CLDMA0_PCIE, HIF_EX_ALLQ_RESET);
-	ccci_cldma_exception(MD_SYS1, HIF_ID_CLDMA_PCIE, HIF_EX_ALLQ_RESET);
-	return 0;
-}
-
-int cldma_low_power_test(int argc, char **argv)
-{
-	struct md_cd_ctrl *md_ctrl_1, *md_ctrl_2;
-
-	md_ctrl_1 = (struct md_cd_ctrl *)ccci_hif_get_by_id(MD_SYS1,
-							    HIF_ID_CLDMA0_PCIE);
-	if (unlikely(!md_ctrl_1)) {
-		MTK_ERR_LOG(TAG, "invalid input: md_ctrl_1 is NULL\n");
-		return -1;
-	}
-	cldma_suspend(NULL, (void *)md_ctrl_1);
-	cldma_suspend_late(NULL, (void *)md_ctrl_1);
-	cldma_resume_early(NULL, (void *)md_ctrl_1);
-	cldma_resume(NULL, (void *)md_ctrl_1);
-	md_ctrl_2 = (struct md_cd_ctrl *)ccci_hif_get_by_id(MD_SYS1,
-							    HIF_ID_CLDMA_PCIE);
-	if (unlikely(!md_ctrl_2)) {
-		MTK_ERR_LOG(TAG, "invalid input: md_ctrl_2 is NULL\n");
-		return -1;
-	}
-	cldma_suspend(NULL, (void *)md_ctrl_2);
-	cldma_suspend_late(NULL, (void *)md_ctrl_2);
-	cldma_resume_early(NULL, (void *)md_ctrl_2);
-	cldma_resume(NULL, (void *)md_ctrl_2);
-	return 0;
 }

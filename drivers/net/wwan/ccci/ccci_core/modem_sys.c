@@ -13,8 +13,8 @@
 #include "ccci_core.h"
 #include "modem_sys.h"
 #include "ccci_common.h"
-#include "ccci_fsm.h"
-#include "ccci_port.h"
+#include "../fsm/ccci_fsm.h"
+#include "../port/ccci_port.h"
 
 #define TAG "md"
 
@@ -23,8 +23,7 @@ struct ccci_modem *modem_sys[MAX_MD_NUM];
 void ccci_md_reset(struct ccci_modem *md)
 {
 	if (!md) {
-		MTK_ERR_LOG(TAG,
-			    "Invalid arguments\n");
+		MTK_PR_ERR(TAG, "Invalid arguments\n");
 		return;
 	}
 
@@ -40,8 +39,7 @@ struct ccci_modem *ccci_md_alloc(int private_size)
 	struct ccci_modem *md = kzalloc(sizeof(*md), GFP_KERNEL);
 
 	if (!md) {
-		MTK_ERR_LOG(TAG,
-			    "fail to allocate memory for modem structure\n");
+		MTK_PR_ERR(TAG, "fail to allocate memory for modem structure\n");
 		goto out;
 	}
 	if (private_size > 0)
@@ -79,11 +77,11 @@ int ccci_md_register(struct ccci_modem *md)
 
 int ccci_md_unregister(struct ccci_modem *modem)
 {
-	MTK_INFO_LOG(TAG, "ccci port exit\n");
+	MTK_PR_INFO(TAG, "ccci port exit\n");
 	ccci_port_uninit(modem->index);
-	MTK_INFO_LOG(TAG, "ccci fsm exit\n");
+	MTK_PR_INFO(TAG, "ccci fsm exit\n");
 	ccci_fsm_uninit(modem->index);
-	MTK_INFO_LOG(TAG, "ccci sysfs exit\n");
+	MTK_PR_INFO(TAG, "ccci sysfs exit\n");
 	ccci_sysfs_remove_md(modem->index, (void *)&modem->kobj);
 	if (modem->ops->uninit)
 		modem->ops->uninit(modem);
@@ -98,7 +96,7 @@ int ccci_md_start(unsigned char md_id)
 	if (md && md->ops->start) {
 		ret = md->ops->start(md);
 	} else {
-		MTK_ERR_LOG(TAG, "Callback Fail,Pmd:%p\n", md);
+		MTK_PR_ERR(TAG, "Callback Fail,Pmd:%p\n", md);
 		ret = -1;
 	}
 
@@ -113,7 +111,7 @@ void ccci_md_dump_info(unsigned char md_id,
 	if (md && md->ops->dump_info)
 		md->ops->dump_info(md, flag, buff, length);
 	else
-		MTK_ERR_LOG(TAG, "Callback Fail,Pmd:%p\n", md);
+		MTK_PR_ERR(TAG, "Callback Fail,Pmd:%p\n", md);
 }
 
 void ccci_md_exception_handshake(unsigned char md_id, int timeout)
@@ -123,7 +121,7 @@ void ccci_md_exception_handshake(unsigned char md_id, int timeout)
 	if (md && md->ops->ee_handshake)
 		md->ops->ee_handshake(md, timeout);
 	else
-		MTK_ERR_LOG(TAG, "Callback Fail,Pmd:%p\n", md);
+		MTK_PR_ERR(TAG, "Callback Fail,Pmd:%p\n", md);
 }
 
 void append_runtime_feature(char **p_rt_data,

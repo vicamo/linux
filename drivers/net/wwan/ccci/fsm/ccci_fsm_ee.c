@@ -5,8 +5,8 @@
  */
 
 #include "ccci_fsm_internal.h"
-#include "port_proxy.h"
-#include "ccci_port.h"
+#include "../port/port_proxy.h"
+#include "../port/ccci_port.h"
 
 void mdee_set_ex_start_str(struct ccci_fsm_ee *ee_ctl,
 			   unsigned int type, char *str)
@@ -19,7 +19,7 @@ void mdee_set_ex_start_str(struct ccci_fsm_ee *ee_ctl,
 	snprintf(ee_ctl->ex_start_time,
 		 MD_EX_START_TIME_LEN, "Host detect handshake timeout:%5lu.%06lu\n",
 		(unsigned long)ts_nsec, rem_nsec / 1000);
-	MTK_NOTICE_LOG(FSM, "%s\n", ee_ctl->ex_start_time);
+	MTK_PR_NOTICE(FSM, "%s\n", ee_ctl->ex_start_time);
 }
 
 void fsm_md_exception_stage(struct ccci_fsm_ee *ee_ctl, int stage)
@@ -43,9 +43,8 @@ void fsm_md_exception_stage(struct ccci_fsm_ee *ee_ctl, int stage)
 		unsigned int md_dump_flag = 0;
 		int md_id = ee_ctl->md_id;
 
-		MTK_INFO_LOG(FSM, "MD exception dump stage 1:start\n");
-		MTK_DEBUG_LOG(FSM,
-			      "MD exception stage 1! ee=%x\n", ee_ctl->ee_info_flag);
+		MTK_PR_INFO(FSM, "MD exception dump stage 1:start\n");
+		MTK_PR_DBG(FSM, "MD exception stage 1! ee=%x\n", ee_ctl->ee_info_flag);
 		spin_lock_irqsave(&ee_ctl->ctrl_lock, flags);
 		ee_info_flag = ee_ctl->ee_info_flag;
 		spin_unlock_irqrestore(&ee_ctl->ctrl_lock, flags);
@@ -55,36 +54,34 @@ void fsm_md_exception_stage(struct ccci_fsm_ee *ee_ctl, int stage)
 			MD_EE_MSG_GET | MD_EE_OK_MSG_GET)) ==
 			(MD_EE_SWINT_GET | MD_EE_MSG_GET | MD_EE_OK_MSG_GET)) {
 			ee_case = MD_EE_CASE_NORMAL;
-			MTK_INFO_LOG(FSM,
-				     "Recv SWINT & MD_EX & MD_EX_REC_OK\n");
+			MTK_PR_INFO(FSM, "Recv SWINT & MD_EX & MD_EX_REC_OK\n");
 		} else if (ee_info_flag & MD_EE_MSG_GET) {
 			ee_case = MD_EE_CASE_ONLY_EX;
-			MTK_INFO_LOG(FSM, "Only recv MD_EX\n");
+			MTK_PR_INFO(FSM, "Only recv MD_EX\n");
 		} else if (ee_info_flag & MD_EE_SWINT_GET) {
 			ee_case = MD_EE_CASE_ONLY_SWINT;
-			MTK_INFO_LOG(FSM, "Only recv SWINT\n");
+			MTK_PR_INFO(FSM, "Only recv SWINT\n");
 		} else if (ee_info_flag & MD_EE_PENDING_TOO_LONG) {
 			ee_case = MD_EE_CASE_NO_RESPONSE;
 		} else if (ee_info_flag & MD_EE_WDT_GET) {
 			ee_case = MD_EE_CASE_WDT;
 		} else {
-			MTK_ERR_LOG(FSM,
-				    "Invalid MD_EX, ee_info=%x\n", ee_info_flag);
+			MTK_PR_ERR(FSM, "Invalid MD_EX, ee_info=%x\n", ee_info_flag);
 			goto _dump_done;
 		}
 		ee_ctl->ee_case = ee_case;
 
 		/* Dump MD register */
-		MTK_INFO_LOG(FSM, "dump HIF REGS in ONLY_SWINT\n");
+		MTK_PR_INFO(FSM, "dump HIF REGS in ONLY_SWINT\n");
 		if (ee_case == MD_EE_CASE_ONLY_SWINT)
 			md_dump_flag =
 				(DUMP_FLAG_QUEUE_0 | DUMP_FLAG_CTRL_HIF);
 		ccci_md_dump_info(md_id, md_dump_flag, NULL, 0);
 
-		MTK_INFO_LOG(FSM, "dump HIF REGS in NO_RESPONSE\n");
+		MTK_PR_INFO(FSM, "dump HIF REGS in NO_RESPONSE\n");
 		if (ee_case == MD_EE_CASE_NO_RESPONSE)
 			ccci_md_dump_info(md_id, DUMP_FLAG_CTRL_HIF, NULL, 0);
-		MTK_ERR_LOG(FSM, "MD exception stage 1: end\n");
+		MTK_PR_ERR(FSM, "MD exception stage 1: end\n");
 _dump_done:
 		return;
 	} else if (stage == 2) { /* got MD_EX_PASS or second timeout */
@@ -92,13 +89,11 @@ _dump_done:
 		unsigned long flags;
 		unsigned int md_dump_flag = 0;
 
-		MTK_INFO_LOG(FSM, "MD exception stage 2: start\n");
-		MTK_DEBUG_LOG(FSM,
-			      "MD exception stage 2! ee=%x\n", ee_ctl->ee_info_flag);
+		MTK_PR_INFO(FSM, "MD exception stage 2: start\n");
+		MTK_PR_DBG(FSM, "MD exception stage 2! ee=%x\n", ee_ctl->ee_info_flag);
 
 		/* Dump MD register, only NO response case dump */
-		MTK_INFO_LOG(FSM,
-			     "dump MD regs in NO_RESPONSE, dump HIF regs in ON_SWINT\n");
+		MTK_PR_INFO(FSM, "dump MD regs in NO_RESPONSE, dump HIF regs in ON_SWINT\n");
 		if (md_id == MD_SYS1 || ee_ctl->ee_case == MD_EE_CASE_NO_RESPONSE)
 			md_dump_flag = DUMP_FLAG_REG;
 		if (ee_ctl->ee_case == MD_EE_CASE_ONLY_SWINT)
@@ -106,11 +101,11 @@ _dump_done:
 		ccci_md_dump_info(md_id, md_dump_flag, NULL, 0);
 
 		/* check this first, as we overwrite share memory here */
-		MTK_INFO_LOG(FSM, "dump HIF REGS in NO_RESPONSE\n");
+		MTK_PR_INFO(FSM, "dump HIF REGS in NO_RESPONSE\n");
 		if (ee_ctl->ee_case == MD_EE_CASE_NO_RESPONSE)
 			ccci_md_dump_info(md_id, DUMP_FLAG_CTRL_HIF, NULL, 0);
 
-		MTK_ERR_LOG(FSM, "MD exception stage 2: end\n");
+		MTK_PR_ERR(FSM, "MD exception stage 2: end\n");
 		spin_lock_irqsave(&ee_ctl->ctrl_lock, flags);
 		/* this flag should be the last action of a
 		 * regular exception flow, clear flag for reset MD later
@@ -129,15 +124,13 @@ void fsm_ee_message_handler(struct ccci_fsm_ee *ee_ctl, struct sk_buff *skb)
 	enum MD_STATE md_state = ccci_fsm_get_md_state(ee_ctl->md_id);
 
 	if (md_state != EXCEPTION) {
-		MTK_ERR_LOG(FSM,
-			    "receive invalid MD_EX %x when MD state is %d\n",
-			    ctrl_msg_h->reserved, md_state);
+		MTK_PR_ERR(FSM, "receive invalid MD_EX %x when MD state is %d\n",
+			   ctrl_msg_h->reserved, md_state);
 		return;
 	}
 	if (ctrl_msg_h->ctrl_msg_id == CTL_ID_MD_EX) {
 		if (unlikely(ctrl_msg_h->reserved != MD_EX_CHK_ID)) {
-			MTK_ERR_LOG(FSM,
-				    "receive invalid MD_EX %x\n", ctrl_msg_h->reserved);
+			MTK_PR_ERR(FSM, "receive invalid MD_EX %x\n", ctrl_msg_h->reserved);
 		} else {
 			spin_lock_irqsave(&ee_ctl->ctrl_lock, flags);
 			ee_ctl->ee_info_flag |=
@@ -151,9 +144,7 @@ void fsm_ee_message_handler(struct ccci_fsm_ee *ee_ctl, struct sk_buff *skb)
 		}
 	} else if (ctrl_msg_h->ctrl_msg_id == CTL_ID_MD_EX_REC_OK) {
 		if (unlikely(ctrl_msg_h->reserved != MD_EX_REC_OK_CHK_ID)) {
-			MTK_ERR_LOG(FSM,
-				    "receive invalid MD_EX_REC_OK %x\n",
-				ctrl_msg_h->reserved);
+			MTK_PR_ERR(FSM, "receive invalid MD_EX_REC_OK %x\n", ctrl_msg_h->reserved);
 		} else {
 			spin_lock_irqsave(&ee_ctl->ctrl_lock, flags);
 			ee_ctl->ee_info_flag |=
@@ -174,7 +165,7 @@ void fsm_ee_message_handler(struct ccci_fsm_ee *ee_ctl, struct sk_buff *skb)
 		spin_unlock_irqrestore(&ee_ctl->ctrl_lock, flags);
 		fsm_append_event(ctl, CCCI_EVENT_MD_EX_PASS, NULL, 0);
 	} else if (ctrl_msg_h->ctrl_msg_id == CCCI_DRV_VER_ERROR) {
-		MTK_ERR_LOG(FSM, "AP/MD driver version mis-match\n");
+		MTK_PR_ERR(FSM, "AP/MD driver version mis-match\n");
 	}
 }
 
@@ -185,13 +176,12 @@ int fsm_check_ee_done(struct ccci_fsm_ee *ee_ctl, int timeout)
 	int time_step = 200; /* ms */
 	int loop_max = timeout * 1000 / time_step;
 
-	MTK_INFO_LOG(FSM, "checking EE status state:%d\n",
-		     ccci_fsm_get_md_state(ee_ctl->md_id));
+	MTK_PR_INFO(FSM, "checking EE status state:%d\n",
+		    ccci_fsm_get_md_state(ee_ctl->md_id));
 	while (ccci_fsm_get_md_state(ee_ctl->md_id) == EXCEPTION) {
 		if (ccci_port_get_critical_user(ee_ctl->md_id,
 						CRIT_USR_MDLOG)) {
-			MTK_INFO_LOG(FSM,
-				     "MD logger is running, waiting for EE dump done\n");
+			MTK_PR_INFO(FSM, "MD logger is running, waiting for EE dump done\n");
 			is_ee_done = !(ee_ctl->ee_info_flag & MD_EE_FLOW_START) &&
 				ee_ctl->mdlog_dump_done;
 		} else {
@@ -205,11 +195,11 @@ int fsm_check_ee_done(struct ccci_fsm_ee *ee_ctl, int timeout)
 		}
 
 		if (loop_max && count > loop_max) {
-			MTK_ERR_LOG(FSM, "wait EE done timeout\n");
+			MTK_PR_ERR(FSM, "wait EE done timeout\n");
 			return -1;
 		}
 	}
-	MTK_INFO_LOG(FSM, "check EE done,count %d\n", count);
+	MTK_PR_INFO(FSM, "check EE done,count %d\n", count);
 	return 0;
 }
 

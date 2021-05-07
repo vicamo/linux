@@ -12,16 +12,16 @@
 #include <linux/string.h>
 #include <linux/types.h>
 
-#include "ccci_config.h"
-#include "ccci_core.h"
-#include "ccci_bm.h"
-#include "ccci_fsm.h"
-#include "ccci_modem.h"
-#include "ccci_hif.h"
+#include "../ccci_core/ccci_config.h"
+#include "../ccci_core/ccci_core.h"
+#include "../ccci_core/ccci_bm.h"
+#include "../ccci_core/modem_sys.h"
+#include "../ccci_core/ccci_modem.h"
+#include "../fsm/ccci_fsm.h"
+#include "../fsm/ccci_fsm_internal.h"
+#include "../hif/ccci_hif.h"
 #include "ccci_port.h"
 #include "port_proxy.h"
-#include "modem_sys.h"
-#include "ccci_fsm_internal.h"
 #include "port_cfg.h"
 
 #define TAG PORT
@@ -53,7 +53,7 @@ static struct ccci_ports_attribute ccci_attr_##_name = { \
 
 static void ccci_ports_obj_release(struct kobject *kobj)
 {
-	MTK_INFO_LOG(CHAR, "ccci ports obj release\n");
+	MTK_PR_INFO(CHAR, "ccci ports obj release\n");
 }
 
 static ssize_t ccci_ports_attr_show(struct kobject *kobj,
@@ -105,8 +105,7 @@ static ssize_t ccci_port_add_store(const char *buf, size_t count)
 
 	buf_size = strlen(buf) + 1;
 	if (buf_size > BUFF_LEN) {
-		MTK_ERR_LOG(TAG, "Input string too large: %lu > %d\n", buf_size,
-			    BUFF_LEN);
+		MTK_PR_ERR(TAG, "Input string too large: %lu > %d\n", buf_size, BUFF_LEN);
 		return 0;
 	}
 
@@ -141,8 +140,7 @@ static ssize_t ccci_port_remove_store(const char *buf, size_t count)
 
 	buf_size = strlen(buf) + 1;
 	if (buf_size > BUFF_LEN) {
-		MTK_ERR_LOG(TAG, "Input string too large: %lu > %d\n", buf_size,
-			    BUFF_LEN);
+		MTK_PR_ERR(TAG, "Input string too large: %lu > %d\n", buf_size, BUFF_LEN);
 		return 0;
 	}
 
@@ -199,13 +197,13 @@ static int port_netlink_send_msg(struct port_t *port, int grp,
 
 	nl_skb = nlmsg_new(len, GFP_KERNEL);
 	if (!nl_skb) {
-		MTK_ERR_LOG(TAG, "Could not alloc netlink msg\n");
+		MTK_PR_ERR(TAG, "Could not alloc netlink msg\n");
 		return -1;
 	}
 
 	nlh = nlmsg_put(nl_skb, 0, 1, NLMSG_DONE, len, 0);
 	if (!nlh) {
-		MTK_ERR_LOG(TAG, "Could not release netlink\n");
+		MTK_PR_ERR(TAG, "Could not release netlink\n");
 		nlmsg_free(nl_skb);
 		return -1;
 	}
@@ -233,7 +231,7 @@ static int port_netlink_init(struct port_proxy *proxy_p)
 						     NULL);
 
 	if (!proxy_p->netlink_sock) {
-		MTK_ERR_LOG(TAG, "failed to create netlink socket\n");
+		MTK_PR_ERR(TAG, "failed to create netlink socket\n");
 		return -EAGAIN;
 	}
 
@@ -386,10 +384,10 @@ static inline u16 port_check_rx_seq_num(unsigned char md_id,
 	assert_bit = ccci_h->assert_bit;
 	if (assert_bit && port->seq_nums[MTK_IN] != 0 &&
 	    ((seq_num - port->seq_nums[MTK_IN]) & 0x7FFF) != 1) {
-		MTK_ERR_LOG(CORE,
-			    "channel %d seq number out-of-order %d->%d (data: %X, %X)\n",
-			    channel, seq_num, port->seq_nums[MTK_IN],
-			    ccci_h->data[0], ccci_h->data[1]);
+		MTK_PR_ERR(CORE,
+			   "channel %d seq number out-of-order %d->%d (data: %X, %X)\n",
+			   channel, seq_num, port->seq_nums[MTK_IN],
+			   ccci_h->data[0], ccci_h->data[1]);
 		ccci_md_dump_info(md_id, DUMP_FLAG_DATA_HIF,
 				  NULL, (int)port->rxq_index);
 		param[0] = channel;
@@ -407,7 +405,7 @@ void port_reset(unsigned char md_id)
 
 	proxy_p = GET_PORT_PROXY(md_id);
 	if (!proxy_p) {
-		MTK_CRIT_LOG(CHAR, "invalid port proxy\n");
+		MTK_PR_CRIT(CHAR, "invalid port proxy\n");
 		return;
 	}
 	for (port_index = 0; port_index < proxy_p->port_number; port_index++) {
@@ -444,12 +442,12 @@ static int port_user_unregister(struct port_t *port)
 	proxy_p = GET_PORT_PROXY(md_id);
 
 	if (!proxy_p) {
-		MTK_INFO_LOG(TAG, "proxy has been free\n");
+		MTK_PR_INFO(TAG, "proxy has been free\n");
 		return 0;
 	}
 
 	if (!proxy_p) {
-		MTK_INFO_LOG(TAG, "Port proxy already removed\n");
+		MTK_PR_INFO(TAG, "Port proxy already removed\n");
 		return 0;
 	}
 
@@ -460,8 +458,8 @@ static int port_user_unregister(struct port_t *port)
 	if (rx_ch == CCCI_UART1_RX)
 		proxy_set_critical_user(proxy_p, CRIT_USR_META, 0);
 
-	MTK_INFO_LOG(TAG, "critical user check: 0x%x\n",
-		     proxy_p->critical_user_active);
+	MTK_PR_INFO(TAG, "critical user check: 0x%x\n",
+		    proxy_p->critical_user_active);
 	return 0;
 }
 
@@ -480,11 +478,11 @@ static void port_dump_raw_data(struct port_t *port,
 	unsigned long rem_nsec;
 
 	if (!curr_p) {
-		MTK_DEBUG_LOG(TAG, "start_addr <NULL>\n");
+		MTK_PR_DBG(TAG, "start_addr <NULL>\n");
 		return;
 	}
 	if (len == 0) {
-		MTK_DEBUG_LOG(TAG, "len [0]\n");
+		MTK_PR_DBG(TAG, "len [0]\n");
 		return;
 	}
 
@@ -496,19 +494,19 @@ static void port_dump_raw_data(struct port_t *port,
 	rem_nsec = do_div(ts_nsec, 1000000000);
 
 	if (dir == 0)
-		MTK_DEBUG_LOG(TAG, "[%5lu.%06lu]C:%d,%d(%d,%d,%d) %s:%d<",
-			      (unsigned long)ts_nsec, rem_nsec / 1000, port->flags,
-			      port->rx_ch, port->rx_skb_list.qlen, port->rx_pkg_cnt,
-			      port->rx_drop_cnt, "R", len);
+		MTK_PR_DBG(TAG, "[%5lu.%06lu]C:%d,%d(%d,%d,%d) %s:%d<",
+			   (unsigned long)ts_nsec, rem_nsec / 1000, port->flags,
+			   port->rx_ch, port->rx_skb_list.qlen, port->rx_pkg_cnt,
+			   port->rx_drop_cnt, "R", len);
 	else
-		MTK_DEBUG_LOG(TAG, "[%5lu.%06lu]C:%d,%d:%d %s:%d>",
-			      (unsigned long)ts_nsec, rem_nsec / 1000, port->flags,
-			      port->tx_ch, port->tx_pkg_cnt, "W", len);
+		MTK_PR_DBG(TAG, "[%5lu.%06lu]C:%d,%d:%d %s:%d>",
+			   (unsigned long)ts_nsec, rem_nsec / 1000, port->flags,
+			   port->tx_ch, port->tx_pkg_cnt, "W", len);
 	/* Fix section */
 	for (i = 0; i < _16_fix_num; i++) {
-		MTK_DEBUG_LOG(TAG, "%03X: %08X %08X %08X %08X\n",
-			      i * 16, *curr_p, *(curr_p + 1),
-			*(curr_p + 2), *(curr_p + 3));
+		MTK_PR_DBG(TAG, "%03X: %08X %08X %08X %08X\n",
+			   i * 16, *curr_p, *(curr_p + 1),
+			   *(curr_p + 2), *(curr_p + 3));
 		curr_p += 4;
 	}
 
@@ -522,9 +520,9 @@ static void port_dump_raw_data(struct port_t *port,
 		for (; j < 16; j++)
 			buf[j] = 0;
 		curr_p = (unsigned int *)buf;
-		MTK_DEBUG_LOG(TAG, "%03X: %08X %08X %08X %08X\n",
-			      i * 16, *curr_p, *(curr_p + 1),
-			      *(curr_p + 2), *(curr_p + 3));
+		MTK_PR_DBG(TAG, "%03X: %08X %08X %08X %08X\n",
+			   i * 16, *curr_p, *(curr_p + 1),
+			   *(curr_p + 2), *(curr_p + 3));
 	}
 }
 
@@ -595,14 +593,14 @@ static void port_dump_string(struct port_t *port,
 	ts_nsec = local_clock();
 	rem_nsec = do_div(ts_nsec, 1000000000);
 	if (dir == 0)
-		MTK_DEBUG_LOG(TAG, "[%5lu.%06lu]C:%d,%d(%d,%d,%d) %s:%d<%s\n",
-			      (unsigned long)ts_nsec, rem_nsec / 1000, port->flags,
-			      port->rx_ch, port->rx_skb_list.qlen, port->rx_pkg_cnt,
-			      port->rx_drop_cnt, "R", len, buf);
+		MTK_PR_DBG(TAG, "[%5lu.%06lu]C:%d,%d(%d,%d,%d) %s:%d<%s\n",
+			   (unsigned long)ts_nsec, rem_nsec / 1000, port->flags,
+			   port->rx_ch, port->rx_skb_list.qlen, port->rx_pkg_cnt,
+			   port->rx_drop_cnt, "R", len, buf);
 	else
-		MTK_DEBUG_LOG(TAG, "[%5lu.%06lu]C:%d,%d:%d %s:%d>%s\n",
-			      (unsigned long)ts_nsec, rem_nsec / 1000, port->flags,
-			      port->tx_ch, port->tx_pkg_cnt, "W", len, buf);
+		MTK_PR_DBG(TAG, "[%5lu.%06lu]C:%d,%d:%d %s:%d>%s\n",
+			   (unsigned long)ts_nsec, rem_nsec / 1000, port->flags,
+			   port->tx_ch, port->tx_pkg_cnt, "W", len, buf);
 }
 
 /* This API is called by port,
@@ -639,15 +637,15 @@ int port_dev_open(struct inode *inode, struct file *file)
 
 	port = port_get_by_node(major, minor);
 	if (unlikely(!port)) {
-		MTK_ERR_LOG(CHAR, "Invalid Arguments. port is null");
+		MTK_PR_ERR(CHAR, "Invalid Arguments. port is null");
 		return -EINVAL;
 	}
 	if (strcmp(port->name, "brom_download") != 0) {
 		if (atomic_read(&port->usage_cnt))
 			return -EBUSY;
 	}
-	MTK_INFO_LOG(CHAR, "port %s open with flag %X by %s\n", port->name,
-		     file->f_flags, current->comm);
+	MTK_PR_INFO(CHAR, "port %s open with flag %X by %s\n", port->name,
+		    file->f_flags, current->comm);
 	atomic_inc(&port->usage_cnt);
 	file->private_data = port;
 	nonseekable_open(inode, file);
@@ -676,11 +674,11 @@ int port_dev_close(struct inode *inode, struct file *file)
 	/*	flush Rx */
 	port_ask_more_req_to_md(port);
 	spin_unlock_irqrestore(&port->rx_skb_list.lock, flags);
-	MTK_INFO_LOG(CHAR,
-		     "port %s close rx_len=%u empty=%d, clear_cnt=%d, drop=%u\n",
-		     port->name, port->rx_skb_list.qlen,
-		     skb_queue_empty(&port->rx_skb_list),
-		     clear_cnt, port->rx_drop_cnt);
+	MTK_PR_INFO(CHAR,
+		    "port %s close rx_len=%u empty=%d, clear_cnt=%d, drop=%u\n",
+		    port->name, port->rx_skb_list.qlen,
+		    skb_queue_empty(&port->rx_skb_list),
+		    clear_cnt, port->rx_drop_cnt);
 	port_user_unregister(port);
 
 	return 0;
@@ -696,8 +694,8 @@ ssize_t port_dev_read(struct file *file, char *buf, size_t count, loff_t *ppos)
 
 READ_START:
 	/* get incoming request */
-	MTK_DEBUG_LIMITED_LOG(CHAR, "port:%s, data size: %zu , rx_skb_list:%d\n",
-			      port->name, count, port->rx_skb_list.qlen);
+	MTK_PR_DBG_RL(CHAR, "port:%s, data size: %zu , rx_skb_list:%d\n",
+		      port->name, count, port->rx_skb_list.qlen);
 	if (skb_queue_empty(&port->rx_skb_list)) {
 		if (!(file->f_flags & O_NONBLOCK)) {
 			spin_lock_irq(&port->rx_wq.lock);
@@ -749,8 +747,8 @@ READ_START:
 	if (port->flags & PORT_F_CH_TRAFFIC)
 		port_ch_dump(port, 0, skb->data, read_len);
 	if (copy_to_user(buf, skb->data, read_len)) {
-		MTK_ERR_LOG(CHAR, "read on %s, copy to user failed, %d/%zu\n",
-			    port->name, read_len, count);
+		MTK_PR_ERR(CHAR, "read on %s, copy to user failed, %d/%zu\n",
+			   port->name, read_len, count);
 		ret = -EFAULT;
 	}
 	skb_pull(skb, read_len);
@@ -777,14 +775,13 @@ ssize_t port_dev_write(struct file *file,
 		return -EINVAL;
 
 	md_state = ccci_fsm_get_md_state(md_id);
-	MTK_DEBUG_LIMITED_LOG(CHAR,
-			      "port:%s, md_state; %d, data size: %zu\n",
-			      port->name, md_state, count);
+	MTK_PR_DBG_RL(CHAR, "port:%s, md_state; %d, data size: %zu\n",
+		      port->name, md_state, count);
 	if (md_state == BOOT_WAITING_FOR_HS1 ||
 	    md_state == BOOT_WAITING_FOR_HS2) {
-		MTK_ERR_LOG(CHAR,
-			    "port %s ch%d write fail when md_state=%d\n",
-			    port->name, port->tx_ch, md_state);
+		MTK_PR_ERR(CHAR,
+			   "port %s ch%d write fail when md_state=%d\n",
+			   port->name, port->tx_ch, md_state);
 		return -ENODEV;
 	}
 
@@ -795,9 +792,9 @@ ssize_t port_dev_write(struct file *file,
 					 port->path_id, port->txq_index);
 	if (port->flags & PORT_F_RAW_DATA || port->flags & PORT_F_USER_HEADER) {
 		if (port->flags & PORT_F_USER_HEADER && count > txq_mtu) {
-			MTK_ERR_LOG(CHAR,
-				    "packet size %zu larger than MTU on %s\n",
-				    count, port->name);
+			MTK_PR_ERR(CHAR,
+				   "packet size %zu larger than MTU on %s\n",
+				   count, port->name);
 			return -ENOMEM;
 		}
 		actual_count = count > txq_mtu ? txq_mtu : count;
@@ -807,8 +804,8 @@ ssize_t port_dev_write(struct file *file,
 			(txq_mtu - CCCI_H_ELEN) : count;
 		alloc_size = actual_count + CCCI_H_ELEN;
 	}
-	MTK_DEBUG_LOG(CHAR, "port mtu:%ld, alloc_size:%ld\n",
-		      txq_mtu, alloc_size);
+	MTK_PR_DBG(CHAR, "port mtu:%ld, alloc_size:%ld\n",
+		   txq_mtu, alloc_size);
 	skb = ccci_alloc_skb(alloc_size, 1, blocking);
 	if (!skb)
 		return -EBUSY; /* consider this case as non-blocking */
@@ -844,7 +841,7 @@ ssize_t port_dev_write(struct file *file,
 				     buf, actual_count);
 	}
 	if (ret) {
-		MTK_ERR_LOG(CHAR, "copy_from_user error\n");
+		MTK_PR_ERR(CHAR, "copy_from_user error\n");
 		goto err_out;
 	}
 
@@ -869,8 +866,8 @@ ssize_t port_dev_write(struct file *file,
 	return actual_count;
 
 err_out:
-	MTK_ERR_LOG(CHAR, "write error done on %s, size=%zu, ret=%d\n",
-		    port->name, actual_count, ret);
+	MTK_PR_ERR(CHAR, "write error done on %s, size=%zu, ret=%d\n",
+		   port->name, actual_count, ret);
 	ccci_free_skb(skb);
 	return ret;
 }
@@ -907,9 +904,9 @@ static inline int port_adjust_skb(struct port_t *port, struct sk_buff *skb)
 		 */
 		if (ccci_h->data[0] == CCCI_MAGIC_NUM) {
 			if (unlikely(skb->len > sizeof(struct ccci_header))) {
-				MTK_ERR_LOG(TAG,
-					    "recv unexpected data for %s, skb->len=%d\n",
-					    port->name, skb->len);
+				MTK_PR_ERR(TAG,
+					   "recv unexpected data for %s, skb->len=%d\n",
+					   port->name, skb->len);
 				skb_trim(skb, sizeof(struct ccci_header));
 			}
 		}
@@ -938,7 +935,7 @@ int port_recv_skb_from_dedicatedQ(unsigned char md_id, unsigned char hif_id,
 
 	if (ret < 0) {
 		if (ret != -CCCI_ERR_PORT_RX_FULL) {
-			MTK_ERR_LOG(TAG, "drop on rx ch %d, ret %d\n", port->rx_ch, ret);
+			MTK_PR_ERR(TAG, "drop on rx ch %d, ret %d\n", port->rx_ch, ret);
 			ccci_free_skb(skb);
 			ret = -CCCI_ERR_DROP_PACKET;
 		}
@@ -963,8 +960,8 @@ int port_recv_skb(struct port_t *port, struct sk_buff *skb)
 
 	spin_lock_irqsave(&port->rx_skb_list.lock, flags);
 
-	MTK_DEBUG_LOG(TAG, "recv on %s, rx_skb_list len=%d\n",
-		      port->name, port->rx_skb_list.qlen);
+	MTK_PR_DBG(TAG, "recv on %s, rx_skb_list len=%d\n",
+		   port->name, port->rx_skb_list.qlen);
 	if (port->rx_skb_list.qlen < port->rx_length_th) {
 		port->flags &= ~PORT_F_RX_FULLED;
 		if (port->flags & PORT_F_ADJUST_HEADER)
@@ -985,7 +982,7 @@ int port_recv_skb(struct port_t *port, struct sk_buff *skb)
 	port->flags |= PORT_F_RX_FULLED;
 	spin_unlock_irqrestore(&port->rx_skb_list.lock, flags);
 	if (port->flags & PORT_F_ALLOW_DROP) {
-		MTK_ERR_LOG(TAG, "port %s Rx full, drop packet\n", port->name);
+		MTK_PR_ERR(TAG, "port %s Rx full, drop packet\n", port->name);
 		goto drop;
 	} else {
 		return -CCCI_ERR_PORT_RX_FULL;
@@ -1053,7 +1050,7 @@ int ccci_port_send_hif(struct port_t *port, struct sk_buff *skb,
 	ret = ccci_hif_send_skb(port->md_id, GET_PATH_FLAG(port->path_id),
 				tx_qno, skb, from_pool, blocking);
 	if (ret) {
-		MTK_ERR_LOG(CHAR, "failed to send skb,ret = %d\n", ret);
+		MTK_PR_ERR(CHAR, "failed to send skb,ret = %d\n", ret);
 	} else {
 		/* record the port seq_num after the data is sent to HIF */
 		port->seq_nums[MTK_OUT]++;
@@ -1100,9 +1097,9 @@ int port_send_skb_to_md(struct port_t *port, struct sk_buff *skb, int blocking)
 	return 0;
 
 exit:
-	MTK_ERR_LOG(TAG,
-		    "failed to send packet via port:%s, ch:%d, md state:%d\n",
-		    port->name, port->tx_ch, md_state);
+	MTK_PR_ERR(TAG,
+		   "failed to send packet via port:%s, ch:%d, md state:%d\n",
+		   port->name, port->tx_ch, md_state);
 	return err;
 }
 
@@ -1148,7 +1145,7 @@ static inline void proxy_setup_channel_mapping(struct port_proxy *proxy_p)
 	}
 }
 
-/* kernel inject CCCI message to modem */
+/* kernel inject CCCI message to modem. */
 static inline int proxy_send_msg_to_md(struct port_proxy *proxy_p,
 				       int ch, unsigned int msg, unsigned int resv, int blocking)
 {
@@ -1160,7 +1157,7 @@ static inline int proxy_send_msg_to_md(struct port_proxy *proxy_p,
 	int md_id;
 
 	if (!proxy_p) {
-		MTK_ERR_LOG(TAG, "proxy_p is NULL\n");
+		MTK_PR_ERR(TAG, "proxy_p is NULL\n");
 		return -CCCI_ERR_MD_NOT_READY;
 	}
 	md_id = proxy_p->md_id;
@@ -1193,7 +1190,7 @@ static inline int proxy_send_msg_to_md(struct port_proxy *proxy_p,
 	}
 	ret = ccci_port_send_hif(port, skb, port->skb_from_pool, blocking);
 	if (ret) {
-		MTK_ERR_LOG(TAG, "port%s send to md fail\n", port->name);
+		MTK_PR_ERR(TAG, "port%s send to md fail\n", port->name);
 		ccci_free_skb(skb);
 		return -CCCI_ERR_INVALID_LOGIC_CHANNEL_ID;
 	}
@@ -1256,8 +1253,8 @@ static inline int proxy_dispatch_recv_skb(struct port_proxy *proxy_p,
 				if (-CCCI_ERR_PORT_RX_FULL != ret)
 					port_update_rx_seq_num(port, seq_num);
 			} else {
-				MTK_ERR_LOG(TAG,
-					    "port->ops->recv_skb is null\n");
+				MTK_PR_ERR(TAG,
+					   "port->ops->recv_skb is null\n");
 				ret = -CCCI_ERR_CHANNEL_NUM_MIS_MATCH;
 				goto err_exit;
 			}
@@ -1268,14 +1265,12 @@ static inline int proxy_dispatch_recv_skb(struct port_proxy *proxy_p,
 err_exit:
 	if (ret < 0) {
 		if (ret != -CCCI_ERR_PORT_RX_FULL) {
-			MTK_NOTICE_LOG(CORE,
-				       "drop on channel %d, ret %d\n", channel, ret);
-				       ccci_free_skb(skb);
+			MTK_PR_NOTICE(CORE, "drop on channel %d, ret %d\n", channel, ret);
+			ccci_free_skb(skb);
 			ret = -CCCI_ERR_DROP_PACKET;
 		} else {
-			MTK_DEBUG_LOG(CORE,
-				      "the rx buffer is full %d\n",
-				      port->rx_busy_count);
+			MTK_PR_DBG(CORE, "the rx buffer is full %d\n",
+				   port->rx_busy_count);
 			port->rx_busy_count++;
 		}
 	}
@@ -1363,8 +1358,7 @@ static inline int proxy_register_char_dev(struct port_proxy *proxy_p)
 		ret = alloc_chrdev_region(&dev, proxy_p->minor_base,
 					  CCCI_IPC_MINOR_BASE, tmp_buf);
 		if (ret)
-			MTK_ERR_LOG(CHAR,
-				    "failed to alloc chrdev region,ret=%d\n", ret);
+			MTK_PR_ERR(CHAR, "failed to alloc chrdev region,ret=%d\n", ret);
 		proxy_p->major = MAJOR(dev);
 	}
 	return ret;
@@ -1406,9 +1400,8 @@ static inline void proxy_init_all_ports(struct port_proxy *proxy_p)
 			hif_id = GET_HIF_ID(md_id, port->path_id);
 			proxy_p->dedicated_ports[hif_id][port->rxq_index] =
 				port;
-			MTK_DEBUG_LOG(TAG,
-				      "Dedicated Port Hid:%d, Qno:%d, Port_name:%s\n",
-				      hif_id, port->rxq_index, port->name);
+			MTK_PR_DBG(TAG, "Dedicated Port Hid:%d, Qno:%d, Port_name:%s\n",
+				   hif_id, port->rxq_index, port->name);
 		}
 	}
 	if (proxy_p->current_cfg_id == PORT_CFG0)
@@ -1424,7 +1417,7 @@ static inline struct port_proxy *proxy_alloc(int md_id,
 	/* Allocate port_proxy obj and set all member zero */
 	proxy_p = kzalloc(sizeof(*proxy_p), GFP_KERNEL);
 	if (!proxy_p) {
-		MTK_ERR_LOG(TAG, "failed to alloc port_proxy\n");
+		MTK_PR_ERR(TAG, "failed to alloc port_proxy\n");
 		return NULL;
 	}
 	proxy_p->md_id = md_id;
@@ -1444,7 +1437,7 @@ EXIT_FUN:
 	if (ret) {
 		kfree(proxy_p);
 		proxy_p = NULL;
-		MTK_ERR_LOG(TAG, "fail to get md port config,ret=%d\n", ret);
+		MTK_PR_ERR(TAG, "fail to get md port config,ret=%d\n", ret);
 	}
 	return proxy_p;
 };
@@ -1513,19 +1506,19 @@ int ccci_port_init(int md_id, enum port_cfg_id cfg_id)
 
 	md = modem_sys[md_id];
 	if (!md) {
-		MTK_ERR_LOG(TAG, "modem sys is null\n");
+		MTK_PR_ERR(TAG, "modem sys is null\n");
 		return -1;
 	}
 
 	proxy_p = proxy_alloc(md_id, cfg_id);
 	if (!proxy_p) {
-		MTK_ERR_LOG(TAG, "failed to alloc port_proxy\n");
+		MTK_ERR(md->mtk_dev->pdev, TAG, "failed to alloc port_proxy\n");
 		return -1;
 	}
 	SET_PORT_PROXY(md_id, proxy_p);
 	err = port_netlink_init(proxy_p);
 	if (err)
-		MTK_ERR_LOG(TAG, "failed to init netlink\n");
+		MTK_ERR(md->mtk_dev->pdev, TAG, "failed to init netlink\n");
 	ccci_sysfs_add_ports(&proxy_p->kobj, &md->kobj);
 	return 0;
 }
@@ -1538,7 +1531,7 @@ int ccci_port_uninit(int md_id)
 
 	proxy_p = GET_PORT_PROXY(md_id);
 	if (!proxy_p) {
-		MTK_NOTICE_LOG(TAG, "port_status notify: proxy not initiated\n");
+		MTK_PR_NOTICE(TAG, "port_status notify: proxy not initiated\n");
 		return -1;
 	}
 
@@ -1591,7 +1584,7 @@ void ccci_port_md_status_notify(int md_id, unsigned int state)
 
 	proxy_p = GET_PORT_PROXY(md_id);
 	if (!proxy_p)
-		MTK_NOTICE_LOG(TAG, "port_status notify: proxy not initiated\n");
+		MTK_PR_NOTICE(TAG, "port_status notify: proxy not initiated\n");
 	else
 		proxy_dispatch_md_status(proxy_p, (unsigned int)state);
 }
@@ -1608,7 +1601,7 @@ void ccci_port_queue_status_notify(int md_id, int hif_id, int qno,
 	proxy_p = GET_PORT_PROXY(md_id);
 
 	if (!proxy_p) {
-		MTK_NOTICE_LOG(TAG, "port_status notify: proxy not initiated\n");
+		MTK_PR_NOTICE(TAG, "port_status notify: proxy not initiated\n");
 		return;
 	}
 	proxy_dispatch_queue_status(proxy_p, hif_id, qno, dir,
@@ -1650,7 +1643,8 @@ int ccci_port_send_msg_to_md(int md_id, int ch, unsigned int msg,
 	return proxy_send_msg_to_md(proxy_p, ch, msg, resv, blocking);
 }
 
-/* This API is used to control create/remove device node */
+/* This API is used to control create/remove device node
+ */
 int ccci_port_node_control(int md_id, void *data)
 {
 	struct port_enum_msg_t *port_enum_msg = (struct port_enum_msg_t *)data;
@@ -1660,18 +1654,18 @@ int ccci_port_node_control(int md_id, void *data)
 	u16 port_cnt, port_index;
 
 	md_state = ccci_fsm_get_md_state(md_id);
-	MTK_DEBUG_LOG(TAG, "dump port enum msg info: 0x%x, 0x%x, 0x%x",
-		      port_enum_msg->head_pattern, port_enum_msg->port_count,
-		      port_enum_msg->tail_pattern);
+	MTK_PR_DBG(TAG, "dump port enum msg info: 0x%x, 0x%x, 0x%x",
+		   port_enum_msg->head_pattern, port_enum_msg->port_count,
+		   port_enum_msg->tail_pattern);
 	if (port_enum_msg->head_pattern != PORT_ENUM_HEAD_PATTERN ||
 	    port_enum_msg->tail_pattern != PORT_ENUM_TAIL_PATTERN) {
-		MTK_ERR_LOG(TAG, "port enumeration info pattern is error(0x%x, 0x%x)\n",
-			    port_enum_msg->head_pattern, port_enum_msg->tail_pattern);
+		MTK_PR_ERR(TAG, "port enumeration info pattern is error(0x%x, 0x%x)\n",
+			   port_enum_msg->head_pattern, port_enum_msg->tail_pattern);
 		return -1;
 	}
 	if (port_enum_msg->version != PORT_ENUM_VER) {
-		MTK_ERR_LOG(TAG, "port enumeration info version doesn't match(0x%x)\n",
-			    port_enum_msg->version);
+		MTK_PR_ERR(TAG, "port enumeration info version doesn't match(0x%x)\n",
+			   port_enum_msg->version);
 		return -2;
 	}
 	port_cnt = port_enum_msg->port_count;
@@ -1679,13 +1673,13 @@ int ccci_port_node_control(int md_id, void *data)
 		port_info = (struct port_info_t *)(port_enum_msg->data +
 						   (sizeof(struct port_info_t) * port_index));
 		if (!port_info) {
-			MTK_ERR_LOG(TAG, "the port info is NULL, the index %d\n", port_index);
+			MTK_PR_ERR(TAG, "the port info is NULL, the index %d\n", port_index);
 			return -3;
 		}
-		MTK_DEBUG_LOG(TAG, "dump port info: 0x%x", *(u32 *)port_info);
+		MTK_PR_DBG(TAG, "dump port info: 0x%x", ioread32((void *)port_info));
 		port = port_get_by_channel(md_id, port_info->ch_id);
 		if (!port) {
-			MTK_ERR_LOG(TAG, "the port 0x%X isn't found\n", port_info->ch_id);
+			MTK_PR_ERR(TAG, "the port 0x%X isn't found\n", port_info->ch_id);
 			continue;
 		}
 		if (md_state == READY) {

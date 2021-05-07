@@ -6,7 +6,7 @@
 
 #ifndef __PORT_CHAR__
 #define __PORT_CHAR__
-#include "ccci_core.h"
+#include "../ccci_core/ccci_core.h"
 #include "port_t.h"
 /* External API called by port_char object */
 #endif	/*__PORT_CHAR__*/
