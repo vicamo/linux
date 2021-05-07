@@ -69,4 +69,6 @@ config IOSM
 
 endif # WWAN
 
+source "drivers/net/wwan/ccci/Kconfig"
+
 endmenu
