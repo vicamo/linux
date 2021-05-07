@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# WWAN device configuration
+#
+config WWAN
+	bool "Wireless WAN"
+	default n
+	help
+	  This section contains all Wireless WAN driver configurations.
+if WWAN
+
+source "drivers/net/wwan/ccci/Kconfig"
+
+endif # WWAN
