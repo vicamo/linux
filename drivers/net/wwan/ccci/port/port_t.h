@@ -6,7 +6,7 @@
 
 #ifndef __PORT_T_H__
 #define __PORT_T_H__
-#include "ccci_core.h"
+#include "../ccci_core/ccci_core.h"
 
 #define PORT_F_ALLOW_DROP	BIT(0)	/* packet will be dropped if port's Rx buffer full */
 #define PORT_F_RX_FULLED	BIT(1)	/* rx buffer has been full once */
@@ -41,8 +41,7 @@ struct port_ops {
 
 typedef void (*port_skb_handler)(struct port_t *port, struct sk_buff *skb);
 struct port_t {
-	/* don't change the sequence unless you modified modem drivers as well
-	 */
+	/* don't change the sequence unless you modified modem drivers as well */
 	enum ccci_ch tx_ch;
 	enum ccci_ch rx_ch;
 	/* here is a nasty trick, we assume no modem provide more than 0xF0
@@ -98,12 +97,12 @@ struct port_t {
 /*****************************************************************************/
 /* API Region called by ccci port object */
 /*****************************************************************************/
-/*This API used to some port create kthread handle,
- *which have same kthread handle flow.
+/* This API used to some port create kthread handle,
+ * which have same kthread handle flow.
  */
 int port_kthread_handler(void *arg);
-/*This API used to some port to receive native HIF RX data,
- *which have same RX receive flow.
+/* This API used to some port to receive native HIF RX data,
+ * which have same RX receive flow.
  */
 int port_recv_skb(struct port_t *port, struct sk_buff *skb);
 

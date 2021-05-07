@@ -9,19 +9,19 @@
 #include <linux/module.h>
 
 #include "ccci_core.h"
-#include "ccci_fsm.h"
-#include "ccci_port.h"
-#include "ccci_util_lib_main.h"
-#include "ccci_util_lib_sys.h"
+#include "../fsm/ccci_fsm.h"
+#include "../port/ccci_port.h"
+#include "../ccci_util/ccci_util_lib_main.h"
+#include "../ccci_util/ccci_util_lib_sys.h"
 
-#include "label.h"
-#include "modem_sys.h"
+#include "../label.h"
+#include "../ccci_core/modem_sys.h"
 
 static void *dev_class;
 
 static void ccci_md_obj_release(struct kobject *kobj)
 {
-	MTK_NOTICE_LOG(CORE, "md kobject release\n");
+	MTK_PR_NOTICE(CORE, "md kobject release\n");
 }
 
 static int boot_md_show(int md_id, char *buf, int size)
@@ -117,7 +117,7 @@ int ccci_init(void)
 {
 	int ret;
 
-	MTK_INFO_LOG(CORE, "" LABEL "\n");
+	MTK_PR_INFO(CORE, "" LABEL "\n");
 	ret = ccci_util_init();
 	dev_class = class_create(THIS_MODULE, "ccci_node");
 	ccci_subsys_bm_init();
@@ -127,7 +127,7 @@ int ccci_init(void)
 
 void ccci_uninit(void)
 {
-	MTK_INFO_LOG(CORE, "Enter\n");
+	MTK_PR_INFO(CORE, "Enter\n");
 	ccci_subsys_bm_uninit();
 
 	if (dev_class) {

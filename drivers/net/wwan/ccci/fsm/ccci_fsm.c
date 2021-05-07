@@ -6,16 +6,16 @@
 #include <linux/kernel.h>
 
 #include "ccci_fsm_internal.h"
-#include "port_t.h"
-#include "ccci_port.h"
-#include "ccci_hif_cldma.h"
-#include "ccci_fsm.h"
-#include "modem_sys_1.h"
-#include "mtk-pci.h"
-#include "mtk-pci-rescan.h"
-#include "mhccif.h"
-#include "mtk-pcie-mac.h"
-#include "mtk-isr.h"
+#include "../port/port_t.h"
+#include "../port/ccci_port.h"
+#include "../hif/ccci_hif_cldma.h"
+#include "../fsm/ccci_fsm.h"
+#include "../ccci_core/modem_sys_1.h"
+#include "../mtk_pci.h"
+#include "../mtk_isr.h"
+#include "../mtk_pci_rescan.h"
+#include "../mhccif/mhccif.h"
+#include "../m8x75/mtk_pcie_mac.h"
 
 #define HOST_EVENT_OFFSET 28
 bool da_down_stage_flag;
@@ -71,31 +71,31 @@ int fsm_state_test(int argc, char **argv)
 
 	ctl = fsm_get_entity_by_md_id(0);
 
-	MTK_NOTICE_LOG(FSM, "%s: %s %s", __func__, argv[0], (argc > 1 ? argv[1] : NULL));
+	MTK_PR_NOTICE(FSM, "%s: %s %s", __func__, argv[0], (argc > 1 ? argv[1] : NULL));
 
 	if (argc > 1) {
 		if (!strcmp(argv[1], "PreStart")) {
-			MTK_NOTICE_LOG(FSM, "Append Pre-Start command\n");
+			MTK_PR_NOTICE(FSM, "Append Pre-Start command\n");
 			fsm_append_command(ctl, CCCI_COMMAND_PRE_START, 0);
 		}
 		if (!strcmp(argv[1], "Starting")) {
-			MTK_NOTICE_LOG(FSM, "Append Start command\n");
+			MTK_PR_NOTICE(FSM, "Append Start command\n");
 			fsm_append_command(ctl, CCCI_COMMAND_START, 0);
 		}
 		if (!strcmp(argv[1], "Ready")) {
-			MTK_NOTICE_LOG(FSM, "Append Ready command\n");
+			MTK_PR_NOTICE(FSM, "Append Ready command\n");
 			fsm_append_command(ctl, CCCI_COMMAND_READY, 0);
 		}
 		if (!strcmp(argv[1], "Exception")) {
-			MTK_NOTICE_LOG(FSM, "Append Exception command\n");
+			MTK_PR_NOTICE(FSM, "Append Exception command\n");
 			fsm_append_command(ctl, CCCI_COMMAND_EXCEPTION, 0);
 		}
 		if (!strcmp(argv[1], "Stopping")) {
-			MTK_NOTICE_LOG(FSM, "Append Stopping command\n");
+			MTK_PR_NOTICE(FSM, "Append Stopping command\n");
 			fsm_append_command(ctl, CCCI_COMMAND_PRE_STOP, 0);
 		}
 		if (!strcmp(argv[1], "Stopped")) {
-			MTK_NOTICE_LOG(FSM, "Append Stopped command\n");
+			MTK_PR_NOTICE(FSM, "Append Stopped command\n");
 			fsm_append_command(ctl, CCCI_COMMAND_STOP, 0);
 		}
 	}
@@ -151,7 +151,7 @@ int fsm_notifier_register(int md_id, struct fsm_notifier_block *notifier)
 	unsigned long flags;
 
 	if (unlikely(md_id < 0 || md_id >= MAX_MD_NUM || !notifier)) {
-		MTK_ERR_LOG(FSM, "Invalid Arguments");
+		MTK_PR_ERR(FSM, "Invalid Arguments");
 		return -EINVAL;
 	}
 
@@ -170,13 +170,13 @@ int fsm_notifier_unregister(int md_id, struct fsm_notifier_block *notifier)
 	struct fsm_notifier_block *notifier_cur, *notifier_next;
 
 	if (unlikely(md_id < 0 || md_id >= MAX_MD_NUM || !notifier)) {
-		MTK_ERR_LOG(FSM, "Invalid Arguments");
+		MTK_PR_ERR(FSM, "Invalid Arguments");
 		return -EINVAL;
 	}
 
 	ctl = fsm_get_entity_by_md_id(md_id);
 	if (unlikely(!ctl)) {
-		MTK_ERR_LOG(FSM, "Invalid Arguments. ctl is null");
+		MTK_PR_ERR(FSM, "Invalid Arguments. ctl is null");
 		return -EINVAL;
 	}
 	spin_lock_irqsave(&ctl->notifier_lock, flags);
@@ -196,13 +196,13 @@ static int fsm_state_notify(int md_id, enum MD_STATE state)
 	struct fsm_notifier_block *notifier;
 
 	if (unlikely(md_id < 0 || md_id >= MAX_MD_NUM || state >= MD_STATE_MAX)) {
-		MTK_ERR_LOG(FSM, "Invalid Arguments");
+		MTK_PR_ERR(FSM, "Invalid Arguments");
 		return -EINVAL;
 	}
 
 	ctl = fsm_get_entity_by_md_id(md_id);
 	if (unlikely(!ctl)) {
-		MTK_ERR_LOG(FSM, "Invalid Arguments");
+		MTK_PR_ERR(FSM, "Invalid Arguments");
 		return -EINVAL;
 	}
 	spin_lock_irqsave(&ctl->notifier_lock, flags);
@@ -221,12 +221,10 @@ int fsm_broadcast_state(struct ccci_fsm_ctl *ctl,
 			enum MD_STATE state)
 {
 	if (unlikely(ctl->md_state != BOOT_WAITING_FOR_HS2 && state == READY)) {
-		MTK_INFO_LOG(FSM,
-			     "ignore HS2 when md_state=%d\n", ctl->md_state);
+		MTK_PR_INFO(FSM, "ignore HS2 when md_state=%d\n", ctl->md_state);
 		return 0;
 	}
-	MTK_INFO_LOG(FSM,
-		     "md_state change from %d to %d\n", ctl->md_state, state);
+	MTK_PR_INFO(FSM, "md_state change from %d to %d\n", ctl->md_state, state);
 	ctl->md_state = state;
 
 	/* update to port first, otherwise sending message on HS2 may fail */
@@ -244,14 +242,14 @@ static void fsm_routine_zombie(struct ccci_fsm_ctl *ctl)
 
 	spin_lock_irqsave(&ctl->command_lock, flags);
 	list_for_each_entry_safe(cmd, cmd_next, &ctl->command_queue, entry) {
-		MTK_ERR_LOG(FSM, "unhandled command %d\n", cmd->cmd_id);
+		MTK_PR_ERR(FSM, "unhandled command %d\n", cmd->cmd_id);
 		list_del(&cmd->entry);
 		fsm_finish_command(ctl, cmd, -1);
 	}
 	spin_unlock_irqrestore(&ctl->command_lock, flags);
 	spin_lock_irqsave(&ctl->event_lock, flags);
 	list_for_each_entry_safe(event, evt_next, &ctl->event_queue, entry) {
-		MTK_ERR_LOG(FSM, "unhandled event %d\n", event->event_id);
+		MTK_PR_ERR(FSM, "unhandled event %d\n", event->event_id);
 		fsm_finish_event(ctl, event);
 	}
 	spin_unlock_irqrestore(&ctl->event_lock, flags);
@@ -268,8 +266,8 @@ static void fsm_routine_exception(struct ccci_fsm_ctl *ctl,
 	struct ccci_modem *md = ccci_md_get_modem_by_id(ctl->md_id);
 	struct port_t *log_port, *meta_port;
 
-	MTK_INFO_LOG(FSM, "exception %d, from %ps\n",
-		     reason, __builtin_return_address(0));
+	MTK_PR_INFO(FSM, "exception %d, from %ps\n",
+		    reason, __builtin_return_address(0));
 	fsm_monitor_send_message(ctl->md_id, CCCI_MD_MSG_EXCEPTION, 0);
 	/* state sanity check */
 	if (ctl->curr_state != CCCI_FSM_READY && ctl->curr_state != CCCI_FSM_STARTING) {
@@ -285,18 +283,18 @@ static void fsm_routine_exception(struct ccci_fsm_ctl *ctl,
 	/* check EE reason */
 	switch (reason) {
 	case EXCEPTION_HS_TIMEOUT:
-		MTK_ERR_LOG(FSM, "BOOT_HS_FAIL!\n");
+		MTK_PR_ERR(FSM, "BOOT_HS_FAIL!\n");
 		ccci_hif_dump_status(ctl->md_id,
 				     HIF_FLAG_CTRL | HIF_FLAG_CTRL_1,
 				     DUMP_FLAG_HIF, NULL, 0);
 		break;
 	case EXCEPTION_WDT:
 		fsm_broadcast_state(ctl, EXCEPTION);
-		MTK_ERR_LOG(FSM, "MD_WDT!\n");
+		MTK_PR_ERR(FSM, "MD_WDT!\n");
 		break;
 	case EXCEPTION_EE:
 		if (unlikely(!md)) {
-			MTK_ERR_LOG(FSM, "ccci_modem is NULL\n");
+			MTK_PR_ERR(FSM, "ccci_modem is NULL\n");
 			if (cmd)
 				fsm_finish_command(ctl, cmd, -1);
 			return;
@@ -307,12 +305,11 @@ static void fsm_routine_exception(struct ccci_fsm_ctl *ctl,
 #endif
 		ccci_md_exception_handshake(ctl->md_id, MD_EX_CCIF_TIMEOUT);
 		count = 0;
-		MTK_NOTICE_LOG(FSM,
-			       "CCCI exception handshake1... [timeout=%ds]\n",
-			       MD_EX_REC_OK_TIMEOUT / 1000);
+		MTK_PR_NOTICE(FSM, "CCCI exception handshake1... [timeout=%ds]\n",
+			      MD_EX_REC_OK_TIMEOUT / 1000);
 		while (count < MD_EX_REC_OK_TIMEOUT / EVENT_POLL_INTEVAL) {
 			if (kthread_should_stop()) {
-				MTK_NOTICE_LOG(FSM, "Fsm thread was stopped\n");
+				MTK_PR_NOTICE(FSM, "Fsm thread was stopped\n");
 				return;
 			}
 			spin_lock_irqsave(&ctl->event_lock, flags);
@@ -320,21 +317,19 @@ static void fsm_routine_exception(struct ccci_fsm_ctl *ctl,
 				event = list_first_entry(&ctl->event_queue,
 							 struct ccci_fsm_event, entry);
 				if (event->event_id == CCCI_EVENT_MD_EX) {
-					MTK_NOTICE_LOG(FSM,
-						       "sAP receive CCCI_EVENT_MD_EX\n");
+					MTK_PR_NOTICE(FSM, "sAP receive CCCI_EVENT_MD_EX\n");
 					fsm_finish_event(ctl, event);
 				} else if (event->event_id ==
 					CCCI_EVENT_MD_EX_REC_OK) {
-					MTK_NOTICE_LOG(FSM,
-						       "sAP receive CCCI_EVENT_MD_EX_REC_OK\n");
+					MTK_PR_NOTICE(FSM,
+						      "sAP receive CCCI_EVENT_MD_EX_REC_OK\n");
 					rec_ok_got = 1;
 					fsm_finish_event(ctl, event);
 				}
 			}
 			spin_unlock_irqrestore(&ctl->event_lock, flags);
 			if (rec_ok_got) {
-				MTK_NOTICE_LOG(FSM,
-					       "CCCI exception handshake1 pass\n");
+				MTK_PR_NOTICE(FSM, "CCCI exception handshake1 pass\n");
 				timeout = 1;
 				break;
 			}
@@ -342,18 +337,16 @@ static void fsm_routine_exception(struct ccci_fsm_ctl *ctl,
 			msleep(EVENT_POLL_INTEVAL);
 		}
 		if (timeout != 1)
-			MTK_NOTICE_LOG(FSM,
-				       "CCCI exception handshake1 timeout\n");
+			MTK_PR_NOTICE(FSM, "CCCI exception handshake1 timeout\n");
 
 		fsm_md_exception_stage(&ctl->ee_ctl, 1);
 
 		count = 0;
-		MTK_NOTICE_LOG(FSM,
-			       "CCCI exception handshake2... [timeout=%ds]\n",
-			       MD_EX_PASS_TIMEOUT / 1000);
+		MTK_PR_NOTICE(FSM, "CCCI exception handshake2... [timeout=%ds]\n",
+			      MD_EX_PASS_TIMEOUT / 1000);
 		while (count < MD_EX_PASS_TIMEOUT / EVENT_POLL_INTEVAL) {
 			if (kthread_should_stop()) {
-				MTK_NOTICE_LOG(FSM, "Fsm thread was stopped\n");
+				MTK_PR_NOTICE(FSM, "Fsm thread was stopped\n");
 				return;
 			}
 			spin_lock_irqsave(&ctl->event_lock, flags);
@@ -361,39 +354,35 @@ static void fsm_routine_exception(struct ccci_fsm_ctl *ctl,
 				event = list_first_entry(&ctl->event_queue,
 							 struct ccci_fsm_event, entry);
 				if (event->event_id == CCCI_EVENT_MD_EX_PASS) {
-					MTK_NOTICE_LOG(FSM,
-						       "sAP receive CCCI_EVENT_MD_EX_PASS\n");
+					MTK_PR_NOTICE(FSM, "sAP receive CCCI_EVENT_MD_EX_PASS\n");
 					pass_got = 1;
 					fsm_finish_event(ctl, event);
 				}
 			}
 			spin_unlock_irqrestore(&ctl->event_lock, flags);
 			if (pass_got) {
-				MTK_NOTICE_LOG(FSM,
-					       "CCCI exception handshake2 pass\n");
+				MTK_PR_NOTICE(FSM, "CCCI exception handshake2 pass\n");
 				timeout = 2;
 				log_port = port_get_by_name(ctl->md_id, "ttyCMdLog");
 				if (log_port)
 					log_port->ops->enable_chl(log_port);
 				else
-					MTK_ERR_LOG(FSM, "can't found logging port/n");
+					MTK_PR_ERR(FSM, "can't found logging port/n");
 				meta_port = port_get_by_name(ctl->md_id, "ttyCMdMeta");
 				if (meta_port)
 					meta_port->ops->enable_chl(meta_port);
 				else
-					MTK_ERR_LOG(FSM, "can't found meta port/n");
+					MTK_PR_ERR(FSM, "can't found meta port/n");
 				break;
 			}
 			count++;
 			msleep(EVENT_POLL_INTEVAL);
 
 			if (count % 500 == 0)
-				MTK_NOTICE_LOG(FSM,
-					       "wait for the CCCI_EVENT_MD_EX_PASS\n");
+				MTK_PR_NOTICE(FSM, "wait for the CCCI_EVENT_MD_EX_PASS\n");
 		}
 		if (timeout != 2)
-			MTK_NOTICE_LOG(FSM,
-				       "CCCI exception handshake2 timeout\n");
+			MTK_PR_NOTICE(FSM, "CCCI exception handshake2 timeout\n");
 
 		fsm_md_exception_stage(&ctl->ee_ctl, 2);
 
@@ -459,8 +448,8 @@ static inline void host_event_notify(struct ccci_modem *md,
 	dummy_reg_val_temp &= ~HOST_EVENT_MASK;
 	dummy_reg_val_temp |= event_id << HOST_EVENT_OFFSET;
 	ccci_dummy_register_val_write(md, dummy_reg_val_temp);
-	MTK_DEBUG_LOG(FSM, "host event id:%x, dummy reg:%x(%x)\n",
-		      event_id, ccci_dummy_register_val_get(md, 0), dummy_reg_val_temp);
+	MTK_DBG(md->mtk_dev->pdev, FSM, "host event id:%x, dummy reg:%x(%x)\n",
+		event_id, ccci_dummy_register_val_get(md, 0), dummy_reg_val_temp);
 }
 
 static inline void brom_stage_event_handling(struct ccci_fsm_ctl *ctl,
@@ -472,37 +461,36 @@ static inline void brom_stage_event_handling(struct ccci_fsm_ctl *ctl,
 
 	/* get brom event id */
 	brom_event = (dummy_reg & BROM_EVENT_MASK) >> 4;
-	MTK_DEBUG_LOG(FSM, "device event: %x\n", brom_event);
+	MTK_PR_DBG(FSM, "device event: %x\n", brom_event);
 	switch (brom_event) {
 	case BROM_EVENT_NORMAL:
-		MTK_NOTICE_LOG(FSM, "Non Download Mode\n");
+		MTK_PR_NOTICE(FSM, "Non Download Mode\n");
 		fallthrough;
 	case BROM_EVENT_JUMP_BL:
 		fallthrough;
 	case BROM_EVENT_TIME_OUT:
-		MTK_NOTICE_LOG(FSM, "jump next stage\n");
+		MTK_PR_NOTICE(FSM, "jump next stage\n");
 		dl_port = port_get_by_name(ctl->md_id, "brom_download");
 		if (dl_port)
 			dl_port->ops->disable_chl(dl_port);
 		else
-			MTK_ERR_LOG(FSM, "can't found DL port\n");
+			MTK_PR_ERR(FSM, "can't found DL port\n");
 
-		MTK_NOTICE_LOG(FSM,
-			       "Device enter next stage from Brom stage\n");
+		MTK_PR_NOTICE(FSM, "Device enter next stage from Brom stage\n");
 		break;
 	case BROM_EVENT_JUMP_DA:
-		MTK_NOTICE_LOG(FSM, "jump DA and wait reset signal\n");
+		MTK_PR_NOTICE(FSM, "jump DA and wait reset signal\n");
 		if (unlikely(!md)) {
-			MTK_ERR_LOG(FSM, "ccci_modem is null");
+			MTK_PR_ERR(FSM, "ccci_modem is null");
 			return;
 		}
 		da_down_stage_flag = false;
 		host_event_notify(md, BROM_DLPT_NOTY);
 		start_brom_event_start_timer(ctl);
-		MTK_NOTICE_LOG(FSM, "Device enter DA from Brom stage\n");
+		MTK_PR_NOTICE(FSM, "Device enter DA from Brom stage\n");
 		break;
 	case BROM_EVENT_CREATE_DL_PORT:
-		MTK_NOTICE_LOG(FSM, "create DL port,brom_dl_flag:%d\n", brom_dl_flag);
+		MTK_PR_NOTICE(FSM, "create DL port,brom_dl_flag:%d\n", brom_dl_flag);
 		da_down_stage_flag = true;
 		ccci_hif_hw_init(ctl->md_id, HIF_FLAG_CTRL_1);
 		ccci_hif_stop(ctl->md_id, HIF_FLAG_CTRL_1);
@@ -518,7 +506,7 @@ static inline void brom_stage_event_handling(struct ccci_fsm_ctl *ctl,
 				brom_jump_bl(dl_port);
 			}
 		} else {
-			MTK_ERR_LOG(FSM, "can't found DL port/n");
+			MTK_PR_ERR(FSM, "can't found DL port/n");
 		}
 
 		/* start brom event check thread */
@@ -526,15 +514,14 @@ static inline void brom_stage_event_handling(struct ccci_fsm_ctl *ctl,
 		break;
 	case BROM_EVENT_RESET:
 		if (unlikely(!md)) {
-			MTK_ERR_LOG(FSM, "ccci_modem is null");
+			MTK_PR_ERR(FSM, "ccci_modem is null");
 			return;
 		}
 		host_event_notify(md, BROM_REBOOT_ACK);
 		mtk_queue_rescan_work(md->mtk_dev->pdev);
 		break;
 	default:
-		MTK_ERR_LOG(FSM,
-			    "Brom Event region content error\n");
+		MTK_PR_ERR(FSM, "Brom Event region content error\n");
 		break;
 	}
 }
@@ -544,13 +531,13 @@ static int dump_status_before_mrdump(struct mtk_pci_dev *mtk_dev)
 	int cldma_irq_sta;
 	int rgu_irq_sta;
 
-	cldma_irq_sta = mtk_pcie_msix_irq_raw_status(mtk_dev->base_addr.pcie_mac_ireg_base,
+	cldma_irq_sta = mtk_pcie_msix_irq_raw_status(IREG_BASE(mtk_dev),
 						     CLDMA0_INT + PCIE_EXT_INT_OFFSET);
 
-	rgu_irq_sta = mtk_pcie_msix_irq_raw_status(mtk_dev->base_addr.pcie_mac_ireg_base,
+	rgu_irq_sta = mtk_pcie_msix_irq_raw_status(IREG_BASE(mtk_dev),
 						   SAP_RGU_INT + PCIE_EXT_INT_OFFSET);
 
-	MTK_NOTICE_LOG(FSM, "CLDMA0 IRQ:0x%X, RGU IRQ:0x%X\n", cldma_irq_sta, rgu_irq_sta);
+	MTK_PR_NOTICE(FSM, "CLDMA0 IRQ:0x%X, RGU IRQ:0x%X\n", cldma_irq_sta, rgu_irq_sta);
 
 	return 0;
 }
@@ -564,12 +551,12 @@ static inline void lk_stage_event_handling(struct ccci_fsm_ctl *ctl,
 
 	switch (lk_event_id) {
 	case LK_EVENT_NORMAL:
-		MTK_NOTICE_LOG(FSM, "Device enter next stage from LK stage/n");
+		MTK_PR_NOTICE(FSM, "Device enter next stage from LK stage/n");
 		break;
 	case LK_EVENT_CREATE_PD_PORT:
 		md = ccci_md_get_modem_by_id(ctl->md_id);
 		if (unlikely(!md)) {
-			MTK_ERR_LOG(FSM, "ccci_modem is null");
+			MTK_PR_ERR(FSM, "ccci_modem is null");
 			return;
 		}
 		dump_status_before_mrdump(md->mtk_dev);
@@ -582,14 +569,14 @@ static inline void lk_stage_event_handling(struct ccci_fsm_ctl *ctl,
 		if (pd_port)
 			pd_port->ops->enable_chl(pd_port);
 		else
-			MTK_ERR_LOG(FSM, "can't found PD port/n");
+			MTK_PR_ERR(FSM, "can't found PD port/n");
 		ccci_hif_start(ctl->md_id, HIF_FLAG_CTRL_1);
 		break;
 	case LK_EVENT_RESET:
 		/* send r&r event to r&r thread */
 		break;
 	default:
-		MTK_ERR_LOG(FSM, "Brom Event region content error\n");
+		MTK_PR_ERR(FSM, "Brom Event region content error\n");
 		break;
 	}
 }
@@ -610,7 +597,7 @@ static inline void linux_stage_event_handling(struct ccci_fsm_ctl *ctl,
 		/* send r&r event to r&r thread */
 		break;
 	default:
-		MTK_ERR_LOG(FSM, "Brom Event region content error\n");
+		MTK_PR_ERR(FSM, "Brom Event region content error\n");
 		break;
 	}
 	fsm_append_command(ctl, CCCI_COMMAND_START, 0);
@@ -619,7 +606,7 @@ static inline void linux_stage_event_handling(struct ccci_fsm_ctl *ctl,
 static void fsm_stopped_handler(struct ccci_fsm_ctl *ctl, struct mtk_pci_dev *mtk_dev)
 {
 	if (unlikely(!ctl || !mtk_dev)) {
-		MTK_ERR_LOG(FSM, "Invalid arguments\n");
+		MTK_PR_ERR(FSM, "Invalid arguments\n");
 		return;
 	}
 	ctl->last_state = ctl->curr_state;
@@ -636,7 +623,7 @@ static void fsm_routine_stopped(struct ccci_fsm_ctl *ctl,
 
 	/* state sanity check */
 	if (!md || ctl->curr_state == CCCI_FSM_STOPPED) {
-		MTK_ERR_LOG(FSM, "ccci_modem %p, state %d\n", md, ctl->curr_state);
+		MTK_PR_ERR(FSM, "ccci_modem %p, state %d\n", md, ctl->curr_state);
 		fsm_finish_command(ctl, cmd, -1);
 		return;
 	}
@@ -653,7 +640,7 @@ static void fsm_routine_stopping(struct ccci_fsm_ctl *ctl,
 	struct ccci_modem *md = ccci_md_get_modem_by_id(ctl->md_id);
 
 	if (unlikely(!md)) {
-		MTK_ERR_LOG(FSM, "ccci_modem is NULL\n");
+		MTK_PR_ERR(FSM, "ccci_modem is NULL\n");
 		fsm_finish_command(ctl, cmd, -1);
 		return;
 	}
@@ -675,13 +662,13 @@ static void fsm_routine_stopping(struct ccci_fsm_ctl *ctl,
 	ccci_hif_stop(ctl->md_id, HIF_FLAG_CTRL_1);
 
 	if (atomic_read(&md->rgu_irq_assered) == 0) {
-		MTK_INFO_LOG(FSM, "Ignore Hotplug and Reset Device\n");
+		MTK_PR_INFO(FSM, "Ignore Hotplug and Reset Device\n");
 		pci_ignore_hotplug(md->mtk_dev->pdev);
 		/* try fldr first */
 		err = mtk_acpi_fldr_func(md->mtk_dev);
 		if (err)
-			__mhccif_rc2ep_swint_trigger(md->mtk_dev,
-						     MHCCIF_H2D_INT_DEVICE_RESET);
+			mhccif_rc2ep_swint_trigger(md->mtk_dev,
+						   MHCCIF_H2D_INT_DEVICE_RESET);
 	}
 
 	/* auto jump to stopped state handler */
@@ -699,11 +686,10 @@ static void fsm_routine_pre_start(struct ccci_fsm_ctl *ctl,
 
 	/* read dummy register */
 	current_dummy_reg = ccci_dummy_register_val_get(md, 0) & ~HOST_EVENT_MASK;
-	MTK_INFO_LOG(FSM,
-		     "dummy register initialization val-- dummy_reg: %x %x\n",
-		     current_dummy_reg, ctl->sap_state_ctl.last_dummy_reg);
+	MTK_PR_INFO(FSM, "dummy register initialization val-- dummy_reg: %x %x\n",
+		    current_dummy_reg, ctl->sap_state_ctl.last_dummy_reg);
 	if (current_dummy_reg == (0xFFFFFFFF & ~HOST_EVENT_MASK)) {
-		MTK_ERR_LOG(FSM, "invalid PCIe register value\n");
+		MTK_PR_ERR(FSM, "invalid PCIe register value\n");
 		fsm_finish_command(ctl, cmd, -1);
 		ctl->sap_state_ctl.last_dummy_reg = current_dummy_reg;
 		return;
@@ -718,7 +704,7 @@ static void fsm_routine_pre_start(struct ccci_fsm_ctl *ctl,
 	ctl->last_state = ctl->curr_state;
 	ctl->curr_state = CCCI_FSM_PRE_STARTING;
 	if (!md || !md->ops->md_event_notify) {
-		MTK_ERR_LOG(FSM, "invalid md or md_event_notify function pointer\n");
+		MTK_PR_ERR(FSM, "invalid md or md_event_notify function pointer\n");
 		fsm_finish_command(ctl, cmd, -1);
 		return;
 	}
@@ -750,7 +736,7 @@ static void fsm_routine_pre_start(struct ccci_fsm_ctl *ctl,
 			linux_stage_event_handling(ctl, current_dummy_reg);
 			break;
 		default:
-			MTK_ERR_LOG(FSM, "PCIe register content error\n");
+			MTK_PR_ERR(FSM, "PCIe register content error\n");
 			break;
 		}
 		/* store dummy_register */
@@ -758,7 +744,7 @@ static void fsm_routine_pre_start(struct ccci_fsm_ctl *ctl,
 	} else {
 		if (current_dummy_reg == 0) {
 			if (count++ >= 200) {
-				MTK_NOTICE_LOG(FSM, "CCCI_COMMAND_PRE_START 200 times\n");
+				MTK_PR_NOTICE(FSM, "CCCI_COMMAND_PRE_START 200 times\n");
 				count = 0;
 			} else {
 				msleep(100);
@@ -773,7 +759,7 @@ static void async_hk_timer_handle(struct timer_list *timer)
 {
 	struct ccci_fsm_ctl *fsm_ctl =
 		container_of(timer, struct ccci_fsm_ctl, async_hk_timer);
-	MTK_INFO_LOG(FSM, "handshake monitor timer handling function enter\n");
+	MTK_PR_INFO(FSM, "handshake monitor timer handling function enter\n");
 	atomic_set(&fsm_ctl->async_hk_timeout, 1);
 	wake_up(&fsm_ctl->async_hk_wq);
 }
@@ -792,7 +778,7 @@ static void fsm_routine_ready(struct ccci_fsm_ctl *ctl,
 	ctl->curr_state = CCCI_FSM_READY;
 	fsm_broadcast_state(ctl, READY);
 	if (!md || !md->ops->md_event_notify) {
-		MTK_ERR_LOG(FSM, "invalid md or md_event_notify function pointer\n");
+		MTK_PR_ERR(FSM, "invalid md or md_event_notify function pointer\n");
 		fsm_finish_command(ctl, cmd, -1);
 		return;
 	}
@@ -824,19 +810,19 @@ static void fsm_routine_starting(struct ccci_fsm_ctl *ctl,
 
 	ret = ccci_md_start(ctl->md_id);
 	if (ret) {
-		MTK_ERR_LOG(FSM, "fail to start MD\n");
+		MTK_PR_ERR(FSM, "fail to start MD\n");
 		fsm_finish_command(ctl, cmd, -1);
 		return;
 	}
 	fsm_broadcast_state(ctl, BOOT_WAITING_FOR_HS1);
 	if (!md || !md->ops->md_event_notify) {
-		MTK_ERR_LOG(FSM, "invalid md or md_event_notify function pointer\n");
+		MTK_PR_ERR(FSM, "invalid md or md_event_notify function pointer\n");
 		fsm_finish_command(ctl, cmd, -1);
 		return;
 	}
 	md->ops->md_event_notify(md, FSM_START);
 	start_hk_timer(ctl);
-	MTK_INFO_LOG(FSM, "start handshake flow\n");
+	MTK_PR_INFO(FSM, "start handshake flow\n");
 	do {
 		ret = wait_event_interruptible(ctl->async_hk_wq,
 					       (atomic_read(&md->core_md.ready) &&
@@ -847,17 +833,17 @@ static void fsm_routine_starting(struct ccci_fsm_ctl *ctl,
 	del_timer(&ctl->async_hk_timer);
 	if (atomic_read(&ctl->async_hk_timeout)) {
 		if (atomic_read(&md->core_md.ready) == 0) {
-			MTK_ERR_LOG(FSM, "MD handshake timeout\n");
+			MTK_ERR(md->mtk_dev->pdev, FSM, "MD handshake timeout\n");
 			fsm_append_event(ctl, CCCI_EVENT_MD_HS2_EXIT, NULL, 0);
 		}
 		if (atomic_read(&md->core_sap.ready) == 0) {
-			MTK_ERR_LOG(FSM, "AP handshake timeout\n");
+			MTK_ERR(md->mtk_dev->pdev, FSM, "AP handshake timeout\n");
 			fsm_append_event(ctl, CCCI_EVENT_AP_HS2_EXIT, NULL, 0);
 		}
 		fsm_routine_exception(ctl, NULL, EXCEPTION_HS_TIMEOUT);
 		fsm_finish_command(ctl, cmd, -1);
 	} else if (atomic_read(&ctl->exp_flg)) {
-		MTK_ERR_LOG(FSM, "md exception is captured during handshake\n");
+		MTK_ERR(md->mtk_dev->pdev, FSM, "md exception is captured during handshake\n");
 		if (atomic_read(&md->core_md.ready) == 0)
 			fsm_append_event(ctl, CCCI_EVENT_MD_HS2_EXIT, NULL, 0);
 		if (atomic_read(&md->core_sap.ready) == 0)
@@ -867,10 +853,9 @@ static void fsm_routine_starting(struct ccci_fsm_ctl *ctl,
 		ccci_switch_hif_cfg(md->index, HIF_PATH_CTRL_1, HIF_CFG_DEF);
 		fsm_finish_command(ctl, cmd, -1);
 	} else {
-		MTK_NOTICE_LOG(FSM,
-			       "ccci boot handshake done, md status:%d, sAP status:%d\n",
-			       atomic_read(&md->core_md.ready),
-			       atomic_read(&md->core_sap.ready));
+		MTK_PR_NOTICE(FSM, "ccci boot handshake done, md status:%d, sAP status:%d\n",
+			      atomic_read(&md->core_md.ready),
+			      atomic_read(&md->core_sap.ready));
 #ifdef CONFIG_PM
 		mtk_pci_pm_init_late(md->mtk_dev);
 #endif
@@ -903,7 +888,7 @@ static int fsm_main_thread(void *data)
 		list_del(&cmd->entry);
 		spin_unlock_irqrestore(&ctl->command_lock, flags);
 
-		MTK_INFO_LOG(FSM, "command %d process\n", cmd->cmd_id);
+		MTK_PR_INFO(FSM, "command %d process\n", cmd->cmd_id);
 		switch (cmd->cmd_id) {
 		case CCCI_COMMAND_PRE_START:
 			fsm_routine_pre_start(ctl, cmd);
@@ -925,7 +910,7 @@ static int fsm_main_thread(void *data)
 			fsm_routine_stopped(ctl, cmd);
 			break;
 		default:
-			MTK_ERR_LOG(FSM, "Invalid command %d\n", cmd->cmd_id);
+			MTK_PR_ERR(FSM, "Invalid command %d\n", cmd->cmd_id);
 			fsm_finish_command(ctl, cmd, -1);
 			fsm_routine_zombie(ctl);
 			break;
@@ -952,14 +937,13 @@ int fsm_append_command(struct ccci_fsm_ctl *ctl,
 	unsigned long flags;
 
 	if (cmd_id <= CCCI_COMMAND_INVALID || cmd_id >= CCCI_COMMAND_MAX) {
-		MTK_ERR_LOG(FSM, "invalid command %d\n", cmd_id);
+		MTK_PR_ERR(FSM, "invalid command %d\n", cmd_id);
 		return -CCCI_ERR_INVALID_PARAM;
 	}
 	cmd = kmalloc(sizeof(*cmd),
 		      (in_irq() || in_softirq() || irqs_disabled()) ? GFP_ATOMIC : GFP_KERNEL);
 	if (!cmd) {
-		MTK_ERR_LOG(FSM,
-			    "Failed to alloc memory for command %d\n", cmd_id);
+		MTK_PR_ERR(FSM, "Failed to alloc memory for command %d\n", cmd_id);
 		return -CCCI_ERR_GET_MEM_FAIL;
 	}
 	INIT_LIST_HEAD(&cmd->entry);
@@ -973,13 +957,13 @@ int fsm_append_command(struct ccci_fsm_ctl *ctl,
 	spin_lock_irqsave(&ctl->command_lock, flags);
 	list_add_tail(&cmd->entry, &ctl->command_queue);
 	spin_unlock_irqrestore(&ctl->command_lock, flags);
-	MTK_INFO_LOG(FSM, "command %d is appended %x from %ps\n",
-		     cmd->cmd_id, cmd->flag, __builtin_return_address(0));
+	MTK_PR_INFO(FSM, "command %d is appended %x from %ps\n",
+		    cmd->cmd_id, cmd->flag, __builtin_return_address(0));
 	/* after this line, only dereference cmd when "wait-for-complete" */
 	wake_up(&ctl->command_wq);
 	if (flag & FSM_CMD_FLAG_WAIT_FOR_COMPLETE) {
 		if (in_irq() || in_softirq())
-			MTK_ERR_LOG(FSM, "Not to block in atomic context!\n");
+			MTK_PR_ERR(FSM, "Not to block in atomic context!\n");
 		wait_event(cmd->complete_wq, cmd->complete != 0);
 		if (cmd->complete != 1)
 			result = -1;
@@ -995,9 +979,8 @@ static void fsm_finish_command(struct ccci_fsm_ctl *ctl,
 {
 	unsigned long flags;
 
-	MTK_INFO_LOG(FSM,
-		     "command %d is completed %d by %ps\n", cmd->cmd_id, result,
-		     __builtin_return_address(0));
+	MTK_PR_INFO(FSM, "command %d is completed %d by %ps\n", cmd->cmd_id, result,
+		    __builtin_return_address(0));
 	if (cmd->flag & FSM_CMD_FLAG_WAIT_FOR_COMPLETE) {
 		spin_lock_irqsave(&ctl->cmd_complete_lock, flags);
 		cmd->complete = result;
@@ -1020,13 +1003,13 @@ int fsm_append_event(struct ccci_fsm_ctl *ctl, enum ccci_fsm_event_state event_i
 	unsigned long flags;
 
 	if (event_id <= CCCI_EVENT_INVALID || event_id >= CCCI_EVENT_MAX) {
-		MTK_ERR_LOG(FSM, "invalid event %d\n", event_id);
+		MTK_PR_ERR(FSM, "invalid event %d\n", event_id);
 		return -CCCI_ERR_INVALID_PARAM;
 	}
 	event = kmalloc(sizeof(*event) + length,
 			in_interrupt() ? GFP_ATOMIC : GFP_KERNEL);
 	if (!event) {
-		MTK_ERR_LOG(FSM, "fail to alloc event%d\n", event_id);
+		MTK_PR_ERR(FSM, "fail to alloc event%d\n", event_id);
 		return -CCCI_ERR_GET_MEM_FAIL;
 	}
 	INIT_LIST_HEAD(&event->entry);
@@ -1040,8 +1023,8 @@ int fsm_append_event(struct ccci_fsm_ctl *ctl, enum ccci_fsm_event_state event_i
 	spin_unlock_irqrestore(&ctl->event_lock, flags);
 	wake_up_all(&ctl->event_wq);
 	/* do not derefence event after here */
-	MTK_INFO_LOG(FSM, "event %d is appended from %ps\n", event_id,
-		     __builtin_return_address(0));
+	MTK_PR_INFO(FSM, "event %d is appended from %ps\n", event_id,
+		    __builtin_return_address(0));
 	return 0;
 }
 
@@ -1050,8 +1033,8 @@ static void fsm_finish_event(struct ccci_fsm_ctl *ctl,
 			     struct ccci_fsm_event *event)
 {
 	list_del(&event->entry);
-	MTK_INFO_LOG(FSM, "event %d is completed by %ps\n", event->event_id,
-		     __builtin_return_address(0));
+	MTK_PR_INFO(FSM, "event %d is completed by %ps\n", event->event_id,
+		    __builtin_return_address(0));
 	kfree(event);
 }
 
@@ -1062,7 +1045,7 @@ void fsm_clear_event(struct ccci_fsm_ctl *ctl, enum ccci_fsm_event_state event_i
 
 	spin_lock_irqsave(&ctl->event_lock, flags);
 	list_for_each_entry_safe(event, evt_next, &ctl->event_queue, entry) {
-		MTK_ERR_LOG(FSM, "unhandled event %d\n", event->event_id);
+		MTK_PR_ERR(FSM, "unhandled event %d\n", event->event_id);
 		if (event->event_id == event_id)
 			fsm_finish_event(ctl, event);
 	}
@@ -1147,8 +1130,7 @@ int ccci_fsm_recv_control_packet(int md_id, unsigned int ctrl_msg_id, struct sk_
 		fsm_ee_message_handler(&ctl->ee_ctl, skb);
 		break;
 	default:
-		MTK_ERR_LOG(FSM,
-			    "unknown control message to fsm %x\n", ctrl_msg_id);
+		MTK_PR_ERR(FSM, "unknown control message to fsm %x\n", ctrl_msg_id);
 		break;
 	}
 
@@ -1164,7 +1146,7 @@ int ccci_fsm_reset(int md_id)
 	ctl = ccci_fsm_entries[md_id];
 
 	if (!ctl) {
-		MTK_ERR_LOG(FSM, "Invalid value for ccci_fsm_ctl\n");
+		MTK_PR_ERR(FSM, "Invalid value for ccci_fsm_ctl\n");
 		return -EINVAL;
 	}
 
@@ -1193,7 +1175,7 @@ int ccci_fsm_init(int md_id)
 
 	ctl = kzalloc(sizeof(*ctl), GFP_KERNEL);
 	if (unlikely(!ctl)) {
-		MTK_ERR_LOG(FSM, "alloc ccci_fsm_ctl fail");
+		MTK_PR_ERR(FSM, "alloc ccci_fsm_ctl fail");
 		return -ENOMEM;
 	}
 	ccci_fsm_entries[md_id] = ctl;
@@ -1230,14 +1212,14 @@ int ccci_fsm_uninit(int md_id)
 
 	if (ctl) {
 		if (ctl->fsm_thread) {
-			MTK_INFO_LOG(FSM, "Before stop fsm thread\n");
+			MTK_PR_INFO(FSM, "Before stop fsm thread\n");
 			stop_brom_event_start_timer(ctl);
 			kthread_stop(ctl->fsm_thread);
-			MTK_INFO_LOG(FSM, "Stop fsm thread\n");
+			MTK_PR_INFO(FSM, "Stop fsm thread\n");
 		}
-		MTK_INFO_LOG(FSM, "fsm monitor exit\n");
+		MTK_PR_INFO(FSM, "fsm monitor exit\n");
 		fsm_monitor_uninit(&ctl->monitor_ctl);
-		MTK_INFO_LOG(FSM, "fsm ee exit\n");
+		MTK_PR_INFO(FSM, "fsm ee exit\n");
 		fsm_ee_uninit(&ctl->ee_ctl);
 		fsm_routine_zombie(ctl);
 		kfree_sensitive(ctl);

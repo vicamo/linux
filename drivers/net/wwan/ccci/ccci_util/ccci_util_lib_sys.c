@@ -10,7 +10,7 @@
 #include "ccci_util_log.h"
 #include "ccci_util_lib_sys.h"
 #include "ccci_util_lib_main.h"
-#include "ccci_common.h"
+#include "../ccci_core/ccci_common.h"
 
 #define CCCI_KOBJ_NAME "ccci"
 
@@ -144,8 +144,6 @@ struct CMD_TBL_T {
 
 static struct CMD_TBL_T ccci_pc_cmd_tbl[] = {
 	{"ccci.jp_bl_cmd", &brom_jp_bl_cmd_test},
-	{"ccci.except_flow_test", &exception_flow_test},
-	{"ccci.low_p_test", &cldma_low_power_test},
 	{"ccci.fsm_state_test", &fsm_state_test},
 };
 

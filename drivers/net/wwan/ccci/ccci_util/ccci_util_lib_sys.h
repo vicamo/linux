@@ -4,6 +4,9 @@
  * Copyright (c) 2021, Intel Corporation.
  */
 
+#ifndef __CCCI_UTIL_LIB_SYS_H__
+#define __CCCI_UTIL_LIB_SYS_H__
+
 typedef int (*get_status_func_t)(int, char*, int);
 typedef int (*boot_md_func_t)(int);
 
@@ -16,6 +19,6 @@ int ccci_common_sysfs_init(void);
 
 int get_dump_buf_usage(char buf[], int size);
 int brom_jp_bl_cmd_test(int argc, char **argv);
-int exception_flow_test(int argc, char **argv);
-int cldma_low_power_test(int argc, char **argv);
 int fsm_state_test(int argc, char **argv);
+
+#endif	/* __CCCI_UTIL_LIB_SYS_H__ */

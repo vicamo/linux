@@ -14,9 +14,6 @@
 #define TOPRGU_WDT_LATCH_CTL2		(TOPRGU_BASE + 0x048)
 #define TOPRGU_CH_PCIE_IRQ_STA		(TOPRGU_BASE + 0x90C)
 
-#define rgu_write32(b, a, v)		mt_reg_sync_writel(v, (b) + (a))
-#define rgu_read32(b, a)		ioread32((void __iomem *)((b) + (a)))
-
 struct md_sys1_info {
 	unsigned int	exp_id;
 	spinlock_t	exp_spinlock; /* Protect exp_id containing EX events */

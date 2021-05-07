@@ -501,6 +501,8 @@ source "drivers/net/wireless/Kconfig"
 
 source "drivers/net/wan/Kconfig"
 
+source "drivers/net/wwan/Kconfig"
+
 source "drivers/net/ieee802154/Kconfig"
 
 source "drivers/net/wwan/Kconfig"

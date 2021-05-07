@@ -7,11 +7,11 @@
 #ifndef __MODEM_DPMA_H__
 #define __MODEM_DPMA_H__
 
-#include "ccci_common.h"
-#include "ccci_config.h"
+#include "../ccci_core/ccci_common.h"
+#include "../ccci_core/ccci_config.h"
+#include "../ccci_core/dpmaif_hif_platform.h"
 #include "ccci_hif_internal.h"
-#include "dpmaif_hif_platform.h"
-#include "mtk-pci.h"
+#include "../mtk_pci.h"
 
 enum bat_type {
 	NORMAL_BUF = 0,
@@ -31,6 +31,7 @@ enum bat_type {
 #define DPMF_NOTIFY_RELEASE_COUNT	(128)
 
 #define DPMF_POLL_PIT_TIME		(20) /* us */
+#define DPMF_POLL_RX_TIME		(10) /* us */
 #define DPMF_POLL_PIT_CNT_MAX		(2000 / DPMF_POLL_PIT_TIME) /* poll up to 2ms */
 #define DPMAIF_PIT_SEQ_CHECK_FAIL_CNT	(2500)
 
@@ -370,7 +371,6 @@ struct md_dpmaif_ctrl {
 	struct ccci_hif_traffic traffic_info;
 	atomic_t dpmaif_irq_enabled;
 
-	struct pcie_hw_info pcie_hw_info;	/* dpmaif HW information */
 	struct dpmaif_hw_info hif_hw_info;
 	struct dpmaif_skb_pool skb_pool;
 
@@ -387,9 +387,11 @@ struct md_dpmaif_ctrl {
 #endif
 
 	bool dpmaif_sw_init_done;
-	mtk_l_res_t lock_user;
-	struct md_pm_entity dpmaif_pm_entity;
 
+#ifdef CONFIG_PM
+	u32 lock_user;
+	struct md_pm_entity dpmaif_pm_entity;
+#endif
 	/* TX thread */
 	wait_queue_head_t tx_wq;
 	struct task_struct *tx_thread;

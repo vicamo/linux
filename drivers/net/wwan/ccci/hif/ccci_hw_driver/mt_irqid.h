@@ -4,8 +4,9 @@
  * Copyright (c) 2021, Intel Corporation.
  */
 
-#ifndef MT_IRQID_H__
-#define MT_IRQID_H__
+#ifndef __MT_IRQID_H__
+#define __MT_IRQID_H__
+
 /* AP IRQID LIST */
 #define MP0_NIRQOUT_BIT0					(0)
 #define MP0_NIRQOUT_BIT1					(1)

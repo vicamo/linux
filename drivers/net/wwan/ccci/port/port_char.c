@@ -9,10 +9,10 @@
 #include <linux/module.h>
 #include <linux/poll.h>
 #include <linux/skbuff.h>
-#include "ccci_bm.h"
-#include "ccci_common.h"
-#include "ccci_config.h"
-#include "ccci_fsm.h"
+#include "../ccci_core/ccci_bm.h"
+#include "../ccci_core/ccci_common.h"
+#include "../ccci_core/ccci_config.h"
+#include "../fsm/ccci_fsm.h"
 #include "port_proxy.h"
 #include "port_char.h"
 
@@ -25,7 +25,7 @@ static unsigned int port_char_dev_poll(struct file *fp, struct poll_table_struct
 	int md_id = port->md_id;
 	int md_state = ccci_fsm_get_md_state(md_id);
 
-	MTK_DEBUG_LIMITED_LOG(CHAR, "poll on %s\n", port->name);
+	MTK_PR_DBG_RL(CHAR, "poll on %s\n", port->name);
 	poll_wait(fp, &port->rx_wq, poll);
 
 	if (!skb_queue_empty(&port->rx_skb_list))
@@ -37,9 +37,8 @@ static unsigned int port_char_dev_poll(struct file *fp, struct poll_table_struct
 	    md_state != EXCEPTION) {
 		/* notify MD logger to save its log before md_init kills it */
 		mask |= POLLERR;
-		MTK_INFO_LOG(CHAR,
-			     "poll error for MD logger at state %d, mask=%u\n",
-			     md_state, mask);
+		MTK_PR_INFO(CHAR, "poll error for MD logger at state %d, mask=%u\n",
+			    md_state, mask);
 	}
 
 	return mask;
@@ -59,7 +58,7 @@ static int port_char_init(struct port_t *port)
 	struct cdev *dev;
 	int ret = 0;
 
-	MTK_DEBUG_LOG(CHAR, "char port %s is initializing\n", port->name);
+	MTK_PR_DBG(CHAR, "char port %s is initializing\n", port->name);
 	port->rx_length_th = MAX_QUEUE_LENGTH;
 	port->skb_from_pool = 1;
 	port->interception = 0;
@@ -95,8 +94,8 @@ static void port_char_uninit(struct port_t *port)
 				port->chn_crt_stat = CCCI_CHAN_DISABLE;
 				spin_unlock(&port->port_update_lock);
 			}
-			MTK_DEBUG_LOG(CHAR, "%s,kobject cnt %d\n", port->name,
-				      atomic_read(&port->cdev->kobj.kref.refcount.refs));
+			MTK_PR_DBG(CHAR, "%s,kobject cnt %d\n", port->name,
+				   atomic_read(&port->cdev->kobj.kref.refcount.refs));
 			cdev_del(port->cdev);
 			port->cdev = NULL;
 		}
@@ -113,9 +112,8 @@ static int port_char_recv_skb(struct port_t *port, struct sk_buff *skb)
 {
 	if (port->flags & PORT_F_WITH_CHAR_NODE) {
 		if (!atomic_read(&port->usage_cnt)) {
-			MTK_ERR_LOG(CHAR,
-				    "port %s is not opened, drop packets\n",
-				    port->name);
+			MTK_PR_ERR(CHAR, "port %s is not opened, drop packets\n",
+				   port->name);
 			return -CCCI_ERR_DROP_PACKET;
 		}
 	}
@@ -125,7 +123,7 @@ static int port_char_recv_skb(struct port_t *port, struct sk_buff *skb)
 static void port_char_dump_info(struct port_t *port, unsigned int flag)
 {
 	if (!port) {
-		MTK_ERR_LOG(CHAR, "invalid input: port is NULL\n");
+		MTK_PR_ERR(CHAR, "invalid input: port is NULL\n");
 		return;
 	}
 	if (atomic_read(&port->usage_cnt) == 0)
@@ -138,8 +136,7 @@ static inline int port_status_update(struct port_t *port)
 
 	if (port->flags & PORT_F_WITH_CHAR_NODE) {
 		if (port->chan_enable == CCCI_CHAN_ENABLE) {
-			MTK_DEBUG_LOG(CHAR, "port %s is created\n",
-				      port->name);
+			MTK_PR_DBG(CHAR, "port %s is created\n", port->name);
 			port->flags &= ~PORT_F_ALLOW_DROP;
 			err = ccci_register_dev_node(port->name, port->major,
 						     port->minor_base +
@@ -151,8 +148,7 @@ static inline int port_status_update(struct port_t *port)
 				spin_unlock(&port->port_update_lock);
 			}
 		} else {
-			MTK_DEBUG_LOG(CHAR, "port %s is removed\n",
-				      port->name);
+			MTK_PR_DBG(CHAR, "port %s is removed\n", port->name);
 			port->flags |= PORT_F_ALLOW_DROP;
 			ccci_unregister_dev_node(port->major,
 						 port->minor_base +

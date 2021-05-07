@@ -8,7 +8,7 @@
 #define __CCCI_DRIVER_DPMAIF_H__
 
 #include "ccci_driver.h"
-#include "dpmaif_hif_platform.h"
+#include "../../ccci_core/dpmaif_hif_platform.h"
 
 /* DPMAIF HW interrupt type, it's a bitmask value */
 enum dpmaif_hw_intr_type {

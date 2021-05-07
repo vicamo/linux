@@ -7,9 +7,9 @@
 #ifndef __MODEM_CCCIDRV_H__
 #define __MODEM_CCCIDRV_H__
 
-#include "ccci_common.h"
-#include "ccci_hif.h"
-#include "mtk-pci.h"
+#include "../../ccci_core/ccci_common.h"
+#include "../../hif/ccci_hif.h"
+#include "../../mtk_pci.h"
 
 enum hw_direction {
 	AP_TO_MD = 0,
@@ -24,7 +24,7 @@ enum hw_mode {
 	MODE_BIT_64 = 3,
 };
 
-extern struct ccci_hw_ctrl *ccci_hw_ctrl_info[MAX_MD_NUM][HIF_ID_MAX];
+struct ccci_hw_ctrl;
 
 struct irq_ops {
 	void (*register_isr)(struct ccci_hw_ctrl *hw_ctrl, int(*)(void *), void *param);
@@ -47,7 +47,6 @@ struct ccci_hw_ctrl {
 	struct ccci_hw_ops *opts;
 };
 
-int ccci_cldma_get_dev_info(struct ccci_hw_ctrl *hw_ctrl);
 struct cldma_hw_info *cldma_driver_init(struct ccci_hw_ctrl *hw_ctrl);
 
 struct ccci_hw_ops {
@@ -57,7 +56,8 @@ struct ccci_hw_ops {
 					unsigned int bitmask);
 };
 
-void *ccci_hw_ctrl_get_by_id(unsigned char md_id, unsigned char hif_id);
+struct ccci_hw_ctrl *ccci_hw_ctrl_get_by_id(unsigned char md_id, unsigned char hif_id);
+int ccci_hw_ctrl_set_by_id(unsigned char md_id, unsigned char hif_id, struct ccci_hw_ctrl *hw_ctrl);
 void ccci_hw_send(struct ccci_hw_ctrl *hw_ctrl, unsigned char qno);
 unsigned int ccci_hw_rx_done(struct ccci_hw_ctrl *hw_ctrl, unsigned int bitmask);
 void ccci_driver_uninit(unsigned char md_id, unsigned char hif_id);

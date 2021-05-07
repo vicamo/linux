@@ -9,7 +9,7 @@
 #include <linux/tty_flip.h>
 
 #include "ccci_tty.h"
-#include "ccci_debug.h"
+#include "../ccci_core/ccci_debug.h"
 
 static struct tty_ctl_block *g_tty_ctl_blk[MAX_MD_NUM] = {0};
 static struct tty_port_operations null_ops = {};
@@ -35,7 +35,7 @@ static int ccci_tty_open(struct tty_struct *tty, struct file *filp)
 	struct tty_port *pport = NULL;
 	struct tty_driver *drv = NULL;
 
-	MTK_DEBUG_LOG(TTY, "open:%d, %p\n", tty->index, tty->driver);
+	MTK_PR_DBG(TTY, "open:%d, %p\n", tty->index, tty->driver);
 	drv = tty->driver;
 	tty_id = tty->index;
 	pport = drv->ports[tty_id];
@@ -51,7 +51,7 @@ static void ccci_tty_close(struct tty_struct *tty, struct file *filp)
 	struct tty_port *pport = NULL;
 	struct tty_driver *drv = NULL;
 
-	MTK_DEBUG_LOG(TTY, "close:%d, %p\n", tty->index, tty->driver);
+	MTK_PR_DBG(TTY, "close:%d, %p\n", tty->index, tty->driver);
 	drv = tty->driver;
 	tty_id = tty->index;
 	pport = drv->ports[tty_id];
@@ -65,18 +65,18 @@ static int ccci_tty_write(struct tty_struct *tty,
 	int ret, md_id;
 	struct tty_ctl_block *ctlb = NULL;
 
-	MTK_DEBUG_LOG(TTY, "write:%d, %p\n", tty->index, tty->driver);
+	MTK_PR_DBG(TTY, "write:%d, %p\n", tty->index, tty->driver);
 	md_id = get_md_id_by_tty_driver(tty->driver);
 	if (md_id < 0) {
-		MTK_ERR_LOG(TTY, "tty write err:%d, %p\n",
-			    tty->index, tty->driver);
+		MTK_PR_ERR(TTY, "tty write err:%d, %p\n",
+			   tty->index, tty->driver);
 		return -1;
 	}
 	ctlb = g_tty_ctl_blk[md_id];
 
 	ret = ctlb->ccci_ops->send_pkt(md_id, tty->index, buf, count);
 	if (ret < 0)
-		MTK_ERR_LOG(TTY, "tty write err, ret=%d\n", ret);
+		MTK_PR_ERR(TTY, "tty write err, ret=%d\n", ret);
 
 	return ret;
 }
@@ -106,7 +106,7 @@ static int ccci_tty_port_create(int md_id, int minor, char *port_name)
 
 	pport = kzalloc(sizeof(*pport), GFP_KERNEL);
 	if (unlikely(!pport)) {
-		MTK_ERR_LOG(TTY, "alloc tty_port struct fail\n");
+		MTK_PR_ERR(TTY, "alloc tty_port struct fail\n");
 		return -ENOMEM;
 	}
 	tty_port_init(pport);
@@ -128,13 +128,13 @@ static int ccci_tty_port_destroy(int md_id, int minor)
 
 	pport = tty_drv->ports[minor];
 	if (!pport) {
-		MTK_ERR_LOG(TTY, "Invalid tty minor:%d\n", minor);
+		MTK_PR_ERR(TTY, "Invalid tty minor:%d\n", minor);
 		return -EINVAL;
 	}
 
 	tty = tty_port_tty_get(pport);
 	if (tty) {
-		MTK_INFO_LOG(TTY, "Hangup tty port\n");
+		MTK_PR_INFO(TTY, "Hangup tty port\n");
 		tty_vhangup(tty);
 		tty_kref_put(tty);
 	}
@@ -155,19 +155,19 @@ static int tty_ccci_init(int md_id,
 	int ret, port_nr;
 
 	if (unlikely(!ccci_info || !port)) {
-		MTK_ERR_LOG(TTY, "Invalid arguments\n");
+		MTK_PR_ERR(TTY, "Invalid arguments\n");
 		return -EINVAL;
 	}
 
 	ctlb = kzalloc(sizeof(*ctlb), GFP_KERNEL);
 	if (unlikely(!ctlb)) {
-		MTK_ERR_LOG(TTY, "alloc tty_ctl_struct fail\n");
+		MTK_PR_ERR(TTY, "alloc tty_ctl_struct fail\n");
 		return -ENOMEM;
 	}
 
 	ctlb->ccci_ops = kzalloc(sizeof(*ctlb->ccci_ops), GFP_KERNEL);
 	if (unlikely(!ctlb->ccci_ops)) {
-		MTK_ERR_LOG(TTY, "alloc tty_ccci_ops struct fail\n");
+		MTK_PR_ERR(TTY, "alloc tty_ccci_ops struct fail\n");
 		ret = -ENOMEM;
 		goto alloc_mem_fail;
 	}
@@ -178,7 +178,7 @@ static int tty_ccci_init(int md_id,
 
 	tty_drv = alloc_tty_driver(port_nr);
 	if (!tty_drv) {
-		MTK_ERR_LOG(TTY, "alloc_tty_driver failed\n");
+		MTK_PR_ERR(TTY, "alloc_tty_driver failed\n");
 		ret = -ENOMEM;
 		goto alloc_tty_fail;
 	}
@@ -204,7 +204,7 @@ static int tty_ccci_init(int md_id,
 
 	ret = tty_register_driver(tty_drv);
 	if (ret < 0) {
-		MTK_ERR_LOG(TTY, "Couldn't register tty driver\n");
+		MTK_PR_ERR(TTY, "Couldn't register tty driver\n");
 		ret = -1;
 		goto register_tty_fail;
 	}
@@ -256,16 +256,15 @@ static int tty_rx_callback(int md_id, int tty_id, void *data, int len)
 	pport = drv->ports[tty_id];
 
 	if (!pport) {
-		MTK_ERR_LOG(TTY, "TTY Port isn't created, the packet is dropped\n");
+		MTK_PR_ERR(TTY, "TTY Port isn't created, the packet is dropped\n");
 		return len;
 	}
 
 	/* push data to tty port buffer */
 	copied = tty_insert_flip_string(pport, data, len);
 	if (copied != len)
-		MTK_ERR_LOG(TTY,
-			    "ccci_tty:%d drop data; skb_len:%d, copied:%d\n",
-			    tty_id, len, copied);
+		MTK_PR_ERR(TTY, "ccci_tty:%d drop data; skb_len:%d, copied:%d\n",
+			   tty_id, len, copied);
 
 	/* trigger port buffer -> line discipline buffer */
 	tty_flip_buffer_push(pport);

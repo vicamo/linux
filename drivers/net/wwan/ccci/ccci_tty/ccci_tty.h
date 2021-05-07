@@ -7,10 +7,10 @@
 #ifndef __CCCI_TTY_H__
 #define __CCCI_TTY_H__
 
-#include "ccci_common.h"
-#include "ccci_config.h"
-#include "port_tty.h"
-#include "port_proxy.h"
+#include "../ccci_core/ccci_common.h"
+#include "../ccci_core/ccci_config.h"
+#include "../port/port_tty.h"
+#include "../port/port_proxy.h"
 
 /* should be the same as ccci_config.h */
 

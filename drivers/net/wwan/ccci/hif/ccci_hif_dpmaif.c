@@ -16,9 +16,9 @@
 #include <linux/workqueue.h>
 
 #include "ccci_hif_dpmaif.h"
-#include "ccmni.h"
-#include "mtk-pci-ext.h"
-#include "dpmaif_drv.h"
+#include "../ccmni/ccmni.h"
+#include "../mtk_pci_ext.h"
+#include "ccci_hw_driver/dpmaif_drv.h"
 
 #define TAG "DATA"
 
@@ -120,7 +120,7 @@ static void dpmaif_dump_rxq_history(struct md_dpmaif_ctrl *dpmaif_ctrl,
 	unsigned char md_id = dpmaif_ctrl->md_id;
 
 	if (qno > DPMAIF_RXQ_NUM) {
-		MTK_ERR_LOG(TAG, "Invalid rxq%d\n", qno);
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "Invalid rxq%d\n", qno);
 		return;
 	}
 
@@ -134,7 +134,7 @@ static void dpmaif_dump_txq_history(struct md_dpmaif_ctrl *dpmaif_ctrl,
 	unsigned char md_id = dpmaif_ctrl->md_id;
 
 	if (qno > DPMAIF_TXQ_NUM) {
-		MTK_ERR_LOG(TAG, "Invalid txq%d\n", qno);
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "Invalid txq%d\n", qno);
 		return;
 	}
 
@@ -148,10 +148,10 @@ static void dpmaif_dump_rxq_remain(struct md_dpmaif_ctrl *hif_ctrl,
 	int i, rx_qno;
 	struct dpmaif_rx_queue *rxq;
 
-	MTK_ERR_LOG(TAG, "md_dpmaif_ctrl: 0x%llx\n", (u64)hif_ctrl);
+	MTK_ERR(hif_ctrl->mtk_dev->pdev, TAG, "md_dpmaif_ctrl: 0x%llx\n", (u64)hif_ctrl);
 
 	if (!dump_multi && qno >= DPMAIF_RXQ_NUM) {
-		MTK_ERR_LOG(TAG, "Invalid rxq%d\n", qno);
+		MTK_ERR(hif_ctrl->mtk_dev->pdev, TAG, "Invalid rxq%d\n", qno);
 		return;
 	}
 
@@ -166,43 +166,43 @@ static void dpmaif_dump_rxq_remain(struct md_dpmaif_ctrl *hif_ctrl,
 	for (; i < rx_qno; i++) {
 		rxq = &hif_ctrl->rxq[i];
 
-		MTK_ERR_LOG(TAG, "===dump rxq%d: 0x%llx===\n", i, (u64)rxq);
+		MTK_ERR(hif_ctrl->mtk_dev->pdev, TAG, "===dump rxq%d: 0x%llx===\n", i, (u64)rxq);
 
-		MTK_ERR_LOG(TAG,
-			    "pit base: 0x%llx(%d*%d)\n",
-			    (u64)rxq->pit_base,
-			    (int)sizeof(struct dpmaifq_normal_pit),
-			    rxq->pit_size_cnt);
-		MTK_ERR_LOG(TAG,
-			    "rxq%d pit-w/r/rel-%u,%u,%u\n", i,
-			    rxq->pit_wr_idx, rxq->pit_rd_idx,
-			    rxq->pit_rel_rd_idx);
-		MTK_ERR_LOG(TAG, "rxq%d bat base: 0x%llx(%d*%u)\n", i,
-			    (u64)rxq->bat_req->bat_base,
-			    (int)sizeof(struct dpmaif_bat_t),
-			    rxq->bat_req->bat_size_cnt);
-		MTK_ERR_LOG(TAG,
-			    "rxq%d bat-w/r/rel-%u,%u,%u\n", i,
-			    rxq->bat_req->bat_wr_idx, rxq->bat_req->bat_rd_idx,
-			    rxq->bat_req->bat_rel_rd_idx);
-		MTK_ERR_LOG(TAG, "rxq%d bat skb base: 0x%llx(%d*%d)\n", i,
-			    (u64)rxq->bat_req->bat_skb_ptr,
-			    (int)sizeof(struct dpmaif_bat_skb_t),
-			    rxq->bat_req->bat_size_cnt);
-		MTK_ERR_LOG(TAG,
-			    "rxq%d bat_frag base: 0x%llx(%d*%d)\n", i,
-			    (u64)rxq->bat_frag->bat_base,
-			    (int)sizeof(struct dpmaif_bat_t),
-			    rxq->bat_frag->bat_size_cnt);
-		MTK_ERR_LOG(TAG,
-			    "rxq%d frag_bat-w/r/rel-%u,%u,%u\n", i,
-			    rxq->bat_frag->bat_wr_idx, rxq->bat_frag->bat_rd_idx,
-			    rxq->bat_frag->bat_rel_rd_idx);
+		MTK_ERR(hif_ctrl->mtk_dev->pdev, TAG,
+			"pit base: 0x%llx(%d*%d)\n",
+			(u64)rxq->pit_base,
+			(int)sizeof(struct dpmaifq_normal_pit),
+			rxq->pit_size_cnt);
+		MTK_ERR(hif_ctrl->mtk_dev->pdev, TAG,
+			"rxq%d pit-w/r/rel-%u,%u,%u\n", i,
+			rxq->pit_wr_idx, rxq->pit_rd_idx,
+			rxq->pit_rel_rd_idx);
+		MTK_ERR(hif_ctrl->mtk_dev->pdev, TAG, "rxq%d bat base: 0x%llx(%d*%u)\n", i,
+			(u64)rxq->bat_req->bat_base,
+			(int)sizeof(struct dpmaif_bat_t),
+			rxq->bat_req->bat_size_cnt);
+		MTK_ERR(hif_ctrl->mtk_dev->pdev, TAG,
+			"rxq%d bat-w/r/rel-%u,%u,%u\n", i,
+			rxq->bat_req->bat_wr_idx, rxq->bat_req->bat_rd_idx,
+			rxq->bat_req->bat_rel_rd_idx);
+		MTK_ERR(hif_ctrl->mtk_dev->pdev, TAG, "rxq%d bat skb base: 0x%llx(%d*%d)\n", i,
+			(u64)rxq->bat_req->bat_skb_ptr,
+			(int)sizeof(struct dpmaif_bat_skb_t),
+			rxq->bat_req->bat_size_cnt);
+		MTK_ERR(hif_ctrl->mtk_dev->pdev, TAG,
+			"rxq%d bat_frag base: 0x%llx(%d*%d)\n", i,
+			(u64)rxq->bat_frag->bat_base,
+			(int)sizeof(struct dpmaif_bat_t),
+			rxq->bat_frag->bat_size_cnt);
+		MTK_ERR(hif_ctrl->mtk_dev->pdev, TAG,
+			"rxq%d frag_bat-w/r/rel-%u,%u,%u\n", i,
+			rxq->bat_frag->bat_wr_idx, rxq->bat_frag->bat_rd_idx,
+			rxq->bat_frag->bat_rel_rd_idx);
 
-		MTK_ERR_LOG(TAG, "bat_frag skb ptr base: 0x%llx(%d*%d)\n",
-			    (u64)rxq->bat_frag->bat_skb_ptr,
-			    (int)sizeof(struct dpmaif_bat_page_t),
-			    rxq->bat_frag->bat_size_cnt);
+		MTK_ERR(hif_ctrl->mtk_dev->pdev, TAG, "bat_frag skb ptr base: 0x%llx(%d*%d)\n",
+			(u64)rxq->bat_frag->bat_skb_ptr,
+			(int)sizeof(struct dpmaif_bat_page_t),
+			rxq->bat_frag->bat_size_cnt);
 	}
 }
 
@@ -212,10 +212,10 @@ static void dpmaif_dump_txq_remain(struct md_dpmaif_ctrl *hif_ctrl,
 	struct dpmaif_tx_queue *txq;
 	int i, tx_qno;
 
-	MTK_ERR_LOG(TAG, "md_dpmaif_ctrl: 0x%llx\n", (u64)hif_ctrl);
+	MTK_ERR(hif_ctrl->mtk_dev->pdev, TAG, "md_dpmaif_ctrl: 0x%llx\n", (u64)hif_ctrl);
 
 	if (!dump_multi && qno >= DPMAIF_TXQ_NUM) {
-		MTK_ERR_LOG(TAG, "Invalid txq%d\n", qno);
+		MTK_ERR(hif_ctrl->mtk_dev->pdev, TAG, "Invalid txq%d\n", qno);
 		return;
 	}
 
@@ -230,15 +230,15 @@ static void dpmaif_dump_txq_remain(struct md_dpmaif_ctrl *hif_ctrl,
 	for (; i < tx_qno; i++) {
 		txq = &hif_ctrl->txq[i];
 
-		MTK_ERR_LOG(TAG, "===dump txq%d: 0x%llx===\n", i, (u64)txq);
+		MTK_ERR(hif_ctrl->mtk_dev->pdev, TAG, "===dump txq%d: 0x%llx===\n", i, (u64)txq);
 
-		MTK_ERR_LOG(TAG, "drb base: 0x%llx(%d*%d)\n", (u64)txq->drb_base,
-			    (int)sizeof(struct dpmaif_drb_pd), txq->drb_size_cnt);
-		MTK_ERR_LOG(TAG, "drb-w/r/rel-%d,%d,%d\n", txq->drb_wr_idx,
-			    txq->drb_rd_idx, txq->drb_rel_rd_idx);
-		MTK_ERR_LOG(TAG, "txq%d drb skb base: 0x%llx(%d*%d)\n", txq->index,
-			    (u64)txq->drb_skb_base, (int)sizeof(struct dpmaif_drb_skb),
-			    txq->drb_size_cnt);
+		MTK_ERR(hif_ctrl->mtk_dev->pdev, TAG, "drb base: 0x%llx(%d*%d)\n",
+			(u64)txq->drb_base, (int)sizeof(struct dpmaif_drb_pd), txq->drb_size_cnt);
+		MTK_ERR(hif_ctrl->mtk_dev->pdev, TAG, "drb-w/r/rel-%d,%d,%d\n", txq->drb_wr_idx,
+			txq->drb_rd_idx, txq->drb_rel_rd_idx);
+		MTK_ERR(hif_ctrl->mtk_dev->pdev, TAG, "txq%d drb skb base: 0x%llx(%d*%d)\n",
+			txq->index, (u64)txq->drb_skb_base, (int)sizeof(struct dpmaif_drb_skb),
+			txq->drb_size_cnt);
 	}
 }
 
@@ -246,7 +246,7 @@ static int dpmaif_dump_status(struct md_dpmaif_ctrl *dpmaif_ctrl,
 			      enum modem_dump_flag flag, int dump_queues_data)
 {
 	if (!dpmaif_ctrl) {
-		MTK_ERR_LOG(TAG, "dpmaif_ctrl NULL Pointer!");
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "dpmaif_ctrl NULL Pointer!");
 		return 0;
 	}
 
@@ -318,18 +318,18 @@ static void dpmaif_traffic_monitor_func(struct timer_list *t)
 
 	for (i = 0; i < DPMAIF_TXQ_NUM; i++) {
 		if (hif_ctrl->txq[i].busy_count != 0) {
-			MTK_DEBUG_LOG(TAG,
-				      "Txq%d:%d busy count %d\n",
-				      i, hif_ctrl->txq[i].que_started,
-				      hif_ctrl->txq[i].busy_count);
+			MTK_DBG(hif_ctrl->mtk_dev->pdev, TAG,
+				"Txq%d:%d busy count %d\n",
+				i, hif_ctrl->txq[i].que_started,
+				hif_ctrl->txq[i].busy_count);
 			hif_ctrl->txq[i].busy_count = 0;
 		}
 		q_state |= (hif_ctrl->txq[i].que_started << i);
-		MTK_DEBUG_LOG(TAG,
-			      "Current txq%d pos: w/r/rel=%d, %d, %d\n", i,
-			      hif_ctrl->txq[i].drb_wr_idx,
-			      hif_ctrl->txq[i].drb_rd_idx,
-			      hif_ctrl->txq[i].drb_rel_rd_idx);
+		MTK_DBG(hif_ctrl->mtk_dev->pdev, TAG,
+			"Current txq%d pos: w/r/rel=%d, %d, %d\n", i,
+			hif_ctrl->txq[i].drb_wr_idx,
+			hif_ctrl->txq[i].drb_rd_idx,
+			hif_ctrl->txq[i].drb_rel_rd_idx);
 	}
 
 	/* calculates total tx packets count */
@@ -340,27 +340,27 @@ static void dpmaif_traffic_monitor_func(struct timer_list *t)
 	}
 
 	if (3 < DPMAIF_TXQ_NUM)
-		MTK_DEBUG_LOG(TAG,
-			      "net Txq0-3(status=0x%x):%d-%llu-%llu, %d-%llu-%llu, %d-%llu-%llu, %d-%llu-%llu\n",
-			      q_state, atomic_read(&hif_ctrl->txq[0].tx_budget),
-			      hif_ctrl->tx_pre_traffic_monitor[0],
-			      hif_ctrl->tx_traffic_monitor[0],
-			      atomic_read(&hif_ctrl->txq[1].tx_budget),
-			      hif_ctrl->tx_pre_traffic_monitor[1],
-			      hif_ctrl->tx_traffic_monitor[1],
-			      atomic_read(&hif_ctrl->txq[2].tx_budget),
-			      hif_ctrl->tx_pre_traffic_monitor[2],
-			      hif_ctrl->tx_traffic_monitor[2],
-			      atomic_read(&hif_ctrl->txq[3].tx_budget),
-			      hif_ctrl->tx_pre_traffic_monitor[3],
-			      hif_ctrl->tx_traffic_monitor[3]);
+		MTK_DBG(hif_ctrl->mtk_dev->pdev, TAG,
+			"net Txq0-3(status=0x%x):%d-%llu-%llu, %d-%llu-%llu, %d-%llu-%llu, %d-%llu-%llu\n",
+			q_state, atomic_read(&hif_ctrl->txq[0].tx_budget),
+			hif_ctrl->tx_pre_traffic_monitor[0],
+			hif_ctrl->tx_traffic_monitor[0],
+			atomic_read(&hif_ctrl->txq[1].tx_budget),
+			hif_ctrl->tx_pre_traffic_monitor[1],
+			hif_ctrl->tx_traffic_monitor[1],
+			atomic_read(&hif_ctrl->txq[2].tx_budget),
+			hif_ctrl->tx_pre_traffic_monitor[2],
+			hif_ctrl->tx_traffic_monitor[2],
+			atomic_read(&hif_ctrl->txq[3].tx_budget),
+			hif_ctrl->tx_pre_traffic_monitor[3],
+			hif_ctrl->tx_traffic_monitor[3]);
 
 	isr_rem_nsec = (tinfo->latest_isr_time == 0 ?
 		0 : do_div(tinfo->latest_isr_time, NSEC_PER_SEC));
-	MTK_DEBUG_LOG(TAG,
-		      "net Rx ISR %lu.%06lu, active %d\n",
-		      (unsigned long)tinfo->latest_isr_time, isr_rem_nsec / 1000,
-		      hif_ctrl->rxq[0].que_started);
+	MTK_DBG(hif_ctrl->mtk_dev->pdev, TAG,
+		"net Rx ISR %lu.%06lu, active %d\n",
+		(unsigned long)tinfo->latest_isr_time, isr_rem_nsec / 1000,
+		hif_ctrl->rxq[0].que_started);
 	for (i = 0; i < DPMAIF_RXQ_NUM; i++) {
 		/* calculates total rx packets count */
 		total_rx_cnt += hif_ctrl->rx_traffic_monitor[i];
@@ -368,48 +368,48 @@ static void dpmaif_traffic_monitor_func(struct timer_list *t)
 		q_rx_rem_nsec[i] = (tinfo->latest_q_rx_isr_time[i] == 0 ?
 			0 : do_div(tinfo->latest_q_rx_isr_time[i],
 			NSEC_PER_SEC));
-		MTK_DEBUG_LOG(TAG, "net RX:%lu.%06lu, %llu\n",
-			      (unsigned long)tinfo->latest_q_rx_isr_time[i],
-			      q_rx_rem_nsec[i] / 1000,
-			      hif_ctrl->rx_traffic_monitor[i]);
+		MTK_DBG(hif_ctrl->mtk_dev->pdev, TAG, "net RX:%lu.%06lu, %llu\n",
+			(unsigned long)tinfo->latest_q_rx_isr_time[i],
+			q_rx_rem_nsec[i] / 1000,
+			hif_ctrl->rx_traffic_monitor[i]);
 
 		q_rx_rem_nsec[i] = (tinfo->latest_q_rx_time[i] == 0 ?
 			0 : do_div(tinfo->latest_q_rx_time[i], NSEC_PER_SEC));
-		MTK_DEBUG_LOG(TAG, "net RXq%d:%lu.%06lu\n",
-			      i, (unsigned long)tinfo->latest_q_rx_time[i],
-			      q_rx_rem_nsec[i] / 1000);
+		MTK_DBG(hif_ctrl->mtk_dev->pdev, TAG, "net RXq%d:%lu.%06lu\n",
+			i, (unsigned long)tinfo->latest_q_rx_time[i],
+			q_rx_rem_nsec[i] / 1000);
 	}
 
-	MTK_DEBUG_LOG(TAG,
-		      "TX_RX info: tx_count = %llu, tx_done_count = %llu\n",
-		      total_pre_tx_cnt, total_tx_cnt);
-	MTK_DEBUG_LOG(TAG,
-		      "tx_payload_count = %llu, rx_count = %llu\n",
-		      total_tx_payload_cnt, total_rx_cnt);
+	MTK_DBG(hif_ctrl->mtk_dev->pdev, TAG,
+		"TX_RX info: tx_count = %llu, tx_done_count = %llu\n",
+		total_pre_tx_cnt, total_tx_cnt);
+	MTK_DBG(hif_ctrl->mtk_dev->pdev, TAG,
+		"tx_payload_count = %llu, rx_count = %llu\n",
+		total_tx_payload_cnt, total_rx_cnt);
 
-	MTK_DEBUG_LOG(TAG,
-		      "INTERRUPT info: total(%llu), tx_0(%llu), tx_1(%llu)\n",
-		      tinfo->isr_cnt,
-		      tinfo->tx_done_isr_cnt[0],
-		      tinfo->tx_done_isr_cnt[1]);
-	MTK_DEBUG_LOG(TAG,
-		      "tx_2(%llu), tx_3(%llu), rx0(%llu)\n",
-		      tinfo->tx_done_isr_cnt[2],
-		      tinfo->tx_done_isr_cnt[3],
-		      tinfo->rx_done_isr_cnt[0]);
+	MTK_DBG(hif_ctrl->mtk_dev->pdev, TAG,
+		"INTERRUPT info: total(%llu), tx_0(%llu), tx_1(%llu)\n",
+		tinfo->isr_cnt,
+		tinfo->tx_done_isr_cnt[0],
+		tinfo->tx_done_isr_cnt[1]);
+	MTK_DBG(hif_ctrl->mtk_dev->pdev, TAG,
+		"tx_2(%llu), tx_3(%llu), rx0(%llu)\n",
+		tinfo->tx_done_isr_cnt[2],
+		tinfo->tx_done_isr_cnt[3],
+		tinfo->rx_done_isr_cnt[0]);
 
-	MTK_DEBUG_LOG(TAG,
-		      "ERROR INTERRUPT: bat_len_err(%llu), pit_len_err(%llu)\n",
-		      tinfo->rx_isr_bat_len_err_cnt[0],
-		      tinfo->rx_isr_pit_len_err_cnt[0]);
+	MTK_DBG(hif_ctrl->mtk_dev->pdev, TAG,
+		"ERROR INTERRUPT: bat_len_err(%llu), pit_len_err(%llu)\n",
+		tinfo->rx_isr_bat_len_err_cnt[0],
+		tinfo->rx_isr_pit_len_err_cnt[0]);
 
-	MTK_DEBUG_LOG(TAG,
-		      "POLL EMPTY PIT %llu time(s)\n", tinfo->poll_pit_empty[0]);
+	MTK_DBG(hif_ctrl->mtk_dev->pdev, TAG,
+		"POLL EMPTY PIT %llu time(s)\n", tinfo->poll_pit_empty[0]);
 
 	for (i = 0; i < DPMA_SKB_QUEUE_CNT; i++) {
 		dl_vail_cnt = dpmaif_skb_avail_cnt(hif_ctrl, i);
-		MTK_DEBUG_LOG(TAG,
-			      "DL skb queue%d avail_cnt(%u)\n", i, dl_vail_cnt);
+		MTK_DBG(hif_ctrl->mtk_dev->pdev, TAG,
+			"DL skb queue%d avail_cnt(%u)\n", i, dl_vail_cnt);
 	}
 
 	mod_timer(&hif_ctrl->traffic_monitor,
@@ -427,9 +427,9 @@ static void dpmaif_traffic_monitor_func(struct timer_list *t)
 static int dpmaif_queue_broadcast_state(struct md_dpmaif_ctrl *dpmaif_ctrl,
 					enum HIF_STATE state, enum direction dir, char qno)
 {
-	MTK_DEBUG_LOG(TAG,
-		      "queue_broadcast_state: %s sta(q%d) %d\n",
-		      ((dir == MTK_IN) ? "RX" : "TX"), (int)qno, (int)state);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+		"queue_broadcast_state: %s sta(q%d) %d\n",
+		((dir == MTK_IN) ? "RX" : "TX"), (int)qno, (int)state);
 
 	ccmni_queue_state_notify(dpmaif_ctrl->ctlb, state, qno);
 
@@ -489,7 +489,7 @@ static unsigned int ring_buf_releasable(unsigned int total_cnt,
 
 static inline struct device *dpmaif_get_hw_device(struct md_dpmaif_ctrl *dpmaif_ctrl)
 {
-	return dpmaif_ctrl->pcie_hw_info.pcie_dev;
+	return &dpmaif_ctrl->mtk_dev->pdev->dev;
 }
 
 /* =======================================================
@@ -543,19 +543,19 @@ static inline void dpmaif_rx_push_thrd_reschedule(struct dpmaif_rx_queue *rxq)
 	struct md_dpmaif_ctrl *dpmaif_ctrl = rxq->dpmaif_ctrl;
 
 	if (!dpmaif_ctrl) {
-		MTK_ERR_LOG(TAG, "invalid para!\n");
+		MTK_PR_ERR(TAG, "invalid para!\n");
 		return;
 	}
 	cpu = dpmaif_find_rx_push_cpu(dpmaif_ctrl);
 	if (likely(!dpmaif_set_cpu_affinity(cpu))) {
 		rxq->cur_rx_thrd_cpu = cpu;
-		MTK_DEBUG_LOG(TAG,
-			      "Re-schedule rxq%d push thread(pid:%d) to cpu:%d\n",
-			      rxq->index, current->pid, cpu);
+		MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"Re-schedule rxq%d push thread(pid:%d) to cpu:%d\n",
+			rxq->index, current->pid, cpu);
 	} else {
-		MTK_ERR_LOG(TAG,
-			    "Try to schedule rxq%d push thread(pid:%d) to cpu:%d failed!\n",
-			    rxq->index, current->pid, cpu);
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"Try to schedule rxq%d push thread(pid:%d) to cpu:%d failed!\n",
+			rxq->index, current->pid, cpu);
 	}
 }
 
@@ -613,7 +613,8 @@ static int dpmaifq_set_rx_bat(struct md_dpmaif_ctrl *dpmaif_ctrl,
 
 	if (unlikely(!rxq->que_started ||
 		     bat_cnt >= bat_req->bat_size_cnt)) {
-		MTK_ERR_LOG(TAG, "que_start is false, bat_cnt:%d\n", bat_cnt);
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "que_start is false, bat_cnt:%d\n",
+			bat_cnt);
 		return FLOW_CHECK_ERR;
 	}
 
@@ -624,16 +625,16 @@ static int dpmaifq_set_rx_bat(struct md_dpmaif_ctrl *dpmaif_ctrl,
 
 	if (old_sw_rl_idx > old_sw_wr_idx) {
 		if (new_sw_wr_idx >= old_sw_rl_idx) {
-			MTK_ERR_LOG(TAG,
-				    "Rx bat flow check fail: new_sw_wr_idx >= old_sw_rl_idx\n");
+			MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+				"Rx bat flow check fail: new_sw_wr_idx >= old_sw_rl_idx\n");
 			ret = FLOW_CHECK_ERR;
 		}
 	} else {
 		if (new_sw_wr_idx >= bat_req->bat_size_cnt) {
 			new_sw_wr_idx = new_sw_wr_idx - bat_req->bat_size_cnt;
 			if (new_sw_wr_idx >= old_sw_rl_idx) {
-				MTK_ERR_LOG(TAG,
-					    "Rx bat flow check fail: new_sw_wr_idx >= old_sw_rl_idx\n");
+				MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+					"Rx bat flow check fail\n");
 				ret = FLOW_CHECK_ERR;
 			}
 		}
@@ -645,7 +646,7 @@ static int dpmaifq_set_rx_bat(struct md_dpmaif_ctrl *dpmaif_ctrl,
 	bat_req->bat_wr_idx = new_sw_wr_idx;
 
 exit:
-	MTK_DEBUG_LOG(TAG, "bat_cnt:%d, ret:%d\n", bat_cnt, ret);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "bat_cnt:%d, ret:%d\n", bat_cnt, ret);
 	return ret;
 }
 
@@ -672,7 +673,7 @@ static struct dpmaif_skb_info *dpmaif_skb_dma_map(struct md_dpmaif_ctrl *dpmaif_
 				       skb->data, data_len, DMA_FROM_DEVICE);
 	if (unlikely(dma_mapping_error(dpmaif_get_hw_device(dpmaif_ctrl),
 				       data_bus_addr))) {
-		MTK_ERR_LOG(TAG, "dma mapping fail\n");
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "dma mapping fail\n");
 		kfree(skb_info);
 		skb_info = NULL;
 		goto err;
@@ -707,9 +708,9 @@ static void *dpmaif_alloc_skb(struct md_dpmaif_ctrl *dpmaif_ctrl,
 			skb_info = dpmaif_skb_dequeue(dpmaif_ctrl,
 						      DPMA_SKB_QUEUE_CNT - 1 - index);
 			if (unlikely(!skb_info || !skb_info->skb)) {
-				MTK_DEBUG_LOG(TAG,
-					      "Dequeue from skb(%u) queue fail, try alloc form kernel\n",
-					      size);
+				MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+					"Dequeue from skb(%u) queue fail, try alloc form kernel\n",
+					size);
 				kfree(skb_info);
 				skb_info = NULL;
 				goto from_kernel;
@@ -726,7 +727,7 @@ from_kernel:
 	if (likely(skb)) {
 		skb_info = dpmaif_skb_dma_map(dpmaif_ctrl, skb);
 		if (unlikely(!skb_info)) {
-			MTK_INFO_LOG(TAG, "skb dma mapping fail\n");
+			MTK_INFO(dpmaif_ctrl->mtk_dev->pdev, TAG, "skb dma mapping fail\n");
 			dev_kfree_skb_any(skb);
 			skb = NULL;
 		}
@@ -752,7 +753,7 @@ static int dpmaif_alloc_rx_buf(struct md_dpmaif_ctrl *dpmaif_ctrl,
 
 	alloc_cnt = buf_cnt;
 	if (alloc_cnt == 0 || alloc_cnt > bat_req->bat_size_cnt) {
-		MTK_ERR_LOG(TAG, "Alloc_cnt is invalid !\n");
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "Alloc_cnt is invalid !\n");
 		return 0;
 	}
 
@@ -761,13 +762,13 @@ static int dpmaif_alloc_rx_buf(struct md_dpmaif_ctrl *dpmaif_ctrl,
 	bat_cnt = ring_buf_writeable(bat_max_cnt, bat_req->bat_rel_rd_idx,
 				     bat_req->bat_wr_idx);
 
-	MTK_DEBUG_LOG(TAG,
-		      "Alloc_cnt:%d, bat_size_cnt:%d, writeable bat_cnt: %d\n",
-		      alloc_cnt, bat_req->bat_size_cnt, bat_cnt);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+		"Alloc_cnt:%d, bat_size_cnt:%d, writeable bat_cnt: %d\n",
+		alloc_cnt, bat_req->bat_size_cnt, bat_cnt);
 
 	if (unlikely(alloc_cnt > bat_cnt)) {
-		MTK_ERR_LOG(TAG, "Alloc bat buf not enough(%d>%d)\n",
-			    alloc_cnt, bat_cnt);
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "Alloc bat buf not enough(%d>%d)\n",
+			alloc_cnt, bat_cnt);
 		return FLOW_CHECK_ERR;
 	}
 
@@ -793,14 +794,15 @@ static int dpmaif_alloc_rx_buf(struct md_dpmaif_ctrl *dpmaif_ctrl,
 				kfree(skb_info);
 				skb_info = NULL;
 			} else {
-				MTK_ERR_LOG(TAG, "DPMAIF alloc skb fail\n");
+				MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+					"DPMAIF alloc skb fail\n");
 				break;
 			}
 
 			if (unlikely(!new_skb)) {
-				MTK_ERR_LOG(TAG, "Alloc skb:%d fail on q%d!(%d/%d)\n",
-					    bat_req->pkt_buf_sz, q_num, cur_bat_idx,
-					    blocking);
+				MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+					"Alloc skb:%d fail on q%d!(%d/%d)\n",
+					bat_req->pkt_buf_sz, q_num, cur_bat_idx, blocking);
 				break;
 			}
 
@@ -848,13 +850,13 @@ static int dpmaifq_rel_rx_pit_entry(struct dpmaif_rx_queue *rxq,
 		return 0;
 
 	if (unlikely(rel_entry_num >= rxq->pit_size_cnt)) {
-		MTK_ERR_LOG(TAG, "Release pit entry check fail\n");
+		MTK_ERR(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG, "Release pit entry check fail\n");
 		return -1;
 	}
 
-	MTK_DEBUG_LOG(TAG, "old: pit-rel/w/r-%d,%d,%d, to rel_count%d\n",
-		      rxq->pit_rel_rd_idx, rxq->pit_wr_idx,
-		      rxq->pit_rd_idx, rel_entry_num);
+	MTK_DBG(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+		"old: pit-rel/w/r-%d,%d,%d, to rel_count%d\n",
+		rxq->pit_rel_rd_idx, rxq->pit_wr_idx, rxq->pit_rd_idx, rel_entry_num);
 
 	old_sw_rel_idx = rxq->pit_rel_rd_idx;
 	new_sw_rel_idx = old_sw_rel_idx + rel_entry_num;
@@ -863,16 +865,19 @@ static int dpmaifq_rel_rx_pit_entry(struct dpmaif_rx_queue *rxq,
 
 	/* queue had empty and no need to release */
 	if (old_hw_wr_idx == old_sw_rel_idx)
-		MTK_DEBUG_LOG(TAG, "(old_hw_wr_idx == old_sw_rel_idx)\n");
+		MTK_DBG(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"(old_hw_wr_idx == old_sw_rel_idx)\n");
 
 	if (old_hw_wr_idx > old_sw_rel_idx) {
 		if (new_sw_rel_idx > old_hw_wr_idx)
-			MTK_DEBUG_LOG(TAG, "(new_rel_idx > old_hw_wr_idx)\n");
+			MTK_DBG(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+				"(new_rel_idx > old_hw_wr_idx)\n");
 	} else if (old_hw_wr_idx < old_sw_rel_idx) {
 		if (new_sw_rel_idx >= rxq->pit_size_cnt) {
 			new_sw_rel_idx = new_sw_rel_idx - rxq->pit_size_cnt;
 			if (new_sw_rel_idx > old_hw_wr_idx)
-				MTK_DEBUG_LOG(TAG, "new_rel_idx > old_wr_idx\n");
+				MTK_DBG(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+					"new_rel_idx > old_wr_idx\n");
 		}
 	}
 
@@ -882,10 +887,10 @@ static int dpmaifq_rel_rx_pit_entry(struct dpmaif_rx_queue *rxq,
 	if (likely(ret == 0)) {
 		rxq->pit_rel_rd_idx = new_sw_rel_idx;
 	} else {
-		MTK_ERR_LOG(TAG,
-			    "Release pit fail, pit-r/w/rel-%d,%d%d; rel_entry_num = %d, ret=%d\n",
-			    rxq->pit_rd_idx, rxq->pit_wr_idx,
-			    rxq->pit_rel_rd_idx, rel_entry_num, ret);
+		MTK_ERR(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"Release pit fail, pit-r/w/rel-%d,%d%d; rel_entry_num = %d, ret=%d\n",
+			rxq->pit_rd_idx, rxq->pit_wr_idx,
+			rxq->pit_rel_rd_idx, rel_entry_num, ret);
 	}
 
 	return ret;
@@ -901,9 +906,9 @@ static inline void dpmaif_set_frag_bat_mask(struct dpmaif_rx_queue *rxq,
 	if (likely(rxq->bat_frag->bat_mask[bat_idx] == 0)) {
 		rxq->bat_frag->bat_mask[bat_idx] = 1;
 	} else {
-		MTK_ERR_LOG(TAG,
-			    "Try to set a bat mask value which already has been 1!\n");
-		DPMAIF_ASSERT(rxq->dpmaif_ctrl);
+		MTK_ERR(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"Try to set a bat mask value which already has been 1!\n");
+		DPMAIF_DUMP(rxq->dpmaif_ctrl);
 	}
 
 	spin_unlock_irqrestore(spin_lock, flags);
@@ -919,9 +924,9 @@ static inline void dpmaif_set_pkt_bat_mask(struct dpmaif_rx_queue *rxq,
 	if (likely(rxq->bat_req->bat_mask[bat_idx] == 0)) {
 		rxq->bat_req->bat_mask[bat_idx] = 1;
 	} else {
-		MTK_ERR_LOG(TAG,
-			    "Try to set a bat mask value which already has been 1!\n");
-		DPMAIF_ASSERT(rxq->dpmaif_ctrl);
+		MTK_ERR(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"Try to set a bat mask value which already has been 1!\n");
+		DPMAIF_DUMP(rxq->dpmaif_ctrl);
 	}
 
 	spin_unlock_irqrestore(spin_lock, flags);
@@ -934,7 +939,7 @@ static int frag_bat_cur_bid_check(struct dpmaif_rx_queue *rxq,
 	struct page *page = NULL;
 
 	if (unlikely(cur_bid >= DPMAIF_DL_FRG_ENTRY_SIZE)) {
-		MTK_ERR_LOG(TAG, "cur_bid[%d] err\n", cur_bid);
+		MTK_ERR(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG, "cur_bid[%d] err\n", cur_bid);
 		return DATA_CHECK_FAIL;
 	}
 
@@ -953,9 +958,9 @@ static int dpmaif_dl_frg_bat_handle(struct dpmaif_rx_queue *rxq,
 	struct dpmaifq_normal_pit *pkt_inf_t, int blocking)
 {
 	if (unlikely(!pkt_inf_t)) {
-		MTK_ERR_LOG(TAG,
-			    "Invalid input: NULL pointer! pkt_inf_t(0x%llx)\n",
-			    (u64)pkt_inf_t);
+		MTK_ERR(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"Invalid input: NULL pointer! pkt_inf_t(0x%llx)\n",
+			(u64)pkt_inf_t);
 		return -1;
 	}
 
@@ -981,7 +986,7 @@ static int dpmaif_alloc_rx_frag(struct md_dpmaif_ctrl *dpmaif_ctrl,
 	unsigned int buf_space;
 
 	if (buf_cnt == 0 || buf_cnt > bat_req->bat_size_cnt) {
-		MTK_ERR_LOG(TAG, "frag alloc_cnt is invalid !\n");
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "frag alloc_cnt is invalid !\n");
 		return 0;
 	}
 
@@ -990,14 +995,13 @@ static int dpmaif_alloc_rx_frag(struct md_dpmaif_ctrl *dpmaif_ctrl,
 				       bat_req->bat_rel_rd_idx,
 				       bat_req->bat_wr_idx);
 
-	MTK_DEBUG_LOG(TAG,
-		      "alloc_cnt:%d, bat_size_cnt:%d, writeable bat_cnt: %d\n",
-		      buf_cnt, bat_req->bat_size_cnt, buf_space);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+		"alloc_cnt:%d, bat_size_cnt:%d, writeable bat_cnt: %d\n",
+		buf_cnt, bat_req->bat_size_cnt, buf_space);
 
 	if (buf_cnt > buf_space) {
-		MTK_ERR_LOG(TAG,
-			    "alloc rx frag not enough(%d>%d)\n",
-			    buf_cnt, buf_space);
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "alloc rx frag not enough(%d>%d)\n",
+			buf_cnt, buf_space);
 		return FLOW_CHECK_ERR;
 	}
 
@@ -1025,7 +1029,7 @@ static int dpmaif_alloc_rx_frag(struct md_dpmaif_ctrl *dpmaif_ctrl,
 						      DMA_FROM_DEVICE);
 			if (unlikely(dma_mapping_error(dpmaif_get_hw_device(dpmaif_ctrl),
 						       data_base_addr))) {
-				MTK_ERR_LOG(TAG, "DMA mapping fail\n");
+				MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "DMA mapping fail\n");
 				put_page(virt_to_head_page(data));
 				ret = DMA_MAPPING_ERR;
 				break;
@@ -1093,7 +1097,8 @@ static int dpmaif_set_rx_frag_to_skb(struct dpmaif_rx_queue *rxq,
 		       cur_page_info->data_bus_addr,
 		       cur_page_info->data_len, DMA_FROM_DEVICE);
 	if (unlikely(!page)) {
-		MTK_ERR_LOG(TAG, "frag check fail-bid:%d", nomal_pit_bid(pkt_inf_t));
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "frag check fail-bid:%d",
+			nomal_pit_bid(pkt_inf_t));
 		return DATA_CHECK_FAIL;
 	}
 
@@ -1110,10 +1115,10 @@ static int dpmaif_set_rx_frag_to_skb(struct dpmaif_rx_queue *rxq,
 			page, cur_page_info->offset + data_offset,
 			data_len, cur_page_info->data_len);
 
-	MTK_DEBUG_LOG(TAG, "frags[] nr_frags: %u len: %u + %u = %u => %u\n",
-		      skb_shinfo(base_skb)->nr_frags,
-		      skb_headlen(base_skb), base_skb->data_len,
-		      base_skb->len, base_skb->truesize);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "frags[] nr_frags: %u len: %u + %u = %u => %u\n",
+		skb_shinfo(base_skb)->nr_frags,
+		skb_headlen(base_skb), base_skb->data_len,
+		base_skb->len, base_skb->truesize);
 
 	cur_page_info->page = NULL;
 	cur_page_info->offset = 0;
@@ -1130,20 +1135,21 @@ static int dpmaif_get_rx_frag(struct dpmaif_rx_queue *rxq,
 	unsigned int cur_bid;
 
 	cur_bid = nomal_pit_bid(pkt_inf_t);
-	MTK_DEBUG_LOG(TAG, "frag cur_bid = %d\n", cur_bid);
+	MTK_DBG(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG, "frag cur_bid = %d\n", cur_bid);
 
 	/* 1.  check frag bid */
 	ret = frag_bat_cur_bid_check(rxq, cur_bid);
 	if (unlikely(ret < 0)) {
-		MTK_DEBUG_LOG(TAG, "frag_bat_cur_bid_check returns %d\n", ret);
+		MTK_DBG(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"frag_bat_cur_bid_check returns %d\n", ret);
 		return ret;
 	}
 
 	/* 2. set frag data to cur_skb skb_shinfo->frags[] */
 	ret = dpmaif_set_rx_frag_to_skb(rxq, pkt_inf_t, rx_skb_info);
 	if (ret < 0) {
-		MTK_ERR_LOG(TAG,
-			    "dpmaif_set_rx_frag_to_skb fail, ret = %d\n", ret);
+		MTK_ERR(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"dpmaif_set_rx_frag_to_skb fail, ret = %d\n", ret);
 		return ret;
 	}
 
@@ -1152,7 +1158,8 @@ static int dpmaif_get_rx_frag(struct dpmaif_rx_queue *rxq,
 	 */
 	ret = dpmaif_dl_frg_bat_handle(rxq, cur_bid, pkt_inf_t, blocking);
 	if (ret < 0) {
-		MTK_ERR_LOG(TAG, "handle DL FRAG_BAT fail, ret = %d\n", ret);
+		MTK_ERR(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"handle DL FRAG_BAT fail, ret = %d\n", ret);
 		return ret;
 	}
 
@@ -1174,7 +1181,7 @@ static int bat_cur_bid_check(struct dpmaif_rx_queue *rxq,
 			dev_kfree_skb_any(skb);
 			((struct dpmaif_bat_skb_t *)bat_req->bat_skb_ptr + cur_bid)->skb = NULL;
 		}
-		DPMAIF_ASSERT(rxq->dpmaif_ctrl);
+		DPMAIF_DUMP(rxq->dpmaif_ctrl);
 		ret = DATA_CHECK_FAIL;
 	}
 
@@ -1190,7 +1197,8 @@ static int dpmaif_check_pit_seq(struct dpmaif_rx_queue *rxq,
 	unsigned int count = 0;
 
 	if (unlikely(!pit)) {
-		DPMAIF_ASSERT(rxq->dpmaif_ctrl);
+		MTK_ERR(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"txq%d Invalid PIT pointer\n", rxq->index);
 		goto exit;
 	}
 
@@ -1199,9 +1207,9 @@ static int dpmaif_check_pit_seq(struct dpmaif_rx_queue *rxq,
 	while (count <= DPMF_POLL_PIT_CNT_MAX) {
 		cur_pit_seq = pit->pit_seq;
 		if (cur_pit_seq > DPMF_PIT_SEQ_MAX) {
-			MTK_ERR_LOG(TAG,
-				    "txq%d Invalid PIT SEQ: %u, max: %u\n",
-				    rxq->index, cur_pit_seq, DPMF_PIT_SEQ_MAX);
+			MTK_ERR(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+				"txq%d Invalid PIT SEQ: %u, max: %u\n",
+				rxq->index, cur_pit_seq, DPMF_PIT_SEQ_MAX);
 			ret = -1;
 			break;
 		}
@@ -1223,13 +1231,12 @@ static int dpmaif_check_pit_seq(struct dpmaif_rx_queue *rxq,
 		udelay(DPMF_POLL_PIT_TIME);
 	}
 
-	MTK_INFO_LIMITED_LOG(TAG,
-			     "txq%d Bad PIT SEQ: %u, expected: %u\n",
-			     rxq->index, cur_pit_seq, expect_pit_seq);
+	MTK_PR_INFO_RL(TAG, "txq%d Bad PIT SEQ: %u, expected: %u\n",
+		       rxq->index, cur_pit_seq, expect_pit_seq);
 
 	rxq->pit_seq_fail_cnt++;
 	if (rxq->pit_seq_fail_cnt >= DPMAIF_PIT_SEQ_CHECK_FAIL_CNT) {
-		DPMAIF_ASSERT(rxq->dpmaif_ctrl);
+		DPMAIF_DUMP(rxq->dpmaif_ctrl);
 		rxq->pit_seq_fail_cnt = 0;
 	}
 
@@ -1246,9 +1253,9 @@ static unsigned int dpmaif_chk_avail_pkt_bat_cnt(struct dpmaif_rx_queue *rxq)
 	spinlock_t *spin_lock = &rxq->dpmaif_ctrl->bat_release_lock;
 	unsigned long flags;
 
-	MTK_DEBUG_LOG(TAG,
-		      "bat_rel_rd_idx = %u, bat_size_cnt = %u\n",
-		      rxq->bat_req->bat_rel_rd_idx, rxq->bat_req->bat_size_cnt);
+	MTK_DBG(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+		"bat_rel_rd_idx = %u, bat_size_cnt = %u\n",
+		rxq->bat_req->bat_rel_rd_idx, rxq->bat_req->bat_size_cnt);
 
 	for (i = 0; i < rxq->bat_req->bat_size_cnt; i++) {
 		index = rxq->bat_req->bat_rel_rd_idx + i;
@@ -1266,13 +1273,13 @@ static unsigned int dpmaif_chk_avail_pkt_bat_cnt(struct dpmaif_rx_queue *rxq)
 	}
 
 	if (unlikely(count > rxq->bat_req->bat_size_cnt)) {
-		MTK_ERR_LOG(TAG,
-			    "PKT_BAT count(%u) > total PKT_BAT count(%u)\n",
-			    count, rxq->bat_req->bat_size_cnt);
-		DPMAIF_ASSERT(rxq->dpmaif_ctrl);
+		MTK_ERR(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"PKT_BAT count(%u) > total PKT_BAT count(%u)\n",
+			count, rxq->bat_req->bat_size_cnt);
+		DPMAIF_DUMP(rxq->dpmaif_ctrl);
 		return 0;
 	}
-	MTK_DEBUG_LOG(TAG, "count = %u\n", count);
+	MTK_DBG(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG, "count = %u\n", count);
 
 	DPMA_FT_LOG("bat-c/s/w/r/rel-%u,%u,%u,%u,%u", count,
 		    rxq->bat_req->bat_size_cnt, rxq->bat_req->bat_wr_idx,
@@ -1290,10 +1297,10 @@ static unsigned int dpmaif_chk_avail_frag_bat_cnt(struct dpmaif_rx_queue *rxq)
 	spinlock_t *spin_lock = &rxq->dpmaif_ctrl->frag_bat_release_lock;
 	unsigned long flags;
 
-	MTK_DEBUG_LOG(TAG,
-		      "frag_bat_rel_rd_idx = %u, frag_bat_size_cnt = %u\n",
-		      rxq->bat_frag->bat_rel_rd_idx,
-		      rxq->bat_frag->bat_size_cnt);
+	MTK_DBG(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+		"frag_bat_rel_rd_idx = %u, frag_bat_size_cnt = %u\n",
+		rxq->bat_frag->bat_rel_rd_idx,
+		rxq->bat_frag->bat_size_cnt);
 
 	for (i = 0; i < rxq->bat_frag->bat_size_cnt; i++) {
 		index = rxq->bat_frag->bat_rel_rd_idx + i;
@@ -1311,14 +1318,14 @@ static unsigned int dpmaif_chk_avail_frag_bat_cnt(struct dpmaif_rx_queue *rxq)
 	}
 
 	if (unlikely(count > rxq->bat_frag->bat_size_cnt)) {
-		MTK_ERR_LOG(TAG,
-			    "FRAG_BAT count(%u) > total FRAG_BAT count(%u)\n",
-			    count, rxq->bat_frag->bat_size_cnt);
-		DPMAIF_ASSERT(rxq->dpmaif_ctrl);
+		MTK_ERR(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"FRAG_BAT count(%u) > total FRAG_BAT count(%u)\n",
+			count, rxq->bat_frag->bat_size_cnt);
+		DPMAIF_DUMP(rxq->dpmaif_ctrl);
 		return 0;
 	}
 
-	MTK_DEBUG_LOG(TAG, "count = %u\n", count);
+	MTK_DBG(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG, "count = %u\n", count);
 	return count;
 }
 
@@ -1337,7 +1344,7 @@ static int dpmaif_rel_dl_bat_entry(struct dpmaif_rx_queue *rxq,
 
 	if (unlikely(rel_entry_num >= rxq->bat_req->bat_size_cnt ||
 		     rel_entry_num == 0)) {
-		DPMAIF_ASSERT(rxq->dpmaif_ctrl);
+		DPMAIF_DUMP(rxq->dpmaif_ctrl);
 		goto error;
 	}
 
@@ -1346,22 +1353,22 @@ static int dpmaif_rel_dl_bat_entry(struct dpmaif_rx_queue *rxq,
 
 	hw_rd_idx = drv_dpmaif_dl_get_bat_ridx(&rxq->dpmaif_ctrl->hif_hw_info, q_num);
 	rxq->bat_req->bat_rd_idx = hw_rd_idx;
-	MTK_DEBUG_LOG(TAG,
-		      "normal_bat_rel: bat_rd_idx = %u, old_sw_rel_idx = %u\n",
+	MTK_DBG(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+		"normal_bat_rel: bat_rd_idx = %u, old_sw_rel_idx = %u\n",
 		rxq->bat_req->bat_rd_idx, old_sw_rel_idx);
-	MTK_DEBUG_LOG(TAG,
-		      "new_sw_rel_idx = %u, bat_size_cnt = %u\n",
+	MTK_DBG(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+		"new_sw_rel_idx = %u, bat_size_cnt = %u\n",
 		new_sw_rel_idx, rxq->bat_req->bat_size_cnt);
 
 	/* queue had empty and no need to release */
 	if (rxq->bat_req->bat_wr_idx == old_sw_rel_idx) {
-		DPMAIF_ASSERT(rxq->dpmaif_ctrl);
+		DPMAIF_DUMP(rxq->dpmaif_ctrl);
 		goto error;
 	}
 
 	if (hw_rd_idx > old_sw_rel_idx) {
 		if (new_sw_rel_idx > hw_rd_idx) {
-			DPMAIF_ASSERT(rxq->dpmaif_ctrl);
+			DPMAIF_DUMP(rxq->dpmaif_ctrl);
 			goto error;
 		}
 	} else if (hw_rd_idx < old_sw_rel_idx) {
@@ -1370,7 +1377,7 @@ static int dpmaif_rel_dl_bat_entry(struct dpmaif_rx_queue *rxq,
 				new_sw_rel_idx - rxq->bat_req->bat_size_cnt;
 
 			if (new_sw_rel_idx > hw_rd_idx) {
-				DPMAIF_ASSERT(rxq->dpmaif_ctrl);
+				DPMAIF_DUMP(rxq->dpmaif_ctrl);
 				goto error;
 			}
 		}
@@ -1406,45 +1413,37 @@ static int dpmaif_rel_dl_frag_bat_entry(struct dpmaif_rx_queue *rxq,
 	unsigned long flags;
 
 	if (unlikely(!rxq->que_started))
-		goto err;
+		return -1;
 
 	if (unlikely(rel_entry_num >= rxq->bat_frag->bat_size_cnt ||
-		     rel_entry_num == 0)) {
-		DPMAIF_ASSERT(rxq->dpmaif_ctrl);
+		     rel_entry_num == 0))
 		goto err;
-	}
+
 	old_sw_rel_idx = rxq->bat_frag->bat_rel_rd_idx;
 	new_sw_rel_idx = old_sw_rel_idx + rel_entry_num;
 
 	hw_rd_idx = drv_dpmaif_dl_get_frg_ridx(&rxq->dpmaif_ctrl->hif_hw_info,
 					       q_num);
 	rxq->bat_frag->bat_rd_idx = hw_rd_idx;
-	MTK_DEBUG_LOG(TAG,
-		      "frag_bat_rel: bat_rd_idx = %u, old_sw_rel_idx = %u\n",
-		      rxq->bat_frag->bat_rd_idx, old_sw_rel_idx);
-	MTK_DEBUG_LOG(TAG,
-		      "new_sw_rel_idx = %u, bat_size_cnt = %u",
-		      new_sw_rel_idx, rxq->bat_frag->bat_size_cnt);
+	MTK_DBG(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+		"frag_bat_rel: bat_rd_idx = %u, old_sw_rel_idx = %u\n",
+		rxq->bat_frag->bat_rd_idx, old_sw_rel_idx);
+	MTK_DBG(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+		"new_sw_rel_idx = %u, bat_size_cnt = %u",
+		new_sw_rel_idx, rxq->bat_frag->bat_size_cnt);
 
 	/* queue had empty and no need to release */
-	if (rxq->bat_frag->bat_wr_idx == old_sw_rel_idx) {
-		DPMAIF_ASSERT(rxq->dpmaif_ctrl);
+	if (rxq->bat_frag->bat_wr_idx == old_sw_rel_idx)
 		goto err;
-	}
 
 	if (hw_rd_idx > old_sw_rel_idx) {
-		if (new_sw_rel_idx > hw_rd_idx) {
-			DPMAIF_ASSERT(rxq->dpmaif_ctrl);
+		if (new_sw_rel_idx > hw_rd_idx)
 			goto err;
-		}
 	} else if (hw_rd_idx < old_sw_rel_idx) {
 		if (new_sw_rel_idx >= rxq->bat_frag->bat_size_cnt) {
-			new_sw_rel_idx =
-				new_sw_rel_idx - rxq->bat_frag->bat_size_cnt;
-			if (new_sw_rel_idx > hw_rd_idx) {
-				DPMAIF_ASSERT(rxq->dpmaif_ctrl);
+			new_sw_rel_idx = new_sw_rel_idx - rxq->bat_frag->bat_size_cnt;
+			if (new_sw_rel_idx > hw_rd_idx)
 				goto err;
-			}
 		}
 	}
 
@@ -1463,6 +1462,7 @@ static int dpmaif_rel_dl_frag_bat_entry(struct dpmaif_rx_queue *rxq,
 	return rel_entry_num;
 
 err:
+	DPMAIF_DUMP(rxq->dpmaif_ctrl);
 	return -1;
 }
 
@@ -1477,8 +1477,8 @@ static int dpmaif_dl_pit_rel_and_add(struct dpmaif_rx_queue *rxq)
 			if (likely(ret == 0))
 				rxq->pit_remain_rel_cnt = 0;
 			else
-				MTK_ERR_LOG(TAG,
-					    "release pit fail, ret:%d\n", ret);
+				MTK_ERR(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+					"release pit fail, ret:%d\n", ret);
 		}
 	}
 	return ret;
@@ -1505,7 +1505,7 @@ static int dpmaif_dl_pkt_bat_rel_and_add(struct dpmaif_rx_queue *rxq,
 
 	ret = dpmaif_rel_dl_bat_entry(rxq, bid_cnt);
 	if (unlikely(ret <= 0)) {
-		MTK_ERR_LOG(TAG, "Release PKT BAT failed!\n");
+		MTK_ERR(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG, "Release PKT BAT failed!\n");
 		goto exit;
 	}
 
@@ -1513,8 +1513,8 @@ static int dpmaif_dl_pkt_bat_rel_and_add(struct dpmaif_rx_queue *rxq,
 				  rxq->index, bid_cnt, blocking, false);
 
 	if (unlikely(ret < 0)) {
-		MTK_ERR_LOG(TAG,
-			    "Allocate new RX buffer failed! ret:%d\n", ret);
+		MTK_ERR(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"Allocate new RX buffer failed! ret:%d\n", ret);
 		goto exit;
 	}
 
@@ -1538,15 +1538,15 @@ static int dpmaif_dl_frag_bat_rel_and_add(struct dpmaif_rx_queue *rxq,
 
 	ret = dpmaif_rel_dl_frag_bat_entry(rxq, bid_cnt);
 	if (unlikely(ret <= 0)) {
-		MTK_ERR_LOG(TAG, "Release PKT BAT failed!\n");
+		MTK_ERR(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG, "Release PKT BAT failed!\n");
 		goto exit;
 	}
 
 	ret = dpmaif_alloc_rx_frag(rxq->dpmaif_ctrl, rxq->bat_frag,
 				   rxq->index, bid_cnt, blocking, false);
 	if (unlikely(ret < 0)) {
-		MTK_DEBUG_LOG(TAG,
-			      "Allocate new RX buffer failed! ret:%d\n", ret);
+		MTK_DBG(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"Allocate new RX buffer failed! ret:%d\n", ret);
 		goto exit;
 	}
 
@@ -1560,7 +1560,7 @@ static int dpmaif_dl_pkt_bat_handle(struct dpmaif_rx_queue *rxq,
 				    int blocking)
 {
 	if (unlikely(!pkt_inf_t)) {
-		MTK_ERR_LOG(TAG, "Invalid input: NULL pointer!\n");
+		MTK_ERR(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG, "Invalid input: NULL pointer!\n");
 		return -1;
 	}
 
@@ -1576,10 +1576,10 @@ static inline void dpmaif_rx_msg_pit(struct dpmaif_rx_queue *rxq,
 	rx_skb_info->cur_chn_idx = msg_pit->channel_id;
 	rx_skb_info->check_sum = msg_pit->check_sum;
 	rx_skb_info->pit_dp = msg_pit->dp;
-	MTK_DEBUG_LOG(TAG,
-		      "rxq%d received a message pkt: channel=%d, checksum=%d, dp=%d\n",
-		      rxq->index, rx_skb_info->cur_chn_idx, rx_skb_info->check_sum,
-		      rx_skb_info->pit_dp);
+	MTK_DBG(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+		"rxq%d received a message pkt: channel=%d, checksum=%d, dp=%d\n",
+		rxq->index, rx_skb_info->cur_chn_idx, rx_skb_info->check_sum,
+		rx_skb_info->pit_dp);
 }
 
 static int dpmaif_rx_set_data_to_skb(struct dpmaif_rx_queue *rxq,
@@ -1618,37 +1618,37 @@ static int dpmaif_rx_set_data_to_skb(struct dpmaif_rx_queue *rxq,
 	skb_reserve(new_skb, data_offset);
 
 	if (unlikely((new_skb->tail + data_len) > new_skb->end)) {
-		MTK_ERR_LOG(TAG,
-			    "rxq%d pkt(%d/%d): len = 0x%x, offset=0x%llx-0x%llx\n",
-			    rxq->index, rxq->pit_rd_idx, nomal_pit_bid(pkt_inf_t),
-			    data_len, data_bus_addr, data_base_addr);
-		MTK_ERR_LOG(TAG,
-			    "skb(%p, %p, 0x%x, 0x%x)\n",
-			    new_skb->head, new_skb->data,
-			    (unsigned int)new_skb->tail,
-			    (unsigned int)new_skb->end);
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"rxq%d pkt(%d/%d): len = 0x%x, offset=0x%llx-0x%llx\n",
+			rxq->index, rxq->pit_rd_idx, nomal_pit_bid(pkt_inf_t),
+			data_len, data_bus_addr, data_base_addr);
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"skb(%p, %p, 0x%x, 0x%x)\n",
+			new_skb->head, new_skb->data,
+			(unsigned int)new_skb->tail,
+			(unsigned int)new_skb->end);
 		if (rxq->pit_rd_idx > 2) {
 			temp_u32 = (unsigned int *)
 				((struct dpmaifq_normal_pit *)
 				rxq->pit_base + rxq->pit_rd_idx - 2);
-			MTK_ERR_LOG(TAG,
-				    "pit:%d data(%x, %x, %x, %x, %x, %x, %x, %x, %x)\n",
-				    rxq->pit_rd_idx - 2, temp_u32[0], temp_u32[1],
-				    temp_u32[2], temp_u32[3], temp_u32[4],
-				    temp_u32[5], temp_u32[6],
-				    temp_u32[7], temp_u32[8]);
+			MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+				"pit:%d data(%x, %x, %x, %x, %x, %x, %x, %x, %x)\n",
+				rxq->pit_rd_idx - 2, temp_u32[0], temp_u32[1],
+				temp_u32[2], temp_u32[3], temp_u32[4],
+				temp_u32[5], temp_u32[6],
+				temp_u32[7], temp_u32[8]);
 		}
-		DPMAIF_ASSERT(dpmaif_ctrl);
+		DPMAIF_DUMP(dpmaif_ctrl);
 		return DATA_CHECK_FAIL;
 	}
 
 	dump_skb_info(new_skb, (const char *)__func__, (int)__LINE__);
 	skb_put(new_skb, data_len);
 
-	MTK_DEBUG_LOG(TAG,
-		      "set_data_to_skb: rx_skb_info->cur_skb len: %u+%u = %u => %u\n",
-		      skb_headlen(new_skb), new_skb->data_len,
-		      new_skb->len, new_skb->truesize);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+		"set_data_to_skb: rx_skb_info->cur_skb len: %u+%u = %u => %u\n",
+		skb_headlen(new_skb), new_skb->data_len,
+		new_skb->len, new_skb->truesize);
 
 	rx_skb_info->cur_skb = new_skb;
 	cur_bat_skb->skb = NULL;
@@ -1664,19 +1664,21 @@ static int dpmaif_get_rx_pkt(struct dpmaif_rx_queue *rxq,
 
 	/* cur BID in pit info */
 	cur_bid = nomal_pit_bid(pkt_inf_t);
-	MTK_DEBUG_LOG(TAG, "normal cur_bid = %d\n", cur_bid);
+	MTK_DBG(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG, "normal cur_bid = %d\n", cur_bid);
 
 	/* 1. check bid */
 	ret = bat_cur_bid_check(rxq, cur_bid);
 	if (ret < 0) {
-		MTK_DEBUG_LOG(TAG, "bat_cur_bid_check returns %d\n", ret);
+		MTK_DBG(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"bat_cur_bid_check returns %d\n", ret);
 		return ret;
 	}
 
 	/* 2. set data to skb->data. */
 	ret = dpmaif_rx_set_data_to_skb(rxq, pkt_inf_t, rx_skb_info);
 	if (ret < 0) {
-		MTK_ERR_LOG(TAG, "rx set data to skb failed! ret = %d\n", ret);
+		MTK_ERR(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"rx set data to skb failed! ret = %d\n", ret);
 		return ret;
 	}
 
@@ -1685,7 +1687,8 @@ static int dpmaif_get_rx_pkt(struct dpmaif_rx_queue *rxq,
 	 */
 	ret = dpmaif_dl_pkt_bat_handle(rxq, cur_bid, pkt_inf_t, blocking);
 	if (ret < 0) {
-		MTK_ERR_LOG(TAG, "Handle dl_pkt_bat fail, ret:%d\n", ret);
+		MTK_ERR(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"Handle dl_pkt_bat fail, ret:%d\n", ret);
 		return ret;
 	}
 
@@ -1703,11 +1706,11 @@ static int dpmaifq_rx_notify_hw(struct dpmaif_rx_queue *rxq, int blocking)
 
 	ret = dpmaif_dl_pit_rel_and_add(rxq);
 	if (ret < 0)
-		MTK_ERR_LOG(TAG, "dlq%d update pit fail\n", rxq->index);
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "dlq%d update pit fail\n", rxq->index);
 
-	MTK_DEBUG_LOG(TAG, "dlq%d pit-w/r/rel-%d,%d,%d\n",
-		      rxq->index, rxq->pit_wr_idx, rxq->pit_rd_idx,
-		      rxq->pit_rel_rd_idx);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "dlq%d pit-w/r/rel-%d,%d,%d\n",
+		rxq->index, rxq->pit_wr_idx, rxq->pit_rd_idx,
+		rxq->pit_rel_rd_idx);
 
 	DPMA_FT_LOG("dlq%d pit-w/r/rel-%d,%d,%d\n",
 		    rxq->index, rxq->pit_wr_idx, rxq->pit_rd_idx,
@@ -1726,22 +1729,23 @@ static int dpmaif_rx_skb(struct dpmaif_rx_queue *rxq,
 	struct ccci_header ccci_h;
 
 	if (rx_skb_info->pit_dp) {
-		MTK_DEBUG_LOG(TAG, "dpmaif HW notifies software to drop the packet\n");
+		MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"dpmaif HW notifies software to drop the packet\n");
 		dev_kfree_skb_any(new_skb);
 		goto err;
 	}
 
 	dpmf_set_skb_cs_type(rx_skb_info->check_sum, new_skb);
 
-	MTK_DEBUG_LOG(TAG,
-		      "checksum type = %d, netif index = %d\n",
-		      new_skb->ip_summed, rx_skb_info->cur_chn_idx);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+		"checksum type = %d, netif index = %d\n",
+		new_skb->ip_summed, rx_skb_info->cur_chn_idx);
 
-	MTK_DEBUG_LOG(TAG,
-		      "DL skb: nr_frags:%u, skb len: %u+%u = %u=> %u\n",
-		      skb_shinfo(new_skb)->nr_frags,
-		      skb_headlen(new_skb), new_skb->data_len,
-		      new_skb->len, new_skb->truesize);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+		"DL skb: nr_frags:%u, skb len: %u+%u = %u=> %u\n",
+		skb_shinfo(new_skb)->nr_frags,
+		skb_headlen(new_skb), new_skb->data_len,
+		new_skb->len, new_skb->truesize);
 
 #if DPMAIF_TRAFFIC_MONITOR_INTERVAL
 	dpmaif_ctrl->rx_traffic_monitor[rxq->index]++;
@@ -1784,7 +1788,7 @@ static int dpmaif_rx_start(struct dpmaif_rx_queue *rxq, unsigned short pit_cnt,
 	int ret = 0, ret_hw = 0;
 
 	if (unlikely(!rxq || !rxq->dpmaif_ctrl)) {
-		MTK_ERR_LOG(TAG, "NULL pointer!\n");
+		MTK_PR_ERR(TAG, "NULL pointer!\n");
 		goto error;
 	}
 
@@ -1797,8 +1801,9 @@ static int dpmaif_rx_start(struct dpmaif_rx_queue *rxq, unsigned short pit_cnt,
 	for (rx_cnt = 0; rx_cnt < pit_cnt; rx_cnt++) {
 		if (!cur_rx_skb_info->msg_pit_received) {
 			if (!blocking && time_after_eq(jiffies, time_limit)) {
-				MTK_DEBUG_LOG(TAG, "dlq%u rx timeout, cnt = %d/%d\n",
-					      rxq->index, rx_cnt, pit_cnt);
+				MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+					"dlq%u rx timeout, cnt = %d/%d\n",
+					rxq->index, rx_cnt, pit_cnt);
 				break;
 			}
 		}
@@ -1806,17 +1811,16 @@ static int dpmaif_rx_start(struct dpmaif_rx_queue *rxq, unsigned short pit_cnt,
 		pkt_inf_t = (struct dpmaifq_normal_pit *)rxq->pit_base + cur_pit;
 
 		if (unlikely(dpmaif_check_pit_seq(rxq, pkt_inf_t) != 0)) {
-			MTK_INFO_LIMITED_LOG(TAG,
-					     "dlq%u checks PIT SEQ fail\n", rxq->index);
+			MTK_PR_INFO_RL(TAG, "dlq%u checks PIT SEQ fail\n", rxq->index);
 			goto error;
 		}
 
 		if (pkt_inf_t->packet_type == DES_PT_MSG) {
 			if (cur_rx_skb_info->msg_pit_received) {
-				MTK_ERR_LOG(TAG,
-					    "dlq%u receive repeat msg_pit err\n",
-					    rxq->index);
-				DPMAIF_ASSERT(dpmaif_ctrl);
+				MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+					"dlq%u receive repeat msg_pit err\n",
+					rxq->index);
+				DPMAIF_DUMP(dpmaif_ctrl);
 			}
 			cur_rx_skb_info->msg_pit_received = true;
 			dpmaif_rx_msg_pit(rxq,
@@ -1829,13 +1833,13 @@ static int dpmaif_rx_start(struct dpmaif_rx_queue *rxq, unsigned short pit_cnt,
 							pkt_inf_t, cur_rx_skb_info);
 			} else if (!cur_rx_skb_info->cur_skb) {
 				/* msg + frag pit, no data pkt received. */
-				MTK_ERR_LOG(TAG,
-					    "rxq%d skb_idx < 0 pit/bat/frag = %d, %d; buf: %d; %d, %d\n",
-					    rxq->index, cur_pit,  nomal_pit_bid(pkt_inf_t),
-					    pkt_inf_t->buffer_type, rx_cnt,
-					    pit_cnt);
+				MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+					"rxq%d skb_idx < 0 pit/bat = %d, %d; buf: %d; %d, %d\n",
+					rxq->index, cur_pit, nomal_pit_bid(pkt_inf_t),
+					pkt_inf_t->buffer_type, rx_cnt,
+					pit_cnt);
 
-				DPMAIF_ASSERT(dpmaif_ctrl);
+				DPMAIF_DUMP(dpmaif_ctrl);
 				ret = DATA_CHECK_FAIL;
 			} else {
 				/* skb->frags[]: add to frags[]*/
@@ -1846,7 +1850,7 @@ static int dpmaif_rx_start(struct dpmaif_rx_queue *rxq, unsigned short pit_cnt,
 			/* check rx status */
 			if (ret < 0) {
 				cur_rx_skb_info->err_payload = 1;
-				MTK_INFO_LIMITED_LOG(TAG, "rxq%d error payload!\n", rxq->index);
+				MTK_PR_INFO_RL(TAG, "rxq%d error payload!\n", rxq->index);
 			}
 
 			if (pkt_inf_t->c_bit == 0) {
@@ -1863,8 +1867,7 @@ static int dpmaif_rx_start(struct dpmaif_rx_queue *rxq, unsigned short pit_cnt,
 				cur_rx_skb_info->msg_pit_received = false;
 
 				if (ret < 0)
-					MTK_INFO_LIMITED_LOG(TAG, "rxq%d rx skb fail!\n",
-							     rxq->index);
+					MTK_PR_INFO_RL(TAG, "rxq%d rx skb fail!\n", rxq->index);
 				if (!dpmaif_ctrl->napi_enable) {
 					recv_skb_cnt++;
 					if ((recv_skb_cnt & DPMF_RX_PUSH_THRESHOLD_MASK) == 0) {
@@ -1900,7 +1903,8 @@ static int dpmaif_rx_start(struct dpmaif_rx_queue *rxq, unsigned short pit_cnt,
 	if (ret_hw < 0 && ret == 0)
 		ret = ret_hw;
 
-	MTK_DEBUG_LOG(TAG, "dlq%u-ret: %d, rx_cnt:%d\n", rxq->index, ret, rx_cnt);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "dlq%u-ret: %d, rx_cnt:%d\n",
+		rxq->index, ret, rx_cnt);
 
 	return ret < 0 ? ret : rx_cnt;
 
@@ -1930,13 +1934,13 @@ struct napi_struct *dpmaif_get_napi(struct md_dpmaif_ctrl *dpmaif_ctrl,
 	struct dpmaif_rx_queue *rxq;
 
 	if (!dpmaif_ctrl) {
-		MTK_ERR_LOG(TAG, "dpmaif_ctrl is a NULL pointer!\n");
+		MTK_PR_ERR(TAG, "dpmaif_ctrl is a NULL pointer!\n");
 		goto error;
 	}
 
 	rxq = &dpmaif_ctrl->rxq[qno];
 	if (!rxq) {
-		MTK_ERR_LOG(TAG, "dpmaif queue is a NULL pointer!\n");
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "dpmaif queue is a NULL pointer!\n");
 		goto error;
 	}
 
@@ -1954,19 +1958,20 @@ static int dpmaif_napi_rx_skb(struct dpmaif_rx_queue *rxq,
 	int ret = 0;
 
 	if (unlikely(rx_skb_info->pit_dp)) {
-		MTK_DEBUG_LOG(TAG, "dpmaif HW notifies software to drop the packet\n");
+		MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"dpmaif HW notifies software to drop the packet\n");
 		dev_kfree_skb_any(new_skb);
 		goto err;
 	}
 
 	dpmf_set_skb_cs_type(rx_skb_info->check_sum, new_skb);
 
-	MTK_DEBUG_LOG(TAG, "checksum type = %d, netif index = %d\n",
-		      new_skb->ip_summed, rx_skb_info->cur_chn_idx);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "checksum type = %d, netif index = %d\n",
+		new_skb->ip_summed, rx_skb_info->cur_chn_idx);
 
-	MTK_DEBUG_LOG(TAG, "skb len: %u+%u = %u=> %u\n",
-		      skb_headlen(new_skb), new_skb->data_len,
-		      new_skb->len, new_skb->truesize);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "skb len: %u+%u = %u=> %u\n",
+		skb_headlen(new_skb), new_skb->data_len,
+		new_skb->len, new_skb->truesize);
 
 	/* upload to ccmni.*/
 	ret = ccmni_rx_callback(dpmaif_ctrl->ctlb,
@@ -1990,8 +1995,7 @@ static int dpmaif_napi_rx_start(struct dpmaif_rx_queue *rxq,
 	unsigned int packets_cnt = 0;
 
 	if (unlikely(!rxq || !rxq->dpmaif_ctrl)) {
-		MTK_ERR_LOG(TAG, "NULL pointer!\n");
-		DPMAIF_ASSERT_NODUMP();
+		MTK_PR_ERR(TAG, "NULL pointer!\n");
 		return -1;
 	}
 
@@ -2010,8 +2014,7 @@ static int dpmaif_napi_rx_start(struct dpmaif_rx_queue *rxq,
 		pkt_inf_t = (struct dpmaifq_normal_pit *)rxq->pit_base + cur_pit;
 
 		if (unlikely(dpmaif_check_pit_seq(rxq, pkt_inf_t) != 0)) {
-			MTK_INFO_LIMITED_LOG(TAG,
-					     "dlq%u checks PIT SEQ fail\n", rxq->index);
+			MTK_PR_INFO_RL(TAG, "dlq%u checks PIT SEQ fail\n", rxq->index);
 			ret = ONCE_MORE;
 			*once_more = 1;
 			goto err;
@@ -2019,10 +2022,10 @@ static int dpmaif_napi_rx_start(struct dpmaif_rx_queue *rxq,
 
 		if (pkt_inf_t->packet_type == DES_PT_MSG) {
 			if (cur_rx_skb_info->msg_pit_received) {
-				MTK_ERR_LOG(TAG,
-					    "dlq%u receive repeat msg_pit err\n",
-					    rxq->index);
-				DPMAIF_ASSERT(dpmaif_ctrl);
+				MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+					"dlq%u receive repeat msg_pit err\n",
+					rxq->index);
+				DPMAIF_DUMP(dpmaif_ctrl);
 			}
 			cur_rx_skb_info->msg_pit_received = true;
 			dpmaif_rx_msg_pit(rxq,
@@ -2035,13 +2038,13 @@ static int dpmaif_napi_rx_start(struct dpmaif_rx_queue *rxq,
 							pkt_inf_t, cur_rx_skb_info);
 			} else if (!cur_rx_skb_info->cur_skb) {
 				/* msg+frag pit, no data pkt received. */
-				MTK_ERR_LOG(TAG,
-					    "rxq%d skb_idx < 0 pit/bat/frag = %d, %d; buf: %d; %d, %d\n",
-					    rxq->index, cur_pit,  nomal_pit_bid(pkt_inf_t),
-					    pkt_inf_t->buffer_type, rx_cnt,
-					    pit_cnt);
+				MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+					"rxq%d skb_idx < 0 pit/bat = %d, %d; buf: %d; %d, %d\n",
+					rxq->index, cur_pit, nomal_pit_bid(pkt_inf_t),
+					pkt_inf_t->buffer_type, rx_cnt,
+					pit_cnt);
 
-				DPMAIF_ASSERT(dpmaif_ctrl);
+				DPMAIF_DUMP(dpmaif_ctrl);
 				ret = DATA_CHECK_FAIL;
 			} else {
 				/* skb->frags[]: add to frags[]*/
@@ -2052,9 +2055,7 @@ static int dpmaif_napi_rx_start(struct dpmaif_rx_queue *rxq,
 			if (ret < 0) {
 				/* move on pit index to skip error data */
 				cur_rx_skb_info->err_payload = 1;
-				MTK_INFO_LIMITED_LOG(TAG,
-						     "rxq%d error payload!\n",
-						     rxq->index);
+				MTK_PR_INFO_RL(TAG, "rxq%d error payload!\n", rxq->index);
 			}
 
 			if (pkt_inf_t->c_bit == 0) {
@@ -2072,9 +2073,8 @@ static int dpmaif_napi_rx_start(struct dpmaif_rx_queue *rxq,
 				       sizeof(struct dpmaif_cur_rx_skb_info));
 				cur_rx_skb_info->msg_pit_received = false;
 				if (ret < 0)
-					MTK_INFO_LIMITED_LOG(TAG,
-							     "rxq%d napi rx skb fail!\n",
-							     rxq->index);
+					MTK_PR_INFO_RL(TAG, "rxq%d napi rx skb fail!\n",
+						       rxq->index);
 				packets_cnt++;
 			}
 		}
@@ -2099,13 +2099,14 @@ static int dpmaif_napi_rx_start(struct dpmaif_rx_queue *rxq,
 	if (ret_hw < 0 && ret == 0)
 		ret = ret_hw;
 
-	MTK_DEBUG_LOG(TAG, "dlq%u ret: %d, rx_cnt:%d\n", rxq->index, ret, rx_cnt);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "dlq%u ret: %d, rx_cnt:%d\n",
+		rxq->index, ret, rx_cnt);
 
 err:
 	return ret < 0 ? ret : packets_cnt;
 }
 
-/* To be called from NAPI context,
+/* be called from NAPI context,
  * NAPI with blocking=false
  */
 static int dpmaif_napi_rx_data_collect(struct md_dpmaif_ctrl *hif_ctrl,
@@ -2116,36 +2117,36 @@ static int dpmaif_napi_rx_data_collect(struct md_dpmaif_ctrl *hif_ctrl,
 	int ret = 0, real_cnt;
 
 	if (unlikely(!once_more)) {
-		DPMAIF_ASSERT(hif_ctrl);
+		DPMAIF_DUMP(hif_ctrl);
 		return 0;
 	}
 
 	cnt = dpmaifq_poll_rx_pit(rxq);
-	MTK_DEBUG_LOG(TAG,
-		      "dlq%u poll rx pit return %d, budget=%d, blocking=%d\n",
-		      rxq->index, cnt, budget, false);
+	MTK_DBG(hif_ctrl->mtk_dev->pdev, TAG,
+		"dlq%u poll rx pit return %d, budget=%d, blocking=%d\n",
+		rxq->index, cnt, budget, false);
 
 	if (cnt) {
 		DPMA_FT_LOG("start poll: pit_cnt(%u), packet_budget(%u)", cnt, budget);
 		real_cnt = dpmaif_napi_rx_start(rxq, cnt, false, budget, once_more);
 		DPMA_FT_LOG("end poll: packet_read=%d", real_cnt);
-		MTK_DEBUG_LOG(TAG, "dlq%u dpmaif_napi_rx_start return %d\n",
-			      rxq->index, real_cnt);
+		MTK_DBG(hif_ctrl->mtk_dev->pdev, TAG, "dlq%u dpmaif_napi_rx_start return %d\n",
+			rxq->index, real_cnt);
 
 		if (unlikely(real_cnt < 0)) {
 			ret = -1;
 			if (real_cnt < LOW_MEMORY_TYPE_MAX)
-				MTK_ERR_LOG(TAG,
-					    "dlq%u rx low mem:%d\n",
-					    rxq->index, real_cnt);
+				MTK_ERR(hif_ctrl->mtk_dev->pdev, TAG,
+					"dlq%u rx low mem:%d\n",
+					rxq->index, real_cnt);
 			else if (real_cnt <= ERROR_STOP_MAX)
-				MTK_ERR_LOG(TAG,
-					    "dlq%u rx ERR_STOP:%d\n",
-					    rxq->index, real_cnt);
+				MTK_ERR(hif_ctrl->mtk_dev->pdev, TAG,
+					"dlq%u rx ERR_STOP:%d\n",
+					rxq->index, real_cnt);
 			else
-				MTK_ERR_LOG(TAG,
-					    "dlq%u rx ERROR:%d\n",
-					    rxq->index, real_cnt);
+				MTK_ERR(hif_ctrl->mtk_dev->pdev, TAG,
+					"dlq%u rx ERROR:%d\n",
+					rxq->index, real_cnt);
 		} else {
 			ret = real_cnt;
 		}
@@ -2187,15 +2188,15 @@ int dpmaif_napi_rx_poll(struct napi_struct *napi, int budget)
 		if (wait_complete)
 			break;
 
-		udelay(10);
+		udelay(DPMF_POLL_RX_TIME);
 
 		try_cnt++;
 	} while (try_cnt < dpmaif_pcie_lock_res_try_wait_cnt); /* try wait up to 200us */
 
 	if (!wait_complete) {
-		MTK_DEBUG_LOG(TAG,
-			      "rxq%d NAPI: Resource lock failed after %d attempts\n",
-			      rxq->index, try_cnt);
+		MTK_DBG(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"rxq%d NAPI: Resource lock failed after %d attempts\n",
+			rxq->index, try_cnt);
 		/* not use NAPI this time */
 		napi_complete_done(napi, work_done);
 
@@ -2234,9 +2235,9 @@ int dpmaif_napi_rx_poll(struct napi_struct *napi, int budget)
 			drv_dpmaif_clr_ip_busy_sts(&rxq->dpmaif_ctrl->hif_hw_info);
 			drv_dpmaif_hw_dl_dlq_unmask_rx_done_intr(&rxq->dpmaif_ctrl->hif_hw_info,
 								 rxq->index);
-			MTK_DEBUG_LOG(TAG,
-				      "dlq%u complete napi: work_done:%d < budget:%d\n",
-				      rxq->index, work_done, budget);
+			MTK_DBG(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+				"dlq%u complete napi: work_done:%d < budget:%d\n",
+				rxq->index, work_done, budget);
 		} else {
 			drv_dpmaif_clr_ip_busy_sts(&rxq->dpmaif_ctrl->hif_hw_info);
 		}
@@ -2267,9 +2268,9 @@ static int dpmaif_rx_data_collect(struct md_dpmaif_ctrl *dpmaif_ctrl,
 
 poll_again:
 	cnt = dpmaifq_poll_rx_pit(rxq);
-	MTK_DEBUG_LOG(TAG,
-		      "dlq%u poll rx pit return %d, budget = %d, blocking = %d\n",
-		      rxq->index, cnt, budget, blocking);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+		"dlq%u poll rx pit return %d, budget = %d, blocking = %d\n",
+		rxq->index, cnt, budget, blocking);
 
 	if (cnt) {
 		max_cnt = cnt;
@@ -2279,23 +2280,21 @@ poll_again:
 			    cnt, budget);
 		real_cnt = dpmaif_rx_start(rxq, rd_cnt, blocking, time_limit);
 		DPMA_FT_LOG("end poll: pit_read:%d", real_cnt);
-		MTK_DEBUG_LOG(TAG, "dlq%u dpmaif_rx_start return %d\n",
-			      rxq->index, real_cnt);
+		MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "dlq%u dpmaif_rx_start return %d\n",
+			rxq->index, real_cnt);
 
 		if (real_cnt < LOW_MEMORY_TYPE_MAX) {
 			ret = LOW_MEMORY;
-			MTK_ERR_LOG(TAG,
-				    "dlq%u rx low mem: %d\n",
-				    rxq->index, real_cnt);
+			MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "dlq%u rx low mem: %d\n",
+				rxq->index, real_cnt);
 		} else if (real_cnt <= ERROR_STOP_MAX) {
 			ret = ERROR_STOP;
-			MTK_ERR_LOG(TAG,
-				    "dlq%u rx ERR_STOP: %d\n",
-				    rxq->index, real_cnt);
+			MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "dlq%u rx ERR_STOP: %d\n",
+				rxq->index, real_cnt);
 		} else if (real_cnt < 0) {
 			ret = LOW_MEMORY;
-			MTK_ERR_LOG(TAG, "dlq%u rx ERROR: %d\n",
-				    rxq->index, real_cnt);
+			MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "dlq%u rx ERROR: %d\n",
+				rxq->index, real_cnt);
 		} else if (real_cnt < max_cnt) {
 			ret = ONCE_MORE;
 		} else {
@@ -2307,11 +2306,11 @@ poll_again:
 	}
 
 	if (cnt && ret == ALL_CLEAR) {
-		MTK_DEBUG_LOG(TAG, "dlq%u last cnt:%d, try poll again\n",
-			      rxq->index, cnt);
+		MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "dlq%u last cnt:%d, try poll again\n",
+			rxq->index, cnt);
 		goto poll_again;
 	} else if (ret == ONCE_MORE) {
-		MTK_DEBUG_LOG(TAG, "dlq%u try once more\n", rxq->index);
+		MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "dlq%u try once more\n", rxq->index);
 	}
 
 	return ret;
@@ -2363,7 +2362,7 @@ static void dpmaif_rxq_work(struct work_struct *work)
 		queue_work(rxq->worker, &rxq->dpmaif_rxq_work);
 		drv_dpmaif_clr_ip_busy_sts(&dpmaif_ctrl->hif_hw_info);
 	} else if (unlikely(ret == ERROR_STOP)) {
-		DPMAIF_ASSERT(dpmaif_ctrl);
+		DPMAIF_DUMP(dpmaif_ctrl);
 		/* maybe we can try one more time */
 		queue_work(rxq->worker, &rxq->dpmaif_rxq_work);
 		drv_dpmaif_clr_ip_busy_sts(&dpmaif_ctrl->hif_hw_info);
@@ -2415,16 +2414,16 @@ static void dpmaif_rxq_tasklet(unsigned long data)
 		if (wait_complete)
 			break;
 
-		udelay(10);
+		udelay(DPMF_POLL_RX_TIME);
 
 		try_cnt++;
 	} while (try_cnt < dpmaif_pcie_lock_res_try_wait_cnt); /* try wait up to 200us */
 
 	if (!wait_complete) {
-		MTK_DEBUG_LOG(TAG,
-			      "rxq%d tasklet try wait complete fail after %d attempts\n",
-			      rxq->index,
-			      try_cnt);
+		MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"rxq%d tasklet try wait complete fail after %d attempts\n",
+			rxq->index,
+			try_cnt);
 		/* it's better not to try more times in interrupt context */
 		/* we defer it to workqueue */
 		queue_work(rxq->worker,
@@ -2433,9 +2432,9 @@ static void dpmaif_rxq_tasklet(unsigned long data)
 		drv_dpmaif_clr_ip_busy_sts(&dpmaif_ctrl->hif_hw_info);
 	} else {
 		ret = dpmaif_rx_data_collect(dpmaif_ctrl, rxq->index, rxq->budget, 0);
-		MTK_DEBUG_LOG(TAG,
-			      "rxq%d tasklet- dpmaif_rx_data_collect return %d\n",
-				rxq->index, ret);
+		MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"rxq%d tasklet- dpmaif_rx_data_collect return %d\n",
+			rxq->index, ret);
 
 		if (ret == ONCE_MORE) {
 			tasklet_hi_schedule(&rxq->dpmaif_rxq_task);
@@ -2447,7 +2446,7 @@ static void dpmaif_rxq_tasklet(unsigned long data)
 
 			drv_dpmaif_clr_ip_busy_sts(&dpmaif_ctrl->hif_hw_info);
 		} else if (unlikely(ret == ERROR_STOP)) {
-			DPMAIF_ASSERT(dpmaif_ctrl);
+			DPMAIF_DUMP(dpmaif_ctrl);
 			queue_work(rxq->worker, &rxq->dpmaif_rxq_work);
 
 			drv_dpmaif_clr_ip_busy_sts(&dpmaif_ctrl->hif_hw_info);
@@ -2466,7 +2465,7 @@ static void dpmaif_rxq_tasklet(unsigned long data)
 
 	atomic_set(&rxq->rx_processing, 0);
 
-	MTK_DEBUG_LOG(TAG, "rxq%d tasklet result %d\n", rxq->index, ret);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "rxq%d tasklet result %d\n", rxq->index, ret);
 }
 
 /* =======================================================
@@ -2493,9 +2492,9 @@ static unsigned int dpmaifq_poll_tx_drb(struct md_dpmaif_ctrl *dpmaif_ctrl,
 	hw_read_idx = drv_dpmaif_ul_get_ridx(&dpmaif_ctrl->hif_hw_info, q_num);
 
 	new_hw_rd_idx = hw_read_idx / DPMAIF_UL_DRB_ENTRY_WORD;
-	MTK_DEBUG_LOG(TAG,
-		      "txq%d: read index=%d, new_hw_rd_idx=%d, old_sw_rd_idx=%d\n",
-		      q_num, hw_read_idx, new_hw_rd_idx, old_sw_rd_idx);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+		"txq%d: read index=%d, new_hw_rd_idx=%d, old_sw_rd_idx=%d\n",
+		q_num, hw_read_idx, new_hw_rd_idx, old_sw_rd_idx);
 
 	if (new_hw_rd_idx >= DPMAIF_UL_DRB_ENTRY_SIZE)
 		new_hw_rd_idx = 0;
@@ -2509,10 +2508,10 @@ static unsigned int dpmaifq_poll_tx_drb(struct md_dpmaif_ctrl *dpmaif_ctrl,
 	txq->drb_rd_idx = new_hw_rd_idx;
 	spin_unlock_irqrestore(&txq->tx_lock, flags);
 
-	MTK_DEBUG_LOG(TAG,
-		      "txq%d: drb-w/r/rel-%u,%u,%u) drb_cnt=%u\n",
-		      q_num, txq->drb_wr_idx,
-		      txq->drb_rd_idx, txq->drb_rel_rd_idx, drb_cnt);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+		"txq%d: drb-w/r/rel-%u,%u,%u) drb_cnt=%u\n",
+		q_num, txq->drb_wr_idx,
+		txq->drb_rd_idx, txq->drb_rel_rd_idx, drb_cnt);
 
 	return drb_cnt;
 }
@@ -2537,15 +2536,15 @@ static unsigned short dpmaif_release_tx_buffer(struct md_dpmaif_ctrl *dpmaif_ctr
 	drb_entry_num = txq->drb_size_cnt;
 	cur_idx = txq->drb_rel_rd_idx;
 	spin_unlock_irqrestore(&txq->tx_lock, flags);
-	MTK_DEBUG_LOG(TAG,
-		      "cur_idx:%d, release_cnt:%d\n", cur_idx, release_cnt);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+		"cur_idx:%d, release_cnt:%d\n", cur_idx, release_cnt);
 
 	for (idx = 0 ; idx < release_cnt ; idx++) {
 		cur_drb = drb_base + cur_idx;
 		if (cur_drb->dtyp == DES_DTYP_PD) {
-			MTK_DEBUG_LOG(TAG,
-				      "txq%d release tx drb %d\n",
-				      q_num, cur_idx);
+			MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+				"txq%d release tx drb %d\n",
+				q_num, cur_idx);
 			cur_drb_skb =
 				((struct dpmaif_drb_skb *)txq->drb_skb_base +
 				cur_idx);
@@ -2555,21 +2554,21 @@ static unsigned short dpmaif_release_tx_buffer(struct md_dpmaif_ctrl *dpmaif_ctr
 
 			if (cur_drb->c_bit == 0) {
 				skb_free = cur_drb_skb->skb;
-				MTK_DEBUG_LOG(TAG,
-					      "txq%u drb_skb = 0x%llx, cur_idx = %u, skb = 0x%llx\n",
-					      q_num, (u64)cur_drb_skb, cur_idx,
-					      (u64)skb_free);
+				MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+					"txq%u drb_skb = 0x%llx, cur_idx = %u, skb = 0x%llx\n",
+					q_num, (u64)cur_drb_skb, cur_idx,
+					(u64)skb_free);
 			}
 			if (cur_drb->c_bit == 0 && !skb_free) {
-				MTK_ERR_LOG(TAG,
-					    "txq%u: pkt(%u): drb check fail, drb-w/r/rel-%u,%u,%u)\n",
-					    q_num, cur_idx, txq->drb_wr_idx,
-					    txq->drb_rd_idx,
-					    txq->drb_rel_rd_idx);
-				MTK_ERR_LOG(TAG,
-					    "release_cnt = %u, this time index = %u\n",
-					    release_cnt, idx);
-				DPMAIF_ASSERT(dpmaif_ctrl);
+				MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+					"txq%u: pkt(%u): drb check fail, drb-w/r/rel-%u,%u,%u)\n",
+					q_num, cur_idx, txq->drb_wr_idx,
+					txq->drb_rd_idx,
+					txq->drb_rel_rd_idx);
+				MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+					"release_cnt = %u, this time index = %u\n",
+					release_cnt, idx);
+				DPMAIF_DUMP(dpmaif_ctrl);
 				return DATA_CHECK_FAIL;
 			}
 			if (cur_drb->c_bit == 0) {
@@ -2598,8 +2597,8 @@ static unsigned short dpmaif_release_tx_buffer(struct md_dpmaif_ctrl *dpmaif_ctr
 						     MTK_OUT, txq->index);
 	}
 	if (cur_drb->c_bit != 0)
-		MTK_ERR_LOG(TAG,
-			    "txq%d_done: last one: c_bit != 0 ???\n", q_num);
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"txq%d_done: last one: c_bit != 0 ???\n", q_num);
 
 	return idx;
 }
@@ -2621,9 +2620,8 @@ static int dpmaif_tx_release(struct md_dpmaif_ctrl *dpmaif_ctrl,
 	else
 		real_rel_cnt = rel_cnt;
 
-	MTK_DEBUG_LOG(TAG,
-		      "txq%d: rel:%u,%u,%u\n",
-		      q_num, hw_rd_cnt, rel_cnt, real_rel_cnt);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "txq%d: rel:%u,%u,%u\n",
+		q_num, hw_rd_cnt, rel_cnt, real_rel_cnt);
 
 	DPMA_FT_LOG("tx start poll: drb_cnt(%u), drb_budget(%u)",
 		    real_rel_cnt, budget);
@@ -2659,7 +2657,7 @@ static void dpmaif_tx_done(struct work_struct *work)
 
 	dpmaif_ctrl = txq->dpmaif_ctrl;
 	if (unlikely(!dpmaif_ctrl)) {
-		MTK_ERR_LOG(TAG, "hif_ctrl is a NULL pointer!\n");
+		MTK_PR_ERR(TAG, "hif_ctrl is a NULL pointer!\n");
 		goto exit;
 	}
 
@@ -2668,7 +2666,7 @@ static void dpmaif_tx_done(struct work_struct *work)
 	/* lock deep sleep as early as possible */
 	mtk_pci_l_resource_lock(dpmaif_ctrl->mtk_dev, dpmaif_ctrl->lock_user);
 
-	MTK_DEBUG_LOG(TAG, "tx release begin\n");
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "tx release begin\n");
 #if DPMAIF_TRAFFIC_MONITOR_INTERVAL
 	dpmaif_ctrl->tx_done_last_start_time[txq->index] = local_clock();
 #endif
@@ -2678,7 +2676,7 @@ static void dpmaif_tx_done(struct work_struct *work)
 					 dpmaif_ctrl->lock_user);
 
 	ret = dpmaif_tx_release(dpmaif_ctrl, txq->index, txq->drb_size_cnt);
-	MTK_DEBUG_LOG(TAG, "tx release done\n");
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "tx release done\n");
 
 	if (ret == ONCE_MORE ||
 	    (drv_dpmaif_hw_check_clr_ul_done_status(&dpmaif_ctrl->hif_hw_info, txq->index) &&
@@ -2721,9 +2719,9 @@ static void set_drb_msg(struct md_dpmaif_ctrl *dpmaif_ctrl,
 	drb->network_type = 0;
 
 	temp = (unsigned int *)drb;
-	MTK_DEBUG_LOG(TAG,
-		      "txq%d 0x%llx: drb message:%d: 0x%x, 0x%x\n",
-		      q_num, (u64)drb, cur_idx, temp[0], temp[1]);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+		"txq%d 0x%llx: drb message:%d: 0x%x, 0x%x\n",
+		q_num, (u64)drb, cur_idx, temp[0], temp[1]);
 }
 
 static void set_drb_payload(struct md_dpmaif_ctrl *dpmaif_ctrl,
@@ -2745,9 +2743,9 @@ static void set_drb_payload(struct md_dpmaif_ctrl *dpmaif_ctrl,
 	drb->p_data_addr = data_addr & 0xFFFFFFFF;
 	drb->data_addr_ext = (data_addr >> 32) & 0xFFFFFFFF;
 	temp = (unsigned int *)drb;
-	MTK_DEBUG_LOG(TAG,
-		      "txq%d 0x%llx: drb payload:%d: 0x%x, 0x%x, 0x%x, 0x%x\n",
-		      q_num, (u64)drb, cur_idx, temp[0], temp[1], temp[2], temp[3]);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+		"txq%d 0x%llx: drb payload:%d: 0x%x, 0x%x, 0x%x, 0x%x\n",
+		q_num, (u64)drb, cur_idx, temp[0], temp[1], temp[2], temp[3]);
 }
 
 static void record_drb_skb(struct md_dpmaif_ctrl *dpmaif_ctrl,
@@ -2770,9 +2768,9 @@ static void record_drb_skb(struct md_dpmaif_ctrl *dpmaif_ctrl,
 	drb_skb->is_last_one = is_last_one;
 
 	temp = (unsigned int *)drb_skb;
-	MTK_DEBUG_LOG(TAG,
-		      "txq%d 0x%llx: drb skb:%d: 0x%x, 0x%x, 0x%x, 0x%x\n",
-		      q_num, (u64)drb_skb, cur_idx, temp[0], temp[1], temp[2], temp[3]);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+		"txq%d 0x%llx: drb skb:%d: 0x%x, 0x%x, 0x%x, 0x%x\n",
+		q_num, (u64)drb_skb, cur_idx, temp[0], temp[1], temp[2], temp[3]);
 }
 
 static inline void ccci_channel_update_packet_counter(unsigned long *logic_ch_pkt_cnt,
@@ -2805,10 +2803,10 @@ static int dpmaif_tx_send_skb_on_tx_thread(struct md_dpmaif_ctrl *dpmaif_ctrl,
 
 	txq = &dpmaif_ctrl->txq[qno];
 
-	MTK_DEBUG_LOG(TAG,
-		      "ulq%d, drb: size:%d, w/r/rel-%d,%d,%d\n",
-		      qno, txq->drb_size_cnt, txq->drb_wr_idx,
-		      txq->drb_rd_idx, txq->drb_rel_rd_idx);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+		"ulq%d, drb: size:%d, w/r/rel-%d,%d,%d\n",
+		qno, txq->drb_size_cnt, txq->drb_wr_idx,
+		txq->drb_rd_idx, txq->drb_rel_rd_idx);
 
 	atomic_set(&txq->tx_processing, 1);
 
@@ -2824,17 +2822,17 @@ static int dpmaif_tx_send_skb_on_tx_thread(struct md_dpmaif_ctrl *dpmaif_ctrl,
 	info = skb_shinfo(skb);
 
 	if (unlikely(info->frag_list))
-		MTK_ERR_LOG(TAG,
-			    "Attention:ulq%d skb frag_list not supported!\n", qno);
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"Attention:ulq%d skb frag_list not supported!\n", qno);
 
 	payload_cnt = info->nr_frags + 1;
 	/* nr_frags: frag cnt, 1: skb->data, 1: msg drb */
 	send_cnt = payload_cnt + 1;
 
-	MTK_DEBUG_LOG(TAG,
-		      "send_cnt=%u, tx_budget=%d, que_started=%d, tx_processing=%d\n",
-		      send_cnt, (int)atomic_read(&txq->tx_budget),
-		      (int)txq->que_started, (int)atomic_read(&txq->tx_processing));
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+		"send_cnt=%u, tx_budget=%d, que_started=%d, tx_processing=%d\n",
+		send_cnt, (int)atomic_read(&txq->tx_budget),
+		(int)txq->que_started, (int)atomic_read(&txq->tx_processing));
 
 	ccci_h = *(struct ccci_header *)skb->data;
 	skb_pull(skb, sizeof(struct ccci_header));
@@ -2887,7 +2885,7 @@ static int dpmaif_tx_send_skb_on_tx_thread(struct md_dpmaif_ctrl *dpmaif_ctrl,
 					  data_addr, data_len, DMA_TO_DEVICE);
 		if (dma_mapping_error(dpmaif_get_hw_device(dpmaif_ctrl),
 				      bus_addr)) {
-			MTK_ERR_LOG(TAG, "dma mapping fail\n");
+			MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "dma mapping fail\n");
 			ret = DMA_MAPPING_ERR;
 			goto exit;
 		}
@@ -2915,16 +2913,17 @@ static int dpmaif_tx_send_skb_on_tx_thread(struct md_dpmaif_ctrl *dpmaif_ctrl,
 	atomic_sub(send_cnt, &txq->tx_budget);
 
 exit:
-	MTK_DEBUG_LOG(TAG,
-		      "send_skb end: txq%d, ret=%d, size=%d, drb-w/r/rel-%d,%d,%d\n",
-		      qno, ret, txq->drb_size_cnt, txq->drb_wr_idx,
-		      txq->drb_rd_idx, txq->drb_rel_rd_idx);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+		"send_skb end: txq%d, ret=%d, size=%d, drb-w/r/rel-%d,%d,%d\n",
+		qno, ret, txq->drb_size_cnt, txq->drb_wr_idx,
+		txq->drb_rd_idx, txq->drb_rel_rd_idx);
 
 	atomic_set(&txq->tx_processing, 0);
 
 	if (ret < 0) {
-		MTK_ERR_LOG(TAG, "send fail: drb_wr_idx_backup:%d, ret:%d\n",
-			    drb_wr_idx_backup, ret);
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"send fail: drb_wr_idx_backup:%d, ret:%d\n",
+			drb_wr_idx_backup, ret);
 
 		if (skb_pulled)
 			skb_push(skb, sizeof(struct ccci_header));
@@ -3024,7 +3023,8 @@ static int txq_burst_send_skb(struct dpmaif_tx_queue *txq)
 		ret = dpmaif_tx_send_skb_on_tx_thread(txq->dpmaif_ctrl, event);
 
 		if (unlikely(ret < 0)) {
-			MTK_CRIT_LOG(TAG, "txq%d send skb fail, ret=%d\n", event->qno, ret);
+			MTK_CRIT(txq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+				 "txq%d send skb fail, ret=%d\n", event->qno, ret);
 			break;
 		}
 		drb_cnt += event->drb_cnt;
@@ -3090,10 +3090,10 @@ static void do_tx_hw_push(struct md_dpmaif_ctrl *dpmaif_ctrl)
 							     (drb_send_cnt *
 							     DPMAIF_UL_DRB_ENTRY_WORD));
 				if (ret < 0) {
-					MTK_ERR_LOG(TAG,
-						    "txq%d: dpmaif_ul_add_wcnt fail!\n",
-						    txq_id);
-					DPMAIF_ASSERT(dpmaif_ctrl);
+					MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+						"txq%d: dpmaif_ul_add_wcnt fail!\n",
+						txq_id);
+					DPMAIF_DUMP(dpmaif_ctrl);
 				}
 			} else {
 				DPMA_FT_LOG("ulq%d, drb: s/w/r/rel-%d,%d,%d,%d",
@@ -3139,7 +3139,7 @@ static int dpmaif_tx_hw_push_thread(void *arg)
 
 		ret = mtk_pm_runtime_get_sync(dpmaif_ctrl->mtk_dev);
 		if (ret < 0) {
-			MTK_ERR_LOG(TAG, "rpm lock fail, ret:%d\n", ret);
+			MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "rpm lock fail, ret:%d\n", ret);
 			ret = -1;
 			continue;
 		}
@@ -3160,7 +3160,7 @@ static int dpmaif_tx_hw_push_thread(void *arg)
 static int dpmaif_tx_thread_init(struct md_dpmaif_ctrl *dpmaif_ctrl)
 {
 	if (!dpmaif_ctrl) {
-		MTK_ERR_LOG(TAG, "dpmaif_ctrl is NULL pointer!\n");
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "dpmaif_ctrl is NULL pointer!\n");
 		return -1;
 	}
 
@@ -3198,7 +3198,7 @@ static bool check_tx_queue_drb_available(struct dpmaif_tx_queue *txq,
 					    txq->drb_wr_idx);
 	spin_unlock_irqrestore(&txq->tx_lock, flags);
 
-	MTK_DEBUG_LOG(TAG, "Writeable drb count:%d\n", drb_remain_cnt);
+	MTK_DBG(txq->dpmaif_ctrl->mtk_dev->pdev, TAG, "Writeable drb count:%d\n", drb_remain_cnt);
 
 	/* Check tx buffer full */
 	if (unlikely(drb_remain_cnt < send_drb_cnt)) {
@@ -3222,15 +3222,15 @@ int dpmaif_tx_send_skb(unsigned char md_id, struct md_dpmaif_ctrl *dpmaif_ctrl,
 	int send_drb_cnt = get_drb_cnt_per_skb(skb);
 
 	if (unlikely(!dpmaif_ctrl)) {
-		MTK_ERR_LOG(TAG, "hif_ctrl is a NULL pointer!\n");
-		DPMAIF_ASSERT(dpmaif_ctrl);
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "hif_ctrl is a NULL pointer!\n");
+		DPMAIF_DUMP(dpmaif_ctrl);
 		return 0;
 	}
 
 	if (unlikely(qno >= DPMAIF_TXQ_NUM)) {
-		MTK_ERR_LOG(TAG, "txq%d > %d\n", qno, DPMAIF_TXQ_NUM);
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "txq%d > %d\n", qno, DPMAIF_TXQ_NUM);
 		ret = -CCCI_ERR_INVALID_QUEUE_INDEX;
-		DPMAIF_ASSERT(dpmaif_ctrl);
+		DPMAIF_DUMP(dpmaif_ctrl);
 		goto fail;
 	}
 
@@ -3245,7 +3245,8 @@ int dpmaif_tx_send_skb(unsigned char md_id, struct md_dpmaif_ctrl *dpmaif_ctrl,
 		event = kmalloc(sizeof(*event),
 				in_interrupt() ? GFP_ATOMIC : GFP_KERNEL);
 		if (unlikely(!event)) {
-			MTK_ERR_LOG(TAG, "qno%d: fail to alloc event\n", qno);
+			MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+				"qno%d: fail to alloc event\n", qno);
 			ret = -EBUSY;
 			goto fail;
 		}
@@ -3267,7 +3268,7 @@ int dpmaif_tx_send_skb(unsigned char md_id, struct md_dpmaif_ctrl *dpmaif_ctrl,
 				& NIC_CAP_TXBUSY_STOP)) {
 			dpmaif_queue_broadcast_state(dpmaif_ctrl, TX_FULL,
 						     MTK_OUT, qno);
-			MTK_CRIT_LOG(TAG, "TX FULL!\n");
+			MTK_CRIT(dpmaif_ctrl->mtk_dev->pdev, TAG, "TX FULL!\n");
 		}
 		ret = -EBUSY;
 	}
@@ -3295,8 +3296,8 @@ static void dpmaif_enable_irq(struct md_dpmaif_ctrl *dpmaif_ctrl)
 			isr_para = &dpmaif_ctrl->isr_para[i];
 			if (mtk_pcie_set_ext_int_mask(dpmaif_ctrl->mtk_dev,
 						      isr_para->pcie_ext_int, false) != 0)
-				MTK_ERR_LOG(TAG,
-					    "unmask DPMAIF interrupt%d failed!\n", i);
+				MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+					"unmask DPMAIF interrupt%d failed!\n", i);
 		}
 	}
 }
@@ -3311,8 +3312,8 @@ static void dpmaif_disable_irq(struct md_dpmaif_ctrl *dpmaif_ctrl)
 			isr_para = &dpmaif_ctrl->isr_para[i];
 			if (mtk_pcie_set_ext_int_mask(dpmaif_ctrl->mtk_dev,
 						      isr_para->pcie_ext_int, true) != 0)
-				MTK_ERR_LOG(TAG,
-					    "mask DPMAIF interrupt%d failed!\n", i);
+				MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+					"mask DPMAIF interrupt%d failed!\n", i);
 		}
 	}
 }
@@ -3326,8 +3327,8 @@ static void dpmaif_irq_rx_done(struct md_dpmaif_ctrl *dpmaif_ctrl,
 	/* get the que id */
 	qno = ffs(que_mask) - 1;
 	if (qno < 0 || qno > DPMAIF_RXQ_NUM - 1) {
-		MTK_ERR_LOG(TAG,
-			    "rxq err, qno:%u\n", qno);
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"rxq err, qno:%u\n", qno);
 		goto err;
 	}
 
@@ -3380,7 +3381,7 @@ static void dpmaif_irq_cb(struct dpmaif_isr_para *isr_para)
 	int hw_ret;
 
 	if (unlikely(!dpmaif_ctrl)) {
-		MTK_ERR_LOG(TAG, "hif_ctrl is a NULL pointer!\n");
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "hif_ctrl is a NULL pointer!\n");
 		goto exit;
 	}
 
@@ -3391,7 +3392,7 @@ static void dpmaif_irq_cb(struct dpmaif_isr_para *isr_para)
 						    (void *)&intr_status,
 						    isr_para->dlq_id);
 	if (hw_ret == -1) {
-		MTK_ERR_LOG(TAG, "Get HW interrupt status failed!\n");
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "Get HW interrupt status failed!\n");
 		goto exit;
 	}
 
@@ -3406,52 +3407,51 @@ static void dpmaif_irq_cb(struct dpmaif_isr_para *isr_para)
 	for (index = 0; index < intr_status.intr_cnt; index++) {
 		switch (intr_status.intr_types[index]) {
 		case DPF_INTR_UL_DONE:
-			MTK_DEBUG_LOG(TAG,
-				      "UL interrupt: queue_mask(0x%x) UL done\n",
-				      intr_status.intr_queues[index]);
+			MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+				"UL interrupt: queue_mask(0x%x) UL done\n",
+				intr_status.intr_queues[index]);
 			dpmaif_irq_tx_done(dpmaif_ctrl,
 					   intr_status.intr_queues[index]);
 			break;
 
 		case DPF_INTR_UL_DRB_EMPTY:
-			MTK_DEBUG_LOG(TAG,
-				      "UL interrupt: queue_mask(0x%x) DRB empty!\n",
-				      intr_status.intr_queues[index]);
+			MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+				"UL interrupt: queue_mask(0x%x) DRB empty!\n",
+				intr_status.intr_queues[index]);
 			break;
 
 		case DPF_INTR_UL_MD_NOTREADY:
-			MTK_DEBUG_LOG(TAG, "UL interrupt: MD not ready!\n");
+			MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "UL interrupt: MD not ready!\n");
 			break;
 
 		case DPF_INTR_UL_MD_PWR_NOTREADY:
-			MTK_DEBUG_LOG(TAG,
-				      "UL interrupt: MD power not ready!\n");
+			MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+				"UL interrupt: MD power not ready!\n");
 			break;
 
 		case DPF_INTR_UL_LEN_ERR:
-			MTK_INFO_LIMITED_LOG(TAG, "UL interrupt: length error!\n");
-			DPMAIF_ASSERT(dpmaif_ctrl);
+			MTK_PR_INFO_RL(TAG, "UL interrupt: length error!\n");
+			DPMAIF_DUMP(dpmaif_ctrl);
 			break;
 
 		case DPF_INTR_DL_DONE:
-			MTK_DEBUG_LOG(TAG,
-				      "DL interrupt: queue_mask(0x%x) DL done\n",
-				      intr_status.intr_queues[index]);
+			MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+				"DL interrupt: queue_mask(0x%x) DL done\n",
+				intr_status.intr_queues[index]);
 			dpmaif_irq_rx_done(dpmaif_ctrl,
 					   intr_status.intr_queues[index]);
 			break;
 
 		case DPF_INTR_DL_SKB_LEN_ERR:
-			MTK_INFO_LIMITED_LOG(TAG, "DL interrupt: skb length error!\n");
+			MTK_PR_INFO_RL(TAG, "DL interrupt: skb length error!\n");
 #ifdef DPMAIF_TRAFFIC_MONITOR_INTERVAL
 			dpmaif_ctrl->traffic_info.rx_other_isr_cnt[0]++;
 #endif
-			DPMAIF_ASSERT(dpmaif_ctrl);
+			DPMAIF_DUMP(dpmaif_ctrl);
 			break;
 
 		case DPF_INTR_DL_BATCNT_LEN_ERR:
-			MTK_INFO_LIMITED_LOG(TAG,
-					     "DL interrupt: packet BAT count length error!\n");
+			MTK_PR_INFO_RL(TAG, "DL interrupt: packet BAT count length error!\n");
 #if DPMAIF_TRAFFIC_MONITOR_INTERVAL
 			dpmaif_ctrl->traffic_info.rx_isr_bat_len_err_cnt[0]++;
 #endif
@@ -3459,8 +3459,7 @@ static void dpmaif_irq_cb(struct dpmaif_isr_para *isr_para)
 			break;
 
 		case DPF_INTR_DL_PITCNT_LEN_ERR:
-			MTK_INFO_LIMITED_LOG(TAG,
-					     "DL interrupt: PIT count length error!\n");
+			MTK_PR_INFO_RL(TAG, "DL interrupt: PIT count length error!\n");
 #if DPMAIF_TRAFFIC_MONITOR_INTERVAL
 			dpmaif_ctrl->traffic_info.rx_isr_pit_len_err_cnt[0]++;
 #endif
@@ -3468,31 +3467,27 @@ static void dpmaif_irq_cb(struct dpmaif_isr_para *isr_para)
 			break;
 
 		case DPF_INTR_DL_PKT_EMPTY_SET:
-			MTK_INFO_LIMITED_LOG(TAG,
-					     "DL interrupt: packet BAT buffer empty!\n");
+			MTK_PR_INFO_RL(TAG, "DL interrupt: packet BAT buffer empty!\n");
 			break;
 
 		case DPF_INTR_DL_FRG_EMPTY_SET:
-			MTK_INFO_LIMITED_LOG(TAG,
-					     "DL interrupt: fragment BAT buffer empty!\n");
+			MTK_PR_INFO_RL(TAG, "DL interrupt: fragment BAT buffer empty!\n");
 			break;
 
 		case DPF_INTR_DL_MTU_ERR:
-			MTK_INFO_LIMITED_LOG(TAG, "DL interrupt: MTU size error!\n");
-			DPMAIF_ASSERT(dpmaif_ctrl);
+			MTK_PR_INFO_RL(TAG, "DL interrupt: MTU size error!\n");
+			DPMAIF_DUMP(dpmaif_ctrl);
 			break;
 
 		case DPF_INTR_DL_FRGCNT_LEN_ERR:
-			MTK_INFO_LIMITED_LOG(TAG,
-					     "DL interrupt: fragment BAT count length error!\n");
+			MTK_PR_INFO_RL(TAG, "DL interrupt: fragment BAT count length error!\n");
 #if DPMAIF_TRAFFIC_MONITOR_INTERVAL
 			dpmaif_ctrl->traffic_info.rx_full_cnt++;
 #endif
 			break;
 
 		case DPF_DL_INT_DLQ0_PITCNT_LEN_ERR:
-			MTK_INFO_LIMITED_LOG(TAG,
-					     "DL interrupt: DLQ0 PIT count length error!\n");
+			MTK_PR_INFO_RL(TAG, "DL interrupt: DLQ0 PIT count length error!\n");
 #if DPMAIF_TRAFFIC_MONITOR_INTERVAL
 			dpmaif_ctrl->traffic_info.rx_isr_pit_len_err_cnt[DPF_RX_QNO_DFT]++;
 #endif
@@ -3501,8 +3496,7 @@ static void dpmaif_irq_cb(struct dpmaif_isr_para *isr_para)
 			break;
 
 		case DPF_DL_INT_DLQ1_PITCNT_LEN_ERR:
-			MTK_INFO_LIMITED_LOG(TAG,
-					     "DL interrupt: DLQ1 PIT count length error!\n");
+			MTK_PR_INFO_RL(TAG, "DL interrupt: DLQ1 PIT count length error!\n");
 #if DPMAIF_TRAFFIC_MONITOR_INTERVAL
 			dpmaif_ctrl->traffic_info.rx_isr_pit_len_err_cnt[DPF_RX_QNO1]++;
 #endif
@@ -3511,29 +3505,28 @@ static void dpmaif_irq_cb(struct dpmaif_isr_para *isr_para)
 			break;
 
 		case DPF_DL_INT_HPC_ENT_TYPE_ERR:
-			MTK_INFO_LIMITED_LOG(TAG,
-					     "DL interrupt: HPC ENT type error!\n");
+			MTK_PR_INFO_RL(TAG, "DL interrupt: HPC ENT type error!\n");
 			break;
 
 		case DPF_INTR_DL_DLQ0_DONE:
-			MTK_DEBUG_LOG(TAG,
-				      "DL DLQ0 interrupt: queue_mask(0x%x) DL done\n",
-				      intr_status.intr_queues[index]);
+			MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+				"DL DLQ0 interrupt: queue_mask(0x%x) DL done\n",
+				intr_status.intr_queues[index]);
 			dpmaif_irq_rx_done(dpmaif_ctrl,
 					   intr_status.intr_queues[index]);
 			break;
 
 		case DPF_INTR_DL_DLQ1_DONE:
-			MTK_DEBUG_LOG(TAG,
-				      "DL DLQ1 interrupt: queue_mask(0x%x) DL done\n",
-				      intr_status.intr_queues[index]);
+			MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+				"DL DLQ1 interrupt: queue_mask(0x%x) DL done\n",
+				intr_status.intr_queues[index]);
 			dpmaif_irq_rx_done(dpmaif_ctrl,
 					   intr_status.intr_queues[index]);
 			break;
 
 		default:
-			MTK_DEBUG_LOG(TAG,
-				      "DL interrupt: unknown interrupt!\n");
+			MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+				"DL interrupt: unknown interrupt!\n");
 		}
 	}
 
@@ -3548,7 +3541,7 @@ static int dpmaif_isr(void *data)
 	struct md_dpmaif_ctrl *dpmaif_ctrl = isr_para->dpmaif_ctrl;
 
 	if (dpmaif_ctrl->dpmaif_state != HIFDPMAIF_STATE_PWRON) {
-		MTK_ERR_LOG(TAG, "the unexpected dpmaif isr!");
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "the unexpected dpmaif isr!");
 		goto exit;
 	}
 
@@ -3610,7 +3603,8 @@ static int dpmaif_bat_init(struct md_dpmaif_ctrl *dpmaif_ctrl,
 		kzalloc((bat_req->skb_pkt_cnt * sw_buf_size), GFP_KERNEL);
 
 	if (!bat_req->bat_base || !bat_req->bat_skb_ptr) {
-		MTK_ERR_LOG(TAG, "buf_type:%d, bat request fail\n", buf_type);
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"buf_type:%d, bat request fail\n", buf_type);
 		return LOW_MEMORY_BAT;
 	}
 
@@ -3620,14 +3614,15 @@ static int dpmaif_bat_init(struct md_dpmaif_ctrl *dpmaif_ctrl,
 	bat_req->bat_mask = kcalloc(bat_req->bat_size_cnt,
 				    sizeof(unsigned char), GFP_KERNEL);
 	if (!bat_req->bat_mask) {
-		MTK_ERR_LOG(TAG, "buf_type:%d, bat mask alloc fail\n", buf_type);
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"buf_type:%d, bat mask alloc fail\n", buf_type);
 		return LOW_MEMORY_BAT;
 	}
 
-	MTK_INFO_LOG(TAG,
-		     "buf_type:%d, bat_base=0x%llx, bat_bus_addr=0x%llx, bat_size_cnt=%u, skb_ptr=0x%llx, bat_mask=0x%llx\n",
-		     buf_type, (u64)bat_req->bat_base, bat_req->bat_bus_addr,
-		     bat_req->bat_size_cnt, (u64)bat_req->bat_skb_ptr, (u64)bat_req->bat_mask);
+	MTK_INFO(dpmaif_ctrl->mtk_dev->pdev, TAG,
+		 "buftype:%d, bbase=0x%llx, bba=0x%llx, bsize_cnt=%u, skbp=0x%llx, bmask=0x%llx\n",
+		 buf_type, (u64)bat_req->bat_base, bat_req->bat_bus_addr,
+		 bat_req->bat_size_cnt, (u64)bat_req->bat_skb_ptr, (u64)bat_req->bat_mask);
 
 	atomic_set(&bat_req->refcnt, 0);
 
@@ -3759,18 +3754,19 @@ static int dpmaif_rx_buf_init(struct dpmaif_rx_queue *rxq)
 #endif
 
 	if (!rxq->pit_base) {
-		MTK_ERR_LOG(TAG, "pit request fail\n");
+		MTK_ERR(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG, "pit request fail\n");
 		return LOW_MEMORY_PIT;
 	}
 
-	MTK_DEBUG_LOG(TAG, "sizeof(normal pit) = %lu, sizeof(msg pit) = %lu\n",
-		      sizeof(struct dpmaifq_normal_pit),
-		      sizeof(struct dpmaifq_msg_pit));
+	MTK_DBG(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+		"sizeof(normal pit) = %lu, sizeof(msg pit) = %lu\n",
+		sizeof(struct dpmaifq_normal_pit),
+		sizeof(struct dpmaifq_msg_pit));
 
-	MTK_INFO_LOG(TAG,
-		     "rxq%d: pit_base=0x%llx, pit_bus_addr=0x%llx, pit_size_cnt=%u\n",
-		     rxq->index, (u64)rxq->pit_base,
-		     rxq->pit_bus_addr, rxq->pit_size_cnt);
+	MTK_INFO(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+		 "rxq%d: pit_base=0x%llx, pit_bus_addr=0x%llx, pit_size_cnt=%u\n",
+		 rxq->index, (u64)rxq->pit_base,
+		 rxq->pit_bus_addr, rxq->pit_size_cnt);
 
 	memset(rxq->pit_base, 0, DPMAIF_DL_PIT_SIZE);
 
@@ -3820,7 +3816,7 @@ static int dpmaif_rxq_init(struct dpmaif_rx_queue *queue)
 	/* rxq data buffer(pit, bat...) init */
 	ret = dpmaif_rx_buf_init(queue);
 	if (ret) {
-		MTK_ERR_LOG(TAG, "RX buffer init fail, %d\n", ret);
+		MTK_ERR(queue->dpmaif_ctrl->mtk_dev->pdev, TAG, "RX buffer init fail, %d\n", ret);
 		return ret;
 	}
 
@@ -3904,7 +3900,7 @@ static int dpmaif_tx_buf_init(struct dpmaif_tx_queue *txq)
 #endif
 
 	if (!txq->drb_base) {
-		MTK_ERR_LOG(TAG, "drb request fail\n");
+		MTK_ERR(txq->dpmaif_ctrl->mtk_dev->pdev, TAG, "drb request fail\n");
 		return LOW_MEMORY_DRB;
 	}
 
@@ -3915,14 +3911,14 @@ static int dpmaif_tx_buf_init(struct dpmaif_tx_queue *txq)
 		kzalloc((txq->drb_size_cnt * sizeof(struct dpmaif_drb_skb)),
 			GFP_KERNEL);
 	if (!txq->drb_skb_base) {
-		MTK_ERR_LOG(TAG, "drb skb buffer request fail\n");
+		MTK_ERR(txq->dpmaif_ctrl->mtk_dev->pdev, TAG, "drb skb buffer request fail\n");
 		return LOW_MEMORY_DRB;
 	}
 
-	MTK_INFO_LOG(TAG,
-		     "txq%d: drb_base=0x%llx, drb_bus_addr=0x%llx, drb_size_cnt=%u, skb_ptr=0x%llx\n",
-		     txq->index, (u64)txq->drb_base, txq->drb_bus_addr,
-		     txq->drb_size_cnt, (u64)txq->drb_skb_base);
+	MTK_INFO(txq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+		 "txq%d: drb_base=0x%llx, drb_bus_addr=0x%llx, drb_size_cnt=%u, skb_ptr=0x%llx\n",
+		 txq->index, (u64)txq->drb_base, txq->drb_bus_addr,
+		 txq->drb_size_cnt, (u64)txq->drb_skb_base);
 
 	return 0;
 }
@@ -3991,7 +3987,7 @@ static int dpmaif_txq_init(struct dpmaif_tx_queue *txq)
 	/* init the drb dma buffer and tx skb record infor buffer */
 	ret = dpmaif_tx_buf_init(txq);
 	if (ret) {
-		MTK_ERR_LOG(TAG, "tx buffer init fail %d\n", ret);
+		MTK_ERR(txq->dpmaif_ctrl->mtk_dev->pdev, TAG, "tx buffer init fail %d\n", ret);
 		return ret;
 	}
 
@@ -4026,8 +4022,7 @@ static void dpmaif_txq_rel(struct dpmaif_tx_queue *txq)
 	spin_lock_irqsave(&txq->tx_event_lock, flags);
 	list_for_each_entry_safe(event, event_next,
 				 &txq->tx_event_queue, entry) {
-		MTK_INFO_LOG(TAG,
-			     "Drop ulq%d hw send event after stop\n", event->qno);
+		MTK_PR_INFO(TAG, "Drop ulq%d hw send event after stop\n", event->qno);
 		if (event->skb)
 			dev_kfree_skb_any(event->skb);
 		dpmaif_finish_event(event);
@@ -4078,8 +4073,8 @@ static int dpmaif_platform_irq_init(struct md_dpmaif_ctrl *dpmaif_ctrl)
 		ret = mtk_pcie_register_ext_int_callback(dpmaif_ctrl->mtk_dev, ext_int,
 							 dpmaif_isr, (void *)isr_para);
 		if (ret < 0)
-			MTK_ERR_LOG(TAG,
-				    "Fail to regist pcie ext interrupt isr\n");
+			MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+				"Fail to regist pcie ext interrupt isr\n");
 		mtk_pcie_clr_ext_int_sts(dpmaif_ctrl->mtk_dev, ext_int);
 		mtk_pcie_set_ext_int_mask(dpmaif_ctrl->mtk_dev, ext_int, false);
 	}
@@ -4170,10 +4165,10 @@ static struct dpmaif_skb_info *dpmaif_skb_dequeue(struct md_dpmaif_ctrl *dpmaif_
 busy:
 	if (!skb_info) {
 		queue->busy_cnt++;
-		MTK_INFO_LOG(TAG,
-			     "skb queue(%u, %u, %lu, %u) empty, dequeue fail\n",
-			     index, queue->size, queue->busy_cnt,
-			     queue->skb_list.qlen);
+		MTK_INFO(dpmaif_ctrl->mtk_dev->pdev, TAG,
+			 "skb queue(%u, %u, %lu, %u) empty, dequeue fail\n",
+			 index, queue->size, queue->busy_cnt,
+			 queue->skb_list.qlen);
 	}
 
 	return skb_info;
@@ -4220,9 +4215,8 @@ static void skb_reload_work(struct work_struct *work)
 		while (cnt--) {
 			skb = __dev_alloc_skb(size, GFP_KERNEL);
 			if (!skb) {
-				MTK_ERR_LOG(TAG,
-					    "skb alloc failed for skb_queue %d\n",
-					    index);
+				MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+					"skb alloc failed for skb_queue %d\n", index);
 				continue;
 			}
 			skb_info = dpmaif_skb_dma_map(dpmaif_ctrl, skb);
@@ -4294,9 +4288,8 @@ static int dpmaif_skb_pool_init(struct md_dpmaif_ctrl *dpmaif_ctrl)
 	/* init the skb queue structure */
 	for (index = 0; index < pool->queue_cnt; index++) {
 		if (unlikely(dpmaif_skb_queue_init_struct(dpmaif_ctrl, index))) {
-			MTK_ERR_LOG(TAG,
-				    "Init skb_queue:%d fail\n",
-				    index);
+			MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+				"Init skb_queue:%d fail\n", index);
 			goto err;
 		}
 	}
@@ -4305,7 +4298,8 @@ static int dpmaif_skb_pool_init(struct md_dpmaif_ctrl *dpmaif_ctrl)
 	pool->pool_reload_work_queue = alloc_workqueue("dpmaif_skb_pool_reload_work",
 						       WQ_MEM_RECLAIM, 1);
 	if (!pool->pool_reload_work_queue) {
-		MTK_ERR_LOG(TAG, "Creat the pool_reload_work_queue fail\n");
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"Creat the pool_reload_work_queue fail\n");
 		goto err;
 	}
 	INIT_WORK(&pool->reload_work, skb_reload_work);
@@ -4352,7 +4346,7 @@ static void dpmaif_bat_rel_work(struct work_struct *work)
 	dpmaif_ctrl = (struct md_dpmaif_ctrl *)container_of(work,
 		struct md_dpmaif_ctrl, bat_rel_work);
 	if (unlikely(!dpmaif_ctrl))
-		MTK_ERR_LOG(TAG, "Invalid parameter\n");
+		MTK_PR_ERR(TAG, "Invalid parameter\n");
 
 	mtk_pm_runtime_get(dpmaif_ctrl->mtk_dev);
 
@@ -4367,24 +4361,24 @@ static void dpmaif_bat_rel_work(struct work_struct *work)
 	/* normal bat release and add */
 	ret = dpmaif_dl_pkt_bat_rel_and_add(rxq, blocking);
 	if (ret < 0)
-		MTK_DEBUG_LOG(TAG, "Update normal bat fail\n");
+		MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "Update normal bat fail\n");
 
 	/* frag bat release and add */
 	dpmaif_dl_frag_bat_rel_and_add(rxq, blocking);
 	if (ret < 0)
-		MTK_DEBUG_LOG(TAG, "Update frag bat fail\n");
+		MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "Update frag bat fail\n");
 
 	mtk_pci_l_resource_unlock(dpmaif_ctrl->mtk_dev,
 				  dpmaif_ctrl->lock_user);
 
 	mtk_pm_runtime_put(dpmaif_ctrl->mtk_dev);
 
-	MTK_DEBUG_LOG(TAG, "noraml bat: w/r/rel-%d,%d,%d\n",
-		      rxq->bat_req->bat_wr_idx, rxq->bat_req->bat_rd_idx,
-		      rxq->bat_req->bat_rel_rd_idx);
-	MTK_DEBUG_LOG(TAG, "frag bat: w/r/rel-%d,%d,%d\n",
-		      rxq->bat_frag->bat_wr_idx, rxq->bat_frag->bat_rd_idx,
-		      rxq->bat_frag->bat_rel_rd_idx);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "noraml bat: w/r/rel-%d,%d,%d\n",
+		rxq->bat_req->bat_wr_idx, rxq->bat_req->bat_rd_idx,
+		rxq->bat_req->bat_rel_rd_idx);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "frag bat: w/r/rel-%d,%d,%d\n",
+		rxq->bat_frag->bat_wr_idx, rxq->bat_frag->bat_rd_idx,
+		rxq->bat_frag->bat_rel_rd_idx);
 }
 
 static int dpmaif_bat_rel_work_init(struct md_dpmaif_ctrl *dpmaif_ctrl)
@@ -4430,7 +4424,7 @@ static int dpmaif_sw_init(unsigned char md_id, struct md_dpmaif_ctrl *dpmaif_ctr
 	int ret, i;
 
 	if (unlikely(!dpmaif_ctrl)) {
-		MTK_ERR_LOG(TAG, "dpmaif_ctrl is NULL pointer!\n");
+		MTK_PR_ERR(TAG, "dpmaif_ctrl is NULL pointer!\n");
 		goto err;
 	}
 
@@ -4453,7 +4447,8 @@ static int dpmaif_sw_init(unsigned char md_id, struct md_dpmaif_ctrl *dpmaif_ctr
 	/* RX normal bat table init */
 	ret = dpmaif_bat_init(dpmaif_ctrl, &dpmaif_ctrl->bat_req, NORMAL_BUF);
 	if (ret) {
-		MTK_ERR_LOG(TAG, "dpmaif normal bat table init fail, %d!\n", ret);
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"dpmaif normal bat table init fail, %d!\n", ret);
 		goto err;
 	}
 	spin_lock_init(&dpmaif_ctrl->bat_release_lock);
@@ -4461,7 +4456,8 @@ static int dpmaif_sw_init(unsigned char md_id, struct md_dpmaif_ctrl *dpmaif_ctr
 	/* RX frag bat table init */
 	ret = dpmaif_bat_init(dpmaif_ctrl, &dpmaif_ctrl->bat_frag, FRAG_BUF);
 	if (ret) {
-		MTK_ERR_LOG(TAG, "dpmaif frag bat table init fail, %d!\n", ret);
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"dpmaif frag bat table init fail, %d!\n", ret);
 		goto err;
 	}
 	spin_lock_init(&dpmaif_ctrl->frag_bat_release_lock);
@@ -4562,22 +4558,22 @@ static int dpmaif_start(unsigned char md_id, struct md_dpmaif_ctrl *dpmaif_ctrl)
 	unsigned int buf_cnt;
 
 	if (!dpmaif_ctrl) {
-		MTK_ERR_LOG(TAG, "dpmaif_ctrl is a NULL pointer!\n");
+		MTK_PR_ERR(TAG, "dpmaif_ctrl is a NULL pointer!\n");
 		goto err;
 	}
 
-	MTK_INFO_LOG(TAG,
-		     "md%d, dpmaif_ctrl:0x%llx, dpmaif_state:%d, nic_capability:0x%x\n", md_id,
-		     (u64)dpmaif_ctrl, dpmaif_ctrl->dpmaif_state,
-		     ccmni_get_nic_cap(dpmaif_ctrl->ctlb));
+	MTK_INFO(dpmaif_ctrl->mtk_dev->pdev, TAG,
+		 "md%d, dpmaif_ctrl:0x%llx, dpmaif_state:%d, nic_capability:0x%x\n", md_id,
+		 (u64)dpmaif_ctrl, dpmaif_ctrl->dpmaif_state,
+		 ccmni_get_nic_cap(dpmaif_ctrl->ctlb));
 
 	if (!dpmaif_ctrl->dpmaif_sw_init_done) {
-		MTK_ERR_LOG(TAG, "dpmaif sw init fail\n");
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "dpmaif sw init fail\n");
 		goto err;
 	}
 
 	if (dpmaif_ctrl->dpmaif_state == HIFDPMAIF_STATE_PWRON) {
-		MTK_INFO_LOG(TAG, "dpmaif in poweron status\n");
+		MTK_INFO(dpmaif_ctrl->mtk_dev->pdev, TAG, "dpmaif in poweron status\n");
 		goto err;
 	}
 
@@ -4608,7 +4604,8 @@ static int dpmaif_start(unsigned char md_id, struct md_dpmaif_ctrl *dpmaif_ctrl)
 	ret = dpmaif_alloc_rx_buf(dpmaif_ctrl,
 				  &dpmaif_ctrl->bat_req, 0, buf_cnt, 1, true);
 	if (ret) {
-		MTK_ERR_LOG(TAG, "dpmaif_alloc_rx_buf fail, ret:%d\n", ret);
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"dpmaif_alloc_rx_buf fail, ret:%d\n", ret);
 		return LOW_MEMORY;
 	}
 
@@ -4617,7 +4614,8 @@ static int dpmaif_start(unsigned char md_id, struct md_dpmaif_ctrl *dpmaif_ctrl)
 	ret = dpmaif_alloc_rx_frag(dpmaif_ctrl, &dpmaif_ctrl->bat_frag,
 				   0, buf_cnt, 1, true);
 	if (ret) {
-		MTK_ERR_LOG(TAG, "dpmaif_alloc_rx_frag fail, ret:%d\n", ret);
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"dpmaif_alloc_rx_frag fail, ret:%d\n", ret);
 		return LOW_MEMORY;
 	}
 
@@ -4672,20 +4670,20 @@ static void dpmaif_suspend_tx_sw_stop(unsigned char md_id,
 	int count;
 
 	if (!dpmaif_ctrl) {
-		MTK_ERR_LOG(TAG, "dpmaif_ctrl is a NULL pointer!\n");
+		MTK_PR_ERR(TAG, "dpmaif_ctrl is a NULL pointer!\n");
 		goto exit;
 	}
 
-	MTK_DEBUG_LOG(TAG, "tx suspend stop SW\n");
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "tx suspend stop SW\n");
 
 	/* ===Disable UL SW active=== */
 	for (que_cnt = 0; que_cnt < DPMAIF_TXQ_NUM; que_cnt++) {
 		txq = &dpmaif_ctrl->txq[que_cnt];
-		MTK_DEBUG_LOG(TAG,
-			      "txq%d: drb-r/w/rel-%d,%d,%d; tx_processing:%d\n",
-			      que_cnt, txq->drb_rd_idx,
-			      txq->drb_wr_idx, txq->drb_rel_rd_idx,
-			      atomic_read(&txq->tx_processing));
+		MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"txq%d: drb-r/w/rel-%d,%d,%d; tx_processing:%d\n",
+			que_cnt, txq->drb_rd_idx,
+			txq->drb_wr_idx, txq->drb_rel_rd_idx,
+			atomic_read(&txq->tx_processing));
 
 		txq->que_started = false;
 		/* Ensure we have toggled txq->que_started to false before we check whether
@@ -4697,12 +4695,12 @@ static void dpmaif_suspend_tx_sw_stop(unsigned char md_id,
 		count = 0;
 		do {
 			if (++count >= DPMA_CHECK_REG_TIMEOUT) {
-				MTK_ERR_LOG(TAG, "Pool stop Tx failed\n");
+				MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "Pool stop Tx failed\n");
 				break;
 			}
 		} while (atomic_read(&txq->tx_processing) != 0);
 	}
-	MTK_DEBUG_LOG(TAG, "Stop tx proc cnt: %d\n", count);
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "Stop tx proc cnt: %d\n", count);
 
 exit:
 	return;
@@ -4716,11 +4714,11 @@ static void dpmaif_suspend_rx_sw_stop(unsigned char md_id,
 	int count;
 
 	if (!dpmaif_ctrl) {
-		MTK_ERR_LOG(TAG, "dpmaif_ctrl is a NULL pointer!\n");
+		MTK_PR_ERR(TAG, "dpmaif_ctrl is a NULL pointer!\n");
 		goto exit;
 	}
 
-	MTK_DEBUG_LOG(TAG, "rx suspend stop SW\n");
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "rx suspend stop SW\n");
 
 	/* ===Disable DL/RX SW active=== */
 	for (que_cnt = 0; que_cnt < DPMAIF_RXQ_NUM; que_cnt++) {
@@ -4733,17 +4731,17 @@ static void dpmaif_suspend_rx_sw_stop(unsigned char md_id,
 		do {
 			/* retry handler */
 			if (++count >= DPMA_CHECK_REG_TIMEOUT) {
-				MTK_ERR_LOG(TAG,
-					    "Stop Rx sw failed, %d\n", count);
-				MTK_DEBUG_LOG(TAG,
-					      "dpmaif_stop_rxq%d, pit-r/w/rel-%u,%u,%u\n",
-					      rxq->index, rxq->pit_rd_idx,
-					      rxq->pit_wr_idx,	rxq->pit_rel_rd_idx);
+				MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG,
+					"Stop Rx sw failed, %d\n", count);
+				MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+					"dpmaif_stop_rxq%d, pit-r/w/rel-%u,%u,%u\n",
+					rxq->index, rxq->pit_rd_idx,
+					rxq->pit_wr_idx, rxq->pit_rel_rd_idx);
 				break;
 			}
 		} while (atomic_read(&rxq->rx_processing) != 0);
 
-		MTK_DEBUG_LOG(TAG, "Stop rx proc cnt %d\n", count);
+		MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "Stop rx proc cnt %d\n", count);
 
 		/* Ensure RX processing has already been stopped before we toggle
 		 * the rxq->que_started to false during RX suspend flow
@@ -4764,7 +4762,7 @@ static void dpmaif_pos_stop_hw(unsigned char md_id, struct md_dpmaif_ctrl *dpmai
 
 static void dpmaif_stop_hw(unsigned char md_id, struct md_dpmaif_ctrl *dpmaif_ctrl)
 {
-	MTK_DEBUG_LOG(TAG, "dpmaif: stop tx/rx queue HW\n");
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "dpmaif: stop tx/rx queue HW\n");
 	drv_dpmaif_hw_stop_tx_queue(&dpmaif_ctrl->hif_hw_info);
 	drv_dpmaif_hw_stop_rx_queue(&dpmaif_ctrl->hif_hw_info);
 }
@@ -4783,9 +4781,9 @@ static int dpmaif_stop_txq(struct dpmaif_tx_queue *txq)
 	flush_delayed_work(&txq->dpmaif_tx_work);
 
 	/* reset sw */
-	MTK_DEBUG_LOG(TAG, "stop_txq%d: drb-r/w/rel-%d,%d,%d\n",
-		      txq->index, txq->drb_rd_idx, txq->drb_wr_idx,
-		      txq->drb_rel_rd_idx);
+	MTK_DBG(txq->dpmaif_ctrl->mtk_dev->pdev, TAG, "stop_txq%d: drb-r/w/rel-%d,%d,%d\n",
+		txq->index, txq->drb_rd_idx, txq->drb_wr_idx,
+		txq->drb_rel_rd_idx);
 
 	if (txq->drb_skb_base) {
 		for (index = 0; index < txq->drb_size_cnt; index++) {
@@ -4833,12 +4831,12 @@ static int dpmaif_stop_rxq(struct dpmaif_rx_queue *rxq)
 					rxq->pit_rd_idx, rxq->pit_wr_idx);
 		/* retry handler */
 		if (++j >= DPMA_CHECK_REG_TIMEOUT) {
-			MTK_ERR_LOG(TAG,
-				    "stop Rx sw failed, %d\n", cnt);
-			MTK_DEBUG_LOG(TAG,
-				      "rxq%d, pit-r/w/rel-%u,%u,%u\n",
-				      rxq->index, rxq->pit_rd_idx, rxq->pit_wr_idx,
-				      rxq->pit_rel_rd_idx);
+			MTK_ERR(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+				"stop Rx sw failed, %d\n", cnt);
+			MTK_DBG(rxq->dpmaif_ctrl->mtk_dev->pdev, TAG,
+				"rxq%d, pit-r/w/rel-%u,%u,%u\n",
+				rxq->index, rxq->pit_rd_idx, rxq->pit_wr_idx,
+				rxq->pit_rel_rd_idx);
 			break;
 		}
 	} while (cnt != 0);
@@ -4878,7 +4876,7 @@ static int dpmaif_stop_rx_sw(struct md_dpmaif_ctrl *dpmaif_ctrl)
 	int i;
 
 	if (!dpmaif_ctrl) {
-		MTK_ERR_LOG(TAG, "dpmaif_ctrl is a NULL pointer!\n");
+		MTK_PR_ERR(TAG, "dpmaif_ctrl is a NULL pointer!\n");
 		goto error;
 	}
 
@@ -4899,7 +4897,7 @@ static int dpmaif_stop_tx_sw(struct md_dpmaif_ctrl *dpmaif_ctrl)
 	int i;
 
 	if (!dpmaif_ctrl) {
-		MTK_ERR_LOG(TAG, "dpmaif_ctrl is a NULL pointer!\n");
+		MTK_PR_ERR(TAG, "dpmaif_ctrl is a NULL pointer!\n");
 		goto error;
 	}
 
@@ -4917,17 +4915,17 @@ error:
 static int dpmaif_stop(unsigned char md_id, struct md_dpmaif_ctrl *dpmaif_ctrl)
 {
 	if (!dpmaif_ctrl) {
-		MTK_ERR_LOG(TAG, "dpmaif_ctrl is a NULL pointer!\n");
+		MTK_PR_ERR(TAG, "dpmaif_ctrl is a NULL pointer!\n");
 		goto err;
 	}
 
 	if (!dpmaif_ctrl->dpmaif_sw_init_done) {
-		MTK_ERR_LOG(TAG, "dpmaif sw init fail\n");
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "dpmaif sw init fail\n");
 		goto err;
 	}
 
 	if (dpmaif_ctrl->dpmaif_state == HIFDPMAIF_STATE_PWROFF) {
-		MTK_INFO_LOG(TAG, "dpmaif in poweroff status\n");
+		MTK_INFO(dpmaif_ctrl->mtk_dev->pdev, TAG, "dpmaif in poweroff status\n");
 		goto err;
 	}
 
@@ -4951,7 +4949,7 @@ static int dpmaif_stop(unsigned char md_id, struct md_dpmaif_ctrl *dpmaif_ctrl)
 #if DPMAIF_TRAFFIC_MONITOR_INTERVAL
 	del_timer(&dpmaif_ctrl->traffic_monitor);
 #endif
-	MTK_DEBUG_LOG(TAG, "dpmaif stop done\n");
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "dpmaif stop done\n");
 
 	return 0;
 
@@ -4959,19 +4957,13 @@ err:
 	return -1;
 }
 
-/* =======================================================
- *
- * Descriptions: State part start(6/3): PM -- 6.
- *
- * ========================================================
- */
 #ifdef CONFIG_PM
 static int dpmaif_suspend(struct mtk_pci_dev *mtk_dev, void *param)
 {
 	struct md_dpmaif_ctrl *dpmaif_ctrl =
 		(struct md_dpmaif_ctrl *)param;
 
-	MTK_INFO_LOG(TAG, "Dpmaif suspend\n");
+	MTK_INFO(mtk_dev->pdev, TAG, "Dpmaif suspend\n");
 
 	dpmaif_suspend_tx_sw_stop(dpmaif_ctrl->md_id, dpmaif_ctrl);
 	drv_dpmaif_hw_stop_tx_queue(&dpmaif_ctrl->hif_hw_info);
@@ -5003,29 +4995,30 @@ static void dpmaif_pre_start_hw(unsigned char md_id, struct md_dpmaif_ctrl *dpma
 	unsigned int que_cnt;
 
 	if (!dpmaif_ctrl) {
-		MTK_ERR_LOG(TAG, "dpmaif_ctrl is a NULL pointer!\n");
+		MTK_PR_ERR(TAG, "dpmaif_ctrl is a NULL pointer!\n");
 		goto exit;
 	}
 
-	MTK_DEBUG_LOG(TAG, "pre start hw\n");
+	MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG, "pre start hw\n");
 
 	/* ===Enable UL SW active=== */
 	for (que_cnt = 0; que_cnt < DPMAIF_TXQ_NUM; que_cnt++) {
 		txq = &dpmaif_ctrl->txq[que_cnt];
-		MTK_DEBUG_LOG(TAG, "ulq%d: drb-r/w/rel-%d,%d,%d; tx_processing:%d\n",
-			      que_cnt, txq->drb_rd_idx,
-			      txq->drb_wr_idx, txq->drb_rel_rd_idx,
-			      atomic_read(&txq->tx_processing));
+		MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"ulq%d: drb-r/w/rel-%d,%d,%d; tx_processing:%d\n",
+			que_cnt, txq->drb_rd_idx,
+			txq->drb_wr_idx, txq->drb_rel_rd_idx,
+			atomic_read(&txq->tx_processing));
 		txq->que_started = true;
 	}
 
 	/* ===Enable DL/RX SW active=== */
 	for (que_cnt = 0; que_cnt < DPMAIF_RXQ_NUM; que_cnt++) {
 		rxq = &dpmaif_ctrl->rxq[que_cnt];
-		MTK_DEBUG_LOG(TAG,
-			      "dlq%d: pit-r/w/rel-%d,%d,%d\n",
-			      que_cnt, rxq->pit_rd_idx, rxq->pit_wr_idx,
-			      rxq->pit_rel_rd_idx);
+		MTK_DBG(dpmaif_ctrl->mtk_dev->pdev, TAG,
+			"dlq%d: pit-r/w/rel-%d,%d,%d\n",
+			que_cnt, rxq->pit_rd_idx, rxq->pit_wr_idx,
+			rxq->pit_rel_rd_idx);
 
 		rxq->que_started = true;
 	}
@@ -5038,7 +5031,7 @@ static int dpmaif_resume(struct mtk_pci_dev *mtk_dev, void *param)
 {
 	struct md_dpmaif_ctrl *dpmaif_ctrl = (struct md_dpmaif_ctrl *)param;
 
-	MTK_INFO_LOG(TAG, "Dpmaif resume\n");
+	MTK_INFO(mtk_dev->pdev, TAG, "Dpmaif resume\n");
 
 	/* start dpmaif tx/rx queue SW */
 	dpmaif_pre_start_hw(dpmaif_ctrl->md_id, dpmaif_ctrl);
@@ -5060,7 +5053,7 @@ static int dpmaif_pm_entity_init(struct md_dpmaif_ctrl *dpmaif_ctrl)
 	struct md_pm_entity *dpmaif_pm_entity = NULL;
 
 	if (!dpmaif_ctrl) {
-		MTK_ERR_LOG(TAG, "dpmaif_ctrl is a NULL pointer!\n");
+		MTK_PR_ERR(TAG, "dpmaif_ctrl is a NULL pointer!\n");
 		ret = -1;
 		goto err;
 	}
@@ -5080,7 +5073,7 @@ static int dpmaif_pm_entity_init(struct md_dpmaif_ctrl *dpmaif_ctrl)
 	ret = mtk_pci_pm_entity_register(dpmaif_ctrl->mtk_dev,
 					 dpmaif_pm_entity);
 	if (ret < 0)
-		MTK_ERR_LOG(TAG, "dpmaif register pm_entity fail\n");
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "dpmaif register pm_entity fail\n");
 
 err:
 	return ret;
@@ -5092,7 +5085,7 @@ static int dpmaif_pm_entity_uninit(struct md_dpmaif_ctrl *dpmaif_ctrl)
 	struct md_pm_entity *dpmaif_pm_entity = NULL;
 
 	if (!dpmaif_ctrl || !dpmaif_ctrl->mtk_dev) {
-		MTK_ERR_LOG(TAG, "dpmaif_ctrl is a NULL pointer!\n");
+		MTK_PR_ERR(TAG, "dpmaif_ctrl is a NULL pointer!\n");
 		ret = -1;
 		goto err;
 	}
@@ -5101,7 +5094,7 @@ static int dpmaif_pm_entity_uninit(struct md_dpmaif_ctrl *dpmaif_ctrl)
 	ret = mtk_pci_pm_entity_unregister(dpmaif_ctrl->mtk_dev,
 					   dpmaif_pm_entity);
 	if (ret < 0)
-		MTK_ERR_LOG(TAG, "dpmaif register pm_entity fail\n");
+		MTK_ERR(dpmaif_ctrl->mtk_dev->pdev, TAG, "dpmaif register pm_entity fail\n");
 
 err:
 	return ret;
@@ -5115,7 +5108,7 @@ int dpmaif_md_state_callback(unsigned char md_id,
 	int ret = 0;
 
 	if (!dpmaif_ctrl) {
-		MTK_ERR_LOG(TAG, "dpmaif_ctrl is a NULL pointer!\n");
+		MTK_PR_ERR(TAG, "dpmaif_ctrl is a NULL pointer!\n");
 		ret = -1;
 		goto err;
 	}
@@ -5158,7 +5151,7 @@ int dpmaif_hif_init(unsigned char md_id, struct ccmni_ctl_block *ctlb)
 	struct mtk_pci_dev *mtk_dev = NULL;
 
 	if (unlikely(!ctlb)) {
-		MTK_ERR_LOG(TAG, "ccmni_ctl_block is NULL fail!\n");
+		MTK_PR_ERR(TAG, "ccmni_ctl_block is NULL fail!\n");
 		ret = -1;
 		goto err;
 	}
@@ -5168,7 +5161,7 @@ int dpmaif_hif_init(unsigned char md_id, struct ccmni_ctl_block *ctlb)
 	/* allocates memory for md_dpmaif_ctrl */
 	dpmaif_ctrl = kzalloc(sizeof(*dpmaif_ctrl), GFP_KERNEL);
 	if (!dpmaif_ctrl) {
-		MTK_ERR_LOG(TAG, "Allocates memory for md_ctrl fail!\n");
+		MTK_PR_ERR(TAG, "Allocates memory for md_ctrl fail!\n");
 		ret = -1;
 		goto err;
 	}
@@ -5180,22 +5173,24 @@ int dpmaif_hif_init(unsigned char md_id, struct ccmni_ctl_block *ctlb)
 	dpmaif_ctrl->md_id = md_id;
 	dpmaif_ctrl->napi_enable = !!(ccmni_get_nic_cap(dpmaif_ctrl->ctlb) & NIC_CAP_NAPI);
 
-	/* get PCIe device HW info */
-	dpmaif_ctrl->pcie_hw_info.hw_base_addr = mtk_dev->base_addr.pcie_dev_reg_trsl_addr;
-	dpmaif_ctrl->pcie_hw_info.hw_map_base_addr = mtk_dev->base_addr.pcie_ext_reg_base;
-	dpmaif_ctrl->pcie_hw_info.pcie_dev = &mtk_dev->pdev->dev;
+	/* gets PCIe device base address offset */
+	dpmaif_ctrl->hif_hw_info.pcie_base_offset = mtk_dev->base_addr.pcie_ext_reg_base -
+		mtk_dev->base_addr.pcie_dev_reg_trsl_addr;
 
-	/* HW layer driver init */
-	drv_dpmaif_hw_addr_init(&dpmaif_ctrl->hif_hw_info, &dpmaif_ctrl->pcie_hw_info);
+	MTK_DBG(mtk_dev->pdev, TAG, "PCIe dev base offset 0x%p(0x%p - 0x%x)\n",
+		dpmaif_ctrl->hif_hw_info.pcie_base_offset,
+		mtk_dev->base_addr.pcie_ext_reg_base,
+		mtk_dev->base_addr.pcie_dev_reg_trsl_addr);
 
 #ifdef CONFIG_PM
 	dpmaif_pm_entity_init(dpmaif_ctrl);
 #endif
+
 	/* registers dpmaif irq by PCIe driver API */
 	ret = dpmaif_platform_irq_init(dpmaif_ctrl);
 	if (ret < 0) {
-		MTK_ERR_LOG(TAG,
-			    "Register DPMAIF callback isr with PCIE driver fail! %d!\n", ret);
+		MTK_ERR(mtk_dev->pdev, TAG,
+			"Register DPMAIF callback isr with PCIE driver fail! %d!\n", ret);
 		goto err1;
 	}
 
@@ -5205,7 +5200,7 @@ int dpmaif_hif_init(unsigned char md_id, struct ccmni_ctl_block *ctlb)
 	/* Alloc TX/RX resource */
 	ret = dpmaif_sw_init(md_id, dpmaif_ctrl);
 	if (ret < 0) {
-		MTK_ERR_LOG(TAG, "init the dpmaif hif SW resource fail! %d!\n", ret);
+		MTK_ERR(mtk_dev->pdev, TAG, "init the dpmaif hif SW resource fail! %d!\n", ret);
 		goto err1;
 	}
 
@@ -5233,11 +5228,11 @@ void dpmaif_hif_exit(unsigned char md_id, struct ccmni_ctl_block *ctlb)
 	struct md_dpmaif_ctrl *dpmaif_ctrl;
 
 	if (unlikely(!ctlb)) {
-		MTK_ERR_LOG(TAG, "input para is null err\n");
+		MTK_PR_ERR(TAG, "input para is null err\n");
 		return;
 	}
 	if (!ctlb->hif_ctrl) {
-		MTK_ERR_LOG(TAG, "input para is null err\n");
+		MTK_PR_ERR(TAG, "input para is null err\n");
 		return;
 	}
 
@@ -5248,6 +5243,7 @@ void dpmaif_hif_exit(unsigned char md_id, struct ccmni_ctl_block *ctlb)
 #ifdef CONFIG_PM
 		dpmaif_pm_entity_uninit(dpmaif_ctrl);
 #endif
+
 		dpmaif_sw_rel(md_id, dpmaif_ctrl);
 		dpmaif_ctrl->dpmaif_sw_init_done = false;
 	}
@@ -5256,7 +5252,7 @@ void dpmaif_hif_exit(unsigned char md_id, struct ccmni_ctl_block *ctlb)
 	dpmaif_ctrl = NULL;
 	ctlb->hif_ctrl = NULL;
 
-	MTK_INFO_LOG(TAG, "dpmaif hif exit done\n");
+	MTK_PR_INFO(TAG, "dpmaif hif exit done\n");
 }
 
 module_param(dpmaif_pcie_lock_res_try_wait_cnt, uint, 0644);

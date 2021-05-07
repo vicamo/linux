@@ -8,13 +8,10 @@
 #ifndef __CCCI_DRIVER_DPMAIF_REG_H__
 #define __CCCI_DRIVER_DPMAIF_REG_H__
 
-#include "dpmaif_hif_platform.h"
+#include "../../ccci_core/dpmaif_hif_platform.h"
 
-#define DPMAIF_DEV_PD_BASE		(0x1022D000)
-#define DPMAIF_DEV_AO_BASE		(0x10014000)
-
-#define DPMAIF_PD_BASE			DPMAIF_DEV_PD_BASE
-#define DPMAIF_AO_BASE			DPMAIF_DEV_AO_BASE
+#define DPMAIF_PD_BASE			(0x1022D000)
+#define DPMAIF_AO_BASE			(0x10014000)
 
 #define BASE_NADDR_NRL2_DPMAIF_UL\
 	((unsigned long)(DPMAIF_PD_BASE))
@@ -917,7 +914,7 @@
 	((DPMAIF_PD_UL_ADD_DESC_CH) + (0x04 * (q_num)))
 
 #define DPMAIF_UL_DRB_GET_RIDX(hw_info, q_num)\
-	(DPMAIF_READ_PD_UL(hw_info, DPMAIF_ULQ_STA0_n(q_num)) >> 16)
+	(ioread32((hw_info)->pcie_base_offset + DPMAIF_ULQ_STA0_n(q_num)) >> 16)
 
 #define DPMAIF_AP_RGU_ASSERT			0x10001150
 #define DPMAIF_AP_RGU_DEASSERT			0x10001154

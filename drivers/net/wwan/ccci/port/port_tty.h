@@ -6,9 +6,9 @@
 
 #ifndef __PORT_TTY__
 #define __PORT_TTY__
-#include "ccci_core.h"
+#include "../ccci_core/ccci_core.h"
 #include "port_t.h"
-#include "ccci_tty.h"
+#include "../ccci_tty/ccci_tty.h"
 
 /* the ccci tty port base name */
 #define CCCI_TTY_PORT_NAME_BASE "ttyC"

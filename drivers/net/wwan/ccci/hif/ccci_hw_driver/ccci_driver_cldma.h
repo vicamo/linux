@@ -8,15 +8,7 @@
 #define __MODEM_CLDMAHWDRV_H__
 
 #include "ccci_driver.h"
-#include "sync_write.h"
 #include "mt_irqid.h"
-
-#define cldma_write32(b, a, v)	mt_reg_sync_writel(v, (b) + (a))
-#define cldma_write16(b, a, v)	mt_reg_sync_writew(v, (b) + (a))
-#define cldma_write8(b, a, v)	mt_reg_sync_writeb(v, (b) + (a))
-
-#define cldma_read32(b, a)	ioread32((void __iomem *)((b) + (a)))
-#define cldma_read8(b, a)	ioread8((void __iomem *)((b) + (a)))
 
 #define CLDMA_TQ_NUM 8
 #define CLDMA_RQ_NUM 8
@@ -132,16 +124,11 @@
 #define REG_CLDMA_BUSY_MASK	(0x0800 + 0x0154)
 
 /* L: low 32 bit register; H: high 32 bit register */
-#define REG_CLDMA_QSAR32L(base_addr, i)\
-	((volatile unsigned int *)((char *)(base_addr) + (i) * 8))
-#define REG_CLDMA_QSAR32H(base_addr, i)\
-	((volatile unsigned int *)((char *)(base_addr) + ((i) * 8 + 4)))
 
 #define W_CLDMA_QSAR32L(base_addr, i, value)\
-	REG_IO_WRITE32(REG_CLDMA_QSAR32L((base_addr), (i)), (u32)(value))
+	iowrite32((u32)(value), (void *)((char *)(base_addr) + (i) * 8))
 #define W_CLDMA_QSAR32H(base_addr, i, value)\
-	REG_IO_WRITE32(REG_CLDMA_QSAR32H((base_addr),\
-	(i)), (u32)(((u64)(value)) >> 32))
+	iowrite32((u32)(((u64)(value)) >> 32), (void *)((char *)(base_addr) + ((i) * 8 + 4)))
 
 struct cldma_hw_info {
 	struct device *pcie_dev; /* pcie device for DMA address mapping */
@@ -152,8 +139,8 @@ struct cldma_hw_info {
 	void __iomem *cldma_ap_pdn_base;
 	u32 cldma_irq_id;
 	u64 cldma_irq_flags;
-	unsigned long cldma_phy_ao_base;
-	unsigned long cldma_phy_pd_base;
+	u32 cldma_phy_ao_base;
+	u32 cldma_phy_pd_base;
 	u32 cldma_phy_interrupt_id;
 };
 

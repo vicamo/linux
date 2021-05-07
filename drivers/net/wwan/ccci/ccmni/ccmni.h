@@ -7,8 +7,8 @@
 #ifndef __CCCI_CCMNI_H__
 #define __CCCI_CCMNI_H__
 
-#include "dpmaif_hif_platform.h"
-#include "ccci_fsm.h"
+#include "../ccci_core/dpmaif_hif_platform.h"
+#include "../fsm/ccci_fsm.h"
 
 #define RXQ_NUM			MAIFQ_MAX_DLQ_NUM
 #define NIC_DEV_MAX		(21)  /* current for host driver */

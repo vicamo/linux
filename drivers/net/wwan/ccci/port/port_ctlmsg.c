@@ -6,15 +6,14 @@
 
 #include <linux/kernel.h>
 #include <linux/kthread.h>
-#include "ccci_config.h"
-
-#include "ccci_core.h"
-#include "ccci_fsm.h"
-#include "ccci_bm.h"
+#include "../ccci_core/ccci_config.h"
+#include "../ccci_core/ccci_core.h"
+#include "../ccci_core/ccci_bm.h"
+#include "../fsm/ccci_fsm.h"
+#include "../fsm/ccci_fsm_internal.h"
 #include "ccci_port.h"
 #include "port_ctlmsg.h"
 #include "port_proxy.h"
-#include "ccci_fsm_internal.h"
 
 #define MAX_QUEUE_LENGTH 16
 
@@ -30,8 +29,8 @@ static void control_msg_handler(struct port_t *port, struct sk_buff *skb)
 
 	skb_pull(skb, sizeof(struct ccci_header));
 	ctrl_msg_h = (struct ctrl_msg_header *)skb->data;
-	MTK_INFO_LOG(FSM, "control message 0x%X,0x%X,0x%X\n",
-		     ctrl_msg_h->ctrl_msg_id, ctrl_msg_h->reserved, ctrl_msg_h->data_length);
+	MTK_PR_INFO(FSM, "control message 0x%X,0x%X,0x%X\n",
+		    ctrl_msg_h->ctrl_msg_id, ctrl_msg_h->reserved, ctrl_msg_h->data_length);
 
 	switch (ctrl_msg_h->ctrl_msg_id) {
 	case CTL_ID_HS2_MSG:
@@ -63,13 +62,12 @@ static void control_msg_handler(struct port_t *port, struct sk_buff *skb)
 		break;
 	}
 	if (ret)
-		MTK_ERR_LOG(PORT, "%s control msg handle error: %d\n",
-			    port->name, ret);
+		MTK_PR_ERR(PORT, "%s control msg handle error: %d\n", port->name, ret);
 }
 
 static int port_ctl_init(struct port_t *port)
 {
-	MTK_DEBUG_LOG(PORT, "kernel port %s is initializing\n", port->name);
+	MTK_PR_DBG(PORT, "kernel port %s is initializing\n", port->name);
 	port->skb_handler = &control_msg_handler;
 	port->private_data =
 		kthread_run(port_kthread_handler, port, "%s", port->name);

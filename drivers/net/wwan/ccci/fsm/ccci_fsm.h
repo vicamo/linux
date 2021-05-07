@@ -9,7 +9,7 @@
 
 #include <linux/types.h>
 
-#include "ccci_common.h"
+#include "../ccci_core/ccci_common.h"
 
 enum md_irq_type {
 	MD_IRQ_WDT,

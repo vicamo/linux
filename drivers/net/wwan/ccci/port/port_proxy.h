@@ -7,9 +7,9 @@
 #ifndef __PORT_PROXY_H__
 #define __PORT_PROXY_H__
 #include <net/sock.h>
-#include "ccci_common.h"
+#include "../ccci_core/ccci_common.h"
 #include "port_t.h"
-#include "ccci_hif.h"
+#include "../hif/ccci_hif.h"
 
 #ifndef MAX_HIF_NUM
 #define MAX_HIF_NUM HIF_ID_MAX

@@ -6,8 +6,8 @@
 
 #include <linux/types.h>
 
-#include "ccci_debug.h"
-#include "ccci_core.h"
+#include "../ccci_core/ccci_debug.h"
+#include "../ccci_core/ccci_core.h"
 #include "ccci_hif_cldma.h"
 #include "ccci_hif_mhccif.h"
 
@@ -38,7 +38,7 @@ void ccci_switch_hif_cfg(unsigned char md_id,
 	unsigned char hif_id;
 
 	if (path_id > HIF_PATH_MAX) {
-		MTK_ERR_LOG(TAG, "invalid input:path id is error\n");
+		MTK_PR_ERR(TAG, "invalid input:path id is error\n");
 		return;
 	}
 	hif_id = ccci_hif_path[md_id][path_id];
@@ -76,8 +76,7 @@ int ccci_hif_init(unsigned char md_id, unsigned int path_flag)
 			break;
 		}
 		if (ret != 0) {
-			MTK_ERR_LOG(TAG,
-				    "failed to init hif, hif_id = %d\n", hif_id);
+			MTK_PR_ERR(TAG, "failed to init hif, hif_id = %d\n", hif_id);
 			break;
 		}
 
@@ -108,8 +107,7 @@ int ccci_hif_hw_init(unsigned char md_id, unsigned int path_flag)
 			break;
 		}
 		if (ret != 0) {
-			MTK_ERR_LOG(TAG,
-				    "failed to init hif, hif_id = %d\n", hif_id);
+			MTK_PR_ERR(TAG, "failed to init hif, hif_id = %d\n", hif_id);
 			break;
 		}
 
@@ -143,9 +141,7 @@ int ccci_hif_send_skb(unsigned char md_id, unsigned int path_flag,
 			break;
 		}
 		if (ret != 0) {
-			MTK_ERR_LOG(TAG,
-				    "failed to send packet, hif_id = %d\n",
-				    hif_id);
+			MTK_PR_ERR(TAG, "failed to send packet, hif_id = %d\n", hif_id);
 			break;
 		}
 		pflag++;
@@ -192,9 +188,7 @@ int ccci_hif_ask_more_request(unsigned char md_id,
 			break;
 		}
 		if (ret != 0) {
-			MTK_ERR_LOG(TAG,
-				    "failed to ask more request, hif_id = %d\n",
-				    hif_id);
+			MTK_PR_ERR(TAG, "failed to ask more request, hif_id = %d\n", hif_id);
 			break;
 		}
 		pflag++;
@@ -229,9 +223,7 @@ int ccci_hif_dump_status(unsigned char md_id, unsigned int path_flag,
 			break;
 		}
 		if (ret != 0) {
-			MTK_ERR_LOG(TAG,
-				    "failed to dump status, hif_id = %d\n",
-				    hif_id);
+			MTK_PR_ERR(TAG, "failed to dump status, hif_id = %d\n", hif_id);
 			break;
 		}
 		pflag++;
@@ -261,9 +253,7 @@ int ccci_hif_start(unsigned char md_id, unsigned int path_flag)
 			break;
 		}
 		if (ret != 0) {
-			MTK_ERR_LOG(TAG,
-				    "failed to start hif, hif_id = %d\n",
-				    hif_id);
+			MTK_PR_ERR(TAG, "failed to start hif, hif_id = %d\n", hif_id);
 			break;
 		}
 		pflag++;
@@ -292,9 +282,7 @@ int ccci_hif_stop(unsigned char md_id, unsigned int path_flag)
 			break;
 		}
 		if (ret != 0) {
-			MTK_ERR_LOG(TAG,
-				    "failed to stop hif, hif_id = %d\n",
-				    hif_id);
+			MTK_PR_ERR(TAG, "failed to stop hif, hif_id = %d\n", hif_id);
 			break;
 		}
 
@@ -350,9 +338,7 @@ int ccci_hif_exception(unsigned char md_id,
 			break;
 		}
 		if (ret != 0) {
-			MTK_ERR_LOG(TAG,
-				    "failed to process hif exception, hif_id = %d\n",
-				    hif_id);
+			MTK_PR_ERR(TAG, "failed to process hif exception, hif_id = %d\n", hif_id);
 			break;
 		}
 		pflag++;
@@ -401,9 +387,7 @@ int ccci_hif_get_hw_info(unsigned char md_id, unsigned int path_flag,
 			break;
 		}
 		if (!ret) {
-			MTK_ERR_LOG(TAG,
-				    "failed to get hw info, hif_id = %d\n",
-				    hif_id);
+			MTK_PR_ERR(TAG, "failed to get hw info, hif_id = %d\n", hif_id);
 			return -1;
 		}
 		pflag++;
@@ -435,9 +419,8 @@ void *get_rt_header(unsigned char md_id, unsigned int path_flag, int tx_ch,
 			break;
 		}
 		if (!ret) {
-			MTK_WARN_LOG(TAG,
-				     "warning: get runtime header, hif_id = %d\n",
-				     hif_id);
+			MTK_PR_WARN(TAG, "warning: get runtime header, hif_id = %d\n",
+				    hif_id);
 			break;
 		}
 		pflag++;
