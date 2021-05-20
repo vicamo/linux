@@ -1,4 +1,103 @@
-linux-oem-5.13 (5.13.0-1010.11) focal; urgency=medium
+linux-oem-5.13 (5.13.0-2010.11+lp1928287.4.i915.adl.p) focal; urgency=medium
+
+  * ADL-P i915 fixes: (LP: #1928287)
+    - drm/i915/display: Eliminate IS_GEN9_{BC,LP}
+    - drm/i915: Don't use {skl, cnl}_hpd_pin() for bxt/glk
+    - drm/i915: Remove a few redundant glk checks
+    - drm/i915/display: use DISPLAY_VER() on remaining users
+    - drm/i915: rename display.version to display.ver
+    - drm/i915/display: rename display version macros
+    - drm/i915: add macros for graphics and media versions
+    - drm/i915/gt: replace gen use in intel_engine_cs
+    - drm/i915/selftests: replace unused mask with simple version
+    - drm/i915/selftests: eliminate use of gen_mask
+    - drm/i915: finish removal of gen_mask
+    - drm/i915: eliminate remaining uses of intel_device_info->gen
+    - drm/i915: finish removal of gen from intel_device_info
+    - drm/i915: add media and display versions to device_info print
+    - drm/i915: split dgfx features from gen 12
+    - drm/i915: Collect dbuf device info into a sub-struct
+    - drm/i915: Handle dbuf bypass path allocation earlier
+    - drm/i915: Store dbuf slice mask in device info
+    - drm/i915: Use intel_dbuf_slice_size()
+    - drm/i915: Use intel_de_rmw() for DBUF_POWER_REQUEST
+    - drm/i915: Polish for_each_dbuf_slice()
+    - drm/i915: Add enabledisable()
+    - drm/i915: Say "enable foo" instead of "set foo to enabled"
+    - drm/i915: Do not set any power wells when there is no display
+    - drm/i915: Extract some helpers to compute cdclk register values
+    - drm/i915: Use intel_de_rmw() in bdw cdclk programming
+    - drm/i915: Use intel_de_rmw() in skl cdclk programming
+    - drm/i915: Use intel_de_rmw() in bxt/glk/cnl+ cdclk programming
+    - drm/i915: Use intel_de_wait_for_*() in cnl+ cdclk programming
+    - drm/i915: Pass intel_framebuffer instad of drm_framebuffer to intel_fill_fb_info()
+    - drm/i915/xelpd: add XE_LPD display characteristics
+    - drm/i915/adl_p: Add PCI Devices IDs
+    - drm/i915/adl_p: ADL_P device info enabling
+    - drm/i915/xelpd: First stab at DPT support
+    - drm/i915/xelpd: Fallback to plane stride limitations when using DPT
+    - drm/i915/xelpd: Support 128k plane stride
+    - drm/i915/adl_p: Add stride restriction when using DPT
+    - drm/i915/adl_p: Disable support for 90/270 FB rotation
+    - drm/i915/adl_p: Require a minimum of 8 tiles stride for DPT FBs
+    - drm/i915/adl_p: Enable remapping to pad DPT FB strides to POT
+    - drm/i915/xelpd: Handle proper AUX interrupt bits
+    - drm/i915/xelpd: Define plane capabilities
+    - drm/i915/xelpd: Add XE_LPD power wells
+    - drm/i915/xelpd: Required bandwidth increases when VT-d is active
+    - drm/i915/xelpd: Add Wa_14011503030
+    - drm/i915/adl_p: Add PCH support
+    - drm/i915/perf: Enable OA formats for ADL_P
+    - drm/i915/xelpd: Handle new location of outputs D and E
+    - drm/i915/xelpd: Increase maximum watermark lines to 255
+    - drm/i915/display/dsc: Refactor intel_dp_dsc_compute_bpp
+    - drm/i915/xelpd: Support DP1.4 compression BPPs
+    - drm/i915: Get slice height before computing rc params
+    - drm/i915/xelpd: Provide port/phy mapping for vbt
+    - drm/i915/adl_p: Extend PLANE_WM bits for blocks & lines
+    - drm/i915/adl_p: Add cdclk support for ADL-P
+    - drm/i915/display/tc: Rename safe_mode functions ownership
+    - drm/i915/adl_p: Enable modular fia
+    - drm/i915: Move intel_modeset_all_pipes()
+    - drm/i915/adl_p: Enable/disable loadgen sharing
+    - drm/i915/bigjoiner: Mode validation with uncompressed pipe joiner
+    - drm/i915/bigjoiner: Avoid dsc_compute_config for uncompressed bigjoiner
+    - drm/i915/bigjoiner: atomic commit changes for uncompressed joiner
+    - drm/i915/adl_p: Add IPs stepping mapping
+    - drm/i915/adl_p: Implement Wa_22011091694
+    - drm/i915/display/adl_p: Implement Wa_22011320316
+    - drm/i915/adl_p: Disable CCS on a-step (Wa_22011186057)
+    - drm/i915/xelpd: Calculate VDSC RC parameters
+    - drm/i915/xelpd: Add rc_qp_table for rcparams calculation
+    - drm/i915/adl_p: Add dedicated SAGV watermarks
+    - drm/i915/adl_p: Setup ports/phys
+    - drm/i915/adl_p: Implement TC sequences
+    - drm/i915/adl_p: Don't config MBUS and DBUF during display initialization
+    - drm/i915/adl_p: Add ddb allocation support
+    - drm/i915: Introduce MBUS relative dbuf offsets
+    - drm/i915/adl_p: MBUS programming
+    - drm/i915/adl_p: Tx escape clock with DSI
+    - drm/i915/display: Replace dc3co_enabled with dc3co_exitline on intel_psr struct
+    - drm/i915/display: Add PSR interrupt error check function
+    - drm/i915/adl_p: Define and use ADL-P specific DP translation tables
+    - drm/i915/adl_p: Add PLL Support
+    - drm/i915/adl_p: Program DP/HDMI link rate to DDI_BUF_CTL
+    - drm/i915/adlp: Add PIPE_MISC2 programming
+    - drm/i915/adl_p: Update memory bandwidth parameters
+    - drm/i915/display: fix typo when returning table
+    - drm/i915/display/adl_p: Drop earlier return in tc_has_modular_fia()
+    - drm/i915/adl_p: Handle TC cold
+    - drm/i915/display/adl_p: Allow DC3CO in pipe and port B
+    - drm/i915/display: Defeature PSR2 for RKL and ADL-S
+    - drm/i915/display/adl_p: Disable PSR2
+    - drm/i915/adl_p: enable MSO on pipe B
+    - drm/i915/adlp: Add missing TBT AUX -> PW#2 power domain dependencies
+    - drm/i915/adl_p: Disable FIFO underrun recovery
+    - drm/i915/adl_p: Implement Wa_22012358565
+    - drm/i915/ddi: Flush encoder power domain ref puts during driver unload
+    - drm/i915: Fix incorrect assert about pending power domain async-put work
+    - drm/i915/adlp: Fix AUX power well -> PHY mapping
+    - UBUNTU: SAUCE: drm/i915: Drop require_force_probe from ADL-P
 
   * focal/linux-oem-5.13: 5.13.0-1010.11 -proposed tracker (LP: #1937217)
 
