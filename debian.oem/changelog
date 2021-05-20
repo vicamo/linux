@@ -1,4 +1,8 @@
-linux-oem-5.13 (5.13.0-1002.2) focal; urgency=medium
+linux-oem-5.13 (5.13.0-2002.2+lp1922856.2.i915.mm.bug) focal; urgency=medium
+
+  * ADL-S i915 fixes: (LP: #1922856)
+    - UBUNTU: SAUCE: drm/i915: Drop require_force_probe from ADL-S
+    - Revert "i915: fix remap_io_sg to verify the pgprot"
 
   * focal/linux-oem-5.13: 5.13.0-1002.2 -proposed tracker (LP: #1928654)
 
