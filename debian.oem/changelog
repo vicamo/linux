@@ -1,4 +1,6 @@
-linux-oem-5.10 (5.10.0-1027.28) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2027.28+lp1929157.1.remove.tpg) focal; urgency=medium
+
+  * UBUNTU: SAUCE: intel/ipu6: Remove unnecessary video devices (LP: #1929157)
 
   * focal/linux-oem-5.10: 5.10.0-1027.28 -proposed tracker (LP: #1927620)
 
