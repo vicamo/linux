@@ -1,4 +1,6 @@
-linux-oem-5.10 (5.10.0-1029.30) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2029.30+lp1929803.1.warlock.cirrus.fix) focal; urgency=medium
+
+  * ALSA: hda/cirrus: Set Initial DMIC volume to -26 dB (LP: #1929803)
 
   * focal/linux-oem-5.10: 5.10.0-1029.30 -proposed tracker (LP: #1930076)
 
