@@ -1,4 +1,6 @@
-linux (5.11.0-18.19) hirsute; urgency=medium
+linux (5.11.0-2018.19+lp1929803.1.warlock.cirrus.fix) hirsute; urgency=medium
+
+  * ALSA: hda/cirrus: Set Initial DMIC volume to -26 dB (LP: #1929803)
 
   * hirsute/linux: 5.11.0-18.19 -proposed tracker (LP: #1927578)
 
