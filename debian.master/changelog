@@ -1,4 +1,6 @@
-linux-unstable (5.13.0-5.5) impish; urgency=medium
+linux-unstable (5.13.0-2005.5+lp1929803.1.warlock.cirrus.fix) impish; urgency=medium
+
+  * ALSA: hda/cirrus: Set Initial DMIC volume to -26 dB (LP: #1929803)
 
   * impish/linux-unstable: 5.13.0-5.5 -proposed tracker (LP: #1930205)
 
