@@ -1,4 +1,7 @@
-linux (5.11.0-19.20) hirsute; urgency=medium
+linux (5.11.0-2019.20+lp1930637.1.ath11k.regression) hirsute; urgency=medium
+
+  * Fix ath11k regression (LP: #1930637)
+    - bus: mhi: core: Download AMSS image from appropriate function
 
   * hirsute/linux: 5.11.0-19.20 -proposed tracker (LP: #1930075)
 
