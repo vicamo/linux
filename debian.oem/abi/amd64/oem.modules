@@ -2197,6 +2197,7 @@ io_ti
 ioatdma
 iommu_v2
 ionic
+iosm
 iowarrior
 ip6_gre
 ip6_tables
@@ -4036,6 +4037,7 @@ rpi-panel-attiny-regulator
 rpmsg_char
 rpmsg_core
 rpmsg_ns
+rpmsg_wwan_ctrl
 rpr0521
 rsi_91x
 rsi_sdio
@@ -5736,7 +5738,7 @@ wm97xx-ts
 wmi
 wmi-bmof
 wp512
-wwan
+wwan_hwsim
 x25
 x38_edac
 x86_pkg_temp_thermal
