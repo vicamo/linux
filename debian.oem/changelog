@@ -1,4 +1,60 @@
-linux-oem-5.13 (5.13.0-1005.5) focal; urgency=medium
+linux-oem-5.13 (5.13.0-2005.5+intel.iosm.3) focal; urgency=medium
+
+  * net: iosm: PCIe Driver for Intel M.2 Modem
+    - net: wwan: Add unknown port type
+    - net: wwan: Add WWAN port type attribute
+    - net: wwan: core: Add WWAN device index sysfs attribute
+    - wwan_hwsim: WWAN device simulator
+    - wwan_hwsim: add debugfs management interface
+    - net: wwan: make WWAN_PORT_MAX meaning less surprised
+    - net: wwan: core: init port type string array using enum values
+    - net: wwan: core: spell port device name in lowercase
+    - net: wwan: core: make port names more user-friendly
+    - net: wwan: core: expand ports number limit
+    - net: wwan: core: implement TIOCINQ ioctl
+    - net: wwan: core: implement terminal ioctls for AT port
+    - net: wwan: core: purge rx queue on port close
+    - rtnetlink: add alloc() method to rtnl_link_ops
+    - rtnetlink: add IFLA_PARENT_[DEV|DEV_BUS]_NAME
+    - wwan: add interface creation support
+    - net: mhi_net: Register wwan_ops for link creation
+    - net: iosm: entry point
+    - net: iosm: irq handling
+    - net: iosm: mmio scratchpad
+    - net: iosm: shared memory IPC interface
+    - net: iosm: shared memory I/O operations
+    - net: iosm: channel configuration
+    - net: iosm: wwan port control device
+    - net: iosm: bottom half
+    - net: iosm: multiplex IP sessions
+    - net: iosm: encode or decode datagram
+    - net: iosm: power management
+    - net: iosm: shared memory protocol
+    - net: iosm: protocol operations
+    - net: iosm: uevent support
+    - net: iosm: net driver
+    - net: iosm: infrastructure
+    - net: wwan: iosm: Remove DEBUG flag
+    - net: wwan: Fix WWAN config symbols
+    - net: wwan: iosm: Fix htmldocs warnings
+    - net: mhi_net: make mhi_wwan_ops static
+    - net: iosm: add missing MODULE_DEVICE_TABLE
+    - net: iosm: remove the repeated declaration and comment
+    - rpmsg: core: Add driver_data for rpmsg_device_id
+    - net: wwan: Add RPMSG WWAN CTRL driver
+    - net: wwan: Allow WWAN drivers to provide blocking tx and poll function
+    - net: iosm: remove an unnecessary NULL check
+    - wwan_hwsim: support network interface creation
+    - wwan: core: relocate ops registering code
+    - wwan: core: require WWAN netdev setup callback existence
+    - wwan: core: multiple netdevs deletion support
+    - wwan: core: remove all netdevs on ops unregistering
+    - net: iosm: drop custom netdev(s) removing
+    - wwan: core: no more hold netdev ops owning module
+    - wwan: core: support default netdev creation
+    - net: iosm: create default link via WWAN core
+    - wwan: core: add WWAN common private data for netdev
+    - UBUNTU: [Config] enable Intel M.2 Modem driver
 
   * focal/linux-oem-5.13: 5.13.0-1005.5 -proposed tracker (LP: #1933629)
 
