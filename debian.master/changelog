@@ -1,4 +1,7 @@
-linux-unstable (5.13.0-6.6) impish; urgency=medium
+linux-unstable (5.13.0-2006.6+lp1931240.1.adl.s.mobile.bga.id) impish; urgency=medium
+
+  * UBUNTU: SAUCE: drm/i915/adl_s: ADL-S platform Update PCI ids for Mobile
+    BGA (LP: #1931240)
 
   * impish/linux-unstable: 5.13.0-6.6 -proposed tracker (LP: #1931071)
 
