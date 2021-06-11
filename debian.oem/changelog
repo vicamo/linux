@@ -1,4 +1,6 @@
-linux-oem-5.13 (5.13.0-1003.3) focal; urgency=medium
+linux-oem-5.13 (5.13.0-2003.3+lp1930881.1.iwlwifi.7AF0.4070) focal; urgency=medium
+
+  * UBUNTU: SAUCE: iwlwifi: add 8086:7AF0 subsys 8086:4070 (LP: #1930881)
 
   * focal/linux-oem-5.13: 5.13.0-1003.3 -proposed tracker (LP: #1930373)
 
