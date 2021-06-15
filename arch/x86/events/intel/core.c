@@ -5473,6 +5473,8 @@ static void intel_pmu_check_hybrid_pmus(u64 fixed_mask)
 	for (i = 0; i < x86_pmu.num_hybrid_pmus; i++) {
 		pmu = &x86_pmu.hybrid_pmu[i];
 
+		pr_cont("checking hybrid(%d,%d,0x%x), ", pmu->num_counters,
+			pmu->num_counters_fixed, fixed_mask);
 		intel_pmu_check_num_counters(&pmu->num_counters,
 					     &pmu->num_counters_fixed,
 					     &pmu->intel_ctrl,
@@ -5560,6 +5562,8 @@ __init int intel_pmu_init(void)
 		fixed_mask = (1L << x86_pmu.num_counters_fixed) - 1;
 	} else if (version >= 5)
 		x86_pmu.num_counters_fixed = fls(fixed_mask);
+	pr_cont("init(%d,%d,%d,0x%x), ", version, x86_pmu.num_counters,
+			x86_pmu.num_counters_fixed, fixed_mask);
 
 	if (boot_cpu_has(X86_FEATURE_PDCM)) {
 		u64 capabilities;
@@ -6234,6 +6238,8 @@ __init int intel_pmu_init(void)
 		x86_pmu.attr_update = hybrid_attr_update;
 	}
 
+	pr_cont("checking x86_pmu(%d,%d,0x%x), ", x86_pmu.num_counters,
+			x86_pmu.num_counters_fixed, fixed_mask);
 	intel_pmu_check_num_counters(&x86_pmu.num_counters,
 				     &x86_pmu.num_counters_fixed,
 				     &x86_pmu.intel_ctrl,

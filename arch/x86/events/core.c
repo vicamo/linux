@@ -269,6 +269,7 @@ bool check_hw_exists(struct pmu *pmu, int num_counters, int num_counters_fixed)
 			reg_safe = i;
 		}
 	}
+	pr_cont("num_counters:%d,%Lx,%d,%d, ", bios_fail, val_fail, reg_fail, reg_safe);
 
 	if (num_counters_fixed) {
 		reg = MSR_ARCH_PERFMON_FIXED_CTR_CTRL;
@@ -285,6 +286,7 @@ bool check_hw_exists(struct pmu *pmu, int num_counters, int num_counters_fixed)
 			}
 		}
 	}
+	pr_cont("num_counters_fixed:%d,%Lx,%d, ", bios_fail, val_fail, reg_fail);
 
 	/*
 	 * If all the counters are enabled, the below test will always
@@ -303,11 +305,16 @@ bool check_hw_exists(struct pmu *pmu, int num_counters, int num_counters_fixed)
 	 * (qemu/kvm) that don't trap on the MSR access and always return 0s.
 	 */
 	reg = x86_pmu_event_addr(reg_safe);
+	pr_cont("read:0x%x,%d, ", reg, reg_safe);
 	if (rdmsrl_safe(reg, &val))
 		goto msr_fail;
+	pr_cont("write:0x%x,%Lx,%Lx, ", reg, val, val ^ 0xffffUL);
 	val ^= 0xffffUL;
 	ret = wrmsrl_safe(reg, val);
+	pr_cont("read back:%d,0x%x), ", ret, reg);
 	ret |= rdmsrl_safe(reg, &val_new);
+	pr_cont("result:%d,0x%x,%Lx,%d, ", ret, reg, val_new,
+		(ret || val != val_new) ? 1 : 0);
 	if (ret || val != val_new)
 		goto msr_fail;
 

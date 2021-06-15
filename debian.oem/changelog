@@ -1,4 +1,4 @@
-linux-oem-5.13 (5.13.0-1003.3) focal; urgency=medium
+linux-oem-5.13 (5.13.0-2003.3+lp1930885.5.pmu.debug) focal; urgency=medium
 
   * focal/linux-oem-5.13: 5.13.0-1003.3 -proposed tracker (LP: #1930373)
 
