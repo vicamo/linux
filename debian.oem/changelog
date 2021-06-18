@@ -1,4 +1,6 @@
-linux-oem-5.13 (5.13.0-1004.4) focal; urgency=medium
+linux-oem-5.13 (5.13.0-3004.4+lp1932539.1.adl.tbt) focal; urgency=medium
+
+  * thunderbolt: Add support for Intel Alder Lake (LP: #1932539)
 
   * focal/linux-oem-5.13: 5.13.0-1004.4 -proposed tracker (LP: #1931856)
 
