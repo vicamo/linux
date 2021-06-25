@@ -1,4 +1,9 @@
-linux-oem-5.13 (5.13.0-1007.7) focal; urgency=medium
+linux-oem-5.13 (5.13.0-2007.7+lp1933617.1.adl.pmu) focal; urgency=medium
+
+  * Fix ADL PMU error (LP: #1933617)
+    - perf/x86/intel: Fix fixed counter check warning for some Alder Lake
+    - perf/x86/intel: Add more events requires FRONTEND MSR on Sapphire Rapids
+    - perf/x86/intel: Fix instructions:ppp support in Sapphire Rapids
 
   * focal/linux-oem-5.13: 5.13.0-1007.7 -proposed tracker (LP: #1934979)
 
