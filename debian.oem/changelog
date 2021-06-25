@@ -1,4 +1,23 @@
-linux-oem-5.13 (5.13.0-1005.5) focal; urgency=medium
+linux-oem-5.13 (5.13.0-2005.5+lp1933617.2.adl.pmu) focal; urgency=medium
+
+  * Fix ADL PMU error (LP: #1933617)
+    - perf/x86/intel/uncore: Drop unnecessary NULL checks after container_of()
+    - perf/x86/intel/uncore: Generalize I/O stacks to PMON mapping procedure
+    - perf/x86/intel/uncore: Enable I/O stacks to IIO PMON mapping on SNR
+    - perf/x86/intel/uncore: Enable I/O stacks to IIO PMON mapping on ICX
+    - perf/core: Make local function perf_pmu_snapshot_aux() static
+    - perf/core: Fix DocBook warnings
+    - perf/hw_breakpoint: Fix DocBook warnings in perf hw_breakpoint
+    - uprobes: Update uprobe_write_opcode() kernel-doc comment
+    - kprobes: Remove kprobe::fault_handler
+    - x86,kprobes: WARN if kprobes tries to handle a fault
+    - kprobes: Do not increment probe miss count in the fault handler
+    - perf/x86: Reset the dirty counter to prevent the leak for an RDPMC task
+    - perf/x86/intel: Fix PEBS-via-PT reload base value for Extended PEBS
+    - perf/x86/intel: Fix fixed counter check warning for some Alder Lake
+    - perf/x86/intel: Add more events requires FRONTEND MSR on Sapphire Rapids
+    - perf/x86/intel: Fix instructions:ppp support in Sapphire Rapids
+    - perf: Fix task context PMU for Hetero
 
   * focal/linux-oem-5.13: 5.13.0-1005.5 -proposed tracker (LP: #1933629)
 
