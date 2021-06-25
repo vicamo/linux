@@ -1,4 +1,9 @@
-linux (5.13.0-11.11) impish; urgency=medium
+linux (5.13.0-2011.11+lp1933617.1.adl.pmu) impish; urgency=medium
+
+  * Fix ADL PMU error (LP: #1933617)
+    - perf/x86/intel: Fix fixed counter check warning for some Alder Lake
+    - perf/x86/intel: Add more events requires FRONTEND MSR on Sapphire Rapids
+    - perf/x86/intel: Fix instructions:ppp support in Sapphire Rapids
 
   * impish/linux: 5.13.0-11.11 -proposed tracker (LP: #1933854)
 
