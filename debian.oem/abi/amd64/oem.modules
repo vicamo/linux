@@ -2932,8 +2932,6 @@ mlxsw_i2c
 mlxsw_minimal
 mlxsw_pci
 mlxsw_spectrum
-mlxsw_switchib
-mlxsw_switchx2
 mma7455_core
 mma7455_i2c
 mma7455_spi
@@ -3556,7 +3554,6 @@ pcnet32
 pcnet_cs
 pcrypt
 pcs-lynx
-pcs-xpcs
 pcspkr
 pcwd_pci
 pcwd_usb
@@ -5731,7 +5728,6 @@ wm97xx-ts
 wmi
 wmi-bmof
 wp512
-wwan
 x25
 x38_edac
 x86_pkg_temp_thermal
