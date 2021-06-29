@@ -1,4 +1,1837 @@
-linux-oem-5.13 (5.13.0-1005.5) focal; urgency=medium
+linux-oem-5.13 (5.13.0-3005.5+lp1933938.1.wireless.drivers.next) focal; urgency=medium
+
+  * Merge kvalo/wireless-drivers-next master branch (LP: #1933938)
+    - net: openvswitch: Remove unnecessary skb_nfct()
+    - neighbour: Remove redundant initialization of 'bucket'
+    - net: qca_spi: Avoid reading signature three times in a row
+    - net: qca_spi: Avoid re-sync for single signature error
+    - net: qca_spi: Introduce stat about bad signature
+    - rtnetlink: avoid RCU read lock when holding RTNL
+    - net: mvpp2: Put fwnode in error case during ->probe()
+    - net: mvpp2: Use device_get_match_data() helper
+    - net: mvpp2: Use devm_clk_get_optional()
+    - net: mvpp2: Unshadow error code of device_property_read_u32()
+    - net: stmmac: platform: Delete a redundant condition branch
+    - atm: Replace custom isprint() with generic analogue
+    - ptp: ptp_clock: make scaled_ppm_to_ppb static inline
+    - phy: nxp-c45-tja11xx: add timestamping support
+    - net: pch_gbe: Propagate error from devm_gpio_request_one()
+    - net: pch_gbe: Convert to use GPIO descriptors
+    - net: pch_gbe: use readx_poll_timeout_atomic() variant
+    - net: pch_gbe: Use proper accessors to BE data in pch_ptp_match()
+    - net: pch_gbe: remove unneeded MODULE_VERSION() call
+    - mvpp2: remove unused parameter
+    - mvpp2: suppress warning
+    - bpf: verifier: Improve function state reallocation
+    - bpf: verifier: Use copy_array for jmp_history
+    - bpf: verifier: Allocate idmap scratch in verifier env
+    - bpftool: Strip const/volatile/restrict modifiers from .bss and .data vars
+    - libbpf: Add per-file linker opts
+    - selftests/bpf: Stop using static variables for passing data to/from user-space
+    - bpftool: Stop emitting static variables in BPF skeleton
+    - libbpf: Fix ELF symbol visibility update logic
+    - libbpf: Treat STV_INTERNAL same as STV_HIDDEN for functions
+    - atm: iphase: fix possible use-after-free in ia_module_exit()
+    - mISDN: fix possible use-after-free in HFC_cleanup()
+    - net: wwan: Add unknown port type
+    - usb: class: cdc-wdm: WWAN framework integration
+    - net/sched: taprio: Drop unnecessary NULL check after container_of
+    - samples, bpf: Suppress compiler warning
+    - bpf, arm64: Replace STACK_ALIGN() with round_up() to align stack size
+    - atm: nicstar: Fix possible use-after-free in nicstar_cleanup()
+    - tls splice: remove inappropriate flags checking for MSG_PEEK
+    - net: taprio offload: enforce qdisc to netdev queue mapping
+    - alx: use fine-grained locking instead of RTNL
+    - net: Treat __napi_schedule_irqoff() as __napi_schedule() on PREEMPT_RT
+    - net: bridge: mcast: rename multicast router lists and timers
+    - net: bridge: mcast: add wrappers for router node retrieval
+    - net: bridge: mcast: prepare mdb netlink for mcast router split
+    - net: bridge: mcast: prepare query reception for mcast router split
+    - net: bridge: mcast: prepare is-router function for mcast router split
+    - net: bridge: mcast: prepare expiry functions for mcast router split
+    - net: bridge: mcast: prepare add-router function for mcast router split
+    - net: bridge: mcast: split router port del+notify for mcast router split
+    - net: bridge: mcast: split multicast router state for IPv4 and IPv6
+    - net: bridge: mcast: add ip4+ip6 mcast router timers to mdb netlink
+    - net: bridge: mcast: export multicast router presence adjacent to a port
+    - net: hinic: remove unnecessary blank line
+    - net: hinic: add blank line after function declaration
+    - net: hinic: remove unnecessary parentheses
+    - net: hinic: fix misspelled "acessing"
+    - atl1c: show correct link speed on Mikrotik 10/25G NIC
+    - atl1c: improve performance by avoiding unnecessary pcie writes on xmit
+    - atl1c: adjust max mtu according to Mikrotik 10/25G NIC ability
+    - atl1c: enable rx csum offload on Mikrotik 10/25G NIC
+    - atl1c: improve link detection reliability on Mikrotik 10/25G NIC
+    - virtio-net: fix for unable to handle page fault for address
+    - virtio-net: get build_skb() buf by data ptr
+    - net: qed: remove redundant initialization of variable rc
+    - net: caif: Drop unnecessary NULL check after container_of
+    - bpf: Use struct_size() in kzalloc()
+    - net: mana: Use struct_size() in kzalloc()
+    - selftests/bpf: Validate skeleton gen handles skipped fields
+    - libbpf: Reject static maps
+    - net: bridge: fix br_multicast_is_router stub when igmp is disabled
+    - net: bridge: fix build when IPv6 is disabled
+    - sfc: don't use netif_info et al before net_device is registered
+    - net: thunderx: Drop unnecessary NULL check after container_of
+    - net: hns3: support RXD advanced layout
+    - net: hns3: refactor out RX completion checksum
+    - net: hns3: refactor the debugfs process
+    - net: hns3: refactor dev capability and dev spec of debugfs
+    - net: hns3: refactor dump bd info of debugfs
+    - net: hns3: refactor dump mac list of debugfs
+    - net: hns3: refactor dump mng tbl of debugfs
+    - net: hns3: refactor dump loopback of debugfs
+    - net: hns3: refactor dump intr of debugfs
+    - net: hns3: refactor dump reset info of debugfs
+    - net: hns3: refactor dump m7 info of debugfs
+    - net: hns3: refactor dump ncl config of debugfs
+    - net: hns: fix the comments style issue
+    - net: hns: fix some code style issue about space
+    - net: hns: space required before the open brace '{'
+    - net: hns: remove redundant return int void function
+    - alx: fix missing unlock on error in alx_set_pauseparam()
+    - dt-bindings: net: rockchip-dwmac: add rk3308 gmac compatible
+    - net: stmmac: dwmac-rk: add support for rk3308 gmac
+    - arm64: dts: rockchip: add gmac to rk3308 dts
+    - stmmac: use XDP helpers
+    - igc: use XDP helpers
+    - vhost_net: use XDP helpers
+    - tcp: add tracepoint for checksum errors
+    - net: dsa: qca8k: change simple print to dev variant
+    - net: dsa: qca8k: use iopoll macro for qca8k_busy_wait
+    - net: dsa: qca8k: improve qca8k read/write/rmw bus access
+    - net: dsa: qca8k: handle qca8k_set_page errors
+    - net: dsa: qca8k: handle error with qca8k_read operation
+    - net: dsa: qca8k: handle error with qca8k_write operation
+    - net: dsa: qca8k: handle error with qca8k_rmw operation
+    - net: dsa: qca8k: handle error from qca8k_busy_wait
+    - net: dsa: qca8k: add support for qca8327 switch
+    - devicetree: net: dsa: qca8k: Document new compatible qca8327
+    - net: dsa: qca8k: add priority tweak to qca8337 switch
+    - net: dsa: qca8k: limit port5 delay to qca8337
+    - net: dsa: qca8k: add GLOBAL_FC settings needed for qca8327
+    - net: dsa: qca8k: add support for switch rev
+    - net: dsa: qca8k: add ethernet-ports fallback to setup_mdio_bus
+    - net: dsa: qca8k: make rgmii delay configurable
+    - net: dsa: qca8k: clear MASTER_EN after phy read/write
+    - net: dsa: qca8k: dsa: qca8k: protect MASTER busy_wait with mdio mutex
+    - net: dsa: qca8k: enlarge mdio delay and timeout
+    - net: dsa: qca8k: add support for internal phy and internal mdio
+    - devicetree: bindings: dsa: qca8k: Document internal mdio definition
+    - net: dsa: qca8k: improve internal mdio read/write bus access
+    - net: dsa: qca8k: pass switch_revision info to phy dev_flags
+    - net: phy: at803x: clean whitespace errors
+    - net: phy: add support for qca8k switch internal PHY in at803x
+    - net: mdio: ipq8064: clean whitespaces in define
+    - net: mdio: ipq8064: add regmap config to disable REGCACHE
+    - net: mdio: ipq8064: enlarge sleep after read/write operation
+    - libbpf: Reject static entry-point BPF programs
+    - batman-adv: Start new development cycle
+    - batman-adv: Always send iface index+name in genlmsg
+    - batman-adv: bcast: queue per interface, if needed
+    - batman-adv: bcast: avoid skb-copy for (re)queued broadcasts
+    - libbpf: Add various netlink helpers
+    - libbpf: Add low level TC-BPF management API
+    - libbpf: Add selftests for TC-BPF management API
+    - ip: Treat IPv4 segment's lowest address as unicast
+    - selftests: Lowest IPv4 address in a subnet is valid
+    - r8169: use KBUILD_MODNAME instead of own module name definition
+    - net: arc: Demote non-compliant kernel-doc headers
+    - net: atheros: atl1c: Fix wrong function name in comments
+    - net: atheros: atl1e: Fix wrong function name in comments
+    - net: atheros: atl1x: Fix wrong function name in comments
+    - net: broadcom: bnx2x: Fix wrong function name in comments
+    - net: brocade: bna: Fix wrong function name in comments
+    - net: cadence: Demote non-compliant kernel-doc headers
+    - net: calxeda: Fix wrong function name in comments
+    - net: chelsio: cxgb3: Fix wrong function name in comments
+    - net: chelsio: cxgb4: Fix wrong function name in comments
+    - net: chelsio: cxgb4vf: Fix wrong function name in comments
+    - net: huawei: hinic: Fix wrong function name in comments
+    - net: micrel: Fix wrong function name in comments
+    - net: microchip: Demote non-compliant kernel-doc headers
+    - net: neterion: Fix wrong function name in comments
+    - net: neterion: vxge: Fix wrong function name in comments
+    - net: netronome: nfp: Fix wrong function name in comments
+    - net: calxeda: Fix wrong function name in comments
+    - net: samsung: sxgbe: Fix wrong function name in comments
+    - net: socionext: Demote non-compliant kernel-doc headers
+    - net: ti: Fix wrong struct name in comments
+    - net: via: Fix wrong function name in comments
+    - net: phy: Demote non-compliant kernel-doc headers
+    - net: hisilicon: hns: Fix wrong function name in comments
+    - selftests: mlxsw: Make the unsplit array global in port_scale test
+    - selftests: mlxsw: Make sampling test more robust
+    - selftests: mlxsw: qos_headroom: Convert to iproute2 dcb
+    - selftests: mlxsw: qos_pfc: Convert to iproute2 dcb
+    - selftests: mlxsw: qos_lib: Drop __mlnx_qos
+    - mlxsw: spectrum_buffers: Switch function arguments
+    - mlxsw: Verify the accessed index doesn't exceed the array length
+    - mlxsw: core: Avoid unnecessary EMAD buffer copy
+    - mlxsw: spectrum_router: Avoid missing error code warning
+    - mlxsw: Remove Mellanox SwitchIB ASIC support
+    - mlxsw: Remove Mellanox SwitchX-2 ASIC support
+    - net: Remove the member netns_ok
+    - net: stmmac: Don't set has_gmac if has_gmac4 is set
+    - net: stmmac: dwmac-rk: Check platform-specific ops
+    - dt-bindings: net: rockchip-dwmac: add rk3568 compatible string
+    - net: stmmac: Add RK3566/RK3568 SoC support
+    - net: wwan: Add WWAN port type attribute
+    - alx: fix a double unlock in alx_probe()
+    - net: pcs: Introducing support for DWC xpcs Energy Efficient Ethernet
+    - net: stmmac: Add callbacks for DWC xpcs Energy Efficient Ethernet
+    - net/packet: Remove redundant assignment to ret
+    - drivers/net: Remove leading spaces in Kconfig
+    - bpf, arm64: Remove redundant switch case about BPF_DIV and BPF_MOD
+    - skmsg: Remove unused parameters of sk_msg_wait_data()
+    - bpf: Check for BPF_F_ADJ_ROOM_FIXED_GSO when bpf_skb_change_proto
+    - ipv4: Calculate multipath hash inside switch statement
+    - ipv4: Add a sysctl to control multipath hash fields
+    - ipv4: Add custom multipath hash policy
+    - ipv6: Use a more suitable label name
+    - ipv6: Calculate multipath hash inside switch statement
+    - ipv6: Add a sysctl to control multipath hash fields
+    - ipv6: Add custom multipath hash policy
+    - selftests: forwarding: Add test for custom multipath hash
+    - selftests: forwarding: Add test for custom multipath hash with IPv4 GRE
+    - selftests: forwarding: Add test for custom multipath hash with IPv6 GRE
+    - cipso: correct comments of cipso_v4_cache_invalidate()
+    - net: dsa: qca8k: fix missing unlock on error in qca8k_vlan_(add|del)
+    - net: wan: remove redundant blank lines
+    - net: wan: add some required spaces
+    - net: wan: remove redundant braces {}
+    - net: wan: remove redundant space
+    - net: wan: fix variable definition style
+    - cxgb4: clip_tbl: use list_del_init instead of list_del/INIT_LIST_HEAD
+    - net: dcb: Remove unnecessary INIT_LIST_HEAD()
+    - net: mdio: provide shim implementation of devm_of_mdiobus_register
+    - bpf: Introduce bpf_sys_bpf() helper and program type.
+    - bpf: Introduce bpfptr_t user/kernel pointer.
+    - bpf: Prepare bpf syscall to be used from kernel and user space.
+    - libbpf: Support for syscall program type
+    - selftests/bpf: Test for syscall program type
+    - bpf: Make btf_load command to be bpfptr_t compatible.
+    - selftests/bpf: Test for btf_load command.
+    - bpf: Introduce fd_idx
+    - bpf: Add bpf_btf_find_by_name_kind() helper.
+    - bpf: Add bpf_sys_close() helper.
+    - libbpf: Change the order of data and text relocations.
+    - libbpf: Add bpf_object pointer to kernel_supports().
+    - libbpf: Preliminary support for fd_idx
+    - libbpf: Generate loader program out of BPF ELF file.
+    - libbpf: Cleanup temp FDs when intermediate sys_bpf fails.
+    - libbpf: Introduce bpf_map__initial_value().
+    - bpftool: Use syscall/loader program in "prog load" and "gen skeleton" command.
+    - selftests/bpf: Convert few tests to light skeleton.
+    - selftests/bpf: Convert atomics test to light skeleton.
+    - selftests/bpf: Convert test printk to use rodata.
+    - selftests/bpf: Convert test trace_printk to lskel.
+    - bpf: Add cmd alias BPF_PROG_RUN
+    - bpf: Make some symbols static
+    - ibmveth: fix kobj_to_dev.cocci warnings
+    - tun: use DEVICE_ATTR_RO macro
+    - net: 3com: remove leading spaces before tabs
+    - net: alteon: remove leading spaces before tabs
+    - net: amd: remove leading spaces before tabs
+    - net: apple: remove leading spaces before tabs
+    - net: broadcom: remove leading spaces before tabs
+    - net: chelsio: remove leading spaces before tabs
+    - net: dec: remove leading spaces before tabs
+    - net: dlink: remove leading spaces before tabs
+    - net: ibm: remove leading spaces before tabs
+    - net: marvell: remove leading spaces before tabs
+    - net: natsemi: remove leading spaces before tabs
+    - net: realtek: remove leading spaces before tabs
+    - net: seeq: remove leading spaces before tabs
+    - net: sis: remove leading spaces before tabs
+    - net: smsc: remove leading spaces before tabs
+    - net: sun: remove leading spaces before tabs
+    - net: fealnx: remove leading spaces before tabs
+    - net: xircom: remove leading spaces before tabs
+    - net: 8390: remove leading spaces before tabs
+    - net: fujitsu: remove leading spaces before tabs
+    - net: e1000: remove repeated word "slot" for e1000_main.c
+    - net: e1000: remove repeated words for e1000_hw.c
+    - net: e1000e: remove repeated word "the" for ich8lan.c
+    - net: e1000e: remove repeated word "slot" for netdev.c
+    - net: e1000e: fix misspell word "retreived"
+    - netlabel: remove unused parameter in netlbl_netlink_auditinfo()
+    - dt-bindings: net: nfc: s3fwrn5: Add optional clock
+    - nfc: s3fwrn5: i2c: Enable optional clock from device tree
+    - net: Add notifications when multipath hash field change
+    - mlxsw: spectrum_router: Replace if statement with a switch statement
+    - mlxsw: spectrum_router: Move multipath hash configuration to a bitmap
+    - mlxsw: reg: Add inner packet fields to RECRv2 register
+    - mlxsw: spectrum_outer: Factor out helper for common outer fields
+    - mlxsw: spectrum_router: Add support for inner layer 3 multipath hash policy
+    - mlxsw: spectrum_router: Add support for custom multipath hash policy
+    - net/sched: cls_api: increase max_reclassify_loop
+    - net: ethernet: ixp4xx: Fix return value check in ixp4xx_eth_probe()
+    - net: qrtr: ns: Fix error return code in qrtr_ns_init()
+    - net: phy: add MediaTek Gigabit Ethernet PHY driver
+    - net: dsa: mt7530: add interrupt support
+    - dt-bindings: net: dsa: add MT7530 interrupt controller binding
+    - staging: mt7621-dts: enable MT7530 interrupt controller
+    - igc: Move igc_xdp_is_enabled()
+    - igc: Refactor __igc_xdp_run_prog()
+    - igc: Refactor igc_clean_rx_ring()
+    - igc: Refactor XDP rxq info registration
+    - igc: Introduce TX/RX stats helpers
+    - igc: Introduce igc_unmap_tx_buffer() helper
+    - igc: Replace IGC_TX_FLAGS_XDP flag by an enum
+    - igc: Enable RX via AF_XDP zero-copy
+    - igc: Enable TX via AF_XDP zero-copy
+    - mISDN: Remove obsolete PIPELINE_DEBUG debugging information
+    - net: hns3: refactor dump reg of debugfs
+    - net: hns3: refactor dump reg dcb info of debugfs
+    - net: hns3: refactor queue map of debugfs
+    - net: hns3: refactor queue info of debugfs
+    - net: hns3: refactor dump fd tcam of debugfs
+    - net: hns3: refactor dump tm map of debugfs
+    - net: hns3: refactor dump tm of debugfs
+    - net: hns3: refactor dump tc of debugfs
+    - net: hns3: refactor dump qos pause cfg of debugfs
+    - net: hns3: refactor dump qos pri map of debugfs
+    - net: hns3: refactor dump qos buf cfg of debugfs
+    - net: hns3: refactor dump qs shaper of debugfs
+    - net: hns3: refactor dump mac tnl status of debugfs
+    - net: hns3: refactor dump serv info of debugfs
+    - net: hns3: remove the useless debugfs file node cmd
+    - net: wan: remove leading spaces before tabs
+    - net: usb: remove leading spaces before tabs
+    - net: slip: remove leading spaces before tabs
+    - net: ppp: remove leading spaces before tabs
+    - net: hamradio: remove leading spaces before tabs
+    - net: fddi: skfp: remove leading spaces before tabs
+    - net: appletalk: remove leading spaces before tabs
+    - ifb: remove leading spaces before tabs
+    - mii: remove leading spaces before tabs
+    - net: bonding: add some required blank lines
+    - net: bonding: fix code indent for conditional statements
+    - net: bonding: remove unnecessary braces
+    - net: bonding: use tabs instead of space for code indent
+    - NFC: st21nfca: remove unnecessary variable and labels
+    - ibmvnic: remove default label from to_string switch
+    - selftests: net: devlink_port_split.py: skip the test if no devlink device
+    - net: atm: use DEVICE_ATTR_RO macro
+    - net: usb: hso: use DEVICE_ATTR_RO macro
+    - net: cdc_ncm: use DEVICE_ATTR_RW macro
+    - net: xilinx_emaclite: Do not print real IOMEM pointer
+    - net: phy: add driver for Motorcomm yt8511 phy
+    - net: dsa: sja1105: send multiple spi_messages instead of using cs_change
+    - net: dsa: sja1105: adapt to a SPI controller with a limited max transfer size
+    - net: wan: fix an code style issue about "foo* bar"
+    - net: wan: add some required spaces
+    - net: wan: fix the code style issue about trailing statements
+    - net: wan: remove redundant blank lines
+    - net: wan: add braces {} to all arms of the statement
+    - net: wan: add necessary () to macro argument
+    - caif_virtio: Fix some typos in caif_virtio.c
+    - net: bonding: bond_alb: Fix some typos in bond_alb.c
+    - sfc: farch: fix compile warning in efx_farch_dimension_resources()
+    - net: phy: Fix inconsistent indenting
+    - atm: Fix typo
+    - net: hns3: Fix return of uninitialized variable ret
+    - net: dsa: sja1105: stop reporting the queue levels in ethtool port counters
+    - net: dsa: sja1105: don't use burst SPI reads for port statistics
+    - dpaa2-eth: setup the of_node field of the device
+    - dpaa2-eth: name the debugfs directory after the DPNI object
+    - dpaa2-eth: don't print error from dpaa2_mac_connect if that's EPROBE_DEFER
+    - net: ftgmac100: add missing error return code in ftgmac100_probe()
+    - sfc: use DEVICE_ATTR_*() macro
+    - sfc: falcon: use DEVICE_ATTR_*() macro
+    - ehea: Use DEVICE_ATTR_*() macro
+    - net: r6040: Use logical or for MDIO operations
+    - net: r6040: Use ETH_FCS_LEN
+    - net: r6040: Allow restarting auto-negotiation
+    - ethernet: ucc_geth: Use kmemdup() rather than kmalloc+memcpy
+    - ath10k/ath11k: fix spelling mistake "requed" -> "requeued"
+    - libbpf: Skip bpf_object__probe_loading for light skeleton
+    - nfc: st-nci: remove unnecessary assignment and label
+    - net: hns3: configure promisc mode for VF asynchronously
+    - net: hns3: use HCLGE_VPORT_STATE_PROMISC_CHANGE to replace HCLGE_STATE_PROMISC_CHANGED
+    - bpf: Add lookup_and_delete_elem support to hashtab
+    - bpf: Extend libbpf with bpf_map_lookup_and_delete_elem_flags
+    - selftests/bpf: Add bpf_lookup_and_delete_elem tests
+    - net: dsa: sja1105: parameterize the number of ports
+    - net: dsa: sja1105: avoid some work for unused ports
+    - net: dsa: sja1105: dimension the data structures for a larger port count
+    - net: dsa: sja1105: don't assign the host port using dsa_upstream_port()
+    - net: dsa: sja1105: skip CGU configuration if it's unnecessary
+    - net: dsa: sja1105: dynamically choose the number of static config table entries
+    - net: dsa: sja1105: use sja1105_xfer_u32 for the reset procedure
+    - net: dsa: sja1105: configure the multicast policers, if present
+    - net: dsa: sja1105: allow the frame buffer size to be customized
+    - net: wan: remove redundant blank lines
+    - net: wan: fix an code style issue about "foo* bar"
+    - net: wan: add blank line after declarations
+    - net: wan: code indent use tabs where possible
+    - net: wan: fix the code style issue about trailing statements
+    - net: wan: add some required spaces
+    - net: wan: move out assignment in if condition
+    - net: wan: replace comparison to NULL with "!card"
+    - net: wan: fix the comments style issue
+    - net: wan: add braces {} to all arms of the statement
+    - libbpf: Add support for new llvm bpf relocations
+    - samples: bpf: Ix kernel-doc syntax in file header
+    - bpf: Fix spelling mistakes
+    - xsk: Use kvcalloc to support large umems
+    - net: bridge: remove redundant assignment
+    - net: hns3: switch to dim algorithm for adaptive interrupt moderation
+    - net/hamradio/6pack: Fix inconsistent indenting
+    - net: wan: remove redundant blank lines
+    - net: wan: add blank line after declarations
+    - net: wan: fix an code style issue about "foo* bar
+    - net: wan: add some required spaces
+    - net: wan: replace comparison to NULL with "!card"
+    - net: wan: add spaces required around that ':' and '+'
+    - net: wwan: core: Add WWAN device index sysfs attribute
+    - libbpf: Add libbpf_set_strict_mode() API to turn on libbpf 1.0 behaviors
+    - selftests/bpf: Turn on libbpf 1.0 mode and fix all IS_ERR checks
+    - libbpf: Streamline error reporting for low-level APIs
+    - libbpf: Streamline error reporting for high-level APIs
+    - bpftool: Set errno on skeleton failures and propagate errors
+    - bpf: Run devmap xdp_prog on flush instead of bulk enqueue
+    - xdp: Extend xdp_redirect_map with broadcast support
+    - sample/bpf: Add xdp_redirect_map_multi for redirect_map broadcast test
+    - selftests/bpf: Add xdp_redirect_multi test
+    - e100: handle eeprom as little endian
+    - intel: remove checker warning
+    - fm10k: move error check
+    - igb/igc: use strongly typed pointer
+    - igb: handle vlan types with checker enabled
+    - igb: fix assignment on big endian machines
+    - igb: override two checker warnings
+    - intel: call csum functions with well formatted arguments
+    - igbvf: convert to strongly typed descriptors
+    - ixgbe: use checker safe conversions
+    - ixgbe: reduce checker warnings
+    - libbpf: Move BPF_SEQ_PRINTF and BPF_SNPRINTF to bpf_helpers.h
+    - nfc: st95hf: remove unnecessary assignment and label
+    - nfc: st-nci: remove unnecessary labels
+    - i40e: Replace one-element array with flexible-array member
+    - net/appletalk: Fix inconsistent indenting
+    - dt-bindings: can: rcar_can: Convert to json-schema
+    - dt-bindings: can: rcar_canfd: Convert to json-schema
+    - can: uapi: update CAN-FD frame description
+    - can: uapi: introduce CANFD_FDF flag for mixed content in struct canfd_frame
+    - can: proc: remove unnecessary variables
+    - can: isotp: change error format from decimal to symbolic error names
+    - can: isotp: add symbolic error message to isotp_module_init()
+    - can: isotp: Add error message if txqueuelen is too small
+    - can: softing: Remove redundant variable ptr
+    - can: hi311x: hi3110_can_probe(): silence clang warning
+    - can: mcp251x: mcp251x_can_probe(): silence clang warning
+    - can: mcp251xfd: silence clang warning
+    - can: at91_can: silence clang warning
+    - can: kvaser_usb: Rename define USB_HYBRID_{,PRO_}CANLIN_PRODUCT_ID
+    - can: kvaser_usb: Add new Kvaser hydra devices
+    - can: c_can: remove unused variable struct c_can_priv::rxmasked
+    - can: c_can: add ethtool support
+    - can: m_can: use bits.h macros for all regmasks
+    - can: m_can: clean up CCCR reg defs, order by revs
+    - can: m_can: make TXESC, RXESC config more explicit
+    - can: m_can: fix whitespace in a few comments
+    - net/mlx5e: CT, Remove newline from ct_dbg call
+    - net/mlx5: CT: Avoid reusing modify header context for natted entries
+    - net/mlx5e: TC: Use bit counts for register mapping
+    - net/mlx5e: TC: Reserved bit 31 of REG_C1 for IPsec offload
+    - net/mlx5e: IPsec/rep_tc: Fix rep_tc_update_skb drops IPsec packet
+    - net/mlx5e: RX, Remove unnecessary check in RX CQE compression handling
+    - net/mlx5: DR, Remove unused field of send_ring struct
+    - net/mlx5: Add case for FS_FT_NIC_TX FT in MLX5_CAP_FLOWTABLE_TYPE
+    - net/mlx5: Move table size calculation to steering cmd layer
+    - net/mlx5: Move chains ft pool to be used by all firmware steering
+    - net/mlx5: DR, Set max table size to 2G entries
+    - net/mlx5: Cap the maximum flow group size to 16M entries
+    - net/mlx5: Remove unnecessary spin lock protection
+    - net/mlx5: Use boolean arithmetic to evaluate roce_lag
+    - net/mlx5: Fix lag port remapping logic
+    - devlink: append split port number to the port name
+    - selftests: devlink_lib: add check for devlink device existence
+    - net/mlx5: Expose FW version over defined keyword
+    - mlxsw: core: Expose FW version over defined keyword
+    - mlxsw: core: use PSID string define in devlink info
+    - atl1c: detect NIC type early
+    - atl1c: move tx napi into tpd_ring
+    - atl1c: prepare for multiple rx queues
+    - atl1c: add 4 RX/TX queue support for Mikrotik 10/25G NIC
+    - ixgbe: Fix out-bounds warning in ixgbe_host_interface_command()
+    - netfilter: nft_exthdr: Support SCTP chunks
+    - netfilter: nft_set_pipapo_avx2: Skip LDMXCSR, we don't need a valid MXCSR state
+    - netfilter: add and use nft_set_do_lookup helper
+    - bpf, docs: Add llvm_reloc.rst to explain llvm bpf relocations
+    - bpf, devmap: Remove drops variable from bq_xmit_all()
+    - mptcp: fix pr_debug in mptcp_token_new_connect
+    - mptcp: using TOKEN_MAX_RETRIES instead of magic number
+    - mptcp: generate subflow hmac after mptcp_finish_join()
+    - mptcp: remove redundant initialization in pm_nl_init_net()
+    - mptcp: make sure flag signal is set when add addr with port
+    - mptcp: support SYSCTL only if enabled
+    - mptcp: restrict values of 'enabled' sysctl
+    - net: hdlc_fr: remove redundant blank lines
+    - net: hdlc_fr: add blank line after declarations
+    - net: hdlc_fr: fix an code style issue about "foo* bar"
+    - net: hdlc_fr: add some required spaces
+    - net: hdlc_fr: move out assignment in if condition
+    - net: hdlc_fr: code indent use tabs where possible
+    - net: hdlc_fr: remove space after '!'
+    - net: hdlc_fr: add braces {} to all arms of the statement
+    - net: hdlc_fr: remove redundant braces {}
+    - net: hdlc_fr: remove unnecessary out of memory message
+    - samples: pktgen: add UDP tx checksum support
+    - nfc: fdp: correct kerneldoc for structure
+    - nfc: fdp: drop ACPI_PTR from device ID table
+    - nfc: port100: correct kerneldoc for structure
+    - nfc: pn533: drop of_match_ptr from device ID table
+    - nfc: mrvl: mark OF device ID tables as maybe unused
+    - nfc: mrvl: skip impossible NCI_MAX_PAYLOAD_SIZE check
+    - nfc: pn533: mark OF device ID tables as maybe unused
+    - nfc: s3fwrn5: mark OF device ID tables as maybe unused
+    - nfc: pn544: mark ACPI and OF device ID tables as maybe unused
+    - nfc: st-nci: mark ACPI and OF device ID tables as maybe unused
+    - nfc: st21nfca: mark ACPI and OF device ID tables as maybe unused
+    - nfc: st95hf: mark ACPI and OF device ID tables as maybe unused
+    - net: stmmac: the XPCS obscures a potential "PHY not found" error
+    - r8169: Fix fall-through warning for Clang
+    - netfilter: nf_tables: prefer direct calls for set lookups
+    - netfilter: Remove leading spaces in Kconfig
+    - netfilter: x_tables: improve limit_mt scalability
+    - netfilter: xt_CT: Remove redundant assignment to ret
+    - netfilter: use nfnetlink_unicast()
+    - netfilter: x_tables: reduce xt_action_param by 8 byte
+    - netfilter: reduce size of nf_hook_state on 32bit platforms
+    - netfilter: nf_tables: add and use nft_sk helper
+    - netfilter: nf_tables: add and use nft_thoff helper
+    - netfilter: nf_tables: remove unused arg in nft_set_pktinfo_unspec()
+    - ehea: fix error return code in ehea_restart_qps()
+    - iidc: Introduce iidc.h
+    - ice: Initialize RDMA support
+    - ice: Implement iidc operations
+    - ice: Register auxiliary device to provide RDMA
+    - i40e: Prep i40e header for aux bus conversion
+    - i40e: Register auxiliary devices to provide RDMA
+    - netfilter: nf_tables: remove xt_action_param from nft_pktinfo
+    - octeontx2-af: add support for custom KPU entries
+    - octeontx2-af: load NPC profile via firmware database
+    - octeontx2-af: adding new lt def registers support
+    - octeontx2-af: support for coalescing KPU profiles
+    - octeontx2-af: Update the default KPU profile and fixes
+    - ath9k: ar9003_mac: read STBC indicator from rx descriptor
+    - batman-adv: mcast: add MRD + routable IPv4 multicast with bridges support
+    - batman-adv: Remove the repeated declaration
+    - net: axienet: Fix fall-through warning for Clang
+    - octeontx2-pf: Fix fall-through warning for Clang
+    - net: dsa: qca8k: check return value of read functions correctly
+    - net: dsa: qca8k: add missing check return value in qca8k_phylink_mac_config()
+    - net: phy: fix yt8511 clang uninitialized variable warning
+    - net: phy: abort loading yt8511 driver in unsupported modes
+    - nfc: fdp: drop ftrace-like debugging messages
+    - nfc: mei_phy: drop ftrace-like debugging messages
+    - nfc: mrvl: use SPDX-License-Identifier
+    - nfc: mrvl: correct minor coding style violations
+    - nfc: mrvl: simplify with module_driver
+    - nfc: pn533: drop ftrace-like debugging messages
+    - nfc: pn533: drop unneeded braces {} in if
+    - nfc: pn544: drop ftrace-like debugging messages
+    - nfc: st21nfca: drop ftrace-like debugging messages
+    - nfc: st-nci: drop ftrace-like debugging messages
+    - nfc: st95hf: fix indentation to tabs
+    - virtio-net: Add validation for used length
+    - ipv6: use prandom_u32() for ID generation
+    - net: sealevel: remove redundant blank lines
+    - net: sealevel: add blank line after declarations
+    - net: sealevel: fix the code style issue about "foo* bar"
+    - net: sealevel: open brace '{' following struct go on the same line
+    - net: sealevel: add some required spaces
+    - net: sealevel: remove redundant initialization for statics
+    - net: sealevel: fix a code style issue about switch and case
+    - net: sealevel: remove meaningless comments
+    - net: sealevel: fix the comments style issue
+    - net: sealevel: fix the alignment issue
+    - ipv6: align code with context
+    - bnx2x: Remove the repeated declaration
+    - net: dsa: sja1105: be compatible with "ethernet-ports" OF node name
+    - net: dsa: sja1105: allow SGMII PCS configuration to be per port
+    - net: dsa: sja1105: the 0x1F0000 SGMII "base address" is actually MDIO_MMD_VEND2
+    - net: dsa: sja1105: cache the phy-mode port property
+    - net: dsa: sja1105: add a PHY interface type compatibility matrix
+    - net: dsa: sja1105: add a translation table for port speeds
+    - net: dsa: sja1105: always keep RGMII ports in the MAC role
+    - net: dsa: sja1105: some table entries are always present when read dynamically
+    - nfc: hci: Fix spelling mistakes
+    - net: sched: Fix spelling mistakes
+    - rds: Fix spelling mistakes
+    - sctp: sm_statefuns: Fix spelling mistakes
+    - net: hns3: add 'QoS' support for port based VLAN configuration
+    - net: hns3: refine for hclge_push_vf_port_base_vlan_info()
+    - net: hns3: remove unnecessary updating port based VLAN
+    - net: hns3: refine function hclge_set_vf_vlan_cfg()
+    - net: hns3: add support for modify VLAN filter state
+    - net: hns3: add query basic info support for VF
+    - net: hns3: add support for VF modify VLAN filter state
+    - net: hns3: add debugfs support for vlan configuration
+    - bpf, tnums: Provably sound, faster, and more precise algorithm for tnum_mul
+    - netfilter: nft_set_pipapo_avx2: fix up description warnings
+    - netfilter: fix clang-12 fmt string warnings
+    - net: neterion: fix doc warnings in s2io.c
+    - net: marvell: prestera: disable events interrupt while handling
+    - net: marvell: prestera: align flood setting according to latest firmware version
+    - net: marvell: prestera: bump supported firmware version to 3.0
+    - net: marvell: prestera: try to load previous fw version
+    - netpoll: don't require irqs disabled in rt kernels
+    - net: enetc: catch negative return code from enetc_pf_to_port()
+    - fjes: Use DEFINE_RES_MEM() and DEFINE_RES_IRQ() to simplify code
+    - qlcnic: Remove the repeated declaration
+    - r8152: support pauseparam of ethtool_ops
+    - net: vxge: Declare the function vxge_reset_all_vpaths as void
+    - NFC: nci: Remove redundant assignment to len
+    - octeontx2-af: Fix spelling mistake "vesion" -> "version"
+    - net/sched: act_vlan: Fix modify to allow 0
+    - net/sched: act_vlan: No dump for unset priority
+    - net/sched: act_vlan: Test priority 0 modification
+    - net: hdlc: remove redundant blank lines
+    - net: hdlc: add blank line after declarations
+    - net: hdlc: fix an code style issue about "foo* bar"
+    - net: hdlc: fix an code style issue about EXPORT_SYMBOL(foo)
+    - net: hdlc: replace comparison to NULL with "!param"
+    - net: hdlc: move out assignment in if condition
+    - net: hdlc: add braces {} to all arms of the statement
+    - NFC: microread: Remove redundant assignment to variable err
+    - net: stmmac: enable platform specific safety features
+    - hamradio: bpqether: Fix -Wunused-const-variable warning
+    - cxgb4: Fix -Wunused-const-variable warning
+    - igb: Fix -Wunused-const-variable warning
+    - net: dcb: Return the correct errno code
+    - net: Return the correct errno code
+    - macvlan: Fix a typo
+    - gtp: Fix a typo
+    - vrf: Fix a typo
+    - net: usb: Fix spelling mistakes
+    - net: mdio: Fix spelling mistakes
+    - docs: networking: Add documentation for MAPv5
+    - net: ethernet: rmnet: Support for ingress MAPv5 checksum offload
+    - net: ethernet: rmnet: Add support for MAPv5 egress packets
+    - batman-adv: Fix spelling mistakes
+    - dt-bindings: net: brcm,iproc-mdio: convert to the json-schema
+    - batman-adv: Drop implicit creation of batadv net_devices
+    - batman-adv: Avoid name based attaching of hard interfaces
+    - batman-adv: Don't manually reattach hard-interface
+    - batman-adv: Drop reduntant batadv interface check
+    - sit: replace 68 with micro IPV4_MIN_MTU
+    - ethtool: Fix a typo
+    - 9p/trans_virtio: Fix spelling mistakes
+    - Bluetooth: Fix spelling mistakes
+    - rxrpc: Fix a typo
+    - decnet: Fix spelling mistakes
+    - nfp: flower: move non-zero chain check
+    - nfp: flower-ct: add pre and post ct checks
+    - nfp: flower-ct: add ct zone table
+    - nfp: flower-ct: add zone table entry when handling pre/post_ct flows
+    - nfp: flower-ct: add nfp_fl_ct_flow_entries
+    - nfp: flower-ct: add a table to map flow cookies to ct flows
+    - nfp: flower-ct: add tc_merge_tb
+    - nfp: flower-ct: add tc merge functionality
+    - netdevsim: Add max_vfs to bus_dev
+    - netdevsim: Disable VFs on nsim_dev_reload_destroy() call
+    - netdevsim: Implement port types and indexing
+    - netdevsim: Implement VFs
+    - netdevsim: Implement legacy/switchdev mode for VFs
+    - devlink: Introduce rate object
+    - netdevsim: Register devlink rate leaf objects per VF
+    - selftest: netdevsim: Add devlink rate test
+    - devlink: Allow setting tx rate for devlink rate leaf objects
+    - netdevsim: Implement devlink rate leafs tx rate support
+    - selftest: netdevsim: Add devlink port shared/max tx rate test
+    - devlink: Introduce rate nodes
+    - netdevsim: Implement support for devlink rate nodes
+    - selftest: netdevsim: Add devlink rate nodes test
+    - devlink: Allow setting parent node of rate objects
+    - netdevsim: Allow setting parent node of rate objects
+    - selftest: netdevsim: Add devlink rate grouping test
+    - Documentation: devlink rate objects
+    - b43: phy_n: Delete some useless TODO code
+    - b43legacy: Remove unused inline function txring_to_priority()
+    - b43legacy: Fix spelling mistake "overflew" -> "overflowed"
+    - ipw2x00: Minor documentation update
+    - libbpf: Move few APIs from 0.4 to 0.5 version
+    - libbpf: Refactor header installation portions of Makefile
+    - libbpf: Install skel_internal.h header used from light skeletons
+    - selftests/bpf: Add xdp_redirect_multi into .gitignore
+    - mlx5: count all link events
+    - net/mlx5: Fix duplicate included vhca_event.h
+    - net/mlx5: check for allocation failure in mlx5_ft_pool_init()
+    - net/mlx5e: Remove the repeated declaration
+    - net/mlx5e: IPoIB, Add support for NDR speed
+    - net/mlx5e: Zero-init DIM structures
+    - net/mlx5e: RX, Re-place page pool numa node change logic
+    - net/mlx5e: Disable TX MPWQE in kdump mode
+    - net/mlx5e: Disable TLS device offload in kdump mode
+    - net/mlx5e: Remove unreachable code in mlx5e_xmit()
+    - rtnetlink: Fix spelling mistakes
+    - libceph: Fix spelling mistakes
+    - net: hdlc_cisco: remove redundant blank lines
+    - net: hdlc_cisco: fix the code style issue about "foo* bar"
+    - net: hdlc_cisco: add some required spaces
+    - net: hdlc_cisco: remove unnecessary out of memory message
+    - net: hdlc_cisco: add blank line after declaration
+    - net: hdlc_cisco: remove redundant space
+    - net: pcs: xpcs: delete shim definition for mdio_xpcs_get_ops()
+    - net: pcs: xpcs: there is only one PHY ID
+    - net: pcs: xpcs: make the checks related to the PHY interface mode stateless
+    - net: pcs: xpcs: export xpcs_validate
+    - net: pcs: xpcs: export xpcs_config_eee
+    - net: pcs: xpcs: export xpcs_probe
+    - net: pcs: xpcs: use mdiobus_c45_addr in xpcs_{read,write}
+    - net: pcs: xpcs: convert to mdio_device
+    - net: pcs: xpcs: convert to phylink_pcs_ops
+    - net/smc: avoid possible duplicate dmb unregistration
+    - net/smc: no need to flush smcd_dev's event_wq before destroying it
+    - nfc: mrvl: remove useless "continue" at end of loop
+    - nfc: mrvl: reduce the scope of local variables
+    - qed: Add TCP_ULP FW resource layout
+    - qed: Add NVMeTCP Offload PF Level FW and HW HSI
+    - qed: Add NVMeTCP Offload Connection Level FW and HW HSI
+    - qed: Add support of HW filter block
+    - qed: Add NVMeTCP Offload IO Level FW and HW HSI
+    - qed: Add NVMeTCP Offload IO Level FW Initializations
+    - qed: Add IP services APIs support
+    - tipc: eliminate redundant fields in struct tipc_sock
+    - tipc: refactor function tipc_sk_anc_data_recv()
+    - tipc: simplify handling of lookup scope during multicast message reception
+    - nvme-tcp-offload: Add nvme-tcp-offload - NVMeTCP HW offload ULP
+    - nvme-fabrics: Move NVMF_ALLOWED_OPTS and NVMF_REQUIRED_OPTS definitions
+    - nvme-fabrics: Expose nvmf_check_required_opts() globally
+    - nvme-tcp-offload: Add device scan implementation
+    - nvme-tcp-offload: Add controller level implementation
+    - nvme-tcp-offload: Add controller level error recovery implementation
+    - nvme-tcp-offload: Add queue level implementation
+    - nvme-tcp-offload: Add IO level implementation
+    - net: vlan: Avoid using strncpy()
+    - net: bonding: Use strscpy_pad() instead of manually-truncated strncpy()
+    - net: tcp better handling of reordering then loss cases
+    - net:cxgb3: replace tasklets with works
+    - net:cxgb3: fix code style issues
+    - net: ipa: add support for inline checksum offload
+    - Revert "net: ipa: disable checksum offload for IPA v4.5+"
+    - net: phy: marvell: use phy_modify_changed() for marvell_set_polarity()
+    - bonding: remove redundant initialization of variable ret
+    - sch_htb: fix doc warning in htb_add_to_id_tree()
+    - net: ks8851: Make ks8851_read_selftest() return void
+    - net: ethernet: rmnet: Restructure if checks to avoid uninitialized warning
+    - icmp: fix lib conflict with trinity
+    - netdevsim: Fix unsigned being compared to less than zero
+    - igc: Update driver to use ethtool_sprintf
+    - igc: Remove unused asymmetric pause bit from igc defines
+    - igc: Remove unused MDICNFG register
+    - igc: Indentation fixes
+    - igc: Enable HW VLAN Insertion and HW VLAN Stripping
+    - sock: expose so_timestamp options for mptcp
+    - sock: expose so_timestamping options for mptcp
+    - mptcp: sockopt: propagate timestamp request to subflows
+    - mptcp: setsockopt: handle SOL_SOCKET in one place only
+    - tcp: export timestamp helpers for mptcp
+    - mptcp: receive path cmsg support
+    - selftests: mptcp_connect: add SO_TIMESTAMPNS cmsg support
+    - tipc: Return the correct errno code
+    - net: hdlc_x25: remove redundant blank lines
+    - net: hdlc_x25: remove unnecessary out of memory message
+    - net: hdlc_x25: move out assignment in if condition
+    - net: hdlc_x25: add some required spaces
+    - net: hdlc_x25: fix the code issue about "if..else.."
+    - net: hdlc_x25: fix the alignment issue
+    - net: enetc: use get/put_unaligned helpers for MAC address handling
+    - net: bridge: mrp: Update ring transitions.
+    - net:cxgb3: fix incorrect work cancellation
+    - net: dsa: xrs700x: allow HSR/PRP supervision dupes for node_table
+    - netfilter: nfnetlink: add struct nfgenmsg to struct nfnl_info and use it
+    - netfilter: nf_tables: remove nft_ctx_init_from_elemattr()
+    - netfilter: nf_tables: remove nft_ctx_init_from_setattr()
+    - netfilter: nftables: add nf_ct_pernet() helper function
+    - netfilter: conntrack: Introduce tcp offload timeout configuration
+    - netfilter: conntrack: Introduce udp offload timeout configuration
+    - netfilter: flowtable: Set offload timeouts according to proto values
+    - netfilter: annotate nf_tables base hook ops
+    - netfilter: add new hook nfnl subsystem
+    - virtchnl: Use pad byte in virtchnl_ether_addr to specify MAC type
+    - ice: Manage VF's MAC address for both legacy and new cases
+    - ice: Save VF's MAC across reboot
+    - ice: Refactor ice_setup_rx_ctx
+    - ice: Refactor VIRTCHNL_OP_CONFIG_VSI_QUEUES handling
+    - ice: set the value of global config lock timeout longer
+    - ice: Re-organizes reqstd/avail {R, T}XQ check/code for efficiency
+    - ice: use static inline for dummy functions
+    - ice: add extack when unable to read device caps
+    - ice: add error message when pldmfw_flash_image fails
+    - ice: wait for reset before reporting devlink info
+    - ice: (re)initialize NVM fields when rebuilding
+    - ice: Detect and report unsupported module power levels
+    - ice: downgrade error print to debug print
+    - ice: fix clang warning regarding deadcode.DeadStores
+    - net: phy: introduce PHY_INTERFACE_MODE_REVRMII
+    - net: dsa: sja1105: apply RGMII delays based on the fixed-link property
+    - net: dsa: sja1105: determine PHY/MAC role from PHY interface type
+    - dt-bindings: net: dsa: sja1105: convert to YAML schema
+    - net: hd64570: remove redundant blank lines
+    - net: hd64570: add blank line after declarations
+    - net: hd64570: fix the code style issue about "foo* bar"
+    - net: hd64570: fix the code style issue about trailing statements
+    - net: hd64570: add braces {} to all arms of the statement
+    - net: hd64570: fix the comments style issue
+    - net: hd64570: remove redundant parentheses
+    - net: hd64570: add some required spaces
+    - sch_htb: fix doc warning in htb_add_to_wait_tree()
+    - sch_htb: fix doc warning in htb_next_rb_node()
+    - sch_htb: fix doc warning in htb_add_class_to_row()
+    - sch_htb: fix doc warning in htb_remove_class_from_row()
+    - sch_htb: fix doc warning in htb_activate_prios()
+    - sch_htb: fix doc warning in htb_deactivate_prios()
+    - sch_htb: fix doc warning in htb_class_mode()
+    - sch_htb: fix doc warning in htb_change_class_mode()
+    - sch_htb: fix doc warning in htb_activate()
+    - sch_htb: fix doc warning in htb_deactivate()
+    - sch_htb: fix doc warning in htb_charge_class()
+    - sch_htb: fix doc warning in htb_do_events()
+    - sch_htb: fix doc warning in htb_lookup_leaf()
+    - net: lantiq: Use devm_platform_get_and_ioremap_resource()
+    - net: ethernet: ixp4xx_eth: Use devm_platform_get_and_ioremap_resource()
+    - virtio_net: Remove BUG() to avoid machine dead
+    - pktgen: add pktgen_handle_all_threads() for the same code
+    - net: dsa: hellcreek: Use is_zero_ether_addr() instead of memcmp()
+    - atm: [br2864] fix spelling mistakes
+    - net: gemini: Use devm_platform_get_and_ioremap_resource()
+    - net: usb: asix: ax88772_bind: use devm_kzalloc() instead of kzalloc()
+    - net: usb: asix: refactor asix_read_phy_addr() and handle errors on return
+    - net: usb/phy: asix: add support for ax88772A/C PHYs
+    - net: usb: asix: ax88772: add phylib support
+    - net: usb: asix: ax88772: add generic selftest support
+    - net: usb: asix: add error handling for asix_mdio_* functions
+    - net: phy: do not print dump stack if device was removed
+    - usbnet: run unbind() before unregister_netdev()
+    - qed: Fix duplicate included linux/kernel.h
+    - net: hns3: add a separate error handling task
+    - net: hns3: add scheduling logic for error handling task
+    - net: hns3: remove now redundant logic related to HNAE3_UNKNOWN_RESET
+    - net: mscc: ocelot: check return value after calling platform_get_resource()
+    - net: tulip: Remove the repeated declaration
+    - net: bcmgenet: check return value after calling platform_get_resource()
+    - net: macb: Use devm_platform_get_and_ioremap_resource()
+    - net: enetc: Use devm_platform_get_and_ioremap_resource()
+    - net: ethernet: bgmac: Use devm_platform_ioremap_resource_byname
+    - net: mvpp2: check return value after calling platform_get_resource()
+    - net: micrel: check return value after calling platform_get_resource()
+    - netlabel: Fix spelling mistakes
+    - ipv4: Fix spelling mistakes
+    - net/ncsi: Fix spelling mistakes
+    - l2tp: Fix spelling mistakes
+    - net: moxa: Use devm_platform_get_and_ioremap_resource()
+    - mm: add a signature in struct page
+    - skbuff: add a parameter to __skb_frag_unref
+    - page_pool: Allow drivers to hint on SKB recycling
+    - mvpp2: recycle buffers
+    - mvneta: recycle buffers
+    - net: Kconfig: indent with tabs instead of spaces
+    - dt-bindings: net: add dt binding for realtek rtl82xx phy
+    - net: phy: realtek: add dt property to disable CLKOUT clock
+    - net: phy: realtek: add dt property to enable ALDPS mode
+    - net: phy: realtek: add delay to fix RXC generation issue
+    - net: farsync: remove redundant blank lines
+    - net: farsync: add blank line after declarations
+    - net: farsync: fix the code style issue about "foo* bar"
+    - net: farsync: move out assignment in if condition
+    - net: farsync: remove redundant initialization for statics
+    - net: farsync: fix the comments style issue
+    - net: farsync: remove trailing whitespaces
+    - net: farsync: code indent use tabs where possible
+    - net: farsync: fix the code style issue about macros
+    - net: farsync: add some required spaces
+    - net: farsync: remove redundant braces {}
+    - net: farsync: remove redundant spaces
+    - net: farsync: remove redundant parentheses
+    - net: farsync: fix the alignment issue
+    - net: farsync: remove redundant return
+    - net: farsync: replace comparison to NULL with "fst_card_array[i]"
+    - nvme: NVME_TCP_OFFLOAD should not default to m
+    - tools/bpftool: Fix cross-build
+    - libbpf: Fix pr_warn type warnings on 32bit
+    - selftests, bpf: Make docs tests fail more reliably
+    - net: stmmac: split xPCS setup from mdio register
+    - net: pcs: add 2500BASEX support for Intel mGbE controller
+    - net: stmmac: enable Intel mGbE 2.5Gbps link speed
+    - wwan_hwsim: WWAN device simulator
+    - wwan_hwsim: add debugfs management interface
+    - net: wwan: make WWAN_PORT_MAX meaning less surprised
+    - net: wwan: core: init port type string array using enum values
+    - net: wwan: core: spell port device name in lowercase
+    - net: wwan: core: make port names more user-friendly
+    - net: wwan: core: expand ports number limit
+    - net: wwan: core: implement TIOCINQ ioctl
+    - net: wwan: core: implement terminal ioctls for AT port
+    - net: wwan: core: purge rx queue on port close
+    - dt-bindings: net: dsa: sja1105: add SJA1110 bindings
+    - net: dsa: sja1105: add support for the SJA1110 switch family
+    - net: dsa: sja1105: make sure the retagging port is enabled for SJA1110
+    - net: dsa: sja1105: register the MDIO buses for 100base-T1 and 100base-TX
+    - mlxsw: spectrum_router: Remove abort mechanism
+    - selftests: router_scale: Do not count failed routes
+    - selftests: Clean forgotten resources as part of cleanup()
+    - selftests: devlink_lib: Fix bouncing of netdevsim DEVLINK_DEV
+    - mlxsw: reg: Extend MTMP register with new threshold field
+    - mlxsw: core_env: Read module temperature thresholds using MTMP register
+    - mlxsw: thermal: Add function for reading module temperature and thresholds
+    - mlxsw: thermal: Read module temperature thresholds using MTMP register
+    - net: ena: optimize data access in fast-path code
+    - net: ena: Remove unused code
+    - net: ena: Improve error logging in driver
+    - net: ena: use build_skb() in RX path
+    - net: ena: add jiffies of last napi call to stats
+    - net: ena: Remove module param and change message severity
+    - net: ena: fix RST format in ENA documentation file
+    - net: ena: aggregate doorbell common operations into a function
+    - net: ena: Use dev_alloc() in RX buffer allocation
+    - net: ena: re-organize code to improve readability
+    - net: hns3: add support for handling all errors through MSI-X
+    - net: hns3: add the RAS compatibility adaptation solution
+    - net: hns3: add support for imp-handle ras capability
+    - net: hns3: update error recovery module and type
+    - net: hns3: add error handling compatibility during initialization
+    - net: qede: Use list_for_each_entry() to simplify code
+    - net: x25: Use list_for_each_entry() to simplify code in x25_link.c
+    - net: lapb: Use list_for_each_entry() to simplify code in lapb_iface.c
+    - net: stmmac: fix NPD with phylink_set_pcs if there is no MDIO bus
+    - ethernet/qlogic: Use list_for_each_entry() to simplify code in qlcnic_hw.c
+    - net: x25: Use list_for_each_entry() to simplify code in x25_forward.c
+    - net: dsa: felix: set TX flow control according to the phylink_mac_link_up resolution
+    - net: nixge: simplify code with devm platform functions
+    - sh_eth: Use devm_platform_get_and_ioremap_resource()
+    - net: stmmac: explicitly deassert GMAC_AHB_RESET
+    - netfilter: nft_exthdr: Fix for unsafe packet data read
+    - net: appletalk: fix some mistakes in grammar
+    - netfilter: nfnetlink_hook: fix array index out-of-bounds error
+    - netfilter: nfnetlink_hook: add depends-on nftables
+    - netfilter: nf_tables: move base hook annotation to init helper
+    - net: dsa: b53: Do not force CPU to be always tagged
+    - net: ethernet: ravb: Use devm_platform_get_and_ioremap_resource()
+    - net/x25: fix a mistake in grammar
+    - nfp: use list_move instead of list_del/list_add in nfp_cppcore.c
+    - net: hns3: use list_move_tail instead of list_del/list_add_tail in hclgevf_main.c
+    - net: hns3: use list_move_tail instead of list_del/list_add_tail in hclge_main.c
+    - net: lapbether: remove redundant blank line
+    - net: lapbether: add blank line after declarations
+    - net: lapbether: move out assignment in if condition
+    - net: lapbether: remove trailing whitespaces
+    - net: lapbether: remove unnecessary out of memory message
+    - net: lapbether: fix the comments style issue
+    - net: lapbether: replace comparison to NULL with "lapbeth_get_x25_dev"
+    - net: lapbether: fix the alignment issue
+    - net: lapbether: fix the code style issue about line length
+    - net: dsa: qca8k: fix an endian bug in qca8k_get_ethtool_stats()
+    - net: dsa: qca8k: check the correct variable in qca8k_set_mac_eee()
+    - devlink: Fix error message in devlink_rate_set_ops_supported()
+    - netdevsim: delete unnecessary debugfs checking
+    - net: usb: asix: Fix less than zero comparison of a u16
+    - net: usb: asix: ax88772: Fix less than zero comparison of a u16
+    - Revert "nvme-tcp-offload: ULP Series"
+    - net: sgi: ioc3-eth: check return value after calling platform_get_resource()
+    - net: stmmac: Use devm_platform_ioremap_resource_byname()
+    - net: ethernet: ti: am65-cpts: Use devm_platform_ioremap_resource_byname()
+    - mvpp2: prefetch right address
+    - mvpp2: prefetch page
+    - net: ethernet: ti: cpsw-phy-sel: Use devm_platform_ioremap_resource_byname()
+    - net: stmmac: Fix missing { } around two statements in an if statement
+    - net: phy: realtek: net: Fix less than zero comparison of a u16
+    - net: ena: make symbol 'ena_alloc_map_page' static
+    - net: ethernet: rmnet: Always subtract MAP header
+    - mlxsw: thermal: Fix null dereference of NULL temperature parameter
+    - stmmac: prefetch right address
+    - net: dsa: sja1105: Fix assigned yet unused return code rc
+    - net: ipa: define IPA_MEM_END_MARKER
+    - net: ipa: store memory region id in descriptor
+    - net: ipa: validate memory regions unconditionally
+    - net: ipa: separate memory validation from initialization
+    - net: ipa: separate region range check from other validation
+    - net: ipa: validate memory regions at init time
+    - net: ipa: pass memory configuration data to ipa_mem_valid()
+    - net: ipa: introduce ipa_mem_id_optional()
+    - net: ipa: validate memory regions based on version
+    - net: ipa: flag duplicate memory regions
+    - net: ipa: use bitmap to check for missing regions
+    - net/mlx5: mlx5_ifc support for header insert/remove
+    - net/mlx5: DR, Split reformat state to Encap and Decap
+    - net/mlx5: DR, Allow encap action for RX for supporting devices
+    - net/mlx5: Added new parameters to reformat context
+    - net/mlx5: DR, Added support for INSERT_HEADER reformat type
+    - net/mlx5: DR, Support EMD tag in modify header for STEv1
+    - net/mlx5: Create TC-miss priority and table
+    - net/mlx5e: Refactor mlx5e_eswitch_{*}rep() helpers
+    - net/mlx5: Bridge, add offload infrastructure
+    - net/mlx5: Bridge, handle FDB events
+    - net/mlx5: Bridge, dynamic entry ageing
+    - net/mlx5: Bridge, implement infrastructure for vlans
+    - net/mlx5: Bridge, match FDB entry vlan tag
+    - net/mlx5: Bridge, support pvid and untagged vlan configurations
+    - net/mlx5: Bridge, filter tagged packets that didn't match tagged fg
+    - net/mlx5: Bridge, add tracepoints
+    - netlink: simplify NLMSG_DATA with NLMSG_HDRLEN
+    - net: phy: probe for C45 PHYs that return PHY ID of zero in C22 space
+    - net: ethernet: ti: cpsw: Use devm_platform_get_and_ioremap_resource()
+    - net: davinci_emac: Use devm_platform_get_and_ioremap_resource()
+    - vsock/vmci: remove the repeated word "be"
+    - af_unix: remove the repeated word "and"
+    - node.c: fix the use of indefinite article
+    - tipc: socket.c: fix the use of copular verb
+    - tipc:subscr.c: fix a spelling mistake
+    - net: ixp4xx_hss: remove redundant blank lines
+    - net: ixp4xx_hss: add blank line after declarations
+    - net: ixp4xx_hss: fix the code style issue about "foo* bar"
+    - net: ixp4xx_hss: move out assignment in if condition
+    - net: ixp4xx_hss: add some required spaces
+    - net: ixp4xx_hss: remove redundant spaces
+    - net: ixp4xx_hss: fix the comments style issue
+    - net: ixp4xx_hss: add braces {} to all arms of the statement
+    - net: w5100: Use devm_platform_get_and_ioremap_resource()
+    - net: axienet: Use devm_platform_get_and_ioremap_resource()
+    - fjes: check return value after calling platform_get_resource()
+    - net: stmmac: Fix mixed enum type warning
+    - net: mido: mdio-mux-bcm-iproc: Use devm_platform_get_and_ioremap_resource()
+    - mt76: mt7615: Use devm_platform_get_and_ioremap_resource()
+    - net: x25: Use list_for_each_entry() to simplify code in x25_route.c
+    - ibmvnic: Use list_for_each_entry() to simplify code in ibmvnic.c
+    - atm: Use list_for_each_entry() to simplify code in resources.c
+    - dccp: tfrc: fix doc warnings in tfrc_equation.c
+    - soc: qcom: ipa: Remove superfluous error message around platform_get_irq()
+    - net: marvell: prestera: move netdev topology validation to prestera_main
+    - net: marvell: prestera: do not propagate netdev events to prestera_switchdev.c
+    - net: marvell: prestera: add LAG support
+    - ibmvnic: Allow device probe if the device is not ready at boot
+    - net: ipa: don't assume mem array indexed by ID
+    - net: ipa: clean up header memory validation
+    - net: ipa: pass mem_id to ipa_filter_reset_table()
+    - net: ipa: pass mem ID to ipa_mem_zero_region_add()
+    - net: ipa: pass mem_id to ipa_table_reset_add()
+    - net: ipa: pass memory id to ipa_table_valid_one()
+    - net: ipa: introduce ipa_mem_find()
+    - net: ipa: don't index mem data array by ID
+    - ice: add support for sideband messages
+    - ice: process 1588 PTP capabilities during initialization
+    - ice: add support for set/get of driver-stored firmware parameters
+    - ice: add low level PTP clock access functions
+    - ice: register 1588 PTP clock device object for E810 devices
+    - ice: report the PTP clock index in ethtool .get_ts_info
+    - ice: enable receive hardware timestamping
+    - ice: enable transmit timestamps for E810 devices
+    - net: hns3: add support for PTP
+    - net: hns3: add debugfs support for ptp info
+    - net: dsa: sja1105: enable the TTEthernet engine on SJA1110
+    - net: dsa: sja1105: allow RX timestamps to be taken on all ports for SJA1110
+    - net: dsa: generalize overhead for taggers that use both headers and trailers
+    - net: dsa: tag_sja1105: stop resetting network and transport headers
+    - net: dsa: tag_8021q: remove shim declarations
+    - net: dsa: tag_8021q: refactor RX VLAN parsing into a dedicated function
+    - net: dsa: sja1105: make SJA1105_SKB_CB fit a full timestamp
+    - net: dsa: add support for the SJA1110 native tagging protocol
+    - net: dsa: sja1105: add the RX timestamping procedure for SJA1110
+    - net: dsa: sja1105: implement TX timestamping for SJA1110
+    - s390/qeth: count TX completion interrupts
+    - s390/qeth: also use TX NAPI for non-IQD devices
+    - s390/qeth: unify the tracking of active cmds on ccw device
+    - s390/qeth: use ethtool_sprintf()
+    - s390/qeth: consolidate completion of pending TX buffers
+    - s390/qeth: remove QAOB's pointer to its TX buffer
+    - s390/qeth: remove TX buffer's pointer to its queue
+    - s390/qeth: shrink TX buffer struct
+    - s390/qeth: Consider dependency on SWITCHDEV module
+    - nfc: fdp: remove unnecessary labels
+    - r8169: avoid link-up interrupt issue on RTL8106e if user enables ASPM
+    - net: devres: Correct a grammatical error
+    - net: pc300too: remove redundant blank lines
+    - net: pc300too: add blank line after declarations
+    - net: pc300too: fix the code style issue about "foo * bar"
+    - net: pc300too: move out assignment in if condition
+    - net: pc300too: remove redundant initialization for statics
+    - net: pc300too: replace comparison to NULL with "!card->plxbase"
+    - net: pc300too: add some required spaces
+    - net: pc300too: fix the comments style issue
+    - net: usb: asix: ax88772: manage PHY PM from MAC
+    - net: stmmac: Fix unused values warnings
+    - Documentation: ACPI: DSD: Document MDIO PHY
+    - net: phy: Introduce fwnode_mdio_find_device()
+    - net: phy: Introduce phy related fwnode functions
+    - of: mdio: Refactor of_phy_find_device()
+    - net: phy: Introduce fwnode_get_phy_id()
+    - of: mdio: Refactor of_get_phy_id()
+    - net: mii_timestamper: check NULL in unregister_mii_timestamper()
+    - net: mdiobus: Introduce fwnode_mdiobus_register_phy()
+    - of: mdio: Refactor of_mdiobus_register_phy()
+    - ACPI: utils: Introduce acpi_get_local_address()
+    - net: mdio: Add ACPI support code for mdio
+    - net/fsl: Use [acpi|of]_mdiobus_register
+    - net: phylink: introduce phylink_fwnode_phy_connect()
+    - net: phylink: Refactor phylink_of_phy_connect()
+    - net: dpaa2-mac: Add ACPI support for DPAA2 MAC driver
+    - net: mdio: mscc-miim: Use devm_platform_get_and_ioremap_resource()
+    - net: stmmac: Fix potential integer overflow
+    - octeontx2-af: add support for multicast/promisc packet replication feature
+    - octeontx2-nicvf: add ndo_set_rx_mode support for multicast & promisc
+    - octeontx2-af: add new mailbox to configure VF trust mode
+    - octeontx2-pf: add support for ndo_set_vf_trust
+    - af_vsock: update functions for connectible socket
+    - af_vsock: separate wait data loop
+    - af_vsock: separate receive data loop
+    - af_vsock: implement SEQPACKET receive loop
+    - af_vsock: implement send logic for SEQPACKET
+    - af_vsock: rest of SEQPACKET support
+    - af_vsock: update comments for stream sockets
+    - virtio/vsock: set packet's type in virtio_transport_send_pkt_info()
+    - virtio/vsock: simplify credit update function API
+    - virtio/vsock: defines and constants for SEQPACKET
+    - virtio/vsock: dequeue callback for SOCK_SEQPACKET
+    - virtio/vsock: add SEQPACKET receive logic
+    - virtio/vsock: rest of SOCK_SEQPACKET support
+    - virtio/vsock: enable SEQPACKET for transport
+    - vhost/vsock: support SEQPACKET for transport
+    - vsock/loopback: enable SEQPACKET for transport
+    - vsock_test: add SOCK_SEQPACKET tests
+    - virtio/vsock: update trace event for SEQPACKET
+    - net: qualcomm: rmnet: use ip_is_fragment()
+    - net: qualcomm: rmnet: eliminate some ifdefs
+    - net: qualcomm: rmnet: get rid of some local variables
+    - net: qualcomm: rmnet: simplify rmnet_map_get_csum_field()
+    - net: qualcomm: rmnet: IPv4 header has zero checksum
+    - net: qualcomm: rmnet: clarify a bit of code
+    - net: qualcomm: rmnet: avoid unnecessary byte-swapping
+    - net: qualcomm: rmnet: avoid unnecessary IPv6 byte-swapping
+    - net: pcs: xpcs: rename mdio_xpcs_args to dw_xpcs
+    - net: stmmac: reverse Christmas tree notation in stmmac_xpcs_setup
+    - net: stmmac: reduce indentation when calling stmmac_xpcs_setup
+    - net: pcs: xpcs: move register bit descriptions to a header file
+    - net: pcs: xpcs: add support for sgmii with no inband AN
+    - net: pcs: xpcs: also ignore phy id if it's all ones
+    - net: pcs: xpcs: add support for NXP SJA1105
+    - net: pcs: xpcs: add support for NXP SJA1110
+    - net: pcs: xpcs: export xpcs_do_config and xpcs_link_up
+    - net: dsa: sja1105: migrate to xpcs for SGMII
+    - net: dsa: sja1105: register the PCS MDIO bus for SJA1110
+    - net: dsa: sja1105: SGMII and 2500base-x on the SJA1110 are 'special'
+    - net: dsa: sja1105: plug in support for 2500base-x
+    - ibmvnic: fix kernel build warning in strncpy
+    - net: ipa: make endpoint data validation unconditional
+    - net: ipa: introduce ipa_version_valid()
+    - net: ipa: introduce sysfs code
+    - libbpf: Simplify the return expression of bpf_object__init_maps function
+    - tools/bpftool: Fix error return code in do_batch()
+    - ath9k: Fix kernel NULL pointer dereference during ath_reset_internal()
+    - ath11k: add hw reg support for WCN6855
+    - ath11k: add dp support for WCN6855
+    - ath11k: setup REO for WCN6855
+    - ath11k: setup WBM_IDLE_LINK ring once again
+    - ath11k: add support to get peer id for WCN6855
+    - ath11k: add support for WCN6855
+    - ath11k: don't call ath11k_pci_set_l1ss for WCN6855
+    - ath10k: go to path err_unsupported when chip id is not supported
+    - ath10k: add missing error return code in ath10k_pci_probe()
+    - wireless: carl9170: fix LEDS build errors & warnings
+    - ath10k: remove unused more_frags variable
+    - net/af_iucv: clean up some forward declarations
+    - s390/netiuvc: get rid of forward declarations
+    - dt-bindings: net: Add 25G BASE-R phy interface
+    - net: phy: Add 25G BASE-R interface mode
+    - net: sfp: add support for 25G BASE-R SFPs
+    - net: phylink: Add 25G BASE-R support
+    - stmmac: intel: move definitions to dwmac-intel header file
+    - stmmac: intel: fix wrong kernel-doc
+    - ibmvnic: fix kernel build warning
+    - ibmvnic: fix kernel build warnings in build_hdr_descs_arr
+    - rtnetlink: add alloc() method to rtnl_link_ops
+    - rtnetlink: add IFLA_PARENT_[DEV|DEV_BUS]_NAME
+    - wwan: add interface creation support
+    - net: mhi_net: Register wwan_ops for link creation
+    - net: qualcomm: rmnet: remove some local variables
+    - net: qualcomm: rmnet: rearrange some NOTs
+    - net: qualcomm: rmnet: show that an intermediate sum is zero
+    - net: qualcomm: rmnet: return earlier for bad checksum
+    - net: qualcomm: rmnet: remove unneeded code
+    - net: qualcomm: rmnet: trailer value is a checksum
+    - net: qualcomm: rmnet: drop some unary NOTs
+    - net: qualcomm: rmnet: IPv6 payload length is simple
+    - net: iosm: entry point
+    - net: iosm: irq handling
+    - net: iosm: mmio scratchpad
+    - net: iosm: shared memory IPC interface
+    - net: iosm: shared memory I/O operations
+    - net: iosm: channel configuration
+    - net: iosm: wwan port control device
+    - net: iosm: bottom half
+    - net: iosm: multiplex IP sessions
+    - net: iosm: encode or decode datagram
+    - net: iosm: power management
+    - net: iosm: shared memory protocol
+    - net: iosm: protocol operations
+    - net: iosm: uevent support
+    - net: iosm: net driver
+    - net: iosm: infrastructure
+    - wcn36xx: Return result of set_power_params in suspend
+    - wcn36xx: Run suspend for the first ieee80211_vif
+    - wcn36xx: Add ipv4 ARP offload support in suspend
+    - wcn36xx: Do not flush indication queue on suspend/resume
+    - wcn36xx: Add ipv6 address tracking
+    - wcn36xx: Add ipv6 namespace offload in suspend
+    - wcn36xx: Add set_rekey_data callback
+    - wcn36xx: Add GTK offload to WoWLAN path
+    - wcn36xx: Add GTK offload info to WoWLAN resume
+    - wcn36xx: Add Host suspend indication support
+    - wcn36xx: Add host resume request support
+    - wcn36xx: Enable WOWLAN flags
+    - wcn36xx: Fix inconsistent indenting
+    - wcn36xx: Move hal_buf allocation to devm_kmalloc in probe
+    - wlcore: use DEVICE_ATTR_<RW|RO> macro
+    - wlcore/wl12xx: Fix wl12xx get_mac error if device is in ELP
+    - wlcore: tidy up use of fw_log.actual_buff_size
+    - wlcore: make some of the fwlog calculations more obvious
+    - wlcore: fix bug reading fwlog
+    - wlcore: fix read pointer update
+    - nexthops: Add selftests for cleanup of known bad route add
+    - octeontx2-pf: Cleanup flow rule management
+    - net: phy: micrel: remove redundant assignment to pointer of_node
+    - ipv6: fib6: remove redundant initialization of variable err
+    - net: qualcomm: rmnet: always expose a few functions
+    - mld: avoid unnecessary high order page allocation in mld_newpack()
+    - net: phy: micrel: move phy reg offsets to common header
+    - net: dsa: microchip: ksz8795: add phylink support
+    - net: phy: micrel: use consistent alignments
+    - net: phy/dsa micrel/ksz886x add MDI-X support
+    - net: phy: micrel: ksz8081 add MDI-X support
+    - net: dsa: microchip: ksz8795: add LINK_MD register support
+    - net: dsa: dsa_slave_phy_connect(): extend phy's flags with port specific phy flags
+    - net: phy: micrel: ksz886x/ksz8081: add cabletest support
+    - ibmvnic: fix send_request_map incompatible argument
+    - net: wwan: iosm: Remove DEBUG flag
+    - net: core: devlink: add dropped stats traps field
+    - testing: selftests: net: forwarding: add devlink-required functionality to test (hard) dropped stats field
+    - drivers: net: netdevsim: add devlink trap_drop_counter_get implementation
+    - testing: selftests: drivers: net: netdevsim: devlink: add test case for hard drop statistics
+    - net: marvell: prestera: devlink: add traps/groups implementation
+    - net: marvell: prestera: devlink: add traps with DROP action
+    - documentation: networking: devlink: add prestera switched driver Documentation
+    - dt-bindings: dwmac: Add bindings for new Ingenic SoCs.
+    - net: stmmac: Add Ingenic SoCs MAC support.
+    - net: phy: nxp-c45-tja11xx: demote the "no PTP support" message to debug
+    - net: phy: nxp-c45-tja11xx: express timestamp wraparound interval in terms of TS_SEC_MASK
+    - net: phy: nxp-c45-tja11xx: fix potential RX timestamp wraparound
+    - net: phy: nxp-c45-tja11xx: enable MDIO write access to the master/slave registers
+    - net: dsa: sja1105: constify the sja1105_regs structures
+    - net: flow_dissector: fix RPS on DSA masters
+    - net: wwan: Fix WWAN config symbols
+    - net/mlx5: Lag, refactor disable flow
+    - net/mlx5: Lag, Don't rescan if the device is going down
+    - net/mlx5: Change ownership model for lag
+    - net/mlx5: Delay IRQ destruction till all users are gone
+    - net/mlx5: Introduce API for request and release IRQs
+    - net/mlx5: Provide cpumask at EQ creation phase
+    - net/mlx5: Clean license text in eq.[c|h] files
+    - net/mlx5: Removing rmap per IRQ
+    - net/mlx5: Extend mlx5_irq_request to request IRQ from the kernel
+    - net/mlx5: Moving rmap logic to EQs
+    - net/mlx5: Change IRQ storage logic from static to dynamic
+    - net/mlx5: Allocating a pool of MSI-X vectors for SFs
+    - net/mlx5: Enlarge interrupt field in CREATE_EQ
+    - net/mlx5: Separate between public and private API of sf.h
+    - net/mlx5: Round-Robin EQs over IRQs
+    - ssb: gpio: Fix alignment of comment
+    - ssb: pcicore: Fix indentation of comment
+    - ssb: Fix indentation of comment
+    - ssb: Remove redundant assignment to err
+    - ssb: Fix error return code in ssb_bus_scan()
+    - ssb: sdio: Don't overwrite const buffer if block_write fails
+    - ssb: remove unreachable code
+    - ssb: use DEVICE_ATTR_ADMIN_RW() helper macro
+    - brcmfmac: use ISO3166 country code and 0 rev as fallback
+    - brcmfmac: fix setting of station info chains bitmask
+    - brcmfmac: correctly report average RSSI in station info
+    - brcmfmac: Demote non-compliant kernel-doc headers
+    - brcmfmac: Fix a double-free in brcmf_sdio_bus_reset
+    - brcmfmac: Delete second brcm folder hierarchy
+    - brcmfmac: Add clm_blob firmware files to modinfo
+    - brcmsmac: improve readability on addresses copy
+    - brcmsmac: Drop unnecessary NULL check after container_of
+    - brcmsmac: mac80211_if: Fix a resource leak in an error handling path
+    - brcmsmac: Remove the repeated declaration
+    - libbpf: Remove unneeded check for flags during tc detach
+    - libbpf: Set NLM_F_EXCL when creating qdisc
+    - libertas_tf: Fix wrong function name in comments
+    - rtlwifi: Fix wrong function name in comments
+    - rsi: Fix missing function name in comments
+    - wlcore: Fix missing function name in comments
+    - libertas: remove leading spaces before tabs
+    - rt2x00: remove leading spaces before tabs
+    - wlcore: remove leading spaces before tabs
+    - rndis_wlan: simplify is_associated()
+    - wilc1000: Fix clock name binding
+    - wl1251: Fix possible buffer overflow in wl1251_cmd_scan
+    - rt2x00: do not set timestamp for injected frames
+    - rtlwifi: 8821a: btcoexist: add comments to explain why if-else branches are identical
+    - zd1211rw: Prefer pr_err over printk error msg
+    - rsi: Assign beacon rate settings to the correct rate_info descriptor field
+    - rsi: Add support for changing beacon interval
+    - rtlwifi: btcoex: 21a 2ant: Delete several duplicate condition branch codes
+    - cw1200: add missing MODULE_DEVICE_TABLE
+    - wl1251: Fix missing function name in comments
+    - rtlwifi: rtl8723ae: remove redundant initialization of variable rtstatus
+    - rtlwifi: Remove redundant assignments to ul_enc_algo
+    - rtlwifi: Fix spelling of 'download'
+    - cw1200: Revert unnecessary patches that fix unreal use-after-free bugs
+    - libertas: use DEVICE_ATTR_RW macro
+    - rsi: fix AP mode with WPA failure due to encrypted EAPOL
+    - ath5k: Fix wrong function name in comments
+    - ath: Fix wrong function name in comments
+    - wil6210: Fix wrong function name in comments
+    - ath11k: Fix an error handling path in ath11k_core_fetch_board_data_api_n()
+    - ath10k: Fix an error code in ath10k_add_interface()
+    - ath10k: remove the repeated declaration
+    - ath10k: Use devm_platform_get_and_ioremap_resource()
+    - ath11k: send beacon template after vdev_start/restart during csa
+    - ath6kl: Fix inconsistent indenting
+    - wil6210: remove erroneous wiphy locking
+    - net: Introduce net.ipv4.tcp_migrate_req.
+    - tcp: Add num_closed_socks to struct sock_reuseport.
+    - tcp: Keep TCP_CLOSE sockets in the reuseport group.
+    - tcp: Add reuseport_migrate_sock() to select a new listener.
+    - tcp: Migrate TCP_ESTABLISHED/TCP_SYN_RECV sockets in accept queues.
+    - tcp: Migrate TCP_NEW_SYN_RECV requests at retransmitting SYN+ACKs.
+    - tcp: Migrate TCP_NEW_SYN_RECV requests at receiving the final ACK.
+    - bpf: Support BPF_FUNC_get_socket_cookie() for BPF_PROG_TYPE_SK_REUSEPORT.
+    - bpf: Support socket migration by eBPF.
+    - libbpf: Set expected_attach_type for BPF_PROG_TYPE_SK_REUSEPORT.
+    - bpf: Test BPF_SK_REUSEPORT_SELECT_OR_MIGRATE.
+    - stmmac: align RX buffers
+    - net/sched: cls_flower: Remove match on n_proto
+    - net: z85230: remove redundant blank lines
+    - net: z85230: add blank line after declarations
+    - net: z85230: fix the code style issue about EXPORT_SYMBOL(foo)
+    - net: z85230: replace comparison to NULL with "!skb"
+    - net: z85230: fix the comments style issue
+    - net: z85230: fix the code style issue about "if..else.."
+    - net: z85230: remove trailing whitespaces
+    - net: z85230: add some required spaces
+    - net: z85230: fix the code style issue about open brace {
+    - net: z85230: remove unnecessary out of memory message
+    - net: pci200syn: remove redundant blank lines
+    - net: pci200syn: add blank line after declarations
+    - net: pci200syn: replace comparison to NULL with "!card"
+    - net: pci200syn: add some required spaces
+    - net: pci200syn: add necessary () to macro argument
+    - net: pci200syn: fix the comments style issue
+    - octeontx2-af: cn10k: Bandwidth profiles config support
+    - octeontx2-af: cn10k: Debugfs support for bandwidth profiles
+    - octeontx2-pf: TC_MATCHALL ingress ratelimiting offload
+    - octeontx2-pf: Use NL_SET_ERR_MSG_MOD for TC
+    - octeontx2-pf: Add police action for TC flower
+    - netlabel: Fix memory leak in netlbl_mgmt_add_common
+    - net: bonding: Use per-cpu rr_tx_counter
+    - net: dsa: b53: remove redundant null check on dev
+    - octeontx2-pf: Fix spelling mistake "morethan" -> "more than"
+    - net: wwan: iosm: Fix htmldocs warnings
+    - net: ti: add pp skb recycling support
+    - net: hns3: minor refactor related to desc_cb handling
+    - net: hns3: refactor for hns3_fill_desc() function
+    - net: hns3: use tx bounce buffer for small packets
+    - net: hns3: add support to query tx spare buffer size for pf
+    - net: hns3: support dma_map_sg() for multi frags skb
+    - net: hns3: optimize the rx page reuse handling process
+    - net: hns3: use bounce buffer when rx page can not be reused
+    - net: mhi_net: make mhi_wwan_ops static
+    - inet_diag: add support for tw_mark
+    - ethtool: add a stricter length check
+    - qlcnic: Use list_for_each_entry() to simplify code in qlcnic_main.c
+    - net: iosm: add missing MODULE_DEVICE_TABLE
+    - net: cosa: remove redundant blank lines
+    - net: cosa: add blank line after declarations
+    - net: cosa: fix the code style issue about "foo* bar"
+    - net: cosa: replace comparison to NULL with "!chan->rx_skb"
+    - net: cosa: move out assignment in if condition
+    - net: cosa: fix the comments style issue
+    - net: cosa: add braces {} to all arms of the statement
+    - net: cosa: remove redundant braces {}
+    - net: cosa: add necessary () to macro argument
+    - net: cosa: use BIT macro
+    - net: cosa: fix the alignment issue
+    - net: cosa: fix the code style issue about trailing statements
+    - net: cosa: add some required spaces
+    - net: cosa: remove trailing whitespaces
+    - net: cosa: remove redundant spaces
+    - net: chelsio: cxgb4: use eth_zero_addr() to assign zero address
+    - net: stmmac: Fix error return code in ingenic_mac_probe()
+    - net: hsr: don't check sequence number if tag removal is offloaded
+    - net: qualcomm: rmnet: Allow partial updates of IFLA_FLAGS
+    - net: dsa: xrs700x: forward HSR supervision frames
+    - net: iosm: remove the repeated declaration and comment
+    - net: qualcomm: rmnet: Remove some unneeded casts
+    - net: phy: change format of some declarations
+    - net: phy: correct format of block comments
+    - net: phy: delete repeated words of comments
+    - net: phy: fix space alignment issues
+    - net: phy: fix formatting issues with braces
+    - net: phy: print the function name by __func__ instead of an fixed string
+    - net: phy: remove unnecessary line continuation
+    - net: phy: replace if-else statements with switch
+    - nfp: flower-ct: add delete flow handling for ct
+    - nfp: flower-ct: add nft callback stubs
+    - nfp: flower-ct: add nft flows to nft list
+    - nfp: flower-ct: make a full copy of the rule when it is a NFT flow
+    - nfp: flower-ct: add nft_merge table
+    - nfp: flower-ct: implement code to save merge of tc and nft flows
+    - nfp: flower-ct: fill in ct merge check function
+    - nfp: flower-ct: fill ct metadata check function
+    - nfp: flower-ct: implement action_merge check
+    - mlxsw: spectrum_router: remove redundant continue statement
+    - net/smc: Add SMC statistics support
+    - net/smc: Add netlink support for SMC statistics
+    - net/smc: Add netlink support for SMC fallback statistics
+    - net/smc: Make SMC statistics network namespace aware
+    - net: marvell: Implement TC flower offload
+    - net: marvell: prestera: Add matchall support
+    - netfilter: nft_exthdr: Search chunks in SCTP packets only
+    - netfilter: nft_extdhr: Drop pointless check of tprot_set
+    - selftests/bpf: Whitelist test_progs.h from .gitignore
+    - netfilter: nf_tables: add last expression
+    - bpf: Fix typo in kernel/bpf/bpf_lsm.c
+    - samples/bpf: Add missing option to xdp_fwd usage
+    - samples/bpf: Add missing option to xdp_sample_pkts usage
+    - libbpf: Fail compilation if target arch is missing
+    - bpf: Fix up register-based shifts in interpreter to silence KUBSAN
+    - selftests/bpf: Fix selftests build with old system-wide headers
+    - ice: fix incorrect payload indicator on PTYPE
+    - ice: mark PTYPE 2 as reserved
+    - ice: reduce scope of variables
+    - ice: remove local variable
+    - ice: Remove the repeated declaration
+    - ice: remove unnecessary NULL checks before ptp_read_system_*
+    - net: ice: ptp: fix compilation warning if PTP_1588_CLOCK is disabled
+    - ice: remove redundant continue statement in a for-loop
+    - mt76: mt7915: add MSI support
+    - mt76: mt7915: disable ASPM
+    - mt76: mt7915: move mt7915_queue_rx_skb to mac.c
+    - mt76: mt7615: fix fixed-rate tx status reporting
+    - mt76: mt7615: avoid use of ieee80211_tx_info_clear_status
+    - mt76: mt7603: avoid use of ieee80211_tx_info_clear_status
+    - mt76: intialize tx queue entry wcid to 0xffff by default
+    - mt76: improve tx status codepath
+    - mt76: dma: use ieee80211_tx_status_ext to free packets when tx fails
+    - mt76: mt7915: rework tx rate reporting
+    - mt76: mt7915: add support for tx status reporting
+    - net: pcs: xpcs: Fix a less than zero u16 comparison error
+    - documentation: networking: devlink: fix prestera.rst formatting that causes build warnings
+    - net: fix mistake path for netdev_features_strings
+    - net: ipa: Add missing of_node_put() in ipa_firmware_load()
+    - net: sched: fix error return code in tcf_del_walker()
+    - net: gianfar: Convert to ndo_get_stats64 interface
+    - net: gianfar: Extend statistics counters to 64-bit
+    - net: gianfar: Clear CAR registers
+    - net: gianfar: Avoid 16 bytes of memset
+    - net: gianfar: Add definitions for CAR1 and CAM1 register bits
+    - net: gianfar: Implement rx_missed_errors counter
+    - r8152: store the information of the pipes
+    - net: mdio: setup of_node for the MDIO device
+    - driver core: add a helper to setup both the of_node and fwnode of a device
+    - net: mdio: use device_set_node() to setup both fwnode and of
+    - net: hdlc_ppp: remove redundant blank lines
+    - net: hdlc_ppp: add blank line after declarations
+    - net: hdlc_ppp: fix the code style issue about "foo* bar"
+    - net: hdlc_ppp: move out assignment in if condition
+    - net: hdlc_ppp: remove unnecessary out of memory message
+    - net: hdlc_ppp: add required space
+    - netfilter: conntrack: pass hook state to log functions
+    - ice: report hash type such as L2/L3/L4
+    - i40e: clean up packet type lookup table
+    - iavf: clean up packet type lookup table
+    - drivers: net: netdevsim: fix devlink_trap selftests failing
+    - net: neterion: vxge: remove redundant continue statement
+    - Documentation: ACPI: DSD: include phy.rst in the toctree
+    - Documentation: ACPI: DSD: fix block code comments
+    - seg6: add support for SRv6 End.DT46 Behavior
+    - selftests: seg6: add selftest for SRv6 End.DT46 Behavior
+    - mptcp: add csum_enabled in mptcp_sock
+    - mptcp: generate the data checksum
+    - mptcp: add csum_reqd in mptcp_out_options
+    - mptcp: send out checksum for MP_CAPABLE with data
+    - mptcp: send out checksum for DSS
+    - mptcp: add sk parameter for mptcp_get_options
+    - mptcp: add csum_reqd in mptcp_options_received
+    - mptcp: receive checksum for MP_CAPABLE with data
+    - mptcp: receive checksum for DSS
+    - mptcp: validate the data checksum
+    - mptcp: tune re-injections for csum enabled mode
+    - mptcp: add the mib for data checksum
+    - mptcp: add a new sysctl checksum_enabled
+    - mptcp: dump csum fields in mptcp_dump_mpext
+    - selftests: mptcp: enable checksum in mptcp_connect.sh
+    - selftests: mptcp: enable checksum in mptcp_join.sh
+    - net: hostess_sv11: fix the code style issue about "foo* bar"
+    - net: hostess_sv11: move out assignment in if condition
+    - net: hostess_sv11: remove trailing whitespace
+    - net: hostess_sv11: fix the code style issue about switch and case
+    - net: hostess_sv11: remove dead code
+    - net: hostess_sv11: fix the comments style issue
+    - net: hostess_sv11: fix the alignment issue
+    - stmmac: pci: Add dwmac support for Loongson
+    - MIPS: Loongson64: Add GMAC support for Loongson-2K1000
+    - MIPS: Loongson64: DTS: Add GMAC support for LS7A PCH
+    - dt-bindings: dwmac: Add bindings for new Loongson SoC and bridge chip
+    - net: vlan: pass thru all GSO_SOFTWARE in hw_enc_features
+    - net: caif: modify the label out_err to out
+    - ethernet: marvell/octeontx2: Simplify the return expression of npc_is_same
+    - NFC: nxp-nci: remove unnecessary labels
+    - net: pxa168_eth: Fix a potential data race in pxa168_eth_remove
+    - net: stmmac: remove redundant continue statement
+    - net: bridge: remove redundant continue statement
+    - qlcnic: remove redundant continue statement
+    - net: dsa: sja1105: properly power down the microcontroller clock for SJA1110
+    - net: hns3: fix reuse conflict of the rx page
+    - net: dsa: sja1105: allow the TTEthernet configuration in the static config for SJA1110
+    - net: dsa: sja1105: completely error out in sja1105_static_config_reload if something fails
+    - NFC: nxp-nci: remove unnecessary label
+    - vsock: rename vsock_has_data()
+    - vsock: rename vsock_wait_data()
+    - vsock/virtio: remove redundant `copy_failed` variable
+    - net: add pf_family_names[] for protocol family
+    - Revert "net: add pf_family_names[] for protocol family"
+    - rpmsg: core: Add driver_data for rpmsg_device_id
+    - net: wwan: Add RPMSG WWAN CTRL driver
+    - net: wwan: Allow WWAN drivers to provide blocking tx and poll function
+    - docs: networking: Update connection tracking offload sysctl parameters
+    - mt76: move mt76_rates in mt76 module
+    - mt76: mt7915: fix tssi indication field of DBDC NICs
+    - mt76: mt7915: fix a signedness bug in mt7915_mcu_apply_tx_dpd()
+    - mt76: mt7921: enable rx hw de-amsdu
+    - mt76: connac: add missing configuration in mt76_connac_mcu_wtbl_hdr_trans_tlv
+    - mt76: mt7921: enable rx header traslation offload
+    - mt76: mt7921: enable rx csum offload
+    - mt76: mt7915: cleanup mt7915_mcu_sta_rate_ctrl_tlv()
+    - mt76: mt7915: add .set_bitrate_mask() callback
+    - mt76: fix possible NULL pointer dereference in mt76_tx
+    - mt76: mt7615: fix NULL pointer dereference in tx_prepare_skb()
+    - mt76: mt76x0: use dev_debug instead of dev_err for hw_rf_ctrl
+    - mt76: mt7615: free irq if mt7615_mmio_probe fails
+    - mt76: mt7663: enable hw rx header translation
+    - mt76: mt7921: fix mt7921_wfsys_reset sequence
+    - mt76: mt7921: Don't alter Rx path classifier
+    - mt76: connac: fw_own rely on all packet memory all being free
+    - mt76: mt7921: fix reset under the deep sleep is enabled
+    - mt76: connac: fix WoW with disconnetion and bitmap pattern
+    - mt76: mt7921: consider the invalid value for to_rssi
+    - mt76: mt7921: add back connection monitor support
+    - mt76: mt7915: add thermal sensor device support
+    - mt76: mt7915: add thermal cooling device support
+    - mt76: mt7615: add thermal sensor device support
+    - mt76: connac: update BA win size in Rx direction
+    - mt76: mt7921: avoid unnecessary consecutive WiFi resets
+    - mt76: mt7921: fix invalid register access in wake_work
+    - mt76: mt7921: fix OMAC idx usage
+    - mt76: mt7921: enable runtime pm by default
+    - mt76: connac: add bss color support for sta mode
+    - mt76: mt7921: return proper error value in mt7921_mac_init
+    - mt76: mt7921: do not schedule hw reset if the device is not running
+    - mt76: mt7921: reset wfsys during hw probe
+    - mt76: mt7915: add .offset_tsf callback
+    - mt76: mt7615: add .offset_tsf callback
+    - mt76: mt7915: use mt7915_mcu_get_txpower_sku() to get per-rate txpower
+    - mt76: mt7615: remove useless if condition in mt7615_add_interface()
+    - mt76: testmode: fix memory leak in mt76_testmode_alloc_skb
+    - mt76: testmode: remove unnecessary function calls in mt76_testmode_free_skb
+    - mt76: testmode: remove undefined behaviour in mt76_testmode_alloc_skb
+    - mt76: mt7615: fix potential overflow on large shift
+    - mt76: mt7921: introduce mac tx done handling
+    - mt76: mt7921: update statistic in active mode only
+    - mt76: allow hw driver code to overwrite wiphy interface_modes
+    - mt76: mt7915: improve error recovery reliability
+    - mt76: mt7921: set MT76_RESET during mac reset
+    - mt76: mt7915: use mt7915_mcu_get_mib_info() to get survey data
+    - mt76: mt7915: read all eeprom fields from fw in efuse mode
+    - mt76: mt7921: enable hw offloading for wep keys
+    - mt76: mt7921: remove mt7921_get_wtbl_info routine
+    - mt76: mt7921: enable random mac address during sched_scan
+    - mt76: mt7915: setup drr group for peers
+    - mt76: mt7615: update radar parameters
+    - mt76: mt7915: fix MT_EE_CAL_GROUP_SIZE
+    - mt76: mt7921: enable VHT BFee capability
+    - mt76: connac: fix UC entry is being overwritten
+    - mt76: connac: add mt76_connac_power_save_sched in mt76_connac_pm_unref
+    - mt76: mt7921: wake the device before dumping power table
+    - mt76: mt7921: make mt7921_set_channel static
+    - mt76: connac: add mt76_connac_mcu_get_nic_capability utility routine
+    - mt76: testmode: move chip-specific stats dump before common stats
+    - mt76: mt7915: fix rx fcs error count in testmode
+    - mt76: connac: fix the maximum interval schedule scan can support
+    - mt76: reduce rx buffer size to 2048
+    - mt76: move mt76_get_next_pkt_id in mt76.h
+    - mt76: connac: check band caps in mt76_connac_mcu_set_rate_txpower
+    - mt76: mt7915: drop the use of repeater entries for station interfaces
+    - mt76: make mt76_update_survey() per phy
+    - mt76: mt7915: introduce mt7915_mcu_set_txbf()
+    - mt76: mt7915: improve MU stability
+    - mt76: add a space between comment char and SPDX tag
+    - mt76: use SPDX header file comment style
+    - mt76: mt7915: fix IEEE80211_HE_PHY_CAP7_MAX_NC for station mode
+    - mt76: mt7921: enable deep sleep at runtime
+    - mt76: mt7921: add deep sleep control to runtime-pm knob
+    - mt76: mt7921: improve code readability for mt7921_update_txs
+    - mt76: mt7921: limit txpower according to userlevel power
+    - mt76: mt7921: introduce dedicated control for deep_sleep
+    - mt76: mt7921: fix kernel warning when reset on vif is not sta
+    - mt76: mt7921: fix the coredump is being truncated
+    - mt76: fix iv and CCMP header insertion
+    - mt76: disable TWT capabilities for the moment
+    - mt76: mt7921: enable HE BFee capability
+    - mt76: sdio: do not run mt76_txq_schedule directly
+    - mt76: mt7663s: rely on pm reference counting
+    - mt76: mt7663s: rely on mt76_connac_pm_ref/mt76_connac_pm_unref in tx path
+    - mt76: mt7663s: enable runtime-pm
+    - mt76: mt7615: set macwork timeout according to runtime-pm
+    - mt76: mt7921: allow chip reset during device restart
+    - rtl8xxxu: Fix device info for RTL8192EU devices
+    - rtl8xxxu: avoid parsing short RX packet
+    - ath10k: demote chan info without scan request warning
+    - ath11k: Enable QCN9074 device
+    - selftests: tls: clean up uninitialized warnings
+    - selftests: tls: fix chacha+bidir tests
+    - net: hns3: fix different snprintf() limit
+    - net: hns3: fix a double shift bug
+    - net/smc: Fix ENODATA tests in smc_nl_get_fback_stats()
+    - net: iosm: remove an unnecessary NULL check
+    - net: qualcomm: rmnet: fix two pointer math bugs
+    - nfp: flower-ct: check for error in nfp_fl_ct_offload_nft_flow()
+    - af_unix: take address assignment/hash insertion into a new helper
+    - unix_bind(): allocate addr earlier
+    - unix_bind(): separate BSD and abstract cases
+    - unix_bind(): take BSD and abstract address cases into new helpers
+    - fold unix_mknod() into unix_bind_bsd()
+    - unix_bind_bsd(): move done_path_create() call after dealing with ->bindlock
+    - unix_bind_bsd(): unlink if we fail after successful mknod
+    - __unix_find_socket_byname(): don't pass hash and type separately
+    - dt-bindings: net: qcom,ipa: add support for MSM8998
+    - net: ipa: inter-EE interrupts aren't always available
+    - net: ipa: disable misc clock gating for IPA v3.1
+    - net: ipa: FLAVOR_0 register doesn't exist until IPA v3.5
+    - net: ipa: introduce gsi_ring_setup()
+    - net: ipa: add IPA v3.1 configuration data
+    - mlxsw: reg: Add bank number to MCIA register
+    - mlxsw: reg: Document possible MCIA status values
+    - mlxsw: core: Add support for module EEPROM read by page
+    - net: c101: add blank line after declarations
+    - net: c101: replace comparison to NULL with "!card"
+    - net: c101: remove redundant spaces
+    - net: dsa: assert uniqueness of dsa,member properties
+    - net: dsa: export the dsa_port_is_{user,cpu,dsa} helpers
+    - net: dsa: execute dsa_switch_mdb_add only for routing port in cross-chip topologies
+    - net: dsa: calculate the largest_mtu across all ports in the tree
+    - net: dsa: targeted MTU notifiers should only match on one port
+    - net: dsa: remove cross-chip support from the MRP notifiers
+    - netfilter: nfnetlink_hook: fix check for snprintf() overflow
+    - net: fec: add FEC_QUIRK_HAS_MULTI_QUEUES represents i.MX6SX ENET IP
+    - net: fec: add ndo_select_queue to fix TX bandwidth fluctuations
+    - net: hns3: Fix a memory leak in an error handling path in 'hclge_handle_error_info_log()'
+    - dt-bindings: dwmac: Remove unexpected item.
+    - net: add pf_family_names[] for protocol family
+    - net: ll_temac: Remove left-over debug message
+    - Revert "net/sched: cls_flower: Remove match on n_proto"
+    - net: handle ARPHRD_IP6GRE in dev_is_mac_header_xmit()
+    - ibmvnic: Use strscpy() instead of strncpy()
+    - iwlwifi: mvm: support BIOS enable/disable for 11ax in Russia
+    - iwlwifi: mvm: pass the clock type to iwl_mvm_get_sync_time()
+    - iwlwifi: mvm: fix indentation in some scan functions
+    - iwlwifi: remove unused REMOTE_WAKE_CONFIG_CMD definitions
+    - iwlwifi: mvm: don't change band on bound PHY contexts
+    - iwlwifi: pcie: handle pcim_iomap_table() failures better
+    - iwlwifi: increase PNVM load timeout
+    - iwlwifi: pcie: Add support for AX231 radio module with Ma devices
+    - iwlwifi: pcie: print interrupt number, not index
+    - iwlwifi: pcie: remove CSR_HW_RF_ID_TYPE_CHIP_ID
+    - iwlwifi: remove duplicate iwl_ax201_cfg_qu_hr declaration
+    - iwlwifi: yoyo: support region TLV version 2
+    - iwlwifi: pcie: identify the RF module
+    - iwlwifi: mvm: don't request SMPS in AP mode
+    - iwlwifi: mvm: apply RX diversity per PHY context
+    - iwlwifi: mvm: honour firmware SMPS requests
+    - iwlwifi: mvm: fix error print when session protection ends
+    - iwlwifi: mvm: Call NMI instead of REPLY_ERROR
+    - iwlwifi: correct HE capabilities
+    - iwlwifi: mvm: support LMR feedback
+    - iwlwifi: advertise broadcast TWT support
+    - iwlwifi: pcie: fix some kernel-doc comments
+    - iwlwifi: pcie: remove TR/CR tail allocations
+    - iwlwifi: mvm: Read acpi dsm to get unii4 enable/disable bitmap.
+    - iwlwifi: mvm: Explicitly stop session protection before unbinding
+    - iwlwifi: mvm: don't request mac80211 to disable/enable sta's queues
+    - iwlwifi: support ver 6 of WOWLAN_CONFIGURATION and ver 10 of WOWLAN_GET_STATUSES
+    - iwlwifi: mvm: support LONG_GROUP for WOWLAN_GET_STATUSES version
+    - iwlwifi: pcie: free IML DMA memory allocation
+    - iwlwifi: pcie: fix context info freeing
+    - iwlwifi: mvm: fill phy_data.d1 for no-data RX
+    - iwlwifi: pcie: free some DMA memory earlier
+    - iwlwifi: fix NUM_IWL_UCODE_TLV_* definitions to avoid sparse errors
+    - iwlwifi: mvm: introduce iwl_proto_offload_cmd_v4
+    - iwlwifi: mvm: update iwl_wowlan_patterns_cmd
+    - iwlwifi: mvm: introduce iwl_wowlan_kek_kck_material_cmd_v4
+    - iwlwifi: mvm: introduce iwl_wowlan_get_status_cmd
+    - iwlwifi: move UEFI code to a separate file
+    - iwlwifi: support loading the reduced power table from UEFI
+    - iwlwifi: move error dump to fw utils
+    - iwlwifi: add 9560 killer device
+    - iwlwifi: fw: dump TCM error table if present
+    - iwlwifi: bump FW API to 64 for AX devices
+    - rtw88: add beacon filter support
+    - rtw88: add path diversity
+    - rtw88: 8822c: fix lc calibration timing
+    - rtw88: Remove duplicate include of coex.h
+    - rtw88: 8822c: update RF parameter tables to v62
+    - rtw88: add rtw_fw_feature_check api
+    - rtw88: notify fw when driver in scan-period to avoid potential problem
+    - rtw88: dump FW crash via devcoredump
+    - rtw88: refine unwanted h2c command
+    - rtw88: add quirks to disable pci capabilities
+    - rtw88: coex: remove unnecessary variable and label
+    - orinoco: Avoid field-overflowing memcpy()
+    - mwl8k: Avoid memcpy() over-reading of mcs.rx_mask
+    - rtlwifi: rtl8192de: Fully initialize curvecount_val
+    - mwifiex: Avoid memset() over-write of WEP key_material
+    - mt7601u: add USB device ID for some versions of XiaoDu WiFi Dongle.
+    - ath11k: Avoid memcpy() over-reading of he_cap
+    - wcn36xx: Avoid memset() beyond end of struct field
+    - virtio/vsock: avoid NULL deref in virtio_transport_seqpacket_allow()
+    - Documentation: ACPI: DSD: describe additional MAC configuration
+    - net: mdiobus: Introduce fwnode_mdbiobus_register()
+    - net/fsl: switch to fwnode_mdiobus_register
+    - net: mvmdio: add ACPI support
+    - net: mvpp2: enable using phylink with ACPI
+    - net: mvpp2: remove unused 'has_phy' field
+    - mptcp: drop tx skb cache
+    - mptcp: use fast lock for subflows when possible
+    - mptcp: don't clear MPTCP_DATA_READY in sk_wait_event()
+    - mptcp: drop redundant test in move_skbs_to_msk()
+    - mptcp: add MIB counter for invalid mapping
+    - selftests: mptcp: display proper reason to abort tests
+    - wwan_hwsim: support network interface creation
+    - wwan: core: relocate ops registering code
+    - wwan: core: require WWAN netdev setup callback existence
+    - wwan: core: multiple netdevs deletion support
+    - wwan: core: remove all netdevs on ops unregistering
+    - net: iosm: drop custom netdev(s) removing
+    - wwan: core: no more hold netdev ops owning module
+    - wwan: core: support default netdev creation
+    - net: iosm: create default link via WWAN core
+    - wwan: core: add WWAN common private data for netdev
+    - octeontx2-af: Avoid field-overflowing memcpy()
+    - net: dsa: b53: Create default VLAN entry explicitly
+    - hv_netvsc: Avoid field-overflowing memcpy()
+    - bridge: cfm: remove redundant return
+    - ethtool: Use correct command name in title
+    - ethtool: Document correct attribute type
+    - ethtool: Decrease size of module EEPROM get policy array
+    - ethtool: Document behavior when module EEPROM bank attribute is omitted
+    - ethtool: Use kernel data types for internal EEPROM struct
+    - ethtool: Validate module EEPROM length as part of policy
+    - ethtool: Validate module EEPROM offset as part of policy
+    - stmmac: dwmac-loongson: fix uninitialized variable in loongson_dwmac_probe()
+    - openvswitch: add trace points
+    - MAINTAINERS: network: add entry for WWAN
+    - tc-testing: fix list handling
+    - tc-testing: add support for sending various scapy packets
+    - tc-testing: add test for ct DNAT tuple collision
+    - net: marvell: return csum computation result from mvneta_rx_csum/mvpp2_rx_csum
+    - sctp: add pad chunk and its make function and event table
+    - sctp: add probe_interval in sysctl and sock/asoc/transport
+    - sctp: add SCTP_PLPMTUD_PROBE_INTERVAL sockopt for sock/asoc/transport
+    - sctp: add the constants/variables and states and some APIs for transport
+    - sctp: add the probe timer in transport for PLPMTUD
+    - sctp: do the basic send and recv for PLPMTUD probe
+    - sctp: do state transition when PROBE_COUNT == MAX_PROBES on HB send path
+    - sctp: do state transition when a probe succeeds on HB ACK recv path
+    - sctp: do state transition when receiving an icmp TOOBIG packet
+    - sctp: enable PLPMTUD when the transport is ready
+    - sctp: remove the unessessary hold for idev in sctp_v6_err
+    - sctp: extract sctp_v6_err_handle function from sctp_v6_err
+    - sctp: extract sctp_v4_err_handle function from sctp_v4_err
+    - sctp: process sctp over udp icmp err on sctp side
+    - mptcp: add sysctl allow_join_initial_addr_port
+    - mptcp: add allow_join_id0 in mptcp_out_options
+    - mptcp: add deny_join_id0 in mptcp_options_received
+    - selftests: mptcp: add deny_join_id0 testcases
+    - selftests: mptcp: turn rp_filter off on each NIC
+    - mptcp: refine mptcp_cleanup_rbuf
+    - net/mlx5: Fix missing error code in mlx5_init_fs()
+    - net/mlx5: Use cpumask_available() in mlx5_eq_create_generic()
+    - net/mlx5: Fix spelling mistake "enught" -> "enough"
+    - net/mlx5: remove "default n" from Kconfig
+    - net/mlx5: Optimize mlx5e_feature_checks for non IPsec packet
+    - net/xfrm: Add inner_ipproto into sec_path
+    - net/mlx5: Fix checksum issue of VXLAN and IPsec crypto offload
+    - cfg80211: Add wiphy_info_once()
+    - brcmfmac: Silence error messages about unsupported firmware features
+    - net: sched: avoid unnecessary seqcount operation for lockless qdisc
+    - net: sched: implement TCQ_F_CAN_BYPASS for lockless qdisc
+    - net: sched: remove qdisc->empty for lockless qdisc
+    - selftests: icmp_redirect: support expected failures
+    - ibmveth: Set CHECKSUM_PARTIAL if NULL TCP CSUM.
+    - tcp: Add stats for socket migration.
+    - net/tls: Remove the __TLS_DEC_STATS() macro.
+    - virtio_net: Use virtio_find_vqs_ctx() helper
+    - devlink: Decrease refcnt of parent rate object on leaf destroy
+    - devlink: Remove eswitch mode check for mode set call
+    - devlink: Protect rate list with lock while switching modes
+    - brcmfmac: support parse country code map from DT
+    - rtw88: fix c2h memory leak
+    - iwlwifi: acpi: remove unused function iwl_acpi_eval_dsm_func()
+    - net: retrieve netns cookie via getsocketopt
+    - tools/testing: add a selftest for SO_NETNS_COOKIE
+    - net: ip: avoid OOM kills with large UDP sends over loopback
+    - net: mdiobus: fix fwnode_mdbiobus_register() fallback case
+    - dt-bindings: net: sparx5: Add sparx5-switch bindings
+    - net: sparx5: add the basic sparx5 driver
+    - net: sparx5: add hostmode with phylink support
+    - net: sparx5: add port module support
+    - net: sparx5: add mactable support
+    - net: sparx5: add vlan support
+    - net: sparx5: add switching support
+    - net: sparx5: add calendar bandwidth allocation support
+    - net: sparx5: add ethtool configuration and statistics support
+    - arm64: dts: sparx5: Add the Sparx5 switch node
+    - usbnet: add usbnet_event_names[] for kevent
+    - gve: Update GVE documentation to describe DQO
+    - gve: Move some static functions to a common file
+    - gve: gve_rx_copy: Move padding to an argument
+    - gve: Make gve_rx_slot_page_info.page_offset an absolute offset
+    - gve: Introduce a new model for device options
+    - gve: Introduce per netdev `enum gve_queue_format`
+    - gve: adminq: DQO specific device descriptor logic
+    - gve: Add support for DQO RX PTYPE map
+    - gve: Add dqo descriptors
+    - gve: Add DQO fields for core data structures
+    - gve: Update adminq commands to support DQO queues
+    - gve: DQO: Add core netdev features
+    - gve: DQO: Add ring allocation and initialization
+    - gve: DQO: Configure interrupts on device up
+    - gve: DQO: Add TX path
+    - gve: DQO: Add RX path
+    - Documentation: net: dsa: add details about SJA1110
+    - net: dsa: sja1105: document the SJA1110 in the Kconfig
+    - sctp: do black hole detection in search complete state
+    - sctp: send the next probe immediately once the last one is acked
+    - gve: Fix warnings reported for DQO patchset
+    - mlxsw: core_env: Avoid unnecessary memcpy()s
+    - ipv6: delete useless dst check in ip6_dst_lookup_tail
+    - net: bcmgenet: Add mdio-bcm-unimac soft dependency
+    - ice: add tracepoints
+    - Add Mellanox BlueField Gigabit Ethernet driver
+    - ice: add support for auxiliary input/output pins
+    - ice: remove the VSI info from previous agg
+    - ice: remove unnecessary VSI assignment
+    - ice: Fix a memory leak in an error handling path in 'ice_pf_dcb_cfg()'
+    - net: mdiobus: withdraw fwnode_mdbiobus_register
+    - net/smc: Ensure correct state of the socket in send path
+    - Revert "UBUNTU: SAUCE: alx: add enable_wol paramenter"
+    - Revert "UBUNTU: SAUCE: Revert "alx: remove WoL support""
 
   * focal/linux-oem-5.13: 5.13.0-1005.5 -proposed tracker (LP: #1933629)
 
