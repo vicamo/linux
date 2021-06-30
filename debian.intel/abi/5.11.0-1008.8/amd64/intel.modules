@@ -2859,6 +2859,7 @@ mgag200
 mhi
 mhi_net
 mhi_pci_generic
+mhi_wwan_ctrl
 mi0283qt
 michael_mic
 micrel
@@ -5646,6 +5647,7 @@ wm97xx-ts
 wmi
 wmi-bmof
 wp512
+wwan
 x25
 x38_edac
 x86_pkg_temp_thermal
