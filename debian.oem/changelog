@@ -1,4 +1,8 @@
-linux-oem-5.13 (5.13.0-1005.5) focal; urgency=medium
+linux-oem-5.13 (5.13.0-2005.5+lp1934255.1.cs8409) focal; urgency=medium
+
+  * Cirrus Audio Codec CS8409 driver (Beta) (LP: #1934255)
+    - ALSA: hda/cirrus: CS8409 beta
+    - UBUNTU: [Config] enable SND_HDA_CODEC_CS8409
 
   * focal/linux-oem-5.13: 5.13.0-1005.5 -proposed tracker (LP: #1933629)
 
