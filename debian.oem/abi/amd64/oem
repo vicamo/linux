@@ -8188,6 +8188,7 @@ EXPORT_SYMBOL	 vmlinux 0x60fee073	ip_fraglist_init
 EXPORT_SYMBOL	 vmlinux 0x61073e4a	acpi_os_map_generic_address
 EXPORT_SYMBOL	 vmlinux 0x611d5655	mmc_gpio_set_cd_wake
 EXPORT_SYMBOL	 vmlinux 0x6128b5fc	__printk_ratelimit
+EXPORT_SYMBOL	 vmlinux 0x61407a47	scaled_ppm_to_ppb
 EXPORT_SYMBOL	 vmlinux 0x615911d7	__bitmap_set
 EXPORT_SYMBOL	 vmlinux 0x616af762	blkdev_put
 EXPORT_SYMBOL	 vmlinux 0x6172bac5	default_llseek
@@ -9776,7 +9777,6 @@ EXPORT_SYMBOL	 vmlinux 0xa8181adf	proc_dointvec
 EXPORT_SYMBOL	 vmlinux 0xa8184a33	netdev_boot_setup_check
 EXPORT_SYMBOL	 vmlinux 0xa81f8694	dev_get_mac_address
 EXPORT_SYMBOL	 vmlinux 0xa8236fc1	bd_abort_claiming
-EXPORT_SYMBOL	 vmlinux 0xa8306b78	scaled_ppm_to_ppb
 EXPORT_SYMBOL	 vmlinux 0xa836ba02	wrmsr_safe_regs
 EXPORT_SYMBOL	 vmlinux 0xa840d5bf	__kfree_skb
 EXPORT_SYMBOL	 vmlinux 0xa843805a	get_unused_fd_flags
@@ -20294,7 +20294,6 @@ EXPORT_SYMBOL_GPL	 vmlinux 0x23417e63	clean_acked_data_disable
 EXPORT_SYMBOL_GPL	 vmlinux 0x234c61f7	blk_clear_pm_only
 EXPORT_SYMBOL_GPL	 vmlinux 0x234cf416	devlink_fmsg_string_pair_put
 EXPORT_SYMBOL_GPL	 vmlinux 0x2350d1e1	irq_chip_enable_parent
-EXPORT_SYMBOL_GPL	 vmlinux 0x235233eb	get_net_ns
 EXPORT_SYMBOL_GPL	 vmlinux 0x235e8add	usb_hcd_unmap_urb_setup_for_dma
 EXPORT_SYMBOL_GPL	 vmlinux 0x23645f59	gnttab_pages_set_private
 EXPORT_SYMBOL_GPL	 vmlinux 0x236bffed	skb_clone_tx_timestamp
@@ -21785,7 +21784,6 @@ EXPORT_SYMBOL_GPL	 vmlinux 0x5f23e3fa	insert_resource
 EXPORT_SYMBOL_GPL	 vmlinux 0x5f2da8c4	check_tsc_unstable
 EXPORT_SYMBOL_GPL	 vmlinux 0x5f2fcc83	ioremap_uc
 EXPORT_SYMBOL_GPL	 vmlinux 0x5f3083d0	fsverity_ioctl_measure
-EXPORT_SYMBOL_GPL	 vmlinux 0x5f4411e5	sched_setattr_nocheck
 EXPORT_SYMBOL_GPL	 vmlinux 0x5f5009de	inet_ehash_nolisten
 EXPORT_SYMBOL_GPL	 vmlinux 0x5f6461db	virtio_break_device
 EXPORT_SYMBOL_GPL	 vmlinux 0x5f688372	max8997_read_reg
@@ -25585,6 +25583,7 @@ EXPORT_SYMBOL_GPL	 vmlinux 0xfaed5de6	devlink_dpipe_entry_ctx_append
 EXPORT_SYMBOL_GPL	 vmlinux 0xfaeed46e	scsi_flush_work
 EXPORT_SYMBOL_GPL	 vmlinux 0xfafeedd0	crypto_lookup_template
 EXPORT_SYMBOL_GPL	 vmlinux 0xfb0d06aa	__ata_ehi_push_desc
+EXPORT_SYMBOL_GPL	 vmlinux 0xfb0e087f	get_net_ns
 EXPORT_SYMBOL_GPL	 vmlinux 0xfb2d048e	inet_twsk_alloc
 EXPORT_SYMBOL_GPL	 vmlinux 0xfb32b30f	ring_buffer_read_prepare_sync
 EXPORT_SYMBOL_GPL	 vmlinux 0xfb352b16	efivar_entry_iter
