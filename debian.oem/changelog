@@ -1,4 +1,10 @@
-linux-oem-5.13 (5.13.0-1006.6) focal; urgency=medium
+linux-oem-5.13 (5.13.0-2006.6+lp1934660.1.adl.pmc.core) focal; urgency=medium
+
+  * Add Alder Lake PCH-S support to PMC core driver (LP: #1934660)
+    - platform/x86: intel_pmc_core: Add Alderlake support to pmc_core driver
+    - platform/x86: intel_pmc_core: Add Latency Tolerance Reporting (LTR) support to Alder Lake
+    - platform/x86: intel_pmc_core: Add Alder Lake low power mode support for pmc_core
+    - platform/x86: intel_pmc_core: Add GBE Package C10 fix for Alder Lake PCH
 
   * focal/linux-oem-5.13: 5.13.0-1006.6 -proposed tracker (LP: #1934490)
 
