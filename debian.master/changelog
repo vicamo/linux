@@ -1,4 +1,10 @@
-linux (5.13.0-11.11) impish; urgency=medium
+linux (5.13.0-2011.11+lp1934660.1.adl.pmc.core) impish; urgency=medium
+
+  * Add Alder Lake PCH-S support to PMC core driver (LP: #1934660)
+    - platform/x86: intel_pmc_core: Add Alderlake support to pmc_core driver
+    - platform/x86: intel_pmc_core: Add Latency Tolerance Reporting (LTR) support to Alder Lake
+    - platform/x86: intel_pmc_core: Add Alder Lake low power mode support for pmc_core
+    - platform/x86: intel_pmc_core: Add GBE Package C10 fix for Alder Lake PCH
 
   * impish/linux: 5.13.0-11.11 -proposed tracker (LP: #1933854)
 
