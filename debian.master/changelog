@@ -1,4 +1,8 @@
-linux (5.13.0-11.11) impish; urgency=medium
+linux (5.13.0-2011.11+lp1934741.3.adl.mmio.thermal) impish; urgency=medium
+
+  * Add PCI MMIO based thermal driver (LP: #1934741)
+    - thermal/drivers/int340x/processor_thermal: Split enumeration and processing part
+    - thermal/drivers/int340x/processor_thermal: Add PCI MMIO based thermal driver
 
   * impish/linux: 5.13.0-11.11 -proposed tracker (LP: #1933854)
 
