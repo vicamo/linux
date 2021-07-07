@@ -1,4 +1,9 @@
-linux-oem-5.10 (5.10.0-1035.36) focal; urgency=medium
+linux-oem-5.10 (5.10.0-2035.36+wwan.ccci.2) focal; urgency=medium
+
+  * Add WWAN CCCI driver
+    - WIP: CHROMIUM: add wwan ccci driver
+    - WIP: CHROMIUM: add wwan ccci driver 2nd drop
+    - UBUNTU: [Config] enable wwan ccci driver
 
   * focal/linux-oem-5.10: 5.10.0-1035.36 -proposed tracker (LP: #1932479)
 
