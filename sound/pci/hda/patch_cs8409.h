@@ -275,10 +275,14 @@ enum {
 	CS8409_CODEC1
 };
 
-enum {
+typedef enum {
 	CS42L42_VOL_ADC,
 	CS42L42_VOL_DAC,
-};
+} cs42l42_vol_type;
+
+#define CS42L42_ADC_VOL_OFFSET			(CS42L42_VOL_ADC)
+#define CS42L42_DAC_CH0_VOL_OFFSET		(CS42L42_VOL_DAC)
+#define CS42L42_DAC_CH1_VOL_OFFSET		(CS42L42_VOL_DAC + 1)
 
 struct cs8409_i2c_param {
 	unsigned int addr;
@@ -326,6 +330,9 @@ struct cs8409_spec {
 	unsigned int i2c_clck_enabled;
 	unsigned int dev_addr;
 	struct delayed_work i2c_clk_work;
+
+	unsigned int playback_started:1;
+	unsigned int capture_started:1;
 
 	/* verb exec op override */
 	int (*exec_verb)(struct hdac_device *dev, unsigned int cmd, unsigned int flags,
