@@ -10250,6 +10250,7 @@ CONFIG_DELL_RBTN                                policy<{'amd64': 'm'}>
 CONFIG_DELL_SMO8800                             policy<{'amd64': 'm'}>
 CONFIG_DELL_WMI_AIO                             policy<{'amd64': 'm'}>
 CONFIG_DELL_WMI_LED                             policy<{'amd64': 'm'}>
+CONFIG_DELL_WMI_PRIVACY                         policy<{'amd64': 'y'}>
 CONFIG_DELL_WMI_SYSMAN                          policy<{'amd64': 'm'}>
 
 # Menu: Device Drivers >> X86 Platform Specific Device Drivers >> Dell X86 Platform Specific Device Drivers >> Dell SMBIOS driver
