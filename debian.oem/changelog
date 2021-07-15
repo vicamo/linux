@@ -1,4 +1,7 @@
-linux-oem-5.13 (5.13.0-1007.7) focal; urgency=medium
+linux-oem-5.13 (5.13.0-4007.7+lp1933938.1.9462.only) focal; urgency=medium
+
+  * iwlwifi: add workaround to match SO PNVM section also with SOF
+    (LP: #1933938)
 
   * focal/linux-oem-5.13: 5.13.0-1007.7 -proposed tracker (LP: #1934979)
 
