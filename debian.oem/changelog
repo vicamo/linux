@@ -1,4 +1,17 @@
-linux-oem-5.13 (5.13.0-1007.7) focal; urgency=medium
+linux-oem-5.13 (5.13.0-4007.7+lp1933938.1.ax211.only) focal; urgency=medium
+
+  * Support AX211 on ADL (LP: #1933938)
+    - iwlwifi: mvm: introduce iwl_proto_offload_cmd_v4
+    - iwlwifi: mvm: update iwl_wowlan_patterns_cmd
+    - iwlwifi: mvm: introduce iwl_wowlan_kek_kck_material_cmd_v4
+    - iwlwifi: mvm: introduce iwl_wowlan_get_status_cmd
+    - iwlwifi: move UEFI code to a separate file
+    - iwlwifi: support loading the reduced power table from UEFI
+    - iwlwifi: move error dump to fw utils
+    - iwlwifi: add 9560 killer device
+    - iwlwifi: fw: dump TCM error table if present
+    - iwlwifi: bump FW API to 64 for AX devices
+    - iwlwifi: add workaround to match SO PNVM section also with SOF
 
   * focal/linux-oem-5.13: 5.13.0-1007.7 -proposed tracker (LP: #1934979)
 
