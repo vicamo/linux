@@ -1,4 +1,9 @@
-linux-oem-5.10 (5.10.0-1045.47) focal; urgency=medium
+linux-oem-5.10 (5.10.0-9045.47+staging.1) focal; urgency=medium
+
+  * support signed v4l2loopback dkms build (LP: #1938531)
+    - UBUNTU: update dkms package versions
+    - UBUNTU: support v4l2loopback dkms build
+    - UBUNTU: enable v4l2loopback builds on oem kernels
 
   * focal/linux-oem-5.10: 5.10.0-1045.47 -proposed tracker (LP: #1939806)
 
