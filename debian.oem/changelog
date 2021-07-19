@@ -1,4 +1,41 @@
-linux-oem-5.13 (5.13.0-1011.13) focal; urgency=medium
+linux-oem-5.13 (5.13.0-9011.13+staging.12) focal; urgency=medium
+
+  * iperf test failed [10ec:8168] (LP: #1934257)
+    - UBUNTU: SAUCE: r8169: Implement dynamic ASPM mechanism
+    - UBUNTU: SAUCE: r8169: Enable ASPM for selected NICs
+
+  * UBUNTU: SAUCE: Bluetooth: btusb: add a blacklist table to disable msft
+    (LP: #1934141)
+
+  * support signed v4l2loopback dkms build (LP: #1938531)
+    - UBUNTU: update dkms package versions
+    - UBUNTU: support v4l2loopback dkms build
+    - UBUNTU: enable v4l2loopback builds on oem kernels
+
+  * Support iwlwifi FW API 64 (LP: #1933938)
+    - iwlwifi: mvm: introduce iwl_proto_offload_cmd_v4
+    - iwlwifi: mvm: update iwl_wowlan_patterns_cmd
+    - iwlwifi: mvm: introduce iwl_wowlan_kek_kck_material_cmd_v4
+    - iwlwifi: mvm: introduce iwl_wowlan_get_status_cmd
+    - iwlwifi: move UEFI code to a separate file
+    - iwlwifi: support loading the reduced power table from UEFI
+    - iwlwifi: move error dump to fw utils
+    - iwlwifi: add 9560 killer device
+    - iwlwifi: fw: dump TCM error table if present
+    - iwlwifi: bump FW API to 64 for AX devices
+    - UBUNTU: SAUCE: iwlwifi: pnvm: accept multiple HW-type TLVs
+    - UBUNTU: SAUCE: iwlwifi: add new pci SoF with JF
+    - UBUNTU: SAUCE: iwlwifi: add new so-jf device
+    - UBUNTU: SAUCE: Bluetooth: btintel: Support Digital(N) + RF(N-1) combination
+
+  * Need support of Qualcomm WCN6856 (LP: #1939528)
+    - ath11k: add hw reg support for WCN6855
+    - ath11k: add dp support for WCN6855
+    - ath11k: setup REO for WCN6855
+    - ath11k: setup WBM_IDLE_LINK ring once again
+    - ath11k: add support to get peer id for WCN6855
+    - ath11k: add support for WCN6855
+    - ath11k: don't call ath11k_pci_set_l1ss for WCN6855
 
   * focal/linux-oem-5.13: 5.13.0-1011.13 -proposed tracker (LP: #1940388)
 
