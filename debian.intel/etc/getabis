@@ -1,4 +1,5 @@
 repo_list=(
+	"http://ppa.launchpad.net/canonical-kernel-team/prerelease/ubuntu/pool/main/l/linux-intel"
 	"http://archive.ubuntu.com/ubuntu/pool/main/l/linux-intel"
 	"http://ports.ubuntu.com/ubuntu-ports/pool/main/l/linux-intel"
 	"http://archive.ubuntu.com/ubuntu/pool/universe/l/linux-intel"
