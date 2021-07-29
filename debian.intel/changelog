@@ -1,12 +1,9 @@
-linux-intel (5.11.0-1011.12) focal; urgency=medium
+linux-intel (5.11.0-1011.13) focal; urgency=medium
 
-  * focal/linux-intel: 5.11.0-1011.12 -proposed tracker (LP: #1936505)
+  * focal/linux-intel: 5.11.0-1011.13 -proposed tracker (LP: #1936505)
 
   * [EHL][TGL] EDAC support (LP: #1929901)
     - SAUCE: EDAC/igen6: Add registration APIs for In-Band ECC error notification
-
-  * [TGL] enable USB-dw3 (LP: #1929892)
-    - usb: dwc3: pci: ID for Tiger Lake CPU
 
   [ Ubuntu: 5.11.0-26.28 ]
 
