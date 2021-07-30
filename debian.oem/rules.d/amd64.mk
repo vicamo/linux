@@ -21,6 +21,7 @@ do_extras_package = true
 do_tools_common = true
 do_tools_acpidbg = true
 do_zfs		= false
+do_v4l2loopback	= true
 do_odm_drivers  = true
 
 # OEM
