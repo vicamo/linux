@@ -1,3 +1,4 @@
+v4l2loopback 0.12.3-1ubuntu0.4
 zfs-linux 0.8.3-1ubuntu12.12
 nvidia-graphics-drivers-470 470.63.01-0ubuntu0.20.04.2 transition=nvidia-graphics-drivers-465
 virtualbox 6.1.26-dfsg-3~ubuntu1.20.04.1
