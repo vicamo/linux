@@ -7195,7 +7195,7 @@ CONFIG_PINCTRL_BROXTON                          policy<{'amd64': 'm'}>
 CONFIG_PINCTRL_CANNONLAKE                       policy<{'amd64': 'm'}>
 CONFIG_PINCTRL_CEDARFORK                        policy<{'amd64': 'm'}>
 CONFIG_PINCTRL_DENVERTON                        policy<{'amd64': 'm'}>
-CONFIG_PINCTRL_ELKHARTLAKE                      policy<{'amd64': 'm'}>
+CONFIG_PINCTRL_ELKHARTLAKE                      policy<{'amd64': 'n'}>
 CONFIG_PINCTRL_EMMITSBURG                       policy<{'amd64': 'm'}>
 CONFIG_PINCTRL_GEMINILAKE                       policy<{'amd64': 'm'}>
 CONFIG_PINCTRL_ICELAKE                          policy<{'amd64': 'm'}>
