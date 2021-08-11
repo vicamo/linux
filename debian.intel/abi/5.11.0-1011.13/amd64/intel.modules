@@ -3560,7 +3560,6 @@ pinctrl-cannonlake
 pinctrl-cedarfork
 pinctrl-da9062
 pinctrl-denverton
-pinctrl-elkhartlake
 pinctrl-emmitsburg
 pinctrl-geminilake
 pinctrl-icelake
