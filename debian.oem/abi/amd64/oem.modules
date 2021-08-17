@@ -2113,6 +2113,7 @@ initio
 input-leds
 inspur-ipsps
 int3400_thermal
+int3401_thermal
 int3402_thermal
 int3403_thermal
 int3406_thermal
@@ -3674,6 +3675,8 @@ prestera_pci
 pretimeout_panic
 prism2_usb
 processor_thermal_device
+processor_thermal_device_pci
+processor_thermal_device_pci_legacy
 processor_thermal_mbox
 processor_thermal_rapl
 processor_thermal_rfim
