@@ -1,4 +1,6 @@
-linux-oem-5.13 (5.13.0-1011.12) focal; urgency=medium
+linux-oem-5.13 (5.13.0-2011.12+lp1939937.1.ath10k.iram) focal; urgency=medium
+
+  * UBUNTU: SAUCE: ath10k: don't fail if IRAM write fails (LP: #1939937)
 
   * focal/linux-oem-5.13: 5.13.0-1011.12 -proposed tracker (LP: #1940388)
 
