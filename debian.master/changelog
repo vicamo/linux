@@ -1,4 +1,6 @@
-linux (5.13.0-14.14) impish; urgency=medium
+linux (5.13.0-2014.14+lp1939937.2.ath10k.iram) impish; urgency=medium
+
+  * UBUNTU: SAUCE: ath10k: Fix device boot error (LP: #1939937)
 
   * impish/linux: 5.13.0-14.14 -proposed tracker (LP: #1938565)
 
