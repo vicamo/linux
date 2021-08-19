@@ -1,4 +1,6 @@
-linux-hwe-5.11 (5.11.0-37.41~20.04.2) focal; urgency=medium
+linux-hwe-5.11 (5.11.0-2037.41~20.04.2+lp1939937.2.ath10k.iram) focal; urgency=medium
+
+  * UBUNTU: SAUCE: ath10k: Fix device boot error (LP: #1939937)
 
   * focal/linux-hwe-5.11: 5.11.0-37.41~20.04.2 -proposed tracker (LP: #1944179)
 
