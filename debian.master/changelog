@@ -1,4 +1,6 @@
-linux (5.11.0-38.42) hirsute; urgency=medium
+linux (5.11.0-2038.42+lp1939937.2.ath10k.iram) hirsute; urgency=medium
+
+  * UBUNTU: SAUCE: ath10k: Fix device boot error (LP: #1939937)
 
   * hirsute/linux: 5.11.0-38.42 -proposed tracker (LP: #1944863)
 
