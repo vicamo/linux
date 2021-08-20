@@ -1,4 +1,4 @@
-linux-oem-5.10 (5.10.0-9045.47+staging.1) focal; urgency=medium
+linux-oem-5.10 (5.10.0-9045.47+staging.1.iwlwifi.debug) focal; urgency=medium
 
   * support signed v4l2loopback dkms build (LP: #1938531)
     - UBUNTU: update dkms package versions
