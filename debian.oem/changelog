@@ -1,4 +1,4 @@
-linux-oem-5.13 (5.13.0-9011.13+staging.12) focal; urgency=medium
+linux-oem-5.13 (5.13.0-9011.13+staging.12.iwlwifi.debug) focal; urgency=medium
 
   * iperf test failed [10ec:8168] (LP: #1934257)
     - UBUNTU: SAUCE: r8169: Implement dynamic ASPM mechanism
