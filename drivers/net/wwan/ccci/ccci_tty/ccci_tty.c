@@ -81,7 +81,7 @@ static int ccci_tty_write(struct tty_struct *tty,
 	return ret;
 }
 
-static int ccci_tty_write_room(struct tty_struct *tty)
+static unsigned int ccci_tty_write_room(struct tty_struct *tty)
 {
 	return CCCI_MTU;
 }
