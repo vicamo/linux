@@ -1881,6 +1881,7 @@ hidp
 hih6130
 hinic
 hisi-spmi-controller
+hm11b1
 hmc425a
 hmc5843_core
 hmc5843_i2c
@@ -2121,6 +2122,9 @@ int340x_thermal_zone
 int51x1
 intel-cstate
 intel-hid
+intel-ipu6
+intel-ipu6-isys
+intel-ipu6-psys
 intel-ish-ipc
 intel-ishtp
 intel-ishtp-hid
@@ -2146,6 +2150,7 @@ intel_cht_int33fe
 intel_chtdc_ti_pwrbtn
 intel_int0002_vgpio
 intel_ips
+intel_lpss_usb
 intel_menlow
 intel_mrfld_adc
 intel_mrfld_pwrbtn
@@ -3417,6 +3422,7 @@ orinoco_tmd
 orinoco_usb
 oti6858
 otm3225a
+ov01a1s
 ov02a10
 ov13858
 ov2640
@@ -3655,6 +3661,7 @@ pnd2_edac
 poly1305-x86_64
 poly1305_generic
 port100
+power_ctrl_logic
 powermate
 powr1220
 ppa
@@ -4505,6 +4512,7 @@ snd-hda-codec-ca0132
 snd-hda-codec-cirrus
 snd-hda-codec-cmedia
 snd-hda-codec-conexant
+snd-hda-codec-cs8409
 snd-hda-codec-generic
 snd-hda-codec-hdmi
 snd-hda-codec-idt
