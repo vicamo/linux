@@ -110,6 +110,24 @@ static const struct snd_soc_acpi_adr_device rt1316_2_single_adr[] = {
 	}
 };
 
+static const struct snd_soc_acpi_adr_device rt1319_1_group1_adr[] = {
+	{
+		.adr = 0x000130025D130901ull,
+		.num_endpoints = 1,
+		.endpoints = &spk_l_endpoint,
+		.name_prefix = "rt1319-1"
+	}
+};
+
+static const struct snd_soc_acpi_adr_device rt1319_2_group1_adr[] = {
+	{
+		.adr = 0x000230025D130901ull,
+		.num_endpoints = 1,
+		.endpoints = &spk_r_endpoint,
+		.name_prefix = "rt1319-2"
+	}
+};
+
 static const struct snd_soc_acpi_adr_device rt714_0_adr[] = {
 	{
 		.adr = 0x000030025D071401ull,
@@ -205,6 +223,25 @@ static const struct snd_soc_acpi_link_adr adl_sdca_3_in_1[] = {
 		.mask = BIT(3),
 		.num_adr = ARRAY_SIZE(rt1316_3_group1_adr),
 		.adr_d = rt1316_3_group1_adr,
+	},
+	{}
+};
+
+static const struct snd_soc_acpi_link_adr adl_sdw_rt1319_link12_rt714_link0[] = {
+	{
+		.mask = BIT(1),
+		.num_adr = ARRAY_SIZE(rt1319_1_group1_adr),
+		.adr_d = rt1319_1_group1_adr,
+	},
+	{
+		.mask = BIT(2),
+		.num_adr = ARRAY_SIZE(rt1319_2_group1_adr),
+		.adr_d = rt1319_2_group1_adr,
+	},
+	{
+		.mask = BIT(0),
+		.num_adr = ARRAY_SIZE(rt714_0_adr),
+		.adr_d = rt714_0_adr,
 	},
 	{}
 };
@@ -320,6 +357,13 @@ struct snd_soc_acpi_mach snd_soc_acpi_intel_adl_sdw_machines[] = {
 		.links = adl_sdca_3_in_1,
 		.drv_name = "sof_sdw",
 		.sof_tplg_filename = "sof-adl-rt711-l0-rt1316-l13-rt714-l2.tplg",
+	},
+	{
+		.link_mask = 0x7, /* rt714 on link0 & two rt1319s on link 1 and link2 */
+		.links = adl_sdw_rt1319_link12_rt714_link0,
+		.drv_name = "sof_sdw",
+		.sof_fw_filename = "sof-adl.ri",
+		.sof_tplg_filename = "sof-adl-rt1319-l12-rt714-l0.tplg",
 	},
 	{
 		.link_mask = 0x5, /* 2 active links required */
