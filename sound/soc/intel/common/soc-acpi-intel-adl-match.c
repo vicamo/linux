@@ -38,6 +38,15 @@ static const struct snd_soc_acpi_adr_device rt711_0_adr[] = {
 	}
 };
 
+static const struct snd_soc_acpi_adr_device rt711_2_adr[] = {
+	{
+		.adr = 0x000220025D071100ull,
+		.num_endpoints = 1,
+		.endpoints = &single_endpoint,
+		.name_prefix = "rt711"
+	}
+};
+
 static const struct snd_soc_acpi_adr_device rt1308_1_group1_adr[] = {
 	{
 		.adr = 0x000120025D130800ull,
@@ -116,6 +125,15 @@ static const struct snd_soc_acpi_adr_device rt1319_2_single_adr[] = {
 		.num_endpoints = 1,
 		.endpoints = &single_endpoint,
 		.name_prefix = "rt1319-1"
+	}
+};
+
+static const struct snd_soc_acpi_adr_device rt1319_0_group1_adr[] = {
+	{
+		.adr = 0x000030025D131901ull,
+		.num_endpoints = 1,
+		.endpoints = &spk_r_endpoint,
+		.name_prefix = "rt1319-2"
 	}
 };
 static const struct snd_soc_acpi_adr_device rt1319_1_group1_adr[] = {
@@ -301,6 +319,30 @@ static const struct snd_soc_acpi_link_adr adl_sdw_rt711_link0_rt1319_link23_rt71
 	{}
 };
 
+static const struct snd_soc_acpi_link_adr adl_sdw_rt711_link2_rt1319_link01_rt714_link3[] = {
+	{
+		.mask = BIT(2),
+		.num_adr = ARRAY_SIZE(rt711_2_adr),
+		.adr_d = rt711_2_adr,
+	},
+	{
+		.mask = BIT(0),
+		.num_adr = ARRAY_SIZE(rt1319_0_group1_adr),
+		.adr_d = rt1319_0_group1_adr,
+	},
+	{
+		.mask = BIT(1),
+		.num_adr = ARRAY_SIZE(rt1319_1_group1_adr),
+		.adr_d = rt1319_1_group1_adr,
+	},
+	{
+		.mask = BIT(3),
+		.num_adr = ARRAY_SIZE(rt714_3_adr),
+		.adr_d = rt714_3_adr,
+	},
+	{}
+};
+
 static const struct snd_soc_acpi_link_adr adl_sdw_rt1316_link12_rt714_link0[] = {
 	{
 		.mask = BIT(1),
@@ -460,6 +502,13 @@ struct snd_soc_acpi_mach snd_soc_acpi_intel_adl_sdw_machines[] = {
 		.drv_name = "sof_sdw",
 		.sof_fw_filename = "sof-adl.ri",
 		.sof_tplg_filename = "sof-adl-rt711-l0-rt1319-l23-rt714-l1.tplg",
+	},
+	{
+		.link_mask = 0xF, /* 4 active links required */
+		.links = adl_sdw_rt711_link2_rt1319_link01_rt714_link3,
+		.drv_name = "sof_sdw",
+		.sof_fw_filename = "sof-adl.ri",
+		.sof_tplg_filename = "sof-adl-rt711-l2-rt1319-l01-rt714-l3.tplg",
 	},
 	{
 		.link_mask = 0xC, /* rt1319 on link2 & rt714 on link3 */
