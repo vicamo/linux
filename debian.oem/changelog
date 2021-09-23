@@ -1,4 +1,7 @@
-linux-oem-5.14 (5.14.0-1004.4) focal; urgency=medium
+linux-oem-5.14 (5.14.0-2004.4+lp1943353.1.increase.response.reg) focal; urgency=medium
+
+  * Hang at resuming from s2idle on AMD Barcelo (LP: #1943353)
+    - platform/x86: amd-pmc: Increase the response register timeout
 
   * focal/linux-oem-5.14: 5.14.0-1004.4 -proposed tracker (LP: #1944210)
 
