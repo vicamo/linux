@@ -1124,6 +1124,8 @@ static int i915_pci_probe(struct pci_dev *pdev, const struct pci_device_id *ent)
 		(struct intel_device_info *) ent->driver_data;
 	int err;
 
+	dev_info(&pdev->dev, "intel_device_info.display.has_psr = %d\n",
+		 intel_info->display.has_psr);
 	if (intel_info->require_force_probe &&
 	    !force_probe(pdev->device, i915_modparams.force_probe)) {
 		dev_info(&pdev->dev,
@@ -1154,6 +1156,8 @@ static int i915_pci_probe(struct pci_dev *pdev, const struct pci_device_id *ent)
 	if (err)
 		return err;
 
+	dev_info(&pdev->dev, "intel_device_info.display.has_psr = %d\n",
+		 intel_info->display.has_psr);
 	if (i915_inject_probe_failure(pci_get_drvdata(pdev))) {
 		i915_pci_remove(pdev);
 		return -ENODEV;
@@ -1171,6 +1175,8 @@ static int i915_pci_probe(struct pci_dev *pdev, const struct pci_device_id *ent)
 		return err > 0 ? -ENOTTY : err;
 	}
 
+	dev_info(&pdev->dev, "intel_device_info.display.has_psr = %d\n",
+		 intel_info->display.has_psr);
 	return 0;
 }
 

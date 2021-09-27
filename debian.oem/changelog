@@ -1,4 +1,4 @@
-linux-oem-5.14 (5.14.0-1004.4) focal; urgency=medium
+linux-oem-5.14 (5.14.0-2004.4+lp1942835.1.test.has.psr) focal; urgency=medium
 
   * focal/linux-oem-5.14: 5.14.0-1004.4 -proposed tracker (LP: #1944210)
 
