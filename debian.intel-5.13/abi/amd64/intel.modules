@@ -3065,7 +3065,6 @@ mtd_dataflash
 mtdblock
 mtdblock_ro
 mtdoops
-mtdpstore
 mtdram
 mtdswap
 mtip32xx
@@ -3607,7 +3606,6 @@ pinctrl-cannonlake
 pinctrl-cedarfork
 pinctrl-da9062
 pinctrl-denverton
-pinctrl-elkhartlake
 pinctrl-emmitsburg
 pinctrl-geminilake
 pinctrl-icelake
@@ -3688,8 +3686,6 @@ ps2mult
 psample
 psmouse
 psnap
-pstore_blk
-pstore_zone
 psxpad-spi
 pt
 ptp-intel-pmc-tgpio
@@ -5744,7 +5740,6 @@ wm97xx-ts
 wmi
 wmi-bmof
 wp512
-wwan
 x25
 x38_edac
 x86_pkg_temp_thermal
@@ -5926,3 +5921,18 @@ zstd
 zstd_compress
 zunicode
 zzstd
+speakup_audptr
+speakup_decext
+speakup_spkout
+snd-soc-intel-hda-dsp-common
+snd-soc-intel-sof-maxim-common
+speakup_apollo
+speakup
+speakup_acntsa
+speakup_dectlk
+speakup_txprt
+snd-hda-codec-cs8409
+speakup_bns
+speakup_soft
+speakup_dummy
+speakup_ltlk
