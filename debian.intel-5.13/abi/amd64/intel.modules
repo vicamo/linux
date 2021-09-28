@@ -2148,6 +2148,7 @@ intel_cht_int33fe
 intel_chtdc_ti_pwrbtn
 intel_int0002_vgpio
 intel_ips
+intel_ishtp_eclite
 intel_menlow
 intel_mrfld_adc
 intel_mrfld_pwrbtn
@@ -3691,6 +3692,8 @@ pstore_blk
 pstore_zone
 psxpad-spi
 pt
+ptp-intel-pmc-tgpio
+ptp-intel-tgpio
 ptp_clockmatrix
 ptp_idt82p33
 ptp_ines
@@ -5135,6 +5138,7 @@ tc90522
 tca6416-keypad
 tca8418_keypad
 tcan4x5x
+tcc_buffer
 tcm_fc
 tcm_loop
 tcm_qla2xxx
