@@ -1,4 +1,8 @@
-linux (5.13.0-17.17) impish; urgency=medium
+linux (5.13.0-2017.17+lp1945576.1.igc.remove.checkings) impish; urgency=medium
+
+  * Intel I225-IT device probe failure (LP: #1945576)
+    - igc: Remove _I_PHY_ID checking
+    - igc: Remove phy->type checking
 
   * impish/linux: 5.13.0-17.17 -proposed tracker (LP: #1944943)
 
