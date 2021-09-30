@@ -1,4 +1,8 @@
-linux (5.11.0-38.42) hirsute; urgency=medium
+linux (5.11.0-2038.42+lp1945576.1.igc.remove.checkings) hirsute; urgency=medium
+
+  * Intel I225-IT device probe failure (LP: #1945576)
+    - igc: Remove _I_PHY_ID checking
+    - igc: Remove phy->type checking
 
   * hirsute/linux: 5.11.0-38.42 -proposed tracker (LP: #1944863)
 
