@@ -1,4 +1,8 @@
-linux-intel (5.11.0-1012.14) focal; urgency=medium
+linux-intel (5.11.0-2012.14+lp1945576.1.igc.remove.checkings) focal; urgency=medium
+
+  * Intel I225-IT device probe failure (LP: #1945576)
+    - igc: Remove _I_PHY_ID checking
+    - igc: Remove phy->type checking
 
   * focal/linux-intel: 5.11.0-1012.14 -proposed tracker (LP: #1939482)
 
