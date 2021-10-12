@@ -1,4 +1,10 @@
-linux-oem-5.14 (5.14.0-1005.5) focal; urgency=medium
+linux-oem-5.14 (5.14.0-2005.5+lp1940028.2.ata.dsd) focal; urgency=medium
+
+  * AMD platforms hang at resuming from s2idle with SATA installed
+    (LP: #1940028)
+    - ahci: Add Green Sardine vendor ID as board_ahci_mobile
+    - ata: Adjust behavior when StorageD3Enable _DSD is set
+    - ata: More debugging info related to SATA
 
   * focal/linux-oem-5.14: 5.14.0-1005.5 -proposed tracker (LP: #1944905)
 
