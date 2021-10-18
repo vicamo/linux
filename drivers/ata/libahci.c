@@ -2310,8 +2310,13 @@ static void ahci_handle_s2idle(struct ata_port *ap)
 	if (pm_suspend_via_firmware())
 		return;
 	devslp = readl(port_mmio + PORT_DEVSLP);
-	if ((devslp & PORT_DEVSLP_ADSE))
+	if ((devslp & PORT_DEVSLP_ADSE)) {
+		dev_info(ap->host->dev, "waiting %d for devslp entry\n",
+			 devslp_idle_timeout);
 		ata_msleep(ap, devslp_idle_timeout);
+		ahci_scr_read(&ap->link, SCR_STATUS, &devslp);
+		dev_info(ap->host->dev, "current IPM: %lx\n", devslp & GENMASK (11, 8));
+	}
 }
 
 #ifdef CONFIG_PM
