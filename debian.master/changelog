@@ -1,4 +1,28 @@
-linux (5.15.0-43.46) jammy; urgency=medium
+linux (5.15.0-2043.46+lp1939528.2.wcn6856) jammy; urgency=medium
+
+  * Need support of Qualcomm WCN6856 (LP: #1939528)
+    - ath11k: add channel 2 into 6 GHz channel list
+    - ath11k: fix survey dump collection in 6 GHz
+    - ath11k: re-enable ht_cap/vht_cap for 5G band for WCN6855
+    - ath11k: enable 6G channels for WCN6855
+    - ath11k: copy cap info of 6G band under WMI_HOST_WLAN_5G_CAP for WCN6855
+    - ieee80211: Add new A-MPDU factor macro for HE 6 GHz peer caps
+    - ath11k: add 6 GHz params in peer assoc command
+    - ath11k: support SMPS configuration for 6 GHz
+    - mac80211: mesh: clean up rx_bcn_presp API
+    - mac80211: move CRC into struct ieee802_11_elems
+    - mac80211: mlme: find auth challenge directly
+    - mac80211: always allocate struct ieee802_11_elems
+    - mac80211: use ieee802_11_parse_elems() in ieee80211_prep_channel()
+    - ieee80211: add power type definition for 6 GHz
+    - mac80211: add parse regulatory info in 6 GHz operation information
+    - mac80211: save transmit power envelope element and power constraint
+    - UBUNTU: SAUCE: ath11k: set correct NL80211_FEATURE_DYNAMIC_SMPS for
+      WCN6855
+    - UBUNTU: SAUCE: cfg80211: add definition for 6 GHz power spectral
+      density(psd)
+    - UBUNTU: SAUCE: cfg80211: save power spectral density(psd) of regulatory
+      rule
 
   * jammy/linux: 5.15.0-43.46 -proposed tracker (LP: #1981243)
 
