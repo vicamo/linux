@@ -1,4 +1,7 @@
-linux-oem-5.13 (5.13.0-1012.16) focal; urgency=medium
+linux-oem-5.13 (5.13.0-2012.16+lp1940428.1.revert.2f1b91b8) focal; urgency=medium
+
+  * Revert "Bluetooth: Shutdown controller after workqueues are flushed or
+    cancelled" (LP: #1940428)
 
   * focal/linux-oem-5.13: 5.13.0-1012.16 -proposed tracker (LP: #1942861)
 
