@@ -1,4 +1,10 @@
-linux-oem-5.13 (5.13.0-1017.21) focal; urgency=medium
+linux-oem-5.13 (5.13.0-2017.21+lp1948898.1.ax210.rfkill) focal; urgency=medium
+
+  * Bluetooth HCI reset fail during airplane mode switch stress tests
+    (LP: #1948898)
+    - Revert "Revert "Bluetooth: Shutdown controller after workqueues are
+      flushed or cancelled""
+    - Bluetooth: Move shutdown callback before flushing tx and rx queue
 
   * focal/linux-oem-5.13: 5.13.0-1017.21 -proposed tracker (LP: #1946722)
 
