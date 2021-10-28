@@ -71,7 +71,6 @@ static const struct ath11k_hw_params ath11k_hw_params[] = {
 		.supports_suspend = false,
 		.hal_desc_sz = sizeof(struct hal_rx_desc_ipq8074),
 		.fix_l1ss = true,
-		.supports_dynamic_smps = false,
 	},
 	{
 		.hw_rev = ATH11K_HW_IPQ6018_HW10,
@@ -113,7 +112,6 @@ static const struct ath11k_hw_params ath11k_hw_params[] = {
 		.supports_suspend = false,
 		.hal_desc_sz = sizeof(struct hal_rx_desc_ipq8074),
 		.fix_l1ss = true,
-		.supports_dynamic_smps = false,
 	},
 	{
 		.name = "qca6390 hw2.0",
@@ -154,7 +152,6 @@ static const struct ath11k_hw_params ath11k_hw_params[] = {
 		.supports_suspend = true,
 		.hal_desc_sz = sizeof(struct hal_rx_desc_ipq8074),
 		.fix_l1ss = true,
-		.supports_dynamic_smps = false,
 	},
 	{
 		.name = "qcn9074 hw1.0",
@@ -193,7 +190,6 @@ static const struct ath11k_hw_params ath11k_hw_params[] = {
 		.supports_suspend = false,
 		.hal_desc_sz = sizeof(struct hal_rx_desc_qcn9074),
 		.fix_l1ss = true,
-		.supports_dynamic_smps = true,
 	},
 	{
 		.name = "wcn6855 hw2.0",
@@ -234,7 +230,6 @@ static const struct ath11k_hw_params ath11k_hw_params[] = {
 		.supports_suspend = true,
 		.hal_desc_sz = sizeof(struct hal_rx_desc_wcn6855),
 		.fix_l1ss = false,
-		.supports_dynamic_smps = false,
 	},
 };
 
