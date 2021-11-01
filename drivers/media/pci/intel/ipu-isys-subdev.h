@@ -90,8 +90,7 @@ struct ipu_isys_subdev {
 	container_of(__sd, struct ipu_isys_subdev, sd)
 
 struct v4l2_mbus_framefmt *__ipu_isys_get_ffmt(struct v4l2_subdev *sd,
-					       struct v4l2_subdev_state
-					       *sd_state,
+					       struct v4l2_subdev_state *sd_state,
 					       unsigned int pad,
 					       unsigned int which);
 

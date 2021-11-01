@@ -7,6 +7,7 @@
 #include <linux/i2c.h>
 #include <linux/module.h>
 #include <linux/pm_runtime.h>
+#include <linux/version.h>
 #include <media/v4l2-ctrls.h>
 #include <media/v4l2-device.h>
 #include <media/v4l2-fwnode.h>
@@ -894,8 +895,8 @@ static int hm11b1_get_format(struct v4l2_subdev *sd,
 
 	mutex_lock(&hm11b1->mutex);
 	if (fmt->which == V4L2_SUBDEV_FORMAT_TRY)
-		fmt->format = *v4l2_subdev_get_try_format(&hm11b1->sd, sd_state,
-							  fmt->pad);
+		fmt->format = *v4l2_subdev_get_try_format(&hm11b1->sd,
+							  sd_state, fmt->pad);
 	else
 		hm11b1_update_pad_format(hm11b1->cur_mode, &fmt->format);
 
