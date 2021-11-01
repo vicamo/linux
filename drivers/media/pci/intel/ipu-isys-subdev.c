@@ -134,8 +134,7 @@ u32 ipu_isys_subdev_code_to_uncompressed(u32 sink_code)
 }
 
 struct v4l2_mbus_framefmt *__ipu_isys_get_ffmt(struct v4l2_subdev *sd,
-					       struct v4l2_subdev_state
-					       *sd_state,
+					       struct v4l2_subdev_state *sd_state,
 					       unsigned int pad,
 					       unsigned int which)
 {
@@ -229,11 +228,10 @@ int ipu_isys_subdev_fmt_propagate(struct v4l2_subdev *sd,
 
 	for (i = 0; i < sd->entity.num_pads; i++) {
 		ffmts[i] = __ipu_isys_get_ffmt(sd, sd_state, i, which);
-		crops[i] = __ipu_isys_get_selection(sd, sd_state, V4L2_SEL_TGT_CROP,
-						    i, which);
+		crops[i] = __ipu_isys_get_selection(sd, sd_state,
+						    V4L2_SEL_TGT_CROP, i, which);
 		compose[i] = __ipu_isys_get_selection(sd, sd_state,
-						      V4L2_SEL_TGT_COMPOSE,
-						      i, which);
+						      V4L2_SEL_TGT_COMPOSE, i, which);
 	}
 
 	switch (tgt) {
@@ -242,8 +240,8 @@ int ipu_isys_subdev_fmt_propagate(struct v4l2_subdev *sd,
 		crops[pad]->top = 0;
 		crops[pad]->width = ffmt->width;
 		crops[pad]->height = ffmt->height;
-		rval = ipu_isys_subdev_fmt_propagate(sd, sd_state, ffmt, crops[pad],
-						     tgt + 1, pad, which);
+		rval = ipu_isys_subdev_fmt_propagate(sd, sd_state, ffmt,
+						     crops[pad], tgt + 1, pad, which);
 		goto out_subdev_fmt_propagate;
 	case IPU_ISYS_SUBDEV_PROP_TGT_SINK_CROP:
 		if (WARN_ON(sd->entity.pads[pad].flags & MEDIA_PAD_FL_SOURCE))
@@ -254,8 +252,7 @@ int ipu_isys_subdev_fmt_propagate(struct v4l2_subdev *sd,
 		compose[pad]->width = r->width;
 		compose[pad]->height = r->height;
 		rval = ipu_isys_subdev_fmt_propagate(sd, sd_state, ffmt,
-						     compose[pad], tgt + 1,
-						     pad, which);
+						     compose[pad], tgt + 1, pad, which);
 		goto out_subdev_fmt_propagate;
 	case IPU_ISYS_SUBDEV_PROP_TGT_SINK_COMPOSE:
 		if (WARN_ON(sd->entity.pads[pad].flags & MEDIA_PAD_FL_SOURCE)) {
@@ -273,10 +270,7 @@ int ipu_isys_subdev_fmt_propagate(struct v4l2_subdev *sd,
 			compose[i]->width = r->width;
 			compose[i]->height = r->height;
 			rval = ipu_isys_subdev_fmt_propagate(sd, sd_state,
-							     ffmt,
-							     compose[i],
-							     tgt + 1, i,
-							     which);
+							ffmt, compose[i], tgt + 1, i, which);
 			if (rval)
 				goto out_subdev_fmt_propagate;
 		}
@@ -292,8 +286,7 @@ int ipu_isys_subdev_fmt_propagate(struct v4l2_subdev *sd,
 		crops[pad]->width = r->width;
 		crops[pad]->height = r->height;
 		rval = ipu_isys_subdev_fmt_propagate(sd, sd_state, ffmt,
-						     crops[pad], tgt + 1,
-						     pad, which);
+						     crops[pad], tgt + 1, pad, which);
 		goto out_subdev_fmt_propagate;
 	case IPU_ISYS_SUBDEV_PROP_TGT_SOURCE_CROP:{
 			struct v4l2_subdev_format fmt = {
