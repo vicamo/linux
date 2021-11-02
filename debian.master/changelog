@@ -1,4 +1,13 @@
-linux (5.15.0-54.60) jammy; urgency=medium
+linux (5.15.0-9054.60+exp.43) jammy; urgency=medium
+
+  [ experimental ]
+
+  * Enable swiotlb to avoid untrusted devices errors on AMD platforms
+    (LP: #1969086)
+    - UBUNTU: SAUCE: dma-iommu: Check that swiotlb is active before trying to
+      use it
+
+  [ 5.15.0-54.60 ]
 
   * jammy/linux: 5.15.0-54.60 -proposed tracker (LP: #1996342)
 
