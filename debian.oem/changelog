@@ -1,4 +1,34 @@
-linux-oem-5.14 (5.14.0-1021.23) focal; urgency=medium
+linux-oem-5.14 (5.14.0-9021.23+exp.48) focal; urgency=medium
+
+  [experimental]
+
+  * UBUNTU: [experimental] disable v4l2loopback prebuild (LP: #1921474)
+
+  * net: wwan: t7xx: PCIe driver for MediaTek M.2 modem (LP: #1950282)
+    - UBUNTU: SAUCE: net: wwan: Add default MTU size
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add control DMA interface
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add core components
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add port proxy infrastructure
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add control port
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add AT and MBIM WWAN ports
+    - UBUNTU: SAUCE: net: wwan: t7xx: Data path HW layer
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add data path interface
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add WWAN network interface
+    - UBUNTU: SAUCE: net: wwan: t7xx: Introduce power management support
+    - UBUNTU: SAUCE: net: wwan: t7xx: Runtime PM
+    - UBUNTU: SAUCE: net: wwan: t7xx: Device deep sleep lock/unlock
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add debug and test ports
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add maintainers and documentation
+    - UBUNTU: [Config] enable MTK_T7XX as module
+
+  * mt76: mt7921: enable aspm by default (LP: #1955882)
+
+  [next]
+
+  * commits to be released in next release:
+    - UBUNTU: SAUCE: PM: ACPI: reboot: Reinstate S5 for reboot
+
+  [5.14.0-1021.23]
 
   * focal/linux-oem-5.14: 5.14.0-1021.23 -proposed tracker (LP: #1955247)
 
