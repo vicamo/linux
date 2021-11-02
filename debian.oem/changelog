@@ -1,4 +1,48 @@
-linux-oem-5.14 (5.14.0-1015.15) focal; urgency=medium
+linux-oem-5.14 (5.14.0-9015.15+staging.46) focal; urgency=medium
+
+  [staging]
+
+  * Revert v4l2loopback dkms prebuilt before 0.12.3-1ubuntu0.5
+    - Revert "UBUNTU: update dkms package versions"
+    - Revert "UBUNTU: support v4l2loopback dkms build"
+    - Revert "UBUNTU: enable v4l2loopback builds on oem kernels"
+
+  * UBUNTU: SAUCE: PM: ACPI: reboot: Reinstate S5 for reboot (LP: #1951055)
+
+  * net: wwan: t7xx: PCIe driver for MediaTek M.2 modem (LP: #1950282)
+    - UBUNTU: SAUCE: net: wwan: Add default MTU size
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add control DMA interface
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add core components
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add port proxy infrastructure
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add control port
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add AT and MBIM WWAN ports
+    - UBUNTU: SAUCE: net: wwan: t7xx: Data path HW layer
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add data path interface
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add WWAN network interface
+    - UBUNTU: SAUCE: net: wwan: t7xx: Introduce power management support
+    - UBUNTU: SAUCE: net: wwan: t7xx: Runtime PM
+    - UBUNTU: SAUCE: net: wwan: t7xx: Device deep sleep lock/unlock
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add debug and test ports
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add maintainers and documentation
+    - UBUNTU: [Config] enable MTK_T7XX as module
+
+  * mt76: mt7921: enable aspm by default (LP: #1955882)
+
+  [next]
+
+  * commits to be released in next release:
+    - usb: hub: Add delay for SuperSpeed hub resume to let links transit to U0
+    - UBUNTU: SAUCE: drm/amdgpu: always reset the asic in suspend (v2)
+    - UBUNTU: SAUCE: drm/amdgpu: put SMU into proper state on runpm suspending for BOCO capable platform
+    - ALSA: hda: intel-sdw-acpi: harden detection of controller
+    - ALSA: hda: intel-sdw-acpi: go through HDAS ACPI at max depth of 2
+    - Bluetooth: btusb: Add one more Bluetooth part for WCN6855
+    - ALSA: hda/realtek: Use ALC285_FIXUP_HP_GPIO_LED on another HP laptop
+    - drm/amd/pm: skip setting gfx cgpg in the s0ix suspend-resume
+    - UBUNTU: update dkms package versions
+    - UBUNTU: support v4l2loopback dkms build
+    - UBUNTU: enable v4l2loopback builds on oem kernels
+    - selftests: icmp_redirect: pass xfail=0 to log_test()
 
   * focal/linux-oem-5.14: 5.14.0-1015.15 -proposed tracker (LP: #1956424)
 
