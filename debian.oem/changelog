@@ -1,4 +1,88 @@
-linux-oem-5.14 (5.14.0-1009.9) focal; urgency=medium
+linux-oem-5.14 (5.14.0-9009.9+staging.33) focal; urgency=medium
+
+  * UBUNTU: SAUCE: PM: ACPI: reboot: Reinstate S5 for reboot (LP: #1951055)
+
+  * UBUNTU: SAUCE: drm/i915: Bump up CDCLK for ADL (LP: #1944791)
+
+  * net: wwan: t7xx: PCIe driver for MediaTek M.2 modem (LP: #1950282)
+    - UBUNTU: SAUCE: net: wwan: Add default MTU size
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add control DMA interface
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add core components
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add port proxy infrastructure
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add control port
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add AT and MBIM WWAN ports
+    - UBUNTU: SAUCE: net: wwan: t7xx: Data path HW layer
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add data path interface
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add WWAN network interface
+    - UBUNTU: SAUCE: net: wwan: t7xx: Introduce power management support
+    - UBUNTU: SAUCE: net: wwan: t7xx: Runtime PM
+    - UBUNTU: SAUCE: net: wwan: t7xx: Device deep sleep lock/unlock
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add debug and test ports
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add maintainers and documentation
+    - UBUNTU: [Config] enable MTK_T7XX as module
+
+  * Support Intel CVF-based MIPI camera (LP: #1949435)
+    - UBUNTU: SAUCE: IPU6 driver release for kernel 5.14 on 2021-11-01
+    - UBUNTU: [Config] IPU6: enable OV01A10 sensor
+    - UBUNTU: SAUCE: intel visual sensing controller(VSC) driver first release
+    - UBUNTU: [Config] ivsc: enable Intel VSC drivers
+    - UBUNTU: SAUCE: ivsc: return error when device not ready
+    - UBUNTU: SAUCE: ivsc: add soft dependencies for intel_vsc module
+    - UBUNTU: SAUCE: ljca: switch wait event to uninterruptible
+    - UBUNTU: SAUCE: mei-vsc: switch wait event to uninterruptible
+    - UBUNTU: SAUCE: mei_vsc: add ACPI HID for ADL
+    - UBUNTU: SAUCE: ljca: add multi ACPI HID support
+    - UBUNTU: SAUCE: ivsc: add delay for acquire camera to wait firmware ready
+    - UBUNTU: SAUCE: mei_vsc: distinguish platform with different camera
+      sensor
+
+  * soundwire: bus: update Slave status in sdw_clear_slave_status
+    (LP: #1943570)
+
+  * audio device [8086:51c8] on Tributo doesn't work (LP: #1943794)
+    - UBUNTU: SAUCE: ASoC: intel: sof_sdw: rename be_index/link_id to
+      link_index
+    - UBUNTU: SAUCE: ASoC: intel: sof_sdw: Use a fixed DAI link id for AMP
+    - UBUNTU: SAUCE: ASoC: intel: sof_sdw: move DMIC link id overwrite to
+      create_sdw_dailink
+    - UBUNTU: SAUCE: ASoC: intel: sof_sdw: remove SOF_RT715_DAI_ID_FIX quirk
+    - UBUNTU: SAUCE: ASoC: intel: sof_sdw: remove get_next_be_id
+    - UBUNTU: SAUCE: ASoC: intel: sof_sdw: add link adr order check
+    - ASoC: Intel: sof_sdw: Add support for SKU 0AF3 product
+    - ASoC: Intel: soc-acpi: add SKU 0AF3 SoundWire configuration
+    - ASoC: Intel: sof_sdw: Add support for SKU 0B00 and 0B01 products
+    - ASoC: Intel: sof_sdw: Add support for SKU 0B11 product
+    - ASoC: Intel: sof_sdw: Add support for SKU 0B13 product
+    - ASoC: Intel: soc-acpi: add SKU 0B13 SoundWire configuration
+    - ASoC: Intel: sof_sdw: Add support for SKU 0B29 product
+    - ASoC: Intel: soc-acpi: add SKU 0B29 SoundWire configuration
+    - ASoC: Intel: sof_sdw: Add support for SKU 0B12 product
+
+  * support signed v4l2loopback dkms build (LP: #1938531)
+    - UBUNTU: update dkms package versions
+    - UBUNTU: support v4l2loopback dkms build
+    - UBUNTU: enable v4l2loopback builds on oem kernels
+
+  * Fix Intel IPU6 camera sensor HM11b1 brightness (LP: #1939539)
+    - SAUCE: sensor HM11b1 brightness bugfix
+    - SAUCE: Fix build error on Kernel 5.13
+
+  * Support MIPI camera through Intel IPU6 (LP: #1921345)
+    - SAUCE: intel ipu drivers first release
+    - SAUCE: IPU driver release WW48
+    - SAUCE: IPU driver release WW48 with MCU
+    - SAUCE: IPU driver release WW52
+    - SAUCE: IPU driver release WW04
+    - SAUCE: IPU driver release WW14
+    - SAUCE: Fix ov01a1s output mirror issue
+    - SAUCE: integrate IPU6 builds
+    - [Config] updateconfigs for IPU6 driver
+    - SAUCE: Fix ov01a1s IQ issues
+    - SAUCE: intel/ipu6: Remove unnecessary video devices
+    - SAUCE: change power control driver to acpi driver
+    - SAUCE: IPU6 driver release for kernel 5.13
+    - SAUCE: intel/ipu6: accommodate to v4l2 subdev-wide state struct
+    - SAUCE: intel/ipu6: accommodate to debugfs API changes in 5.14
 
   * focal/linux-oem-5.14: 5.14.0-1009.9 -proposed tracker (LP: #1953029)
 
