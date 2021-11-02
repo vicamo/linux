@@ -1,4 +1,12 @@
-linux-oem-5.14 (5.14.0-1007.7) focal; urgency=medium
+linux-oem-5.14 (5.14.0-2007.7+lp1949435.1.mipi.cvf) focal; urgency=medium
+
+  * Support Intel CVF-based MIPI camera (LP: #1949435)
+    - UBUNTU: SAUCE: IPU6 driver release for kernel 5.14 on 2021-11-01
+    - UBUNTU: [Config] IPU6: enable OV01A10 sensor
+    - UBUNTU: SAUCE: intel visual sensing controller(VSC) driver first release
+    - UBUNTU: [Config] ivsc: enable Intel VSC drivers
+    - UBUNTU: SAUCE: ivsc: return error when device not ready
+    - UBUNTU: SAUCE: ivsc: add soft dependencies for intel_vsc module
 
   * focal/linux-oem-5.14: 5.14.0-1007.7 -proposed tracker (LP: #1949349)
 
