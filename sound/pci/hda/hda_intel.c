@@ -307,8 +307,7 @@ enum {
 /* quirks for AMD SB */
 #define AZX_DCAPS_PRESET_AMD_SB \
 	(AZX_DCAPS_NO_TCSEL | AZX_DCAPS_AMD_WORKAROUND |\
-	 AZX_DCAPS_SNOOP_TYPE(ATI) | AZX_DCAPS_PM_RUNTIME |\
-	 AZX_DCAPS_RETRY_PROBE)
+	 AZX_DCAPS_SNOOP_TYPE(ATI) | AZX_DCAPS_PM_RUNTIME)
 
 /* quirks for Nvidia */
 #define AZX_DCAPS_PRESET_NVIDIA \
@@ -1731,7 +1730,7 @@ static void azx_check_snoop_available(struct azx *chip)
 
 static void azx_probe_work(struct work_struct *work)
 {
-	struct hda_intel *hda = container_of(work, struct hda_intel, probe_work.work);
+	struct hda_intel *hda = container_of(work, struct hda_intel, probe_work);
 	azx_probe_continue(&hda->chip);
 }
 
@@ -1840,7 +1839,7 @@ static int azx_create(struct snd_card *card, struct pci_dev *pci,
 	}
 
 	/* continue probing in work context as may trigger request module */
-	INIT_DELAYED_WORK(&hda->probe_work, azx_probe_work);
+	INIT_WORK(&hda->probe_work, azx_probe_work);
 
 	*rchip = chip;
 
@@ -2171,7 +2170,7 @@ static int azx_probe(struct pci_dev *pci,
 #endif
 
 	if (schedule_probe)
-		schedule_delayed_work(&hda->probe_work, 0);
+		schedule_work(&hda->probe_work);
 
 	dev++;
 	if (chip->disabled)
@@ -2257,11 +2256,6 @@ static int azx_probe_continue(struct azx *chip)
 	int dev = chip->dev_index;
 	int err;
 
-	if (chip->disabled || hda->init_failed)
-		return -EIO;
-	if (hda->probe_retry)
-		goto probe_retry;
-
 	to_hda_bus(bus)->bus_probing = 1;
 	hda->probe_continued = 1;
 
@@ -2323,20 +2317,10 @@ static int azx_probe_continue(struct azx *chip)
 #endif
 	}
 #endif
-
- probe_retry:
 	if (bus->codec_mask && !(probe_only[dev] & 1)) {
 		err = azx_codec_configure(chip);
-		if (err) {
-			if ((chip->driver_caps & AZX_DCAPS_RETRY_PROBE) &&
-			    ++hda->probe_retry < 60) {
-				schedule_delayed_work(&hda->probe_work,
-						      msecs_to_jiffies(1000));
-				return 0; /* keep things up */
-			}
-			dev_err(chip->card->dev, "Cannot probe codecs, giving up\n");
+		if (err < 0)
 			goto out_free;
-		}
 	}
 
 	err = snd_card_register(chip->card);
@@ -2366,7 +2350,6 @@ out_free:
 		display_power(chip, false);
 	complete_all(&hda->probe_wait);
 	to_hda_bus(bus)->bus_probing = 0;
-	hda->probe_retry = 0;
 	return 0;
 }
 
@@ -2392,7 +2375,7 @@ static void azx_remove(struct pci_dev *pci)
 		 * device during cancel_work_sync() call.
 		 */
 		device_unlock(&pci->dev);
-		cancel_delayed_work_sync(&hda->probe_work);
+		cancel_work_sync(&hda->probe_work);
 		device_lock(&pci->dev);
 
 		snd_card_free(card);
