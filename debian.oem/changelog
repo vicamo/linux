@@ -1,4 +1,19 @@
-linux-oem-5.14 (5.14.0-9008.8+staging.31) focal; urgency=medium
+linux-oem-5.14 (5.14.0-2008.8+staging.31+lp1951215.1) focal; urgency=medium
+
+  * Revert patches for bug 1942043, 1948767, and 1943935 (LP: #1951215)
+    - Revert "UBUNTU: SAUCE: ALSA: hda/cs8409: Setup Dolphin Headset Mic as
+Phantom Jack"
+    - Revert "ALSA: hda/cs8409: Initialize Codec only in init fixup."
+    - Revert "ALSA: hda/cs8409: Ensure Type Detection is only run on startup
+when necessary"
+    - Revert "ALSA: hda: intel: Allow repeatedly probing on codec
+configuration errors"
+    - Revert "ALSA: hda: Disable runtime resume at shutdown"
+    - Revert "ALSA: hda: Nuke unused reboot_notify callback"
+    - Revert "ALSA: hda: Suspend codec at shutdown"
+    - Revert "ALSA: hda: conexant: Turn off EAPD at suspend, too"
+    - Revert "Revert "UBUNTU: SAUCE: ALSA: hda/cs8409: Prevent pops and clicks
+during reboot""
 
   * UBUNTU: SAUCE: PM: ACPI: reboot: Reinstate S5 for reboot (LP: #1951055)
 
