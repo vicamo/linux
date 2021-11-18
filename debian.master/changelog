@@ -1,4 +1,4 @@
-linux (5.16.0-051600rc1.202111142330) jammy; urgency=low
+linux (5.16.0-051600rc1.202111142330) focal; urgency=low
 
   Mainline build at commit: v5.16-rc1
 
