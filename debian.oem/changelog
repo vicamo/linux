@@ -1,4 +1,7 @@
-linux-oem-5.14 (5.14.0-9009.9+staging.33) focal; urgency=medium
+linux-oem-5.14 (5.14.0-2009.9+lp1952714.1+staging.33) focal; urgency=medium
+
+  * platform/x86: amd-pmc: Fix s2idle failures on certain AMD laptops
+    (LP: #1952714)
 
   * UBUNTU: SAUCE: PM: ACPI: reboot: Reinstate S5 for reboot (LP: #1951055)
 
