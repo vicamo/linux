@@ -1,4 +1,20 @@
-linux-oem-5.14 (5.14.0-1010.10) focal; urgency=medium
+linux-oem-5.14 (5.14.0-2010.10+lp1953008.1) focal; urgency=medium
+
+  * Support USB4 DP alt mode for AMD Yellow Carp graphics card (LP: #1953008)
+    - drm/amd/display: Remove redundant vblank workqueues in DM
+    - drm/amd/display: Fix multi-display support for idle opt workqueue
+    - drm/amd/display: Use vblank control events for PSR enable/disable
+    - drm/amd/display: Guard vblank wq flush with DCN guards
+    - drm/amd/display: Add NULL checks for vblank workqueue
+    - drm/amd/display: Enable PSR by default on newer DCN
+    - UBUNTU: SAUCE: drm/amd/display: Fixup previous PSR policy commit
+    - drm/amd/display: Fix USB4 hot plug crash issue
+    - drm/amd/display: Creating a fw boot options bit for an upcoming feature
+    - drm/amd/display: Enable dpia in dmub only for DCN31 B0
+    - drm/amd/display: MST support for DPIA
+    - drm/amd/display: Set phy_mux_sel bit in dmub scratch register
+    - drm/amd/display: Don't lock connection_mutex for DMUB HPD
+    - drm/amd/display: Add callbacks for DMUB HPD IRQ notifications
 
   * focal/linux-oem-5.14: 5.14.0-1010.10 -proposed tracker (LP: #1953346)
 
