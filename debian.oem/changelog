@@ -1,4 +1,10 @@
-linux-oem-5.14 (5.14.0-1011.11) focal; urgency=medium
+linux-oem-5.14 (5.14.0-2011.11++lp1954998.1) focal; urgency=medium
+
+  * Add s0i3 support to AMD Sensor Fusion Hub (SFH) on Yellow Carp
+    (LP: #1954998)
+    - HID: amd_sfh: Add command response to check command status
+    - HID: amd_sfh: Move hid probe after sensor is enabled
+    - HID: amd_sfh: Add support for PM suspend and resume
 
   * focal/linux-oem-5.14: 5.14.0-1011.11 -proposed tracker
     (LP: #1954691)
