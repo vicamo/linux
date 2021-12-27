@@ -1,4 +1,42 @@
-linux-oem-5.14 (5.14.0-1013.13) focal; urgency=medium
+linux-oem-5.14 (5.14.0-2013.13+lp1955383.2) focal; urgency=medium
+
+  * Support MIPI camera through Intel IPU6 (LP: #1955383)
+    - UBUNTU: SAUCE: intel ipu drivers first release
+    - UBUNTU: SAUCE: IPU driver release WW48
+    - UBUNTU: SAUCE: IPU driver release WW48 with MCU
+    - UBUNTU: SAUCE: IPU driver release WW52
+    - UBUNTU: SAUCE: IPU driver release WW04
+    - UBUNTU: SAUCE: IPU driver release WW14
+    - UBUNTU: SAUCE: Fix ov01a1s output mirror issue
+    - UBUNTU: SAUCE: integrate IPU6 builds
+    - UBUNTU: [Config] updateconfigs for IPU6 driver
+    - UBUNTU: SAUCE: Fix ov01a1s IQ issues
+    - UBUNTU: SAUCE: intel/ipu6: Remove unnecessary video devices
+    - UBUNTU: SAUCE: change power control driver to acpi driver
+    - UBUNTU: SAUCE: IPU6 driver release for kernel 5.13
+    - UBUNTU: SAUCE: sensor HM11b1 brightness bugfix
+    - UBUNTU: SAUCE: Fix build error on Kernel 5.13
+    - UBUNTU: SAUCE: IPU6 driver release for kernel 5.14 on 2021-11-01
+    - UBUNTU: [Config] IPU6: enable OV01A10 sensor
+    - UBUNTU: SAUCE: intel visual sensing controller(VSC) driver first release
+    - UBUNTU: [Config] ivsc: enable Intel VSC drivers
+    - UBUNTU: SAUCE: ivsc: return error when device not ready
+    - UBUNTU: SAUCE: ivsc: add soft dependencies for intel_vsc module
+    - UBUNTU: SAUCE: ljca: switch wait event to uninterruptible
+    - UBUNTU: SAUCE: mei-vsc: switch wait event to uninterruptible
+    - UBUNTU: SAUCE: mei_vsc: add ACPI HID for ADL
+    - UBUNTU: SAUCE: ljca: add multi ACPI HID support
+    - UBUNTU: SAUCE: ivsc: add delay for acquire camera to wait firmware ready
+    - UBUNTU: SAUCE: mei_vsc: distinguish platform with different camera
+      sensor
+    - UBUNTU: SAUCE: i2c-ljca: fix a potential issue
+    - UBUNTU: SAUCE: ljca: disable autosuspend by default
+
+  [next]
+
+  * commits to be released in next release:
+    - NFSD: Fix exposure in nfsd4_decode_bitmap()
+    - usb: hub: Add delay for SuperSpeed hub resume to let links transit to U0
 
   * focal/linux-oem-5.14: 5.14.0-1013.13 -proposed tracker (LP: #1955464)
 
