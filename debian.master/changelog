@@ -1,4 +1,51 @@
-linux (5.15.0-34.35) jammy; urgency=medium
+linux (5.15.0-2034.35+lp1955383.6) jammy; urgency=medium
+
+  * Support MIPI camera through Intel IPU6 (LP: #1955383)
+    - UBUNTU: SAUCE: intel ipu drivers first release
+    - UBUNTU: SAUCE: IPU driver release WW48
+    - UBUNTU: SAUCE: IPU driver release WW48 with MCU
+    - UBUNTU: SAUCE: IPU driver release WW52
+    - UBUNTU: SAUCE: IPU driver release WW04
+    - UBUNTU: SAUCE: IPU driver release WW14
+    - UBUNTU: SAUCE: Fix ov01a1s output mirror issue
+    - UBUNTU: SAUCE: integrate IPU6 builds
+    - UBUNTU: [Config] updateconfigs for IPU6 driver
+    - UBUNTU: SAUCE: Fix ov01a1s IQ issues
+    - UBUNTU: SAUCE: intel/ipu6: Remove unnecessary video devices
+    - UBUNTU: SAUCE: change power control driver to acpi driver
+    - UBUNTU: SAUCE: IPU6 driver release for kernel 5.13
+    - UBUNTU: SAUCE: sensor HM11b1 brightness bugfix
+    - UBUNTU: SAUCE: Fix build error on Kernel 5.13
+    - UBUNTU: SAUCE: IPU6 driver release for kernel 5.14 on 2021-11-01
+    - UBUNTU: [Config] IPU6: enable OV01A10 sensor
+    - UBUNTU: SAUCE: Fix build error for kernel 5.15
+    - UBUNTU: SAUCE: intel visual sensing controller(VSC) driver first release
+    - UBUNTU: [Config] ivsc: enable Intel VSC drivers
+    - UBUNTU: SAUCE: ivsc: return error when device not ready
+    - UBUNTU: SAUCE: ivsc: add soft dependencies for intel_vsc module
+    - UBUNTU: SAUCE: ljca: switch wait event to uninterruptible
+    - UBUNTU: SAUCE: mei-vsc: switch wait event to uninterruptible
+    - UBUNTU: SAUCE: mei_vsc: add ACPI HID for ADL
+    - UBUNTU: SAUCE: ljca: add multi ACPI HID support
+    - UBUNTU: SAUCE: ivsc: add delay for acquire camera to wait firmware ready
+    - UBUNTU: SAUCE: mei_vsc: distinguish platform with different camera sensor
+    - UBUNTU: SAUCE: i2c-ljca: fix a potential issue
+    - UBUNTU: SAUCE: ljca: disable autosuspend by default
+    - UBUNTU: [Config] make Intel IPU6 modules amd64 only
+    - UBUNTU: SAUCE: IPU6: drop unnecessary cflags manipulation
+    - UBUNTU: SAUCE: IPU6: 2022-03-11 alpha release for Andrews MLK
+    - UBUNTU: [Config] IPU6: enable OV02C10 sensor
+    - UBUNTU: SAUCE: IPU6: 2022-04-01 Andrews MLK PV release
+    - UBUNTU: SAUCE: media: pci: intel: Avoid UBSAN warnings of index bound and shift
+    - UBUNTU: SAUCE: spi: ljca: return when a sub-transaction first failed
+    - UBUNTU: SACUE: ljca: disable parallelly stub write
+    - UBUNTU: SAUCE: ljca: fix race condition issue in runtime PM
+    - UBUNTU: SAUCE: i2c-ljca: fix a null pointer access issue on tgl
+    - UBUNTU: SAUCE: ljca: fix a typo issue
+    - UBUNTU: SAUCE: ljca: assume stub enum failed as a warning
+    - UBUNTU: SAUCE: mei: cleanup header file including
+    - UBUNTU: SAUCE: intel_ulpss: Replaced by LJCA and remove
+    - UBUNTU: [Config] drop intel_ulpss in favor of by LJCA
 
   * jammy/linux: 5.15.0-34.35 -proposed tracker (LP: #1974322)
 
