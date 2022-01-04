@@ -1,4 +1,17 @@
-linux (5.15.0-16.16) jammy; urgency=medium
+linux (5.15.0-2016.16+lp1953008.4) jammy; urgency=medium
+
+  * Support USB4 DP alt mode for AMD Yellow Carp graphics card (LP: #1953008)
+    - drm/amd/display: Enable PSR by default on newer DCN
+    - UBUNTU: SAUCE: drm/amd/display: Fixup previous PSR policy commit
+    - drm/amd/display: Fix USB4 hot plug crash issue
+    - drm/amd/display: Creating a fw boot options bit for an upcoming feature
+    - drm/amd/display: Enable dpia in dmub only for DCN31 B0
+    - drm/amd/display: MST support for DPIA
+    - drm/amd/display: Set phy_mux_sel bit in dmub scratch register
+    - drm/amd/display: Don't lock connection_mutex for DMUB HPD
+    - drm/amd/display: Add callbacks for DMUB HPD IRQ notifications
+    - UBUNTU: SAUCE: drm/amd/display: explicitly set is_dsc_supported to false
+      before use
 
   * jammy/linux: 5.15.0-16.16 -proposed tracker (LP: #1956820)
 
