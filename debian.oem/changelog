@@ -1,4 +1,20 @@
-linux-oem-5.17 (5.17.0-1003.3) jammy; urgency=medium
+linux-oem-5.17 (5.17.0-2003.3+lp1956509.amd.pstate.2) jammy; urgency=medium
+
+  * Support AMD P-State cpufreq control mechanism (LP: #1956509)
+    - cpupower: Add AMD P-State capability flag
+    - cpupower: Add the function to check AMD P-State enabled
+    - cpupower: Initial AMD P-State capability
+    - cpupower: Add the function to get the sysfs value from specific table
+    - cpupower: Introduce ACPI CPPC library
+    - cpupower: Add AMD P-State sysfs definition and access helper
+    - cpupower: Enable boost state support for AMD P-State module
+    - cpupower: Move print_speed function into misc helper
+    - cpupower: Add function to print AMD P-State performance capabilities
+    - cpupower: Add "perf" option to print AMD P-State information
+    - cpufreq: amd-pstate: Add more tracepoint for AMD P-State module
+    - tools/power/x86/intel_pstate_tracer: make tracer as a module
+    - tools/power/x86/amd_pstate_tracer: Add tracer tool for AMD P-state
+    - Documentation: amd-pstate: add tracer tool introduction
 
   * jammy/linux-oem-5.17: 5.17.0-1003.3 -proposed tracker (LP: #1966046)
 
