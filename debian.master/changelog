@@ -1,4 +1,23 @@
-linux (5.15.0-25.25) jammy; urgency=medium
+linux (5.15.0-2025.25+lp1956509.amd.pstate.2) jammy; urgency=medium
+
+  * Support AMD P-State cpufreq control mechanism (LP: #1956509)
+    - x86/cpufeatures: Add AMD Collaborative Processor Performance Control
+      feature flag
+    - x86/msr: Add AMD CPPC MSR definitions
+    - ACPI: CPPC: Implement support for SystemIO registers
+    - ACPI: CPPC: Add CPPC enable register function
+    - cpufreq: amd-pstate: Introduce a new AMD P-State driver to support future
+      processors
+    - cpufreq: amd-pstate: Add fast switch function for AMD P-State
+    - cpufreq: amd-pstate: Introduce the support for the processors with shared
+      memory solution
+    - cpufreq: amd-pstate: Add trace for AMD P-State module
+    - cpufreq: amd-pstate: Add boost mode support for AMD P-State
+    - cpufreq: amd-pstate: Add AMD P-State frequencies attributes
+    - cpufreq: amd-pstate: Add AMD P-State performance attributes
+    - Documentation: amd-pstate: Add AMD P-State driver introduction
+    - MAINTAINERS: Add AMD P-State driver maintainer entry
+    - UBUNTU: [Config] enable X86_AMD_PSTATE on amd64
 
   * jammy/linux: 5.15.0-25.25 -proposed tracker (LP: #1967146)
 
