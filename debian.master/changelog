@@ -1,4 +1,9 @@
-linux-unstable (5.19.0-6.6) kinetic; urgency=medium
+linux-unstable (5.19.0-2006.6+lp1956509.amd.pstate.2) kinetic; urgency=medium
+
+  * Support AMD P-State cpufreq control mechanism (LP: #1956509)
+    - UBUNTU: [Config] enable X86_AMD_PSTATE as built-in on amd64
+
+  [ 5.19.0-6.6 ]
 
   * kinetic/linux-unstable: 5.19.0-6.6 -proposed tracker (LP: #1979948)
 
