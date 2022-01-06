@@ -1,4 +1,10 @@
-linux-oem-5.14 (5.14.0-9015.15+staging.46) focal; urgency=medium
+linux-oem-5.14 (5.14.0-2015.15+staging.46+amd.s2idle.1) focal; urgency=medium
+
+  * On AMD platforms only offer s2idle w/ proper FW
+    - PM: suspend: Use valid_state() consistently
+    - PM: suspend: Move some structure declarations around
+    - PM: sleep: Don't always assume s2idle will be enabled
+    - acpi: sleep: Don't offer s2idle on AMD platforms without LPS0
 
   [staging]
 
