@@ -1,4 +1,10 @@
-linux-oem-5.14 (5.14.0-9021.23+exp.48) focal; urgency=medium
+linux-oem-5.14 (5.14.0-2021.23+exp.48+lp1957026.3) focal; urgency=medium
+
+  * Enable S0i3 on AMD GPU Yellow Carp B0 Si (LP: #1957026)
+    - drm/amd/display: Optimize bandwidth on following fast update
+    - drm/amd/display: Fix surface optimization regression on Carrizo
+    - drm/amd/display: Reset DMCUB before HW init
+    - drm/amd/display: Don't reinitialize DMCUB on s0ix resume
 
   [experimental]
 
