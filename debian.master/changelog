@@ -1,4 +1,9 @@
-linux (5.15.0-43.46) jammy; urgency=medium
+linux (5.15.0-2043.46+lp1957026.3) jammy; urgency=medium
+
+  * Enable S0i3 on AMD GPU Yellow Carp B0 Si (LP: #1957026)
+    - drm/amd/display: Optimize bandwidth on following fast update
+    - drm/amd/display: Fix surface optimization regression on Carrizo
+    - drm/amd/display: Reset DMCUB before HW init
 
   * jammy/linux: 5.15.0-43.46 -proposed tracker (LP: #1981243)
 
