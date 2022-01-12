@@ -1,4 +1,6 @@
-linux-oem-5.14 (5.14.0-1018.19) focal; urgency=medium
+linux-oem-5.14 (5.14.0-2018.19+lp1948375.1) focal; urgency=medium
+
+  * UBUNTU: SAUCE: iwlwifi: Increase microcodes loading timeout (LP: #1948375)
 
   * OOB write on BPF_RINGBUF (LP: #1956585)
     - SAUCE: bpf: prevent helper argument PTR_TO_ALLOC_MEM to have offset other
