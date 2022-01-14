@@ -1,4 +1,4 @@
-linux (5.15.6-051506.202112010437+lp1955383.2) jammy; urgency=low
+linux (5.15.6-051506.202112010437~20.04.1+lp1955383.2) focal; urgency=low
 
   * Support MIPI camera through Intel IPU6 (LP: #1955383)
     - UBUNTU: SAUCE: intel ipu drivers first release
