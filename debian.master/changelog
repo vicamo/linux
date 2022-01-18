@@ -1,4 +1,7 @@
-linux (5.15.0-17.17) jammy; urgency=medium
+linux (5.15.0-2017.17+lp1958229.1) jammy; urgency=medium
+
+  * drm/amd/display: Fix out of bounds access on DNC31 stream encoder regs
+    (LP: #1958229)
 
   * jammy/linux: 5.15.0-17.17 -proposed tracker (LP: #1957809)
 
