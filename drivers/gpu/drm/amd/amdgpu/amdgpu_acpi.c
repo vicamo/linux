@@ -899,6 +899,19 @@ void amdgpu_acpi_fini(struct amdgpu_device *adev)
 
 #if IS_ENABLED(CONFIG_SUSPEND)
 /**
+ * amdgpu_acpi_is_s3_active
+ *
+ * @adev: amdgpu_device_pointer
+ *
+ * returns true if supported, false if not.
+ */
+bool amdgpu_acpi_is_s3_active(struct amdgpu_device *adev)
+{
+	return !(adev->flags & AMD_IS_APU) ||
+		(pm_suspend_target_state == PM_SUSPEND_MEM);
+}
+
+/**
  * amdgpu_acpi_is_s0ix_active
  *
  * returns true if supported, false if not.
