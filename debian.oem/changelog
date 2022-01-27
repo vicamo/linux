@@ -1,4 +1,10 @@
-linux-oem-5.14 (5.14.0-1020.22) focal; urgency=medium
+linux-oem-5.14 (5.14.0-2020.22+lp1954938~tcsr.2) focal; urgency=medium
+
+  * Include the QCA WCN 6856 v2.1 support (LP: #1954938)
+    - Revert "ath11k: enable 6G channels for WCN6855"
+    - UBUNTU: SAUCE: ath11k: shrink TCSR read mask for WCN6855 hw2.1
+
+  [jammy]
 
   * CVE-2022-0185
     - SAUCE: vfs: Out-of-bounds write of heap buffer in fs_context.c
