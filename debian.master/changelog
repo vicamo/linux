@@ -1,4 +1,8 @@
-linux (5.15.0-18.18) jammy; urgency=medium
+linux (5.15.0-2018.18+lp1954938.1) jammy; urgency=medium
+
+  * ath11k: add support for WCN6855 hw2.1 (LP: #1954938)
+
+  [jammy]
 
   * jammy/linux: 5.15.0-18.18 -proposed tracker (LP: #1958638)
 
