@@ -1,4 +1,31 @@
-linux-oem-5.14 (5.14.0-1021.23) focal; urgency=medium
+linux-oem-5.14 (5.14.0-2021.23+lp1945154.1952215.1958850.1) focal; urgency=medium
+
+  * Tests for KC.
+    - block: add disk sequence number
+    - mm: hide laptop_mode_wb_timer entirely behind the BDI API
+    - block: pass a gendisk to blk_queue_update_readahead
+    - block: add a queue_has_disk helper
+    - block: move the bdi from the request_queue to the gendisk
+    - block: remove the bd_bdi in struct block_device
+    - nvme: use blk_mq_alloc_disk
+    - st: do not allocate a gendisk
+    - sg: do not allocate a gendisk
+    - block: cleanup the lockdep handling in *alloc_disk
+    - block: remove alloc_disk and alloc_disk_node
+    - block: remove the minors argument to __alloc_disk_node
+    - block: pass a request_queue to __blk_alloc_disk
+    - block: hold a request_queue reference for the lifetime of struct gendisk
+    - block: add an explicit ->disk backpointer to the request_queue
+    - writeback: make the laptop_mode prototypes available unconditionally
+    - sg: pass the device name to blk_trace_setup
+    - block: factor out a blk_try_enter_queue helper
+    - block: drain file system I/O on del_gendisk
+    - block: keep q_usage_counter in atomic mode after del_gendisk
+    - block: drain queue after disk is removed from sysfs
+    - nvdimm/pmem: stop using q_usage_count as external pgmap refcount
+    - nvdimm/pmem: cleanup the disk if pmem_release_disk() is yet assigned
+    - UBUNTU: SAUCE: ath11k: shrink TCSR read mask for WCN6855 hw2.1
+    - Revert "ACPI: PM: Only mark EC GPE for wakeup on Intel systems"
 
   * focal/linux-oem-5.14: 5.14.0-1021.23 -proposed tracker (LP: #1955247)
 
