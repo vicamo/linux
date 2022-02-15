@@ -1,4 +1,16 @@
-linux-oem-5.14 (5.14.0-1023.25) focal; urgency=medium
+linux-oem-5.14 (5.14.0-2023.25+lp1950062.1) focal; urgency=medium
+
+  * i2c: piix4: Replace cd6h/cd7h port I/O accesses with MMIO accesses
+    (LP: #1950062)
+    - kernel/resource: Introduce request_mem_region_muxed()
+    - i2c: piix4: Replace hardcoded memory map size with a #define
+    - i2c: piix4: Move port I/O region request/release code into functions
+    - i2c: piix4: Move SMBus controller base address detect into function
+    - i2c: piix4: Move SMBus port selection into function
+    - i2c: piix4: Add EFCH MMIO support to region request and release
+    - i2c: piix4: Add EFCH MMIO support to SMBus base address detect
+    - i2c: piix4: Add EFCH MMIO support for SMBus port select
+    - i2c: piix4: Enable EFCH MMIO for Family 17h+
 
   * focal/linux-oem-5.14: 5.14.0-1023.25 -proposed tracker (LP: #1959280)
 
