@@ -1,4 +1,76 @@
-linux (5.15.0-22.22) jammy; urgency=medium
+linux (5.15.0-2022.22+lp1948375.all.1) jammy; urgency=medium
+
+  * iwlwifi: bump FW API to 67 for AX devices (LP: #1948375)
+    - iwlwifi: cfg: set low-latency-xtal for some integrated So devices
+    - iwlwifi: Add support for getting rf id with blank otp
+    - iwlwifi: Add support for more BZ HWs
+    - iwlwifi: Start scratch debug register for Bz family
+    - iwlwifi: mvm: fix ieee80211_get_he_iftype_cap() iftype
+    - iwlwifi: mvm: add lmac/umac PC info in case of error
+    - iwlwifi: add vendor specific capabilities for some RFs
+    - iwlwifi: mvm: add support for 160Mhz in ranging measurements
+    - iwlwifi: mvm: Remove antenna c references
+    - iwlwifi: add some missing kernel-doc in struct iwl_fw
+    - iwlwifi: api: remove unused RX status bits
+    - iwlwifi: remove MODULE_AUTHOR() statements
+    - iwlwifi: remove contact information
+    - iwlwifi: fix fw/img.c license statement
+    - iwlwifi: api: fix struct iwl_wowlan_status_v7 kernel-doc
+    - iwlwifi: mvm: correct sta-state logic for TDLS
+    - iwlwifi: fw dump: add infrastructure for dump scrubbing
+    - iwlwifi: parse debug exclude data from firmware file
+    - iwlwifi: mvm: scrub key material in firmware dumps
+    - iwlwifi: mvm: update definitions due to new rate & flags
+    - iwlwifi: mvm: add definitions for new rate & flags
+    - iwlwifi: mvm: convert old rate & flags to the new format.
+    - iwlwifi: mvm: Support version 3 of tlc_update_notif.
+    - iwlwifi: mvm: Support new version of ranging response notification
+    - iwlwifi: yoyo: fw debug config from context info and preset
+    - iwlwifi: BZ Family BUS_MASTER_DISABLE_REQ code duplication
+    - iwlwifi: BZ Family SW reset support
+    - iwlwifi: mvm: Add support for new rate_n_flags in tx_cmd.
+    - iwlwifi: mvm: Support new version of BEACON_TEMPLATE_CMD.
+    - iwlwifi: mvm: Support new TX_RSP and COMPRESSED_BA_RES versions
+    - iwlwifi: mvm: Support new rate_n_flags for REPLY_RX_MPDU_CMD and RX_NO_DATA_NOTIF
+    - iwlwifi: mvm: remove csi from iwl_mvm_pass_packet_to_mac80211()
+    - iwlwifi: mvm: Add RTS and CTS flags to iwl_tx_cmd_flags.
+    - iwlwifi: remove redundant iwl_finish_nic_init() argument
+    - iwlwifi: mvm: remove session protection after auth/assoc
+    - iwlwifi: allow rate-limited error messages
+    - iwlwifi: mvm: reduce WARN_ON() in TX status path
+    - iwlwifi: pcie: try to grab NIC access early
+    - iwlwifi: mvm: set inactivity timeouts also for PS-poll
+    - iwlwifi: add new killer devices to the driver
+    - iwlwifi: dbg: treat dbgc allocation failure when tlv is missing
+    - iwlwifi: mvm: set BT-coex high priority for 802.1X/4-way-HS
+    - iwlwifi: mvm: improve log when processing CSA
+    - iwlwifi: add new device id 7F70
+    - iwlwifi: mvm: Read acpi dsm to get channel activation bitmap
+    - iwlwifi: dbg: treat non active regions as unsupported regions
+    - iwlwifi: pnvm: print out the version properly
+    - iwlwifi: mvm: fix some kerneldoc issues
+    - iwlwifi: pcie: fix killer name matching for AX200
+    - iwlwifi: pcie: remove duplicate entry
+    - iwlwifi: pcie: refactor dev_info lookup
+    - iwlwifi: pcie: remove two duplicate PNJ device entries
+    - iwlwifi: mvm: Use all Rx chains for roaming scan
+    - iwlwifi: add new pci SoF with JF
+    - iwlwifi: pcie: update sw error interrupt for BZ family
+    - iwlwifi: ACPI: support revision 3 WGDS tables
+    - iwlwifi: pcie: simplify iwl_pci_find_dev_info()
+    - iwlwifi: dump host monitor data when NIC doesn't init
+    - iwlwifi: fw: uefi: add missing include guards
+    - iwlwifi: yoyo: support for ROM usniffer
+    - iwlwifi: mvm: read 6E enablement flags from DSM and pass to FW
+    - iwlwifi: mvm: don't get address of mvm->fwrt just to dereference as a pointer
+    - iwlwifi: mvm: update RFI TLV
+    - iwlwifi: mvm: d3: use internal data representation
+    - iwlwifi: rename GEO_TX_POWER_LIMIT to PER_CHAIN_LIMIT_OFFSET_CMD
+    - iwlwifi: mvm: fix WGDS table print in iwl_mvm_chub_update_mcc()
+    - iwlwifi: mvm: remove session protection on disassoc
+    - iwlwifi: rename CHANNEL_SWITCH_NOA_NOTIF to CHANNEL_SWITCH_START_NOTIF
+    - iwlwifi: mvm: extend session protection on association
+    - iwlwifi: bump FW API to 67 for AX devices
 
   * jammy/linux: 5.15.0-22.22 -proposed tracker (LP: #1960290)
 
