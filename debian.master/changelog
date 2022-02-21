@@ -1,4 +1,21 @@
-linux (5.15.0-74.81) jammy; urgency=medium
+linux (5.15.0-2074.81+lp1948375.1) jammy; urgency=medium
+
+  * iwlwifi: bump FW API to 67 for AX devices (LP: #1948375)
+    - iwlwifi: add some missing kernel-doc in struct iwl_fw
+    - iwlwifi: mvm: Remove antenna c references
+    - iwlwifi: mvm: update definitions due to new rate & flags
+    - iwlwifi: mvm: add definitions for new rate & flags
+    - iwlwifi: mvm: convert old rate & flags to the new format.
+    - iwlwifi: mvm: Support version 3 of tlc_update_notif.
+    - iwlwifi: mvm: Support new version of ranging response notification
+    - iwlwifi: mvm: Add support for new rate_n_flags in tx_cmd.
+    - iwlwifi: mvm: Support new version of BEACON_TEMPLATE_CMD.
+    - iwlwifi: mvm: Support new TX_RSP and COMPRESSED_BA_RES versions
+    - iwlwifi: mvm: Support new rate_n_flags for REPLY_RX_MPDU_CMD and RX_NO_DATA_NOTIF
+    - iwlwifi: mvm: Read acpi dsm to get channel activation bitmap
+    - iwlwifi: ACPI: support revision 3 WGDS tables
+    - iwlwifi: mvm: read 6E enablement flags from DSM and pass to FW
+    - iwlwifi: bump FW API to 67 for AX devices
 
   * jammy/linux: 5.15.0-74.81 -proposed tracker (LP: #2019420)
 
