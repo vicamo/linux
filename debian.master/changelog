@@ -1,4 +1,11 @@
-linux (5.13.0-31.34) impish; urgency=medium
+linux (5.13.0-2031.34+lp1961646.1) impish; urgency=medium
+
+  * Fix s2idle on AMD platforms without proper fw support (LP: #1961646)
+    - drm/amdgpu: Rename amdgpu_acpi_is_s0ix_supported
+    - drm/amd: Warn users about potential s0ix problems
+    - drm/amd: add support to check whether the system is set to s3
+    - drm/amd: Only run s3 or s0ix if system is configured properly
+    - drm/amd: avoid suspend on dGPUs w/ s2idle support when runtime PM enabled
 
   * impish/linux: 5.13.0-31.34 -proposed tracker (LP: #1961220)
 
