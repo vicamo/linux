@@ -1,4 +1,55 @@
-linux (6.1.0-10.10) lunar; urgency=medium
+linux (6.1.0-9010.10+exp.9) lunar; urgency=medium
+
+  [experimental]
+
+  * UBUNTU: SAUCE: drm/amdgpu: skip MES for S0ix as well since it's part of
+    GFX (LP: #2000088)
+
+  * Soundwire support for the Intel RPL Gen platforms -- follow-ups
+    (LP: #2000030)
+    - UBUNTU: SAUCE: ASoC: Intel: soc-acpi: add configuration for variant
+      of 0C40 product
+    - UBUNTU: SAUCE: ASoC: Intel: soc-acpi: add configuration for variant
+      of 0C11 product
+
+  [next]
+
+  * commits to be released:
+    - UBUNTU: SAUCE: remove leftover reference to ubuntu/hio driver
+    - UBUNTU: [Packaging] kernelconfig: always complete all config checks
+    - UBUNTU: [Packaging] annotations: unify same rule across all flavour within the same arch
+    - UBUNTU: [Config] annotations: compact annotations file
+    - UBUNTU: [Config] disable EFI_ZBOOT
+    - UBUNTU: [Packaging] Set explicit CC in the headers package
+    - UBUNTU: SAUCE: USB: core: Make port power cycle a seperate helper function
+    - UBUNTU: SAUCE: USB: core: Attempt power cycle port when it's in eSS.Disabled state
+    - UBUNTU: SAUCE: e1000e: Increase polling timeout on MDIC ready bit
+    - UBUNTU: SAUCE: PCI: Serialize TGL e1000e PM ops
+    - UBUNTU: SAUCE: Bluetooth: btusb: Add support for Foxconn Mediatek Chip
+    - UBUNTU: SAUCE: Revert "e1000e: Add polling mechanism to indicate CSME DPG exit"
+    - Revert "mm: kfence: apply kmemleak_ignore_phys on early allocated pool"
+    - Revert "PCI/portdrv: Don't disable AER reporting in get_port_device_capability()"
+    - UBUNTU: [Config] Enable EXPOLINE_EXTERN on s390x
+    - Revert "drm/i915/opregion: check port number bounds for SWSCI display power state"
+    - UBUNTU: SAUCE: platform/x86: int3472: support independent clock and LED GPIOs
+    - Revert "clk: ti: Stop using legacy clkctrl names for omap4 and 5"
+    - Revert "fs: check FMODE_LSEEK to control internal pipe splicing"
+    - kbuild: Add skip_encoding_btf_enum64 option to pahole
+    - crypto: ccp - Add support for TEE for PCI ID 0x14CA
+    - net: wwan: t7xx: use union to group port type specific data
+    - net: wwan: t7xx: Add port for modem logging
+    - UBUNTU: SAUCE: iommu: intel-ipu: use IOMMU passthrough mode for Intel IPUs on Raptor Lake
+    - UBUNTU: SAUCE: riscv: dts: microchip: Disable PCIe on the Icicle Kit
+    - UBUNTU: SAUCE: input: i8042: fix section mismatch warning
+    - UBUNTU: debian/dkms-versions -- re-enable zfs
+    - UBUNTU: [Packaging] old-kernelconfig: update config-check path
+    - Bluetooth: btusb: Add a new VID/PID 0489/e0f2 for MT7922
+    - ALSA: hda/realtek: fix mute/micmute LEDs for a HP ProBook
+    - drm/i915/rpl-p: Add stepping info
+    - wifi: rtw88: 8821c: enable BT device recovery mechanism
+    - UBUNTU: [Packaging] Expose built-in trusted and revoked certificates
+
+  [ 6.1.0-10.10 ]
 
   * lunar/linux: 6.1.0-10.10 -proposed tracker (LP: #1999569)
 
