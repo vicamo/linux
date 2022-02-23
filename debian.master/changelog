@@ -1,3 +1,46 @@
+linux-unstable (6.8.0-9013.13+exp.3) noble; urgency=medium
+
+  [ experimental ]
+
+  * debian/dkms-versions -- use ivsc from ppa
+
+  * debian/dkms-versions -- add ipu6,ivsc,usbio,v4l2loopback
+
+  * Fix disabled features due to v6.6 kernel API changes:
+    - UBUNTU: SAUCE: platform/x86: dell-uart-backlight: support linux-next
+    - Revert "UBUNTU: [Config] DELL_UART_BACKLIGHT FTBFS with Linux 6.6, disable
+      it"
+
+  [ next ]
+
+  * x86: Fix Cache info sysfs is not populated (LP: #2049793)
+    - UBUNTU: SAUCE: cacheinfo: Check for null last-level cache info
+    - UBUNTU: SAUCE: cacheinfo: Allocate memory for memory if not done from
+      the primary CPU
+    - UBUNTU: SAUCE: x86/cacheinfo: Delete global num_cache_leaves
+    - UBUNTU: SAUCE: x86/cacheinfo: Clean out init_cache_level()
+
+  * Enable ASPM for NVMe behind VMD (LP: #2034504)
+    - UBUNTU: SAUCE: PCI/ASPM: Allow ASPM override over FADT default
+    - UBUNTU: SAUCE: PCI: vmd: Mark ASPM override for device behind VMD bridge
+
+  * drm/i915/mtl: Remove the 'force_probe' requirement for Meteor Lake
+    (LP: #2028592)
+
+  * UBUNTU: SAUCE: PCI/ASPM: Add back L1 PM Substate save and restore
+    (LP: #2042500)
+
+  * UBUNTU: SAUCE: platform/x86: dell-uart-backlight: add small delay after
+    write command (LP: #2035299)
+
+  * commits to be released:
+    - UBUNTU: [Config] enable Intel DMA remapping by default
+    - UBUNTU: [Config] enable low-latency settings
+    - UBUNTU: SAUCE: modpost: Replace 0-length array with flex-array member
+    - UBUNTU: [Config] reduce verbosity when booting in quiet mode
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 06 Jun 2023 11:37:11 +0800
+
 linux-unstable (6.8.0-13.13) noble; urgency=medium
 
   * noble/linux-unstable: 6.8.0-13.13 -proposed tracker (LP: #2054346)
