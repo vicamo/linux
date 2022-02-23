@@ -1,3 +1,50 @@
+linux-oem-6.5 (6.5.0-9002.2+exp.4) jammy; urgency=medium
+
+  [ experimental ]
+
+  * Support mipi camera on Intel Meteor Lake platform (LP: #2031412)
+    - debian/dkms-versions -- use ipu6/ivsc from ppa
+    - UBUNTU: debian/dkms-versions -- add Intel USBIO Bridge drivers
+
+  * update dkms-versions (LP: #1786013)
+    - UBUNTU: debian/dkms-versions -- update from kernel-versions
+      (main/d2023.07.26)
+    - UBUNTU: debian/dkms-versions -- disable zfs for now
+
+  * ALSA: hda/cs8409: Support new Dell Dolphin Variants (LP: #2031407)
+
+  * PCI: acpiphp: Use pci_assign_unassigned_bridge_resources() only for
+    non-root bus (LP: #2031408)
+
+  * Support Realtek RTL8852CE WiFi 6E/BT Combo (LP: #2025672)
+    - wifi: rtw89: debug: Fix error handling in
+      rtw89_debug_priv_btc_manual_set()
+    - UBUNTU: SAUCE: Bluetooth: btrtl: Load FW v2 otherwise FW v1 for RTL8852C
+
+  [ next ]
+
+  * UBUNTU: SAUCE: platform/x86: dell-uart-backlight: replace
+    chars_in_buffer() with flush_chars() (LP: #2032174)
+
+  * Support for Intel Discrete Gale Peak2/BE200 (LP: #2028065)
+    - Bluetooth: btintel: Add support for Gale Peak
+    - Bluetooth: Add support for Gale Peak (8087:0036)
+
+  * Soundwire support for MTL (LP: #2029281)
+    - SAUCE: ASoC: Intel: soc-acpi: add support for Dell SKU0C87 devices
+
+  * UBUNTU: [Config] update annotations to enforce
+    SECURITY_APPARMOR_RESTRICT_USERNS policy
+
+  * commits to be released:
+    - UBUNTU: [Config] Disable CONFIG_SECURITY_APPARMOR_RESTRICT_USERNS for
+      oem-6.5
+    - UBUNTU: SAUCE: Revert "libbpf: fix offsetof() and container_of() to work
+      with CO-RE"
+    - UBUNTU: [CI] resync ci configuration
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 06 Jun 2023 11:37:11 +0800
+
 linux-oem-6.5 (6.5.0-1002.2) jammy; urgency=medium
 
   * jammy/linux-oem-6.5: 6.5.0-1002.2 -proposed tracker (LP: #2029454)
