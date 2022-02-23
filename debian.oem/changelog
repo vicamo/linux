@@ -1,3 +1,84 @@
+linux-oem-6.5 (6.5.0-9009.10+exp.35) jammy; urgency=medium
+
+  [ experimental ]
+
+  * UBUNTU: debian/dkms-versions -- add Intel USBIO Bridge drivers
+    (LP: #2041800)
+
+  * Intel IPU6 camera support for Dell MayaBay MLK (LP: #2044991)
+    - UBUNTU: debian/dkms-versions -- use ipu6,ivsc from ppa
+
+  * Support mipi camera on Intel Meteor Lake platform (LP: #2031412)
+    - debian/dkms-versions -- use ipu6, ivsc from mantic-proposed
+
+  * UBUNTU: SAUCE: [Packaging] build cpupower statically linked (LP: #2025971)
+
+  * Unify some HDA contoller PCIIDs and add new ID for Arrowlake-S
+    (LP: #2045517)
+    - PCI: Sort Intel PCI IDs by number
+    - PCI: Add Intel Audio DSP devices to pci_ids.h
+    - ASoC: SOF: Remove unused Broxton PCI ID
+    - ALSA: Remove unused Broxton PCI ID
+    - ALSA: hda: Add controller matching macros
+    - ALSA: hda: Use global PCI match macro
+    - ALSA: hda/i915: Use global PCI match macro
+    - ASoC: Intel: Skylake: Use global PCI match macro
+    - ALSA: intel-dsp-config: Convert to PCI device IDs defines
+    - ALSA: hda: Convert to PCI device IDs defines
+    - ASoC: Intel: avs: Convert to PCI device IDs defines
+    - ASoC: Intel: avs: Convert to PCI device IDs defines
+    - ASoC: Intel: Skylake: Convert to PCI device IDs defines
+    - ASoC: SOF: Intel: Convert to PCI device IDs defines
+    - ASoC: Intel: sst: Convert to PCI device IDs defines
+    - PCI: add ArrowLake-S PCI ID for Intel HDAudio subsystem.
+    - ALSA: hda: add HD Audio PCI ID for Intel Arrow Lake-S
+    - ALSA: hda/i915: extend connectivity check to cover Intel ARL
+    - ASoC: Intel: common: add ACPI matching tables for Arrow Lake
+    - ASoC: SOF: Introduce generic names for IPC types
+    - ASoC: SOF: Intel: pci-mtl: use ARL specific firmware definitions
+
+  * The eDP OLED panel has no output on MTL platform (LP: #2046225)
+    - drm/i915/edp: don't write to DP_LINK_BW_SET when using rate select
+
+  * RTL8852CE WIFI read country list supporting 6 GHz from BIOS (LP: #2045622)
+    - wifi: rtw89: Introduce Time Averaged SAR (TAS) feature
+    - wifi: rtw89: sar: let caller decide the center frequency to query
+    - wifi: rtw89: acpi: process 6 GHz band policy from DSM
+    - wifi: rtw89: regd: handle policy of 6 GHz according to BIOS
+    - wifi: rtw89: regd: update regulatory map to R65-R44
+
+  [ next ]
+
+  * New China SRRC compliance readiness check for Realtek WLAN (LP: #2043964)
+    - wifi: rtw89: add subband index of primary channel to struct rtw89_chan
+    - wifi: rtw89: indicate TX shape table inside RFE parameter
+    - wifi: rtw89: indicate TX power by rate table inside RFE parameter
+    - wifi: rtw89: load TX power by rate when RFE parms setup
+    - wifi: rtw89: phy: refine helpers used for raw TX power
+    - wifi: rtw89: phy: extend TX power common stuffs for Wi-Fi 7 chips
+    - wifi: rtw89: regd: configure Thailand in regulation type
+    - wifi: rtw89: 8852c: update TX power tables to R67
+    - wifi: rtw89: 8852b: update TX power tables to R35
+    - wifi: rtw89: 8851b: update TX power tables to R34
+
+  * commits to be released:
+    - ASoC: Intel: soc-acpi-intel-mtl-match: add rt713 rt1316 config
+    - ASoC: Intel: sof_sdw_rt_sdca_jack_common: add rt713 support
+    - ASoC: Intel: sof_sdw_rt712_sdca: construct cards->components by name_prefix
+    - ASoC: Intel: soc-acpi: rt713+rt1316, no sdw-dmic config
+    - UBUNTU: SAUCE: spi: Unify error codes by replacing -ENOTSUPP with
+      -EOPNOTSUPP
+    - UBUNTU: SAUCE: mtd: spi-nor: Stop reporting warning message when soft
+      reset is not suported
+    - USB: serial: option: add Fibocom to DELL custom modem FM101R-GL
+    - USB: serial: option: fix FM101R-GL defines
+    - UBUNTU: SAUCE: drm/amd/display: fix hw rotated modes when PSR-SU is
+      enabled
+    - ALSA: hda/realtek: Enable headset on Lenovo M90 Gen5
+    - drm/amd: Disable PSR-SU on Parade 0803 TCON
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 06 Jun 2023 11:37:11 +0800
+
 linux-oem-6.5 (6.5.0-1009.10) jammy; urgency=medium
 
   * jammy/linux-oem-6.5: 6.5.0-1009.10 -proposed tracker (LP: #2041693)
