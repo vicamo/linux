@@ -1,4 +1,91 @@
-linux-oem-5.17 (5.17.0-1012.13) jammy; urgency=medium
+linux-oem-5.17 (5.17.0-9012.13+exp.25) jammy; urgency=medium
+
+  [experimental]
+
+  * fix debian/scripts/dkms-build-configure--zfs permission
+
+  * debian/dkms-versions -- use backport-iwlwifi-dkms from
+    ppa:vicamo/ppa-1975573
+
+  * Support MIPI camera through Intel IPU6
+    - add intel-ipu6-dkms/intel-vsc-dkms standalone dkms builds
+    - use intel-ipu6-dkms/intel-vsc-dkms from PPA
+
+  * Decrease startup time for amd_pmc by 100ms (LP: #1968129)
+    - platform/x86: amd-pmc: Add support for AMD Spill to DRAM STB feature
+    - platform/x86: amd-pmc: uninitialized variable in amd_pmc_s2d_init()
+    - platform/x86: amd-pmc: Validate entry into the deepest state on resume
+    - ACPI / x86: Add support for LPS0 callback handler
+    - platform/x86: amd-pmc: Move to later in the suspend process
+    - platform/x86: amd-pmc: Output error codes in messages
+    - platform/x86: amd-pmc: Drop CPU QoS workaround
+    - platform/x86: amd-pmc: Only report STB errors when STB enabled
+    - platform/x86: amd-pmc: Fix compilation without CONFIG_SUSPEND
+    - platform/x86: amd-pmc: Move SMU logging setup out of init
+    - platform/x86: amd-pmc: Move FCH init to first use
+    - platform/x86: amd-pmc: Avoid reading SMU version at probe time
+
+  * Enable swiotlb to avoid untrusted devices errors on AMD platforms
+    (LP: #1969086)
+    - Revert "UBUNTU: SAUCE: iommu/amd: Keep swiotlb enabled to ensure devices
+      with 32bit DMA still work"
+    - UBUNTU: SAUCE: iommu/amd: Enable swiotlb in all cases
+    - UBUNTU: SAUCE: dma-iommu: Check that swiotlb is active before trying to
+      use it
+
+  * net: wwan: t7xx: PCIe driver for MediaTek M.2 modem (LP: #1950282)
+    - UBUNTU: SAUCE: net: Make msg_zerocopy_alloc static
+    - UBUNTU: SAUCE: list: Add list_next_entry_circular() and
+      list_prev_entry_circular()
+    - UBUNTU: SAUCE: net: skb: introduce skb_data_area_size()
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add control DMA interface
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add core components
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add port proxy infrastructure
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add control port
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add AT and MBIM WWAN ports
+    - UBUNTU: SAUCE: net: wwan: t7xx: Data path HW layer
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add data path interface
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add WWAN network interface
+    - UBUNTU: SAUCE: net: wwan: t7xx: Introduce power management
+    - UBUNTU: SAUCE: net: wwan: t7xx: Runtime PM
+    - UBUNTU: SAUCE: net: wwan: t7xx: Device deep sleep lock/unlock
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add maintainers and documentation
+    - UBUNTU: [Config] enable MTK_T7XX as module
+
+  * Bluetooth: btusb: Add support for Intel Madison Peak (MsP2) device
+    (LP: #1978530)
+
+  [next]
+
+  * Add support for Raptor Lake (LP: #1978794)
+    - x86/cpu: Add new Alderlake and Raptorlake CPU model numbers
+    - powercap: intel_rapl: add support for RaptorLake
+    - perf/x86: Add new Alder Lake and Raptor Lake support
+    - perf/x86/msr: Add new Alder Lake and Raptor Lake support
+    - perf/x86/cstate: Add new Alder Lake and Raptor Lake support
+    - perf/x86/uncore: Clean up uncore_pci_ids[]
+    - perf/x86/uncore: Add new Alder Lake and Raptor Lake support
+    - i2c: i801: Add support for Intel Raptor Lake PCH-S
+    - spi: pxa2xx: Add support for Intel Raptor Lake PCH-S
+    - pinctrl: alderlake: Add Raptor Lake-S ACPI ID
+    - mfd: intel-lpss: Add Intel Raptor Lake PCH-S PCI IDs
+    - HID: intel-ish-hid: ipc: add ADL and RPL device id
+    - spi: intel: Add support for Raptor Lake-S SPI serial flash
+
+  * UBUNTU: SAUCE: intel-gpgpu: rename compat.ko to i915-compat.ko
+    (LP: #1975593)
+
+  * Add support for Intel DG2 (LP: #1971712)
+    - [Packaging] dkms-build -- support in-tree dkms source directory
+    - SAUCE: intel-gpgpu: add intel-gpgpu dkms source
+    - SAUCE: intel-gpgpu: update reconstruct script
+    - SAUCE: intel-gpgpu: respect dkms kernel_source_dir
+    - SAUCE: intel-gpgpu: fix possible broken BACKPORT_PATH
+    - SAUCE: intel-gpgpu: accommodate to edid_hdmi_dc_modes split
+    - debian/dkms-versions -- add standalone intel-gpgpu-dkms build
+    - SAUCE: intel-gpgpu: Bump DMC, GuC firmare versions for DG2
+
+  [ 5.17.0-1012.13 ]
 
   * jammy/linux-oem-5.17: 5.17.0-1012.13 -proposed tracker (LP: #1978578)
 
