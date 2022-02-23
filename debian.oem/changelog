@@ -1,3 +1,200 @@
+linux-oem-6.5 (6.5.0-9011.12+exp.39) jammy; urgency=medium
+
+  [ experimental ]
+
+  * Intel IPU6 camera support for Dell MayaBay MLK (LP: #2044991)
+    - UBUNTU: debian/dkms-versions -- use ipu6,ivsc from ppa
+
+  * UBUNTU: SAUCE: [Packaging] build cpupower statically linked (LP: #2025971)
+
+  [ next ]
+
+  * Add MT7925 WiFi/BT support (LP: #2043542)
+    - mt76: mt7921: don't assume adequate headroom for SDIO headers
+    - wifi: mt76: fix lock dependency problem for wed_lock
+    - wifi: mt76: mt76x02: fix MT76x0 external LNA gain handling
+    - wifi: mt76: mt7603: rework/fix rx pse hang check
+    - wifi: mt76: mt7603: improve watchdog reset reliablity
+    - wifi: mt76: mt7603: improve stuck beacon handling
+    - wifi: mt76: connac: move connac3 definitions in mt76_connac3_mac.h
+    - wifi: mt76: remove unused error path in mt76_connac_tx_complete_skb
+    - wifi: mt76: mt7996: set correct wcid in txp
+    - wifi: mt76: mt7996: fix beamform mcu cmd configuration
+    - wifi: mt76: mt7996: fix beamformee ss subfield in EHT PHY cap
+    - wifi: mt76: mt7996: fix wmm queue mapping
+    - wifi: mt76: mt7996: fix rx rate report for CBW320-2
+    - wifi: mt76: mt7996: fix TWT command format
+    - wifi: mt76: update beacon size limitation
+    - wifi: mt76: fix potential memory leak of beacon commands
+    - wifi: mt76: get rid of false alamrs of tx emission issues
+    - wifi: mt76: fix per-band IEEE80211_CONF_MONITOR flag comparison
+    - wifi: mt76: mt7915: fix beamforming availability check
+    - wifi: mt76: mt7996: enable BSS_CHANGED_MU_GROUPS support
+    - wifi: mt76: mt7615: enable BSS_CHANGED_MU_GROUPS support
+    - wifi: mt76: enable UNII-4 channel 177 support
+    - wifi: mt76: mt7915: report tx retries/failed counts for non-WED path
+    - wifi: mt76: report non-binding skb tx rate when WED is active
+    - wifi: mt76: mt7915: drop return in mt7915_sta_statistics
+    - wifi: mt76: mt7996: drop return in mt7996_sta_statistics
+    - wifi: mt76: mt7921: remove macro duplication in regs.h
+    - wifi: mt76: mt7915: move mib_stats structure in mt76.h
+    - wifi: mt76: mt7996: rely on mib_stats shared definition
+    - wifi: mt76: mt7921: rely on mib_stats shared definition
+    - wifi: mt76: mt7915: add support for MT7981
+    - wifi: mt76: mt7921e: report tx retries/failed counts in tx free event
+    - wifi: mt76: add tx_nss histogram to ethtool stats
+    - wifi: mt76: mt7915: accumulate mu-mimo ofdma muru stats
+    - wifi: mt76: mt7921: Support temp sensor
+    - wifi: mt76: mt7915: disable WFDMA Tx/Rx during SER recovery
+    - wifi: mt76: mt7996: disable WFDMA Tx/Rx during SER recovery
+    - wifi: mt76: mt7921: make mt7921_mac_sta_poll static
+    - mt76: mt7996: rely on mt76_sta_stats in mt76_wcid
+    - wifi: mt76: mt7921: get rid of MT7921_RESET_TIMEOUT marco
+    - wifi: mt76: mt7996: move radio ctrl commands to proper functions
+    - wifi: mt76: connac: add support for dsp firmware download
+    - wifi: mt76: mt7996: enable VHT extended NSS BW feature
+    - wifi: mt76: connac: add support to set ifs time by mcu command
+    - wifi: mt76: mt7996: add muru support
+    - wifi: mt76: mt7996: increase tx token size
+    - wifi: mt76: mt7915: move sta_poll_list and sta_poll_lock in mt76_dev
+    - wifi: mt76: mt7603: rely on shared sta_poll_list and sta_poll_lock
+    - wifi: mt76: mt7615: rely on shared sta_poll_list and sta_poll_lock
+    - wifi: mt76: mt7996: rely on shared sta_poll_list and sta_poll_lock
+    - wifi: mt76: mt7921: rely on shared sta_poll_list and sta_poll_lock
+    - wifi: mt76: mt7915: move poll_list in mt76_wcid
+    - wifi: mt76: mt7603: rely on shared poll_list field
+    - wifi: mt76: mt7615: rely on shared poll_list field
+    - wifi: mt76: mt7996: rely on shared poll_list field
+    - wifi: mt76: mt7921: rely on shared poll_list field
+    - wifi: mt76: move ampdu_state in mt76_wcid
+    - mt76: connac: move more mt7921/mt7915 mac shared code in connac lib
+    - wifi: mt76: move rate info in mt76_vif
+    - wifi: mt76: connac: add connac3 mac library
+    - wifi: mt76: split get_of_eeprom in subfunction
+    - wifi: mt76: add support for providing eeprom in nvmem cells
+    - wifi: mt76: mt7603: fix beacon interval after disabling a single vif
+    - wifi: mt76: mt7603: fix tx filter/flush function
+    - wifi: mt76: mt7921: move common register definition in mt792x_regs.h
+    - wifi: mt76: mt7921: convert acpisar and clc pointers to void
+    - wifi: mt76: mt7921: rename mt7921_vif in mt792x_vif
+    - wifi: mt76: mt7921: rename mt7921_sta in mt792x_sta
+    - wifi: mt76: mt7921: rename mt7921_phy in mt792x_phy
+    - wifi: mt76: mt7921: rename mt7921_dev in mt792x_dev
+    - wifi: mt76: mt7921: rename mt7921_hif_ops in mt792x_hif_ops
+    - wifi: mt76: mt792x: move shared structure definition in mt792x.h
+    - wifi: mt76: mt7921: move mt792x_mutex_{acquire/release} in mt792x.h
+    - wifi: mt76: mt7921: move mt792x_hw_dev in mt792x.h
+    - wifi: mt76: mt792x: introduce mt792x-lib module
+    - wifi: mt76: mt7921: move mac shared code in mt792x-lib module
+    - wifi: mt76: mt7921: move dma shared code in mt792x-lib module
+    - wifi: mt76: mt7921: move debugfs shared code in mt792x-lib module
+    - wifi: mt76: mt7921: move init shared code in mt792x-lib module
+    - wifi: mt76: mt792x: introduce mt792x_irq_map
+    - wifi: mt76: mt792x: move more dma shared code in mt792x_dma
+    - wifi: mt76: mt7921: move hif_ops macro in mt792x.h
+    - wifi: mt76: mt7921: move shared runtime-pm code on mt792x-lib
+    - wifi: mt76: mt7921: move runtime-pm pci code in mt792x-lib
+    - wifi: mt76: mt7921: move acpi_sar code in mt792x-lib module
+    - wifi: mt76: mt792x: introduce mt792x-usb module
+    - wifi: mt76: mt792x: move mt7921_load_firmware in mt792x-lib module
+    - wifi: mt76: mt76_connac3: move lmac queue enumeration in mt76_connac3_mac.h
+    - wifi: mt76: mt792x: move MT7921_PM_TIMEOUT and MT7921_HW_SCAN_TIMEOUT in common code
+    - wifi: mt76: mt7921: move mt7921_dma_init in pci.c
+    - wifi: mt76: mt7921: move mt7921u_disconnect mt792x-lib
+    - wifi: mt76: mt76x02: fix return value check in mt76x02_mac_process_rx
+    - wifi: drivers: Explicitly include correct DT includes
+    - wifi: mt76: Replace strlcpy() with strscpy()
+    - USB: Remove remnants of Wireless USB and UWB
+    - net: ethernet: mtk_wed: rename mtk_rxbm_desc in mtk_wed_bm_desc
+    - wifi: mt76: mt7603: add missing register initialization for MT7628
+    - wifi: mt76: mt7603: disable A-MSDU tx support on MT7628
+    - wifi: mt76: use atomic iface iteration for pre-TBTT work
+    - wifi: mt76: fix race condition related to checking tx queue fill status
+    - wifi: mt76: add DMA mapping error check in mt76_alloc_txwi()
+    - wifi: mt76: mt7915: fix monitor mode issues
+    - wifi: mt76: connac: introduce helper for mt7925 chipset
+    - wifi: mt76: mt792x: support mt7925 chip init
+    - wifi: mt76: connac: export functions for mt7925
+    - wifi: mt76: connac: add eht support for phy mode config
+    - wifi: mt76: connac: add eht support for tx power
+    - wifi: mt76: connac: add data field in struct tlv
+    - wifi: mt76: connac: add more unified command IDs
+    - wifi: mt76: connac: add more unified event IDs
+    - wifi: mt76: mt7996: only set vif teardown cmds at remove interface
+    - wifi: mt76: mt7996: support more options for mt7996_set_bitrate_mask()
+    - wifi: mt76: mt7996: support per-band LED control
+    - wifi: mt76: Use PTR_ERR_OR_ZERO() to simplify code
+    - wifi: mt76: fix clang-specific fortify warnings
+    - wifi: mt76: connac: add MBSSID support for mt7996
+    - wifi: mt76: check sta rx control frame to multibss capability
+    - wifi: mt76: check vif type before reporting cca and csa
+    - wifi: mt76: mt7915: update mpdu density capability
+    - wifi: mt76: Drop unnecessary error check for debugfs_create_dir()
+    - wifi: mt76: move struct ieee80211_chanctx_conf up to struct mt76_vif
+    - wifi: mt76: mt7921: fix the wrong rate pickup for the chanctx driver
+    - wifi: mt76: mt7921: fix the wrong rate selected in fw for the chanctx driver
+    - wifi: mt76: mt7925: add Mediatek Wi-Fi7 driver for mt7925 chips
+    - wifi: mt76: mt7915 add tc offloading support
+    - wifi: mt76: mt792x: move mt7921_skb_add_usb_sdio_hdr in mt792x module
+    - wifi: mt76: mt792x: move some common usb code in mt792x module
+    - wifi: mt76: mt7996: get tx_retries and tx_failed from txfree
+    - wifi: mt76: mt7996: Add mcu commands for getting sta tx statistic
+    - wifi: mt76: mt7996: enable PPDU-TxS to host
+    - wifi: mt76: mt7996: remove periodic MPDU TXS request
+    - wifi: mt76: reduce spin_lock_bh held up in mt76_dma_rx_cleanup
+    - wifi: mt76: mt7921: move connac nic capability handling to mt7921
+    - wifi: mt76: mt7921: enable set txpower for UNII-4
+    - wifi: mt76: mt7921: add 6GHz power type support for clc
+    - wifi: mt76: mt7921: get regulatory information from the clc event
+    - wifi: mt76: mt7921: update the channel usage when the regd domain changed
+    - wifi: mt76: Annotate struct mt76_rx_tid with __counted_by
+    - wifi: mt76: mt7921: fix kernel panic by accessing invalid 6GHz channel info
+    - wifi: mt76: mt7921: fix 6GHz disabled by the missing default CLC config
+    - wifi: mt76: mt7925: fix typo in mt7925_init_he_caps
+    - wifi: mt76: fix crash with WED rx support enabled
+    - Bluetooth: btusb: Add support Mediatek MT7925
+    - UBUNTU: [Config] enable MT7925E/U
+
+  * Unify some HDA contoller PCIIDs and add new ID for Arrowlake-S
+    (LP: #2045517)
+    - PCI: Sort Intel PCI IDs by number
+    - PCI: Add Intel Audio DSP devices to pci_ids.h
+    - ASoC: SOF: Remove unused Broxton PCI ID
+    - ALSA: Remove unused Broxton PCI ID
+    - ALSA: hda: Add controller matching macros
+    - ALSA: hda: Use global PCI match macro
+    - ALSA: hda/i915: Use global PCI match macro
+    - ASoC: Intel: Skylake: Use global PCI match macro
+    - ALSA: intel-dsp-config: Convert to PCI device IDs defines
+    - ALSA: hda: Convert to PCI device IDs defines
+    - ASoC: Intel: avs: Convert to PCI device IDs defines
+    - ASoC: Intel: avs: Convert to PCI device IDs defines
+    - ASoC: Intel: Skylake: Convert to PCI device IDs defines
+    - ASoC: SOF: Intel: Convert to PCI device IDs defines
+    - ASoC: Intel: sst: Convert to PCI device IDs defines
+    - PCI: add ArrowLake-S PCI ID for Intel HDAudio subsystem.
+    - ALSA: hda: add HD Audio PCI ID for Intel Arrow Lake-S
+    - ALSA: hda/i915: extend connectivity check to cover Intel ARL
+    - ASoC: Intel: common: add ACPI matching tables for Arrow Lake
+    - ASoC: SOF: Introduce generic names for IPC types
+    - ASoC: SOF: Intel: pci-mtl: use ARL specific firmware definitions
+
+  * commits to be released:
+    - wifi: rtw89: Introduce Time Averaged SAR (TAS) feature
+    - wifi: rtw89: acpi: process 6 GHz band policy from DSM
+    - wifi: rtw89: regd: handle policy of 6 GHz according to BIOS
+    - wifi: rtw89: regd: update regulatory map to R65-R44
+    - drm/amd/display: fix mode scaling (RMX_.*)
+    - drm/amd/display: fix the ability to use lower resolution modes on eDP
+    - ALSA: hda: intel-nhlt: Ignore vbps when looking for DMIC 32 bps format
+    - drm/amdgpu: disable MCBP by default
+    - drm/i915/rpl: Update pci ids for RPL P/U
+    - drm: Update file owner during use
+    - ALSA: hda/realtek: Add quirks for HP Laptops
+    - bnxt_en: Clear resource reservation during resume
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 06 Jun 2023 11:37:11 +0800
+
 linux-oem-6.5 (6.5.0-1011.12) jammy; urgency=medium
 
   * jammy/linux-oem-6.5: 6.5.0-1011.12 -proposed tracker (LP: #2047946)
