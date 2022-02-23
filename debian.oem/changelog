@@ -1,3 +1,23 @@
+linux-oem-6.5 (6.5.0-9004.4+exp.11) jammy; urgency=medium
+
+  [ experimental ]
+
+  * Support mipi camera on Intel Meteor Lake platform (LP: #2031412)
+    - debian/dkms-versions -- use ipu6/ivsc from ppa
+    - UBUNTU: debian/dkms-versions -- add Intel USBIO Bridge drivers
+
+  * UBUNTU: SAUCE: net: usb: rtl8150: avoid PID collision with RTL8851BE
+    (LP: #2032157)
+
+  [ next ]
+
+  * wifi: rtw89: regd: update regulatory map to R64-R43 (LP: #2037273)
+
+  * power: supply: core: Use blocking_notifier_call_chain to avoid RCU
+    complaint (LP: #2036377)
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 06 Jun 2023 11:37:11 +0800
+
 linux-oem-6.5 (6.5.0-1004.4) jammy; urgency=medium
 
   * jammy/linux-oem-6.5: 6.5.0-1004.4 -proposed tracker (LP: #2036238)
