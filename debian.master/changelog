@@ -1,3 +1,28 @@
+linux (6.5.0-9006.6+exp.13) mantic; urgency=medium
+
+  [ experimental ]
+
+  * Support mipi camera on Intel Meteor Lake platform (LP: #2031412)
+    - debian/dkms-versions -- use ipu6/ivsc from ppa
+    - UBUNTU: debian/dkms-versions -- add Intel USBIO Bridge drivers
+
+  * UBUNTU: SAUCE: net: usb: rtl8150: avoid PID collision with RTL8851BE
+    (LP: #2032157)
+
+  * UBUNTU: SAUCE: drm/i915/mtl: Drop force_probe requirement (LP: #2028592)
+
+  * power: supply: core: Use blocking_notifier_call_chain to avoid RCU
+    complaint (LP: #2036377)
+
+  [ next ]
+
+  * wifi: rtw89: regd: update regulatory map to R64-R43 (LP: #2037273)
+
+  * UBUNTU: SAUCE: platform/x86: dell-uart-backlight: add small delay after
+    write command (LP: #2035299)
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Wed, 24 May 2023 23:11:59 +0800
+
 linux (6.5.0-6.6) mantic; urgency=medium
 
   * mantic/linux: 6.5.0-6.6 -proposed tracker (LP: #2035595)
