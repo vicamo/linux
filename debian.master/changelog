@@ -1,4 +1,20 @@
-linux (5.19.0-24.25) kinetic; urgency=medium
+linux (5.19.0-9024.25+exp.21) kinetic; urgency=medium
+
+  [experimental]
+
+  * Revert "Revert "UBUNTU: [Config] enable Intel DMA remapping options by
+    default""
+
+  * [DONOTSUBMIT] UBUNTU: SAUCE: iommu: intel-ipu: use IOMMU passthrough mode
+    for Intel IPUs on Raptor Lake (LP: #1989041)
+
+  * Support MIPI camera through Intel IPU6 (LP: #1987595)
+    - UBUNTU: [Packaging] debian/dkms-versions -- add
+      intel-ipu6-dkms/intel-vsc-dkms
+    - [DONOTSUBMIT] debian/dkms-versions -- use intel-ipu6-dkms/intel-vsc-dkms
+      from PPA
+
+  [ 5.19.0-24.25 ]
 
   * kinetic/linux: 5.19.0-24.25 -proposed tracker (LP: #1996301)
 
