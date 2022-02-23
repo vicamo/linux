@@ -1,4 +1,92 @@
-linux-unstable (6.1.0-9.9) lunar; urgency=medium
+linux-unstable (6.1.0-9009.9+exp.45) lunar; urgency=medium
+
+  [experimental]
+
+  * UBUNTU: SAUCE: drm/amdgpu: skip MES for S0ix as well since it's part of
+    GFX (LP: #2000088)
+
+  * Soundwire support for the Intel RPL Gen platforms -- follow-ups
+    (LP: #2000030)
+    - UBUNTU: SAUCE: ASoC: Intel: soc-acpi: add configuration for variant
+      of 0C40 product
+    - UBUNTU: SAUCE: ASoC: Intel: soc-acpi: add configuration for variant
+      of 0C11 product
+
+  [next]
+
+  * Bluetooth: btusb: Add new PID/VID 0489:e0f2 for MT7921 (LP: #1998885)
+
+  * Soundwire support for the Intel RPL Gen platforms (LP: #1997944)
+    - ASoC: Intel: sof_sdw: Add support for SKU 0C10 product
+    - ASoC: Intel: soc-acpi: add SKU 0C10 SoundWire configuration
+    - ASoC: Intel: sof_sdw: Add support for SKU 0C40 product
+    - ASoC: Intel: soc-acpi: add SKU 0C40 SoundWire configuration
+    - ASoC: Intel: sof_sdw: Add support for SKU 0C4F product
+    - ASoC: rt1318: Add RT1318 SDCA vendor-specific driver
+    - ASoC: intel: sof_sdw: add rt1318 codec support.
+    - ASoC: Intel: sof_sdw: Add support for SKU 0C11 product
+    - ASoC: Intel: soc-acpi: add SKU 0C11 SoundWire configuration
+    - UBUNTU: SAUCE: ASoC: Intel: soc-acpi: update codec addr on 0C11/0C4F
+      product
+    - UBUNTU: [Config] enable CONFIG_SND_SOC_RT1318_SDW
+
+  * Enable Intel FM350 wwan CCCI driver port logging (LP: #1997686)
+    - net: wwan: t7xx: use union to group port type specific data
+    - net: wwan: t7xx: Add port for modem logging
+
+  * UBUNTU: SAUCE: crypto: ccp: Add support for TEE for PCI ID 0x14CA
+    (LP: #1991608)
+
+  * UBUNTU: SAUCE: platform/x86: int3472: support independent clock and LED
+    GPIOs (LP: #1989046)
+
+  * UBUNTU: SAUCE: iommu: intel-ipu: use IOMMU passthrough mode for Intel IPUs
+    on Raptor Lake (LP: #1989041)
+
+  * commits to be released:
+    - UBUNTU: [Packaging] annotations: set and delete configs from command line
+    - UBUNTU: [Packaging] migrateconfigs: ignore README.rst if it doesn't exist
+    - UBUNTU: [Packaging] migrate-annotations: properly determine arches in derivatives
+    - UBUNTU: [Packaging] annotations: allow to set note to config options directly
+    - UBUNTU: [Packaging] annotations: assume --query as default command
+    - UBUNTU: [Packaging] annotations: allow to query using CONFIG_<option> or <option>
+    - UBUNTU: [Packaging] annotations: support flavour inheritance
+    - UBUNTU: [Packaging] annotations: properly merge configs with includes
+    - UBUNTU: [Packaging] annotations: accept config options with or without CONFIG_ prefix
+    - UBUNTU: [Packaging] annotations: clarify error message with --import
+    - UBUNTU: [Packaging] annotations: properly support multiple levels of inclusion
+    - UBUNTU: [Packaging] annotations: catch syntax errors in annotations
+    - UBUNTU: [Packaging] kernelconfig: report arch and flavour in config-check log
+    - UBUNTU: [Packaging] annotations: prevent generating .pyc files on import
+    - UBUNTU: [Packaging] annotations: prevent python broken pipe errors
+    - UBUNTU: [Packaging] annotations: allow to specify --write and --note at the same time
+    - UBUNTU: [Packaging] annotations: add an option to enable config autocompletion in bash
+    - UBUNTU: [Packaging] annotations: introduce --source
+    - UBUNTU: [Packaging] annotations: add missing CONFIG_ prefix in main()
+    - UBUNTU: [Packaging] Remove obsolete etc/kernelconfig
+    - UBUNTU: [Packaging] Rewrite debian/scripts/abi-check in Python
+    - UBUNTU: [Packaging] Simplify debian/scripts/module-check
+    - UBUNTU: [Packaging] Clean up debian/scripts/module-check
+    - UBUNTU: [Packaging] Move checker scripts to debian/scripts/checks
+    - UBUNTU: [Packaging] mark phony targets
+    - UBUNTU: [Packaging] Make the compiler for fix-filenames explicit
+    - UBUNTU: [Packaging] add -rR MAKEFLAGS to clear implicit rules
+    - UBUNTU: [Packaging] use dpkg-parsechangelog to get package name and series
+    - UBUNTU: [Packaging] simplify revision/release
+    - UBUNTU: [Packaging] simplify custom_override
+    - UBUNTU: [Packaging] Remove meaningless code in install-arch-headers
+    - UBUNTU: [Packaging] use olddefconfig in stamp-prepare-tree
+    - UBUNTU: [Packaging] use parralel builds in more places
+    - UBUNTU: [Packaging] install headers to debian/linux-libc-dev directly
+    - UBUNTU: [Packaging] simplify abinum and uploadnum definitions
+    - UBUNTU: [Packaging] Remove unused INSTALL_FW_PATH
+    - UBUNTU: [Packaging] Merge install commands
+    - UBUNTU: [Config] clean up deprecated notes in annotations
+    - UBUNTU: [Packaging] automatically apply changes to annotations and drop importconfigs
+    - UBUNTU: [Packaging] kernelconfig: drop listnewconfigs
+    - UBUNTU: [Packaging] annotations: do not hijack CONFIGS/* to update annotations
+
+  [6.1.0-9.9]
 
   * lunar/linux-unstable: 6.1.0-9.9 -proposed tracker (LP: #1998078)
 
