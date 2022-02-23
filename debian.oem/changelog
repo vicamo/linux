@@ -1,3 +1,37 @@
+linux-oem-6.5 (6.5.0-9009.10+exp.32) jammy; urgency=medium
+
+  [ experimental ]
+
+  * Support mipi camera on Intel Meteor Lake platform (LP: #2031412)
+    - debian/dkms-versions -- use ipu6 from ppa, update ivsc
+    - UBUNTU: debian/dkms-versions -- add Intel USBIO Bridge drivers
+
+  * Include QCA WWAN 4G Qualcomm SDX12 CAT12/DW5825e support (LP: #2038259)
+    - USB: serial: option: add Fibocom to DELL custom modem FM101R-GL
+    - USB: serial: option: fix FM101R-GL defines
+
+  * New China SRRC compliance readiness check for Realtek WLAN (LP: #2043964)
+    - wifi: rtw89: add subband index of primary channel to struct rtw89_chan
+    - wifi: rtw89: indicate TX shape table inside RFE parameter
+    - wifi: rtw89: indicate TX power by rate table inside RFE parameter
+    - wifi: rtw89: load TX power by rate when RFE parms setup
+    - wifi: rtw89: phy: refine helpers used for raw TX power
+    - wifi: rtw89: phy: extend TX power common stuffs for Wi-Fi 7 chips
+    - wifi: rtw89: regd: configure Thailand in regulation type
+    - wifi: rtw89: 8852c: update TX power tables to R67
+    - wifi: rtw89: 8852b: update TX power tables to R35
+    - wifi: rtw89: 8851b: update TX power tables to R34
+
+  * UBUNTU: SAUCE: [Packaging] build cpupower statically linked (LP: #2025971)
+
+  * Orchid Bay MLK2/Maya Bay MLK soundwire support (LP: #2042090)
+    - ASoC: Intel: soc-acpi-intel-mtl-match: add rt713 rt1316 config
+    - ASoC: Intel: sof_sdw_rt_sdca_jack_common: add rt713 support
+    - ASoC: Intel: sof_sdw_rt712_sdca: construct cards->components by name_prefix
+    - ASoC: Intel: soc-acpi: rt713+rt1316, no sdw-dmic config
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 06 Jun 2023 11:37:11 +0800
+
 linux-oem-6.5 (6.5.0-1009.10) jammy; urgency=medium
 
   * jammy/linux-oem-6.5: 6.5.0-1009.10 -proposed tracker (LP: #2041693)
