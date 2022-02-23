@@ -1,4 +1,68 @@
-linux-oem-5.17 (5.17.0-1021.22) jammy; urgency=medium
+linux-oem-5.17 (5.17.0-9021.22+exp.38) jammy; urgency=medium
+
+  [experimental]
+
+  * Disable IWLMEI (LP: #1987312)
+    - UBUNTU: [Packaging] debian/dkms-versions -- bump backport-iwlwifi-dkms
+      version
+    - [DONOTSUBMIT] debian/dkms-versions -- use backport-iwlwifi-dkms from PPA
+
+  * Support MIPI camera through Intel IPU6
+    - UBUNTU: [Packaging] debian/dkms-versions -- add
+      intel-ipu6-dkms/intel-vsc-dkms
+    - [DONOTSUBMIT] debian/dkms-versions -- use intel-ipu6-dkms/intel-vsc-dkms
+      from PPA
+
+  * Decrease startup time for amd_pmc by 100ms (LP: #1968129)
+    - platform/x86: amd-pmc: Add support for AMD Spill to DRAM STB feature
+    - platform/x86: amd-pmc: uninitialized variable in amd_pmc_s2d_init()
+    - platform/x86: amd-pmc: Validate entry into the deepest state on resume
+    - ACPI / x86: Add support for LPS0 callback handler
+    - platform/x86: amd-pmc: Move to later in the suspend process
+    - platform/x86: amd-pmc: Output error codes in messages
+    - platform/x86: amd-pmc: Drop CPU QoS workaround
+    - platform/x86: amd-pmc: Only report STB errors when STB enabled
+    - platform/x86: amd-pmc: Fix compilation without CONFIG_SUSPEND
+    - platform/x86: amd-pmc: Move SMU logging setup out of init
+    - platform/x86: amd-pmc: Move FCH init to first use
+    - platform/x86: amd-pmc: Avoid reading SMU version at probe time
+
+  * Automatically authorize USB4 PCIe tunnels (LP: #1979087)
+    - lib/string_helpers: Consolidate string helpers implementation
+    - iommu: Introduce device_iommu_capable()
+    - iommu: Add capability for pre-boot DMA protection
+    - thunderbolt: Make iommu_dma_protection more accurate
+    - iommu/amd: Indicate whether DMA remap support is enabled
+
+  * Enable swiotlb to avoid untrusted devices errors on AMD platforms
+    (LP: #1969086)
+    - SAUCE: dma-iommu: Check that swiotlb is active before trying to use it
+
+  * Bluetooth: btusb: Add support for Intel Madison Peak (MsP2) device
+    (LP: #1978530)
+
+  * UBUNTU: SAUCE: intel-gpgpu: rename compat.ko to i915-compat.ko
+    (LP: #1975593)
+
+  * Add support for Intel DG2 (LP: #1971712)
+    - [Packaging] dkms-build -- support in-tree dkms source directory
+    - UBUNTU: SAUCE: intel-gpgpu: add intel-gpgpu dkms source
+    - UBUNTU: SAUCE: intel-gpgpu: UBUNTU_2204_OEM_5899_PRERELEASE_220622.0
+    - UBUNTU: SAUCE: intel-gpgpu: update reconstruct script
+    - UBUNTU: SAUCE: intel-gpgpu: respect dkms kernel_source_dir
+    - UBUNTU: SAUCE: intel-gpgpu: fix possible broken BACKPORT_PATH
+    - UBUNTU: SAUCE: correct preprocessor guards
+    - debian/dkms-versions -- add standalone intel-gpgpu-dkms build
+
+  [next]
+
+  * UBUNTU: SAUCE: crypto: ccp: Add support for TEE for PCI ID 0x14CA
+    (LP: #1991608)
+
+  * commits to be released:
+    - UBUNTU: [Packaging] sameport -- add support for sameport versioning
+
+  [ 5.17.0-1021.22 ]
 
   * jammy/linux-oem-5.17: 5.17.0-1021.22 -proposed tracker (LP: #1992020)
 
