@@ -1,3 +1,42 @@
+linux (6.5.0-9007.7+exp.16) mantic; urgency=medium
+
+  [ experimental ]
+
+  * Support mipi camera on Intel Meteor Lake platform (LP: #2031412)
+    - UBUNTU: SAUCE: iommu: intel-ipu: use IOMMU passthrough mode for Intel
+      IPUs on Meteor Lake
+    - debian/dkms-versions -- use ipu6/ivsc from ppa
+    - UBUNTU: debian/dkms-versions -- add Intel USBIO Bridge drivers
+
+  * UBUNTU: SAUCE: USB: serial: option: add Fibocom to DELL custom modem
+    FM101R-GL (LP: #2038259)
+
+  * UBUNTU: SAUCE: net: usb: rtl8150: avoid PID collision with RTL8851BE
+    (LP: #2032157)
+
+  * UBUNTU: SAUCE: drm/i915/mtl: Drop force_probe requirement (LP: #2028592)
+
+  [ next ]
+
+  * UBUNTU: SAUCE: ata: ahci: Add Intel Alder Lake-P AHCI controller to low
+    power chipsets list (LP: #2037493)
+
+  * power: supply: core: Use blocking_notifier_call_chain to avoid RCU
+    complaint (LP: #2036377)
+
+  * wifi: rtw89: regd: update regulatory map to R64-R43 (LP: #2037273)
+
+  * UBUNTU: SAUCE: platform/x86: dell-uart-backlight: add small delay after
+    write command (LP: #2035299)
+
+  * commits to be released:
+    - netfilter: nf_tables: disallow rule removal from chain binding
+    - ALSA: hda/realtek - ALC287 I2S speaker platform support
+    - netfilter: nftables: exthdr: fix 4-byte stack OOB write
+    - netfilter: ipset: Fix race between IPSET_CMD_CREATE and IPSET_CMD_SWAP
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Wed, 24 May 2023 23:11:59 +0800
+
 linux (6.5.0-7.7) mantic; urgency=medium
 
   * mantic/linux: 6.5.0-7.7 -proposed tracker (LP: #2037611)
