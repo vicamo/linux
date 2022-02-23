@@ -1,4 +1,41 @@
-linux-unstable (6.1.0-5.5) lunar; urgency=medium
+linux-unstable (6.1.0-9005.5+exp.37) lunar; urgency=medium
+
+  [experimental]
+
+  * Revert "Revert "UBUNTU: [Config] enable Intel DMA remapping options by
+    default""
+
+  * Disable dkms failed to build
+    - [DONOTSUBMIT] debian/dkms-versions -- disable zfs build
+    - [DONOTSUBMIT] debian/dkms-versions -- disable ipu6 builds
+
+  * Fix backport-iwlwifi-dkms FTBFS against v6.1.0-rc1 (LP: #1993632)
+    - UBUNTU: [Packaging] debian/dkms-versions -- bump backport-iwlwifi-dkms
+      version
+    - [DONOTSUBMIT] debian/dkms-versions -- use backport-iwlwifi-dkms from PPA
+
+  * Support MIPI camera through Intel IPU6 (LP: #1987595)
+    - UBUNTU: [Packaging] debian/dkms-versions -- add
+      intel-ipu6-dkms/intel-vsc-dkms
+    - [DONOTSUBMIT] debian/dkms-versions -- use intel-ipu6-dkms/intel-vsc-dkms
+      from PPA
+
+  * [DONOTSUBMIT] debian/dkms-versions -- import dkms to be supported
+
+  [next]
+
+  * net: wwan: t7xx: Add AP CLDMA (LP: #1990700)
+
+  * UBUNTU: SAUCE: crypto: ccp: Add support for TEE for PCI ID 0x14CA
+    (LP: #1991608)
+
+  * UBUNTU: SAUCE: platform/x86: int3472: support independent clock and LED
+    GPIOs (LP: #1989046)
+
+  * UBUNTU: SAUCE: iommu: intel-ipu: use IOMMU passthrough mode for Intel IPUs
+    on Raptor Lake (LP: #1989041)
+
+  [6.1.0-5.5]
 
   * lunar/linux-unstable: 6.1.0-5.5 -proposed tracker (LP: #1995875)
 
