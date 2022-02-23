@@ -1,4 +1,43 @@
-linux (6.2.0-16.16) lunar; urgency=medium
+linux (6.2.0-9016.16+exp.19) lunar; urgency=medium
+
+  [experimental]
+
+  * experimental fixes:
+    - UBUNTU: debian/dkms-versions -- update from kernel-versions (main/master)
+      (LP: #1786013)
+    - [DONOTSUBMIT] UBUNTU: debian/dkms-versions -- drop failing iwlwifi for now
+    - [DONOTSUBMIT] UBUNTU: debian/dkms-versions -- fix v4l2loopback
+      (LP: #2007333)
+    - [DONOTSUBMIT] UBUNTU: debian/dkms-versions -- update ipu6 drivers
+      (LP: #2007368)
+
+  * Fibocom WWAN FM350-GL (LP: #2004448)
+    - Revert "UBUNTU: SAUCE: net: wwan: t7xx: Devlink documentation"
+    - Revert "UBUNTU: SAUCE: net: wwan: t7xx: Enable devlink based fw flashing and coredump collection"
+    - Revert "UBUNTU: SAUCE: net: wwan: t7xx: PCIe reset rescan"
+    - Revert "UBUNTU: SAUCE: net: wwan: t7xx: Infrastructure for early port configuration"
+    - UBUNTU: SAUCE: net: wwan: t7xx: Infrastructure for early port configuration
+    - UBUNTU: SAUCE: net: wwan: t7xx: PCIe reset rescan
+    - UBUNTU: SAUCE: net: wwan: t7xx: Enable devlink based fw flashing and coredump collection
+    - UBUNTU: SAUCE: net: wwan: t7xx: Devlink documentation
+    - UBUNTU: SAUCE: net: wwan: t7xx: support uevent
+
+  [next]
+
+  * PCI: vmd: guard device addition and removal (LP: #2011389)
+
+  * Lost display on built-in monitor after suspend (LP: #2001599)
+    - drm/i915: Introduce intel_panel_init_alloc()
+    - drm/i915: Do panel VBT init early if the VBT declares an explicit panel type
+    - drm/i915: Generalize the PPS vlv_pipe_check() stuff
+    - drm/i915: Try to use the correct power sequencer intiially on bxt/glk
+    - drm/i915: Extend dual PPS handlind for ICP+
+    - drm/i915: Reject unusable power sequencers
+    - drm/i915: Print the PPS registers using consistent format
+    - drm/i915: Fix whitespace
+    - drm/i915: Improve PPS debugs
+
+  [ 6.2.0-16.16 ]
 
   * lunar/linux: 6.2.0-16.16 -proposed tracker (LP: #2009914)
 
