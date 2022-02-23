@@ -1,3 +1,26 @@
+linux-oem-6.5 (6.5.0-9005.5+exp.15) jammy; urgency=medium
+
+  [ experimental ]
+
+  * Support mipi camera on Intel Meteor Lake platform (LP: #2031412)
+    - UBUNTU: SAUCE: iommu: intel-ipu: use IOMMU passthrough mode for Intel
+      IPUs on Meteor Lake
+    - debian/dkms-versions -- use ipu6/ivsc from ppa
+    - UBUNTU: debian/dkms-versions -- add Intel USBIO Bridge drivers
+
+  * UBUNTU: SAUCE: USB: serial: option: add Fibocom to DELL custom modem
+    FM101R-GL (LP: #2038259)
+
+  * UBUNTU: SAUCE: net: usb: rtl8150: avoid PID collision with RTL8851BE
+    (LP: #2032157)
+
+  [ next ]
+
+  * UBUNTU: [Packaging] support modaliases for standalone dkms packages
+    (LP: #2021740)
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 06 Jun 2023 11:37:11 +0800
+
 linux-oem-6.5 (6.5.0-1005.5) jammy; urgency=medium
 
   * jammy/linux-oem-6.5: 6.5.0-1005.5 -proposed tracker (LP: #2038638)
