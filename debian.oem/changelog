@@ -1,3 +1,62 @@
+linux-oem-6.5 (6.5.0-9006.6+exp.23) jammy; urgency=medium
+
+  [ experimental ]
+
+  * iwlwifi: bump FW API to 86 for AX/BZ/SC devices
+    - wifi: iwlwifi: mvm: update station's MFP flag after association
+    - wifi: iwlwifi: pcie: propagate iwl_pcie_gen2_apm_init() error
+    - wifi: iwlwifi: skip opmode start retries on dead transport
+    - wifi: iwlwifi: fix opmode start/stop race
+    - wifi: iwlwifi: pcie: clean up WFPM control bits
+    - wifi: iwlwifi: mvm: fix removing pasn station for responder
+    - wifi: iwlwifi: mvm: offload IGTK in AP if BIGTK is supported
+    - wifi: iwlwifi: mvm: use correct sta ID for IGTK/BIGTK
+    - wifi: iwlwifi: bump FW API to 84 for AX/BZ/SC devices
+    - wifi: iwlwifi: mvm: debugfs for fw system stats
+    - wifi: iwlwifi: mvm: implement new firmware API for statistics
+    - wifi: iwlwifi: mvm: add a print when sending RLC command
+    - wifi: iwlwifi: fw: Add support for UATS table in UHB
+    - wifi: iwlwifi: empty overflow queue during flush
+    - wifi: iwlwifi: trace full frames with TX status request
+    - wifi: iwlwifi: mvm: cycle FW link on chanctx removal
+    - wifi: iwlwifi: mvm: show dump even for pldr_sync
+    - wifi: iwlwifi: read DSM func 2 for specific RF types
+    - wifi: iwlwifi: bump FW API to 86 for AX/BZ/SC devices
+
+  * Support mipi camera on Intel Meteor Lake platform (LP: #2031412)
+    - UBUNTU: SAUCE: iommu: intel-ipu: use IOMMU passthrough mode for Intel
+      IPUs on Meteor Lake
+    - UBUNTU: SAUCE: platform/x86: int3472: Add handshake GPIO function
+    - debian/dkms-versions -- use ipu6/ivsc from ppa
+    - UBUNTU: debian/dkms-versions -- add Intel USBIO Bridge drivers
+
+  * UBUNTU: SAUCE: USB: serial: option: add Fibocom to DELL custom modem
+    FM101R-GL (LP: #2038259)
+
+  * UBUNTU: SAUCE: net: usb: rtl8150: avoid PID collision with RTL8851BE
+    (LP: #2032157)
+
+  * Include SD 7.0 card Realtek RTS5264 support (LP: #2039925)
+    - UBUNTU: SAUCE: misc: rtsx: add to support new card reader rts5264
+    - UBUNTU: SAUCE: mmc: rtsx: add rts5264 to support sd express card
+
+  [ next ]
+
+  * Revert "x86/smp: Put CPUs into INIT on shutdown if possible" (LP: #2039405)
+
+  * Support speaker mute hotkey for Cirrus CS35L41 HDA codec (LP: #2039151)
+    - ALSA: hda: cs35l41: Support systems with missing _DSD properties
+    - ALSA: hda: cs35l41: Fix the loop check in cs35l41_add_dsd_properties
+    - ALSA: hda: cs35l41: Add notification support into component binding
+    - ALSA: hda/realtek: Support ACPI Notification framework via component binding
+    - ALSA: hda: cs35l41: Support mute notifications for CS35L41 HDA
+    - ALSA: hda: cs35l41: Add read-only ALSA control for forced mute
+
+  * UBUNTU: [Packaging] support modaliases for standalone dkms packages
+    (LP: #2021740)
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 06 Jun 2023 11:37:11 +0800
+
 linux-oem-6.5 (6.5.0-1006.6) jammy; urgency=medium
 
   * jammy/linux-oem-6.5: 6.5.0-1006.6 -proposed tracker (LP: #2039056)
