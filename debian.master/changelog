@@ -1,4 +1,10 @@
-linux-unstable (5.17.0-4.4) jammy; urgency=medium
+linux-unstable (5.17.0-2004.4+lp1962349.1) jammy; urgency=medium
+
+  * Bolt doesn't work with native USB4 hosts on AMD Yellow Carp (LP: #1962349)
+    - thunderbolt: Retry DROM reads for more failure scenarios
+    - thunderbolt: Do not resume routers if UID is not set
+    - thunderbolt: Do not make DROM read success compulsory
+    - UBUNTU: SAUCE: PCI: ACPI: Don't blindly trust `HotPlugSupportInD3`
 
   * jammy/linux-unstable: 5.17.0-4.4 -proposed tracker (LP: #1963880)
 
