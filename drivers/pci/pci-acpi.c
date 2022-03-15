@@ -940,6 +940,7 @@ static bool acpi_pci_bridge_d3(struct pci_dev *dev)
 	struct acpi_device *adev;
 	struct pci_dev *root;
 	u8 val;
+	unsigned long long ret;
 
 	if (!dev->is_hotplug_bridge)
 		return false;
@@ -979,7 +980,21 @@ static bool acpi_pci_bridge_d3(struct pci_dev *dev)
 	if (fwnode_property_read_u8(fwnode, "HotPlugSupportInD3", &val))
 		return false;
 
-	return val == 1;
+	if (!val)
+		return false;
+
+	/*
+	 * If 'HotPlugSupportInD3' is set, but wakeup is not actually supported,
+	 * the former cannot be trusted anyway, so validate it by verifying the
+	 * latter.
+	 */
+	if (!adev->wakeup.flags.valid)
+		return false;
+
+	if (ACPI_FAILURE(acpi_evaluate_integer(adev->handle, "_S0W", NULL, &ret)))
+		return false;
+
+	return ret >= ACPI_STATE_D3_HOT;
 }
 
 static bool acpi_pci_power_manageable(struct pci_dev *dev)
