@@ -1,4 +1,8 @@
-linux-oem-5.14 (5.14.0-1032.35) focal; urgency=medium
+linux-oem-5.14 (5.14.0-2032.35+lp1967510.2) focal; urgency=medium
+
+  * IPU6: 2022-04-01 Andrews MLK PV release (LP: #1967510)
+    - UBUNTU: SAUCE: IPU6: 2022-04-01 Andrews MLK PV release
+    - UBUNTU: [Config] Disable INTEL_LPSS_USB
 
   * focal/linux-oem-5.14: 5.14.0-1032.35 -proposed tracker (LP: #1967284)
 
