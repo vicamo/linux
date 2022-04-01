@@ -2163,7 +2163,6 @@ intel_cht_int33fe
 intel_chtdc_ti_pwrbtn
 intel_int0002_vgpio
 intel_ips
-intel_lpss_usb
 intel_menlow
 intel_mrfld_adc
 intel_mrfld_pwrbtn
