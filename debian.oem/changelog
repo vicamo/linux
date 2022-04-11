@@ -1,4 +1,10 @@
-linux-oem-5.17 (5.17.0-1003.3) jammy; urgency=medium
+linux-oem-5.17 (5.17.0-2003.3+lp1942160.1) jammy; urgency=medium
+
+  * PCIE LnkCtl ASPM not enabled under VMD mode for Alder Lake platforms
+    (LP: #1942160)
+    - UBUNTU: SAUCE: PCI/ASPM: Enable ASPM for links under VMD domain
+    - UBUNTU: SAUCE: PCI/ASPM: Enable LTR for endpoints behind VMD
+    - UBUNTU: SAUCE: vmd: fixup bridge ASPM by driver name instead
 
   * jammy/linux-oem-5.17: 5.17.0-1003.3 -proposed tracker (LP: #1966046)
 
