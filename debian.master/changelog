@@ -1,4 +1,10 @@
-linux-unstable (5.19.0-6.6) kinetic; urgency=medium
+linux-unstable (5.19.0-2006.6+lp1942160.1) kinetic; urgency=medium
+
+  * PCIE LnkCtl ASPM not enabled under VMD mode for Alder Lake platforms
+    (LP: #1942160)
+    - UBUNTU: SAUCE: PCI/ASPM: Enable ASPM for links under VMD domain
+    - UBUNTU: SAUCE: PCI/ASPM: Enable LTR for endpoints behind VMD
+    - UBUNTU: SAUCE: vmd: fixup bridge ASPM by driver name instead
 
   * kinetic/linux-unstable: 5.19.0-6.6 -proposed tracker (LP: #1979948)
 
