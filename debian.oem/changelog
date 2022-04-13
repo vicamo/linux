@@ -1,4 +1,9 @@
-linux-oem-5.17 (5.17.0-1003.3) jammy; urgency=medium
+linux-oem-5.17 (5.17.0-2003.3+lp1968525.1) jammy; urgency=medium
+
+  * PCI: vmd: Enable PCIe ASPM and LTR (LP: #1968525)
+    - UBUNTU: SAUCE: PCI/ASPM: Add pci_enable_default_link_state()
+    - UBUNTU: SAUCE: PCI: vmd: Add vmd_device_data
+    - UBUNTU: SAUCE: PCI: vmd: Configure PCIe ASPM and LTR
 
   * jammy/linux-oem-5.17: 5.17.0-1003.3 -proposed tracker (LP: #1966046)
 
