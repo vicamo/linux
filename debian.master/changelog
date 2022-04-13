@@ -1,4 +1,11 @@
-linux (5.15.0-25.25) jammy; urgency=medium
+linux (5.15.0-2025.25+lp1968525.1) jammy; urgency=medium
+
+  * PCI: vmd: Enable PCIe ASPM and LTR (LP: #1968525)
+    - Revert "UBUNTU: SAUCE: PCI/ASPM: Enable LTR for endpoints behind VMD"
+    - Revert "UBUNTU: SAUCE: PCI/ASPM: Enable ASPM for links under VMD domain"
+    - UBUNTU: SAUCE: PCI/ASPM: Add pci_enable_default_link_state()
+    - UBUNTU: SAUCE: PCI: vmd: Add vmd_device_data
+    - UBUNTU: SAUCE: PCI: vmd: Configure PCIe ASPM and LTR
 
   * jammy/linux: 5.15.0-25.25 -proposed tracker (LP: #1967146)
 
