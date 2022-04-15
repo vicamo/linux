@@ -42,6 +42,9 @@ cat $stub | grep -v '^#' | sed \
 while read package version
 do
 	case "$package" in
+	backport-iwlwifi-dkms)
+		module=iwlwifi
+		;;
 	*) continue ;;
 	esac
 

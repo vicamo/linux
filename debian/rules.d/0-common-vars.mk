@@ -288,12 +288,13 @@ ubuntu_selftests = breakpoints cpu-hotplug efivarfs memfd memory-hotplug mount n
 
 # DKMS
 _all_dkms_versions = $(shell gawk '{ print $$1 ":" $$2 }' debian/dkms-versions)
-dkms_srcpkg_to_module = $(if $(filter zfs-linux,$(1)),zfs,$(1))
+dkms_srcpkg_to_module = $(if $(filter zfs-linux,$(1)),zfs,$(if $(filter backport-iwlwifi-dkms,$(1)),iwlwifi,$(1)))
 $(foreach _v,$(_all_dkms_versions),$(eval dkms_$(call dkms_srcpkg_to_module,$(firstword $(subst :, ,$(_v))))_version = $(word 2,$(subst :, ,$(_v)))))
 all_dkms_modules = $(foreach _v,$(_all_dkms_versions),$(call dkms_srcpkg_to_module,$(firstword $(subst :, ,$(_v)))))
+dkms_iwlwifi_deb_path = pool/universe/b/backport-iwlwifi-dkms/backport-iwlwifi-dkms_$(dkms_iwlwifi_version)_all.deb
 dkms_v4l2loopback_deb_path = pool/universe/v/v4l2loopback/v4l2loopback-dkms_$(dkms_v4l2loopback_version)_all.deb
 dkms_zfs_deb_path = pool/universe/z/zfs-linux/zfs-dkms_$(dkms_zfs_version)_all.deb
-_known_standalone_dkms_modules =
+_known_standalone_dkms_modules = iwlwifi
 all_standalone_dkms_modules = $(filter $(_known_standalone_dkms_modules),$(all_dkms_modules))
 $(foreach _m,$(all_dkms_modules),\
   $(if $(filter $(_m),$(all_standalone_dkms_modules)),\
