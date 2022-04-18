@@ -293,3 +293,13 @@ $(foreach _v,$(_all_dkms_versions),$(eval dkms_$(call dkms_srcpkg_to_module,$(fi
 all_dkms_modules = $(foreach _v,$(_all_dkms_versions),$(call dkms_srcpkg_to_module,$(firstword $(subst :, ,$(_v)))))
 dkms_v4l2loopback_deb_path = pool/universe/v/v4l2loopback/v4l2loopback-dkms_$(dkms_v4l2loopback_version)_all.deb
 dkms_zfs_deb_path = pool/universe/z/zfs-linux/zfs-dkms_$(dkms_zfs_version)_all.deb
+_known_standalone_dkms_modules =
+all_standalone_dkms_modules = $(filter $(_known_standalone_dkms_modules),$(all_dkms_modules))
+$(foreach _m,$(all_dkms_modules),\
+  $(if $(filter $(_m),$(all_standalone_dkms_modules)),\
+    $(eval dkms_$(_m)_pkg_name = linux-modules-$(_m)-$(abi_release))\
+    $(eval dkms_$(_m)_metapkg_name = linux-modules-$(_m))\
+  ,\
+    $(eval dkms_$(_m)_pkg_name = $(mods_pkg_name))\
+  )\
+)

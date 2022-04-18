@@ -67,6 +67,7 @@ ifneq ($(filter stage1,$(DEB_BUILD_PROFILES)),)
     do_source_package=false
     do_flavour_image_package=false
     do_flavour_header_package=false
+    do_standalone_dkms=false
 endif
 
 # autopkgtest -- rebuild support
@@ -76,6 +77,7 @@ ifneq ($(filter autopkgtest,$(DEB_BUILD_PROFILES)),)
 	flavours := $(firstword $(flavours))
 	do_zfs=false
 	do_v4l2loopback=false
+	do_standalone_dkms=false
 endif
 
 # Being used to build a mainline build -- turn off things which do not work.
@@ -87,6 +89,7 @@ ifeq ($(do_mainline_build),true)
 	skipabi=true
 	skipmodule=true
 	skipretpoline=true
+	do_standalone_dkms=false
 endif
 
 # Disable tools build and packaging if do_tools != true
@@ -107,6 +110,10 @@ endif
 
 ifeq ($(do_dkms_wireguard),false)
 	do_wireguard_disable:=$(shell for m in $$(cat $(DROOT)/wireguard-modules.ignore); do grep -qxF $$m $(prev_abidir)/../modules.ignore 2>/dev/null || echo $$m >> $(prev_abidir)/../modules.ignore; done)
+endif
+
+ifeq ($(do_standalone_dkms),false)
+$(foreach _m,$(all_standalone_dkms_modules),$(eval do_$(_m) = false))
 endif
 
 # Either tools package needs the common source preparation
@@ -178,6 +185,7 @@ endif
 $(DEBIAN)/control.stub: 				\
 		$(DROOT)/scripts/control-create		\
 		$(control_files)			\
+		$(DROOT)/control.d/flavour-module.stub	\
 		$(DEBIAN)/changelog			\
 		$(wildcard $(DEBIAN)/control.d/* $(DEBIAN)/sub-flavours/*.vars)
 	for i in $(control_files); do                                           \
