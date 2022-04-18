@@ -311,4 +311,13 @@ $(foreach _line,$(shell gawk '{ OFS = "!"; $$1 = $$1; print }' $(DROOT)/dkms-ver
     $(eval dkms_$(_m)_archs = __all__) \
   ) \
   $(eval dkms_$(_m)_rprovides = $(patsubst rprovides=%,%,$(filter rprovides=%,$(_params)))) \
+  $(if $(filter standalone=1,$(_params)), \
+    $(eval all_standalone_dkms_modules += $(_m)) \
+    $(eval dkms_$(_m)_pkg_name = linux-modules-$(_m)-$(abi_release)) \
+    $(eval dkms_$(_m)_metapkg_name = linux-modules-$(_m)) \
+    $(eval dkms_$(_m)_rprovides += $(_m)-prebuilt-kernel) \
+    , \
+    $(eval all_inline_dkms_modules += $(_m)) \
+    $(eval dkms_$(_m)_pkg_name = $(mods_pkg_name)) \
+  ) \
 )
