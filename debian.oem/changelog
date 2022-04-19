@@ -1,4 +1,10 @@
-linux-oem-5.17 (5.17.0-1004.4) jammy; urgency=medium
+linux-oem-5.17 (5.17.0-2004.4+lp1969434.3) jammy; urgency=medium
+
+  * build backport-iwlwifi-dkms as linux-modules-iwlwifi-ABI (LP: #1969434)
+    - UBUNTU: [Packaging] support standalone dkms module builds
+    - UBUNTU: debian/dkms-versions -- update from kernel-versions
+      (main/master)
+    - UBUNTU: [Packaging] drop do_<mod> arch specific configs
 
   * jammy/linux-oem-5.17: 5.17.0-1004.4 -proposed tracker (LP: #1970584)
 
