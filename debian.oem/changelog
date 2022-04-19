@@ -1,4 +1,10 @@
-linux-oem-5.14 (5.14.0-1035.38) focal; urgency=medium
+linux-oem-5.14 (5.14.0-2035.38+lp1969434.3) focal; urgency=medium
+
+  * build backport-iwlwifi-dkms as linux-modules-iwlwifi-ABI (LP: #1969434)
+    - UBUNTU: [Packaging] support standalone dkms module builds
+    - UBUNTU: debian/dkms-versions -- update from kernel-versions
+      (main/master)
+    - UBUNTU: [Packaging] drop do_<mod> arch specific configs
 
   * focal/linux-oem-5.14: 5.14.0-1035.38 -proposed tracker (LP: #1969056)
 
