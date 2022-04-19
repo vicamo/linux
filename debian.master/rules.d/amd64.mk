@@ -23,3 +23,4 @@ do_tools_acpidbg = true
 do_zfs		= true
 do_v4l2loopback	= true
 do_odm_drivers  = true
+do_iwlwifi	= true
