@@ -1,4 +1,10 @@
-linux-unstable (5.18.0-2.2) kinetic; urgency=medium
+linux-unstable (5.18.0-2002.2+lp1969434.3) kinetic; urgency=medium
+
+  * build backport-iwlwifi-dkms as linux-modules-iwlwifi-ABI (LP: #1969434)
+    - UBUNTU: [Packaging] support standalone dkms module builds
+    - UBUNTU: debian/dkms-versions -- update from kernel-versions
+      (main/master)
+    - UBUNTU: [Packaging] drop do_<mod> arch specific configs
 
   * kinetic/linux-unstable: 5.18.0-2.2 -proposed tracker (LP: #1971340)
 
