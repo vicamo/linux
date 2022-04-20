@@ -300,4 +300,9 @@ $(foreach _line,$(shell gawk '{ OFS = "!"; $$1 = $$1; print }' $(DROOT)/dkms-ver
   ) \
   $(eval all_dkms_modules += $(_m)) \
   $(eval dkms_$(_m)_version = $(_deb_version)) \
+  $(if $(filter debpath=%,$(_params)), \
+    $(eval dkms_$(_m)_debpath = $(patsubst debpath=%,%,$(filter debpath=%,$(_params)))) \
+    , \
+    $(error debpath for $(_deb_pkgname) not specified.) \
+  ) \
 )
