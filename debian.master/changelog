@@ -1,4 +1,22 @@
-linux-unstable (5.18.0-1.1) jammy; urgency=medium
+linux-unstable (5.18.0-2001.1+lp1950282.V6.1) jammy; urgency=medium
+
+  * Fibocom WWAN FM350-GL-00 (Mediatek M80 5G) support (LP: #1950282)
+    - UBUNTU: SAUCE: list: Add list_next_entry_circular() and
+      list_prev_entry_circular()
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add control DMA interface
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add core components
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add port proxy infrastructure
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add control port
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add AT and MBIM WWAN ports
+    - UBUNTU: SAUCE: net: wwan: t7xx: Data path HW layer
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add data path interface
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add WWAN network interface
+    - UBUNTU: SAUCE: net: wwan: t7xx: Introduce power management
+    - UBUNTU: SAUCE: net: wwan: t7xx: Runtime PM
+    - UBUNTU: SAUCE: net: wwan: t7xx: Device deep sleep lock/unlock
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add maintainers and documentation
+    - UBUNTU: [Config] enable MTK_T7XX as module
+    - UBUNTU: SAUCE: wwan: t7xx: fix Werror=array-bounds
 
   * kinetic/linux-unstable: 5.18.0-1.1 -proposed tracker (LP: #1969476)
 
