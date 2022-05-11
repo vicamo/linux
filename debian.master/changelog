@@ -1,4 +1,14 @@
-linux (5.15.0-32.33) jammy; urgency=medium
+linux (5.15.0-2032.33+lp1971712.4) jammy; urgency=medium
+
+  * Add support for Intel DG2 (LP: #1971712)
+    - UBUNTU: [Packaging] dkms-build -- support in-tree dkms source directory
+    - UBUNTU: SAUCE: intel-gpgpu: add intel-gpgpu dkms source
+    - UBUNTU: SAUCE: intel-gpgpu: update reconstruct script
+    - UBUNTU: SAUCE: intel-gpgpu: respect dkms kernel_source_dir
+    - UBUNTU: SAUCE: intel-gpgpu: accommodate to edid_hdmi_dc_modes split
+    - UBUNTU: debian/dkms-versions -- add standalone intel-gpgpu-dkms build
+
+  [ 5.15.0-32.33 ]
 
   * jammy/linux: 5.15.0-32.33 -proposed tracker (LP: #1972668)
 
