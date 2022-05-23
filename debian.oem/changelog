@@ -1,4 +1,12 @@
-linux-oem-5.17 (5.17.0-1005.5) jammy; urgency=medium
+linux-oem-5.17 (5.17.0-2005.5+lp1975573.lp1975593.1) jammy; urgency=medium
+
+  * UBUNTU: SAUCE: intel-gpgpu: rename compat.ko to i915-compat.ko
+    (LP: #1975593)
+
+  * UBUNTU: debian/dkms-versions -- use backport-iwlwifi-dkms from
+    ppa:vicamo/ppa-1975573 (LP: #1975573)
+
+  [ 5.17.0-1005.5 ]
 
   * jammy/linux-oem-5.17: 5.17.0-1005.5 -proposed tracker (LP: #1971892)
 
