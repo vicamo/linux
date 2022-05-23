@@ -1,9 +1,11 @@
 ccflags-y += -I$(src) -Wframe-larger-than=1280
 ifeq ($(CONFIG_BACKPORT_INTEGRATE),)
-obj-m += compat.o
+obj-m += i915-compat.o
 else
-obj-y += compat.o
+obj-y += i915-compat.o
 endif
+i915-compat-y += $(compat-y)
+
 compat-y += main.o
 
 # Kernel backport compatibility code
