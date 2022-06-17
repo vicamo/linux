@@ -1,4 +1,7 @@
-linux-oem-5.17 (5.17.0-9011.12+exp.24) jammy; urgency=medium
+linux-oem-5.17 (5.17.0-2011.12+lp1978530.1) jammy; urgency=medium
+
+  * Bluetooth: btusb: Add support for Intel Madison Peak (MsP2) device
+    (LP: #1978530)
 
   [experimental]
 
