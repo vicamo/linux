@@ -1,4 +1,9 @@
-linux-oem-5.17 (5.17.0-9012.13+exp.25) jammy; urgency=medium
+linux-oem-5.17 (5.17.0-3012.13+exp.25+lp1979182.2) jammy; urgency=medium
+
+  * Intel iwlwifi AX211: WRT: Failed to set DRAM buffer for alloc id 1, ret=-1
+    (LP: #1979182)
+    - iwlwifi: yoyo: fix DBGC allocation flow
+    - iwlwifi: dbg-tlv: clean up iwl_dbg_tlv_update_drams()
 
   [experimental]
 
