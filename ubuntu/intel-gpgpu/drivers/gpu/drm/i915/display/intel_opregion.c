@@ -1,21 +1,4 @@
 /*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
-/*
  * Copyright 2008 Intel Corporation <hong.liu@intel.com>
  * Copyright 2008 Red Hat <mjg@redhat.com>
  *
@@ -69,6 +52,11 @@
 #define MBOX_ASLE		BIT(2)	/* Mailbox #3 */
 #define MBOX_ASLE_EXT		BIT(4)	/* Mailbox #5 */
 #define MBOX_BACKLIGHT		BIT(5)	/* Mailbox #2 (valid from v3.x) */
+
+#define PCON_DG1_MBD_CONFIG				BIT(9)
+#define PCON_DG1_MBD_CONFIG_FIELD_VALID			BIT(10)
+#define PCON_DGFX_BIOS_SUPPORTS_VRSR			BIT(11)
+#define PCON_DGFX_BIOS_SUPPORTS_VRSR_FIELD_VALID	BIT(12)
 
 struct opregion_header {
 	u8 signature[16];
@@ -145,7 +133,8 @@ struct opregion_asle {
 	u64 rvda;	/* Physical (2.0) or relative from opregion (2.1+)
 			 * address of raw VBT data. */
 	u32 rvds;	/* Size of raw vbt data */
-	u8 rsvd[58];
+	u8 vrsr;	/* DGFX Video Ram Self Refresh */
+	u8 rsvd[57];
 } __packed;
 
 /* OpRegion mailbox #5: ASLE ext */
@@ -248,6 +237,9 @@ struct pci_data_structure {
 #define ASLE_IUER_VOLUME_UP_BTN		(1 << 2)
 #define ASLE_IUER_WINDOWS_BTN		(1 << 1)
 #define ASLE_IUER_POWER_BTN		(1 << 0)
+
+/* VRAM SR */
+#define ASLE_VRSR_ENABLE		BIT(0)
 
 /* Software System Control Interrupt (SWSCI) */
 #define SWSCI_SCIC_INDICATOR		(1 << 0)
@@ -1059,8 +1051,10 @@ intel_spi_get_oprom_opreg(struct drm_i915_private *i915)
 
 	exprom_hdr = kzalloc(sizeof(struct expansion_rom_header), GFP_KERNEL);
 	exprom_pci_data = kzalloc(sizeof(struct pci_data_structure), GFP_KERNEL);
-	if (!exprom_hdr || !exprom_pci_data)
-		return ERR_PTR(-ENOMEM);
+	if (!exprom_hdr || !exprom_pci_data) {
+		opreg = ERR_PTR(-ENOMEM);
+		goto err_free_hdr;
+	}
 
 	for (offset = oprom_offset; exprom_pci_data->last_img != LAST_IMG_INDICATOR;
 	     offset = offset + img_len) {
@@ -1103,10 +1097,10 @@ intel_spi_get_oprom_opreg(struct drm_i915_private *i915)
 		}
 	}
 
+err_free_hdr:
+
 	kfree(exprom_pci_data);
 	kfree(exprom_hdr);
-
-err_free_hdr:
 
 	return opreg;
 }
@@ -1144,6 +1138,8 @@ static int intel_opregion_setup(struct drm_i915_private *dev_priv)
 		opregion->header->over.major,
 		opregion->header->over.minor,
 		opregion->header->over.revision);
+
+	drm_dbg(&dev_priv->drm, "OpRegion PCON values 0x%x\n", opregion->header->pcon);
 
 	mboxes = opregion->header->mboxes;
 	if (mboxes & MBOX_ACPI) {
@@ -1460,7 +1456,8 @@ static void *intel_igfx_alloc_rvda(struct drm_i915_private *i915)
 	resource_size_t rvda;
 	void *opreg_rvda;
 
-	drm_WARN_ON(&i915->drm, !opregion->asls || !opregion->header);
+	if (drm_WARN_ON(&i915->drm, !opregion->asls || !opregion->header))
+		return ERR_PTR(-ENODEV);
 
 	rvda = opregion->asle->rvda;
 
@@ -1562,10 +1559,9 @@ static void *intel_dgfx_alloc_opregion(struct drm_i915_private *i915)
 			return asls_opreg;
 	}
 
-	oprom_opreg = kzalloc(OPREGION_SIZE, GFP_KERNEL);
-	memcpy(oprom_opreg, opregion->dgfx_oprom_opreg, OPREGION_SIZE);
+	oprom_opreg = kmemdup(opregion->dgfx_oprom_opreg, OPREGION_SIZE, GFP_KERNEL);
 
-	return oprom_opreg;
+	return oprom_opreg ?: ERR_PTR(-ENOMEM);
 }
 
 static void *intel_dgfx_alloc_rvda(struct drm_i915_private *i915)
@@ -1576,14 +1572,13 @@ static void *intel_dgfx_alloc_rvda(struct drm_i915_private *i915)
 	if (!opregion->dgfx_oprom_opreg)
 		return ERR_PTR(-EINVAL);
 
-	opreg_rvda = kzalloc(opregion->asle->rvds, GFP_KERNEL);
-	memcpy(opreg_rvda, opregion->dgfx_oprom_opreg + opregion->asle->rvda, opregion->asle->rvds);
+	opreg_rvda = kmemdup(opregion->dgfx_oprom_opreg + opregion->asle->rvda, opregion->asle->rvds, GFP_KERNEL);
 
 	/* We got RVDA, OPROM opregion + vbt image not nedded anymore */
 	kfree(opregion->dgfx_oprom_opreg);
 	opregion->dgfx_oprom_opreg = NULL;
 
-	return opreg_rvda;
+	return opreg_rvda ?: ERR_PTR(-ENOMEM);
 }
 
 static void intel_dgfx_free_rvda(struct drm_i915_private *i915)
@@ -1618,6 +1613,39 @@ static const struct i915_opregion_func dgfx_opregion_func = {
 	.free_opregion = intel_dgfx_free_opregion,
 };
 
+static bool intel_opregion_dg1_mbd_config(struct drm_i915_private *i915)
+{
+	struct intel_opregion *opregion = &i915->opregion;
+
+	if (!IS_DG1(i915))
+		return false;
+
+	if (opregion->header->pcon & PCON_DG1_MBD_CONFIG_FIELD_VALID)
+		return opregion->header->pcon & PCON_DG1_MBD_CONFIG;
+	else
+		return false;
+}
+
+/**
+ * intel_opregion_vram_sr_required().
+ * @i915 i915 device priv data.
+ * It returns a boolean whether opregion vram_sr support
+ * is required.
+ */
+bool
+intel_opregion_vram_sr_required(struct drm_i915_private *i915)
+{
+	if (!IS_DGFX(i915))
+		return false;
+
+	if (IS_DG1(i915))
+		return intel_opregion_dg1_mbd_config(i915);
+	else if (IS_DG2_MBD(i915))
+		return true;
+
+	return false;
+}
+
 /**
  * intel_opregion_init() - Init ACPI opregion.
  * @i915 i915 device priv data.
@@ -1634,4 +1662,43 @@ int intel_opregion_init(struct drm_i915_private *i915)
 		opregion->opregion_func = &igfx_opregion_func;
 
 	return intel_opregion_setup(i915);
+}
+
+/*
+ * intel_opregion_bios_supports_vram_sr() get HOST BIOS VRAM Self
+ * Refresh capability support.
+ * @i915: pointer to i915 device.
+ */
+bool intel_opregion_bios_supports_vram_sr(struct drm_i915_private *i915)
+{
+	struct intel_opregion *opregion = &i915->opregion;
+
+	if (!IS_DGFX(i915))
+		return false;
+
+	if (opregion->header->pcon & PCON_DGFX_BIOS_SUPPORTS_VRSR_FIELD_VALID)
+		return opregion->header->pcon & PCON_DGFX_BIOS_SUPPORTS_VRSR;
+	else
+		return false;
+}
+
+/*
+ * intel_opregion_vram_sr() enable/disable VRAM Self Refresh.
+ * @i915: pointer to i915 device.
+ * @enable: Argument to enable/disable VRSR.
+ */
+void intel_opregion_vram_sr(struct drm_i915_private *i915, bool enable)
+{
+	struct intel_opregion *opregion = &i915->opregion;
+
+	if (!intel_opregion_vram_sr_required(i915))
+		return;
+
+	if (drm_WARN(&i915->drm, !opregion->asle, "ASLE MAILBOX3 is not available\n"))
+		return;
+
+	if (enable)
+		opregion->asle->vrsr |= ASLE_VRSR_ENABLE;
+	else
+		opregion->asle->vrsr &= ~ASLE_VRSR_ENABLE;
 }

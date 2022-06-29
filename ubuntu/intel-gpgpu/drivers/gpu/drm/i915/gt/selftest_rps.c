@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright © 2020 Intel Corporation
@@ -22,6 +5,8 @@
 
 #include <linux/pm_qos.h>
 #include <linux/sort.h>
+
+#include "gem/i915_gem_internal.h"
 
 #include "intel_engine_heartbeat.h"
 #include "intel_engine_pm.h"
@@ -538,7 +523,7 @@ static void show_pcu_config(struct intel_rps *rps)
 	for (gpu_freq = min_gpu_freq; gpu_freq <= max_gpu_freq; gpu_freq++) {
 		int ia_freq = gpu_freq;
 
-		snb_pcode_read(i915, GEN6_PCODE_READ_MIN_FREQ_TABLE,
+		snb_pcode_read(rps_to_gt(rps)->uncore, GEN6_PCODE_READ_MIN_FREQ_TABLE,
 			       &ia_freq, NULL);
 
 		pr_info("%5d  %5d  %5d\n",

@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright © 2019 Intel Corporation
@@ -68,6 +51,12 @@ int live_rc6_manual(void *arg)
 
 	/* bsw/byt use a PCU and decouple RC6 from our manual control */
 	if (IS_VALLEYVIEW(gt->i915) || IS_CHERRYVIEW(gt->i915))
+		return 0;
+	/*
+	 * Wa_16015496043, Wa_16015476723 requires to hold forcewake (no rc6)
+	 * across all selftests, preventing this test from functioning.
+	 */
+	if (pvc_needs_rc6_wa(gt->i915))
 		return 0;
 
 	has_power = librapl_supported(gt->i915);

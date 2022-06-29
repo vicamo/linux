@@ -1,21 +1,4 @@
 /*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
-/*
  * Copyright 2006 Dave Airlie <airlied@linux.ie>
  * Copyright © 2006-2009 Intel Corporation
  *
@@ -288,8 +271,13 @@ static void ibx_write_infoframe(struct intel_encoder *encoder,
 {
 	const u32 *data = frame;
 	struct drm_i915_private *dev_priv = to_i915(encoder->base.dev);
+#if LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0)
+	struct intel_crtc *intel_crtc = to_intel_crtc(crtc_state->uapi.crtc);
+	i915_reg_t reg = TVIDEO_DIP_CTL(intel_crtc->pipe);
+#elif LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
 	struct intel_crtc *crtc = to_intel_crtc(crtc_state->uapi.crtc);
 	i915_reg_t reg = TVIDEO_DIP_CTL(crtc->pipe);
+#endif /* LINUX_VERSION_IN_RANGE */
 	u32 val = intel_de_read(dev_priv, reg);
 	int i;
 
@@ -304,13 +292,21 @@ static void ibx_write_infoframe(struct intel_encoder *encoder,
 	intel_de_write(dev_priv, reg, val);
 
 	for (i = 0; i < len; i += 4) {
+#if LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0)
+		intel_de_write(dev_priv, TVIDEO_DIP_DATA(intel_crtc->pipe),
+#elif LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
 		intel_de_write(dev_priv, TVIDEO_DIP_DATA(crtc->pipe),
+#endif /* LINUX_VERSION_IN_RANGE */
 			       *data);
 		data++;
 	}
 	/* Write every possible data byte to force correct ECC calculation. */
 	for (; i < VIDEO_DIP_DATA_SIZE; i += 4)
+#if LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0)
+		intel_de_write(dev_priv, TVIDEO_DIP_DATA(intel_crtc->pipe), 0);
+#elif LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
 		intel_de_write(dev_priv, TVIDEO_DIP_DATA(crtc->pipe), 0);
+#endif /* LINUX_VERSION_IN_RANGE */
 
 	val |= g4x_infoframe_enable(type);
 	val &= ~VIDEO_DIP_FREQ_MASK;
@@ -367,8 +363,13 @@ static void cpt_write_infoframe(struct intel_encoder *encoder,
 {
 	const u32 *data = frame;
 	struct drm_i915_private *dev_priv = to_i915(encoder->base.dev);
+#if LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0)
+	struct intel_crtc *intel_crtc = to_intel_crtc(crtc_state->uapi.crtc);
+	i915_reg_t reg = TVIDEO_DIP_CTL(intel_crtc->pipe);
+#elif LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
 	struct intel_crtc *crtc = to_intel_crtc(crtc_state->uapi.crtc);
 	i915_reg_t reg = TVIDEO_DIP_CTL(crtc->pipe);
+#endif /* LINUX_VERSION_IN_RANGE */
 	u32 val = intel_de_read(dev_priv, reg);
 	int i;
 
@@ -386,13 +387,21 @@ static void cpt_write_infoframe(struct intel_encoder *encoder,
 	intel_de_write(dev_priv, reg, val);
 
 	for (i = 0; i < len; i += 4) {
+#if LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0)
+		intel_de_write(dev_priv, TVIDEO_DIP_DATA(intel_crtc->pipe),
+#elif LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
 		intel_de_write(dev_priv, TVIDEO_DIP_DATA(crtc->pipe),
+#endif /* LINUX_VERSION_IN_RANGE */
 			       *data);
 		data++;
 	}
 	/* Write every possible data byte to force correct ECC calculation. */
 	for (; i < VIDEO_DIP_DATA_SIZE; i += 4)
+#if LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0)
+		intel_de_write(dev_priv, TVIDEO_DIP_DATA(intel_crtc->pipe), 0);
+#elif LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
 		intel_de_write(dev_priv, TVIDEO_DIP_DATA(crtc->pipe), 0);
+#endif /* LINUX_VERSION_IN_RANGE */
 
 	val |= g4x_infoframe_enable(type);
 	val &= ~VIDEO_DIP_FREQ_MASK;
@@ -445,8 +454,13 @@ static void vlv_write_infoframe(struct intel_encoder *encoder,
 {
 	const u32 *data = frame;
 	struct drm_i915_private *dev_priv = to_i915(encoder->base.dev);
+#if LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0)
+	struct intel_crtc *intel_crtc = to_intel_crtc(crtc_state->uapi.crtc);
+	i915_reg_t reg = VLV_TVIDEO_DIP_CTL(intel_crtc->pipe);
+#elif LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
 	struct intel_crtc *crtc = to_intel_crtc(crtc_state->uapi.crtc);
 	i915_reg_t reg = VLV_TVIDEO_DIP_CTL(crtc->pipe);
+#endif /* LINUX_VERSION_IN_RANGE */
 	u32 val = intel_de_read(dev_priv, reg);
 	int i;
 
@@ -462,13 +476,21 @@ static void vlv_write_infoframe(struct intel_encoder *encoder,
 
 	for (i = 0; i < len; i += 4) {
 		intel_de_write(dev_priv,
+#if LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0)
+			       VLV_TVIDEO_DIP_DATA(intel_crtc->pipe), *data);
+#elif LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
 			       VLV_TVIDEO_DIP_DATA(crtc->pipe), *data);
+#endif /* LINUX_VERSION_IN_RANGE */
 		data++;
 	}
 	/* Write every possible data byte to force correct ECC calculation. */
 	for (; i < VIDEO_DIP_DATA_SIZE; i += 4)
 		intel_de_write(dev_priv,
+#if LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0)
+			       VLV_TVIDEO_DIP_DATA(intel_crtc->pipe), 0);
+#elif LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
 			       VLV_TVIDEO_DIP_DATA(crtc->pipe), 0);
+#endif /* LINUX_VERSION_IN_RANGE */
 
 	val |= g4x_infoframe_enable(type);
 	val &= ~VIDEO_DIP_FREQ_MASK;
@@ -1058,10 +1080,18 @@ static void ibx_set_infoframes(struct intel_encoder *encoder,
 			       const struct drm_connector_state *conn_state)
 {
 	struct drm_i915_private *dev_priv = to_i915(encoder->base.dev);
+#if LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0)
+	struct intel_crtc *intel_crtc = to_intel_crtc(crtc_state->uapi.crtc);
+#elif LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
 	struct intel_crtc *crtc = to_intel_crtc(crtc_state->uapi.crtc);
+#endif /* LINUX_VERSION_IN_RANGE */
 	struct intel_digital_port *dig_port = enc_to_dig_port(encoder);
 	struct intel_hdmi *intel_hdmi = &dig_port->hdmi;
+#if LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0)
+	i915_reg_t reg = TVIDEO_DIP_CTL(intel_crtc->pipe);
+#elif LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
 	i915_reg_t reg = TVIDEO_DIP_CTL(crtc->pipe);
+#endif /* LINUX_VERSION_IN_RANGE */
 	u32 val = intel_de_read(dev_priv, reg);
 	u32 port = VIDEO_DIP_PORT(encoder->port);
 
@@ -1117,9 +1147,17 @@ static void cpt_set_infoframes(struct intel_encoder *encoder,
 			       const struct drm_connector_state *conn_state)
 {
 	struct drm_i915_private *dev_priv = to_i915(encoder->base.dev);
+#if LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0)
+	struct intel_crtc *intel_crtc = to_intel_crtc(crtc_state->uapi.crtc);
+#elif LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
 	struct intel_crtc *crtc = to_intel_crtc(crtc_state->uapi.crtc);
+#endif /* LINUX_VERSION_IN_RANGE */
 	struct intel_hdmi *intel_hdmi = enc_to_intel_hdmi(encoder);
+#if LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0)
+	i915_reg_t reg = TVIDEO_DIP_CTL(intel_crtc->pipe);
+#elif LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
 	i915_reg_t reg = TVIDEO_DIP_CTL(crtc->pipe);
+#endif /* LINUX_VERSION_IN_RANGE */
 	u32 val = intel_de_read(dev_priv, reg);
 
 	assert_hdmi_port_disabled(intel_hdmi);
@@ -1484,12 +1522,22 @@ static int kbl_repositioning_enc_en_signal(struct intel_connector *connector,
 {
 	struct drm_i915_private *dev_priv = to_i915(connector->base.dev);
 	struct intel_digital_port *dig_port = intel_attached_dig_port(connector);
+#if LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0)
+	struct drm_crtc *crtc = connector->base.state->crtc;
+	struct intel_crtc *intel_crtc = container_of(crtc,
+                                             struct intel_crtc, base);
+#elif LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
 	struct intel_crtc *crtc = to_intel_crtc(connector->base.state->crtc);
+#endif /* LINUX_VERSION_IN_RANGE */
 	u32 scanline;
 	int ret;
 
 	for (;;) {
+#if LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0)
+		scanline = intel_de_read(dev_priv, PIPEDSL(intel_crtc->pipe));
+#elif LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
 		scanline = intel_de_read(dev_priv, PIPEDSL(crtc->pipe));
+#endif /* LINUX_VERSION_IN_RANGE */
 		if (scanline > 100 && scanline < 200)
 			break;
 		usleep_range(25, 50);
@@ -1939,7 +1987,12 @@ static bool intel_hdmi_sink_bpc_possible(struct drm_connector *connector,
 		if (ycbcr420_output)
 			return hdmi->y420_dc_modes & DRM_EDID_YCBCR420_DC_36;
 		else
+#if (LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0) && UBUNTU_BACKPORT_RELEASE_CODE >= UBUNTU_BACKPORT_RELEASE_VERSION(1004,4)) \
+	|| (LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0) && UBUNTU_BACKPORT_RELEASE_CODE >= UBUNTU_BACKPORT_RELEASE_VERSION(1035,38))
+			return info->edid_hdmi_rgb444_dc_modes & DRM_EDID_HDMI_DC_36;
+#else
 			return info->edid_hdmi_dc_modes & DRM_EDID_HDMI_DC_36;
+#endif /* #define UBUNTU_BACKPORT_RELEASE_CODE >= UBUNTU_BACKPORT_RELEASE_VERSION(1004,4) */
 	case 10:
 		if (!has_hdmi_sink)
 			return false;
@@ -1947,7 +2000,12 @@ static bool intel_hdmi_sink_bpc_possible(struct drm_connector *connector,
 		if (ycbcr420_output)
 			return hdmi->y420_dc_modes & DRM_EDID_YCBCR420_DC_30;
 		else
+#if (LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0) && UBUNTU_BACKPORT_RELEASE_CODE >= UBUNTU_BACKPORT_RELEASE_VERSION(1004,4)) \
+	|| (LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0) && UBUNTU_BACKPORT_RELEASE_CODE >= UBUNTU_BACKPORT_RELEASE_VERSION(1035,38))
+			return info->edid_hdmi_rgb444_dc_modes & DRM_EDID_HDMI_DC_30;
+#else
 			return info->edid_hdmi_dc_modes & DRM_EDID_HDMI_DC_30;
+#endif /* #define UBUNTU_BACKPORT_RELEASE_CODE >= UBUNTU_BACKPORT_RELEASE_VERSION(1004,4) */
 	case 8:
 		return true;
 	default:
@@ -3036,7 +3094,8 @@ int intel_hdmi_dsc_get_slice_height(int vactive)
  * intel_hdmi_dsc_get_num_slices - get no. of dsc slices based on dsc encoder
  * and dsc decoder capabilities
  *
- * @crtc_state: intel crtc_state
+ * @mode: drm_display_mode for which num of slices are needed
+ * @output_format : pipe output format
  * @src_max_slices: maximum slices supported by the DSC encoder
  * @src_max_slice_width: maximum slice width supported by DSC encoder
  * @hdmi_max_slices: maximum slices supported by sink DSC decoder
@@ -3046,7 +3105,8 @@ int intel_hdmi_dsc_get_slice_height(int vactive)
  * and decoder.
  */
 int
-intel_hdmi_dsc_get_num_slices(const struct intel_crtc_state *crtc_state,
+intel_hdmi_dsc_get_num_slices(const struct drm_display_mode *mode,
+			      enum intel_output_format output_format,
 			      int src_max_slices, int src_max_slice_width,
 			      int hdmi_max_slices, int hdmi_throughput)
 {
@@ -3068,7 +3128,7 @@ intel_hdmi_dsc_get_num_slices(const struct intel_crtc_state *crtc_state,
 	int max_throughput; /* max clock freq. in khz per slice */
 	int max_slice_width;
 	int slice_width;
-	int pixel_clock = crtc_state->hw.adjusted_mode.crtc_clock;
+	int pixel_clock = mode->crtc_clock;
 
 	if (!hdmi_throughput)
 		return 0;
@@ -3079,8 +3139,8 @@ intel_hdmi_dsc_get_num_slices(const struct intel_crtc_state *crtc_state,
 	 * for 4:4:4 is 1.0. Multiplying these factors by 10 and later
 	 * dividing adjusted clock value by 10.
 	 */
-	if (crtc_state->output_format == INTEL_OUTPUT_FORMAT_YCBCR444 ||
-	    crtc_state->output_format == INTEL_OUTPUT_FORMAT_RGB)
+	if (output_format == INTEL_OUTPUT_FORMAT_YCBCR444 ||
+	    output_format == INTEL_OUTPUT_FORMAT_RGB)
 		kslice_adjust = 10;
 	else
 		kslice_adjust = 5;
@@ -3135,7 +3195,7 @@ intel_hdmi_dsc_get_num_slices(const struct intel_crtc_state *crtc_state,
 		else
 			return 0;
 
-		slice_width = DIV_ROUND_UP(crtc_state->hw.adjusted_mode.hdisplay, target_slices);
+		slice_width = DIV_ROUND_UP(mode->hdisplay, target_slices);
 		if (slice_width >= max_slice_width)
 			min_slices = target_slices + 1;
 	} while (slice_width >= max_slice_width);
@@ -3151,6 +3211,7 @@ intel_hdmi_dsc_get_num_slices(const struct intel_crtc_state *crtc_state,
  * @slice_width: dsc slice width supported by the source and sink
  * @num_slices: num of slices supported by the source and sink
  * @output_format: video output format
+ * @bpc: bits per color
  * @hdmi_all_bpp: sink supports decoding of 1/16th bpp setting
  * @hdmi_max_chunk_bytes: max bytes in a line of chunks supported by sink
  *
@@ -3158,7 +3219,7 @@ intel_hdmi_dsc_get_num_slices(const struct intel_crtc_state *crtc_state,
  */
 int
 intel_hdmi_dsc_get_bpp(int src_fractional_bpp, int slice_width, int num_slices,
-		       enum intel_output_format output_format,
+		       enum intel_output_format output_format, u8 bpc,
 		       bool hdmi_all_bpp, int hdmi_max_chunk_bytes)
 {
 	int max_dsc_bpp, min_dsc_bpp;
@@ -3176,18 +3237,17 @@ intel_hdmi_dsc_get_bpp(int src_fractional_bpp, int slice_width, int num_slices,
 	 * for each bpp we check if no of bytes can be supported by HDMI sink
 	 */
 
-	/* Assuming: bpc as 8*/
 	if (output_format == INTEL_OUTPUT_FORMAT_YCBCR420) {
 		min_dsc_bpp = 6;
-		max_dsc_bpp = 3 * 4; /* 3*bpc/2 */
+		max_dsc_bpp = 3 * bpc / 2;
 	} else if (output_format == INTEL_OUTPUT_FORMAT_YCBCR444 ||
 		   output_format == INTEL_OUTPUT_FORMAT_RGB) {
 		min_dsc_bpp = 8;
-		max_dsc_bpp = 3 * 8; /* 3*bpc */
+		max_dsc_bpp = 3 * bpc;
 	} else {
 		/* Assuming 4:2:2 encoding */
 		min_dsc_bpp = 7;
-		max_dsc_bpp = 2 * 8; /* 2*bpc */
+		max_dsc_bpp = 2 * bpc;
 	}
 
 	/*

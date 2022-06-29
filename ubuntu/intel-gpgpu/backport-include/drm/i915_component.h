@@ -1,24 +1,17 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 #ifndef __BACKPORT_I915_COMPONENT_H
 #define __BACKPORT_I915_COMPONENT_H
 #include_next <drm/i915_component.h>
 
-#define I915_COMPONENT_IAF 	4
+#define i915_component_type LINUX_I915_BACKPORT(i915_component_type)
+#define I915_COMPONENT_AUDIO LINUX_I915_BACKPORT(I915_COMPONENT_AUDIO)
+#define I915_COMPONENT_HDCP LINUX_I915_BACKPORT(I915_COMPONENT_HDCP)
+#define I915_COMPONENT_PXP LINUX_I915_BACKPORT(I915_COMPONENT_PXP)
+#define I915_COMPONENT_IAF LINUX_I915_BACKPORT(I915_COMPONENT_IAF)
+enum i915_component_type {
+	I915_COMPONENT_AUDIO = 1,
+	I915_COMPONENT_HDCP,
+	I915_COMPONENT_PXP,
+	I915_COMPONENT_IAF,
+};
 
 #endif /* __BACKPORT_I915_COMPONENT_H */

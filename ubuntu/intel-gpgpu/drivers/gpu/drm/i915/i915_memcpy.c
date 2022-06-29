@@ -1,21 +1,4 @@
 /*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
-/*
  * Copyright © 2016 Intel Corporation
  *
  * Permission is hereby granted, free of charge, to any person obtaining a
@@ -43,6 +26,7 @@
 
 #if defined(CONFIG_X86)
 #include <asm/fpu/api.h>
+#include <linux/iosys-map.h>
 
 #include "i915_memcpy.h"
 
@@ -185,6 +169,7 @@ void i915_memcpy_init_early(struct drm_i915_private *dev_priv)
 	    !boot_cpu_has(X86_FEATURE_HYPERVISOR))
 		static_branch_enable(&has_movntdqa);
 }
+
 #else
 
 #include <asm/string.h>
@@ -205,3 +190,31 @@ void i915_memcpy_init_early(struct drm_i915_private *dev_priv)
 }
 
 #endif
+
+/**
+ * i915_memcpy_iosys_map: perform a memcpy between address in smap to dmap
+ * @dmap: destination iosys map pointer
+ * @src: source iosysmap pointer
+ * @len: how many bytes to copy
+ *
+ * i915_memcpy_iosys_map copies @len bytes from adress in @smap to @dmap
+ * Note that vaddr in smap and dmap must be aligned to 16 bytes and
+ * @len must be a multiple of 16.
+ *
+ */
+void i915_memcpy_iosys_map(struct iosys_map *dmap, 
+			struct iosys_map *smap, unsigned long len)
+{
+	WARN_ON(!IS_ALIGNED((uintptr_t)smap->vaddr, 16));
+	WARN_ON(!IS_ALIGNED((uintptr_t)dmap->vaddr, 16));
+	WARN_ON(!IS_ALIGNED(len, 16));
+
+	/* a performance optimization */
+	if (!smap->is_iomem) {
+		if (!i915_memcpy_from_wc(dmap->vaddr_iomem, smap->vaddr, len))
+			iosys_map_memcpy_to(dmap, 0, smap->vaddr, len);
+	} else {
+		iosys_map_memcpy_from(dmap->vaddr, smap, 0, len);
+	}
+
+}

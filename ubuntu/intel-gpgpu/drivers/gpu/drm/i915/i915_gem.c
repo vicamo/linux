@@ -1,21 +1,4 @@
 /*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
-/*
  * Copyright © 2008-2015 Intel Corporation
  *
  * Permission is hereby granted, free of charge, to any person obtaining a
@@ -112,7 +95,8 @@ int
 i915_gem_get_aperture_ioctl(struct drm_device *dev, void *data,
 			    struct drm_file *file)
 {
-	struct i915_ggtt *ggtt = to_gt(to_i915(dev))->ggtt;
+	struct drm_i915_private *i915 = to_i915(dev);
+	struct i915_ggtt *ggtt = to_gt(i915)->ggtt;
 	struct drm_i915_gem_get_aperture *args = data;
 	struct i915_vma *vma;
 	u64 pinned;
@@ -142,7 +126,8 @@ static int i915_vma_unbind_persistent(struct i915_vma *vma,
 	/* VM already locked */
 	if (ww && ww == i915_gem_get_locking_ctx(vma->vm->root_obj)) {
 		/* locked for other than unbinding? */
-		if (!vma->vm->root_obj->evict_locked)
+		if (!(flags & I915_GEM_OBJECT_UNBIND_ACTIVE) &&
+		    (!vma->vm->root_obj->evict_locked))
 			return -EBUSY;
 
 		/* locked for unbinding */
@@ -231,10 +216,18 @@ try_again:
 		}
 
 		if (i915_vma_is_persistent(vma) &&
-		    !i915->params.enable_non_private_objects)
+		    !i915->params.enable_non_private_objects) {
 			ret = i915_vma_unbind_persistent(vma, ww, flags);
-		else
+		} else if (flags & I915_GEM_OBJECT_UNBIND_VM_TRYLOCK) {
+			if (mutex_trylock(&vma->vm->mutex)) {
+				ret = __i915_vma_unbind(vma);
+				mutex_unlock(&vma->vm->mutex);
+			} else {
+				ret = -EBUSY;
+			}
+		} else {
 			ret = i915_vma_unbind(vma);
+		}
 put_vma:
 		__i915_vma_put(vma);
 close_vm:

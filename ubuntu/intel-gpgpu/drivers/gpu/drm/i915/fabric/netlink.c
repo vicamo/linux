@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright(c) 2019 - 2021 Intel Corporation.
@@ -415,20 +398,15 @@ static enum cmd_rsp nl_process_set_port_state(struct sk_buff *msg,
 				ret = IAF_CMD_RSP_AGAIN;
 			break;
 		case IAF_CMD_OP_PORT_DISABLE:
-			if (mappings_ref_check(sd->fdev))
+			if (disable_fports(sd, port_mask, PORT_COUNT) == -EAGAIN)
 				ret = IAF_CMD_RSP_AGAIN;
-			else
-				if (disable_fports(sd, port_mask, PORT_COUNT) == -EAGAIN)
-					ret = IAF_CMD_RSP_AGAIN;
 			break;
 		case IAF_CMD_OP_PORT_USAGE_ENABLE:
 			ret = enable_usage_fports(sd, port_mask, PORT_COUNT);
 			break;
 		case IAF_CMD_OP_PORT_USAGE_DISABLE:
-			if (mappings_ref_check(sd->fdev))
+			if (disable_usage_fports(sd, port_mask, PORT_COUNT) == -EAGAIN)
 				ret = IAF_CMD_RSP_AGAIN;
-			else
-				ret = disable_usage_fports(sd, port_mask, PORT_COUNT);
 			break;
 		default:
 			ret = IAF_CMD_RSP_FAILURE;

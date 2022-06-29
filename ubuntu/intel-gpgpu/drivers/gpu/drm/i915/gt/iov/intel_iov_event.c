@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright © 2022 Intel Corporation
@@ -86,7 +69,10 @@ static int pf_handle_vf_threshold_event(struct intel_iov *iov, u32 vfid, u32 thr
 {
 	int e = threshold_key_to_enum(threshold);
 
-	if (unlikely(!vfid || vfid > pf_get_totalvfs(iov)))
+	if (unlikely(!vfid && !IS_ENABLED(CPTCFG_DRM_I915_SELFTEST)))
+		return -EINVAL;
+
+	if (unlikely(vfid > pf_get_totalvfs(iov)))
 		return -EINVAL;
 
 	if (unlikely(GEM_WARN_ON(e < 0)))
@@ -182,3 +168,7 @@ int intel_iov_event_print_events(struct intel_iov *iov, struct drm_printer *p)
 
 	return 0;
 }
+
+#if IS_ENABLED(CPTCFG_DRM_I915_SELFTEST)
+#include "selftests/selftest_live_iov_events.c"
+#endif

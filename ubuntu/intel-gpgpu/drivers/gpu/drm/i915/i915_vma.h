@@ -1,21 +1,4 @@
 /*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
-/*
  * Copyright © 2016 Intel Corporation
  *
  * Permission is hereby granted, free of charge, to any person obtaining a
@@ -305,7 +288,6 @@ int i915_vma_bind(struct i915_vma *vma,
 		  enum i915_cache_level cache_level,
 		  u32 flags,
 		  struct i915_vma_work *work);
-
 bool i915_gem_valid_gtt_space(struct i915_vma *vma, unsigned long color);
 bool i915_vma_misplaced(const struct i915_vma *vma,
 			u64 size, u64 alignment, u64 flags);
@@ -583,14 +565,32 @@ static inline struct i915_vma *i915_find_vma(struct i915_address_space *vm,
 					     u64 addr)
 {
 	struct drm_mm_node *node;
+	struct i915_vma *vma = NULL;
 
 	mutex_lock(&vm->mutex);
 	node = i915_gem_gtt_lookup(vm, addr);
-	mutex_unlock(&vm->mutex);
-	if (unlikely(!node))
-		return NULL;
+	if (likely(node)) {
+		vma = container_of(node, struct i915_vma, node);
+		if (vma) {
+			vma = i915_vma_tryget(vma);
+			if (vma) {
+				struct i915_vma *vma_temp = __i915_vma_get(vma);
 
-	return container_of(node, struct i915_vma, node);
+				if (vma_temp)
+					vma = vma_temp;
+				else {
+					i915_vma_put(vma);
+					vma = NULL;
+				}
+			}
+		}
+	}
+	mutex_unlock(&vm->mutex);
+
+	return vma;
 }
+
+void i915_vma_module_exit(void);
+int i915_vma_module_init(void);
 
 #endif

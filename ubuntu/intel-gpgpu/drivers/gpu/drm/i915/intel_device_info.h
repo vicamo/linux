@@ -1,21 +1,4 @@
 /*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
-/*
  * Copyright © 2014-2017 Intel Corporation
  *
  * Permission is hereby granted, free of charge, to any person obtaining a
@@ -114,7 +97,7 @@ enum intel_platform {
  * it is fine for the same bit to be used on multiple parent platforms.
  */
 
-#define INTEL_SUBPLATFORM_BITS (3)
+#define INTEL_SUBPLATFORM_BITS (4)
 #define INTEL_SUBPLATFORM_MASK (BIT(INTEL_SUBPLATFORM_BITS) - 1)
 
 /* HSW/BDW/SKL/KBL/CFL */
@@ -131,12 +114,18 @@ enum intel_platform {
 #define INTEL_SUBPLATFORM_G10	0
 #define INTEL_SUBPLATFORM_G11	1
 #define INTEL_SUBPLATFORM_G12	2
+#define INTEL_SUBPLATFORM_ATSM	3
 
-/* ADL-S */
-#define INTEL_SUBPLATFORM_RPL_S	0
+/* ADL */
+#define INTEL_SUBPLATFORM_RPL	0
 
 /* ADL-P */
-#define INTEL_SUBPLATFORM_N    0
+/*
+ * As #define INTEL_SUBPLATFORM_RPL 0 will apply
+ * here too, SUBPLATFORM_N will have different
+ * bit set
+ */
+#define INTEL_SUBPLATFORM_N    1
 
 enum intel_ppgtt_type {
 	INTEL_PPGTT_NONE = I915_GEM_PPGTT_NONE,
@@ -159,9 +148,10 @@ enum intel_ppgtt_type {
 	func(has_coherent_ggtt); \
 	func(gpu_reset_clobbers_display); \
 	func(has_reset_engine); \
+	func(has_3d_pipeline); \
+	func(has_4tile); \
 	func(has_eu_stall_sampling); \
 	func(has_flat_ccs); \
-	func(has_ftile); \
 	func(has_full_ps64); \
 	func(has_global_mocs); \
 	func(has_gt_error_vectors); \
@@ -171,15 +161,17 @@ enum intel_ppgtt_type {
 	func(has_heci_pxp); \
 	func(has_heci_gscfi); \
 	func(has_iaf); \
+	func(has_iov_memirq); \
+	func(has_l3_ccs_read); \
 	func(has_l3_dpf); \
 	func(has_link_copy_engines); \
 	func(has_llc); \
+	func(has_lmem_sr); \
 	func(has_lmtt_lvl2); \
 	func(has_logical_ring_contexts); \
 	func(has_logical_ring_elsq); \
 	func(has_media_ratio_mode); \
 	func(has_mem_sparing); \
-	func(has_mi_set_predicate); \
 	func(has_mslices); \
 	func(has_oa_bpc_reporting); \
 	func(has_oa_buf_128m); \
@@ -205,7 +197,6 @@ enum intel_ppgtt_type {
 	func(has_um_queues); \
 	func(unfenced_needs_alignment); \
 	func(hws_needs_physical); \
-	func(lacks_3d_pipeline); \
 	func(oam_uses_vdbox0_channel);
 
 #define DEV_INFO_DISPLAY_FOR_EACH_FLAG(func) \

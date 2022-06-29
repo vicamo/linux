@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 /* SPDX-License-Identifier: MIT */
 /*
  * Copyright(c) 2019 - 2022 Intel Corporation.
@@ -25,6 +8,9 @@
 
 #define IAF_VERSION 1
 
+#if IS_ENABLED(CONFIG_AUXILIARY_BUS)
+#include <linux/auxiliary_bus.h>
+#endif
 #include <linux/types.h>
 
 /**
@@ -128,6 +114,9 @@ struct dpa_space {
  * @sd_cnt: parent subdevice count
  * @socket_id: device socket information
  * @slot: PCI/CXL slot number
+ * @aux_dev: Auxiliary bus device
+ * @resources: Array of resources (Assigned by i915, the IRQ/MEM for the device)
+ * @num_resources: number of resources in resources array
  * @register_dev: Register an IAF instance and ops with the parent device
  * @unregister_dev: Unregister an IAF instance from the parent device
  * @dev_event: Notify parent that an event has occurred
@@ -141,6 +130,12 @@ struct iaf_pdata {
 	u8 sd_cnt;
 	u8 socket_id;
 	u8 slot;
+
+#if IS_ENABLED(CONFIG_AUXILIARY_BUS)
+	struct auxiliary_device aux_dev;
+	struct resource *resources;
+	u32 num_resources;
+#endif
 
 	int (*register_dev)(void *parent, void *handle, u32 fabric_id,
 			    const struct iaf_ops *ops);

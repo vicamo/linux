@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 /* SPDX-License-Identifier: MIT */
 /*
  * Copyright © 2019 Intel Corporation
@@ -32,13 +15,12 @@
 
 #include "i915_buddy.h"
 
-#define I915_MAX_TILES 4
-
 struct i915_gem_ww_ctx;
 struct drm_i915_private;
 struct drm_i915_gem_object;
 struct intel_memory_region;
 struct sg_table;
+struct ttm_resource;
 
 enum intel_memory_type {
 	INTEL_MEMORY_SYSTEM = I915_MEMORY_CLASS_SYSTEM,
@@ -159,7 +141,7 @@ int intel_memory_region_reserve(struct intel_memory_region *mem,
 				u64 offset, u64 size);
 
 struct intel_memory_region *
-intel_memory_region_create(struct drm_i915_private *i915,
+intel_memory_region_create(struct intel_gt *gt,
 			   resource_size_t start,
 			   resource_size_t size,
 			   resource_size_t min_page_size,
@@ -188,5 +170,7 @@ static inline void intel_memory_region_flush(struct intel_memory_region *mem)
 	/* Flush any pending work to free blocks region */
 	flush_work(&mem->pd_put.work);
 }
+
+const char *intel_memory_region_id2str(enum intel_region_id id);
 
 #endif

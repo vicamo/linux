@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright © 2019 Intel Corporation
@@ -252,7 +235,7 @@ static void gen11_rc6_enable(struct intel_rc6 *rc6)
 			GEN6_RC_CTL_EI_MODE(1);
 
 	/* Wa_22012237902 - disable coarse PG for PVC BD A0 */
-	if (IS_PVC_BD_REVID(rc6_to_i915(rc6), PVC_BD_REVID_A0, PVC_BD_REVID_B0)) {
+	if (IS_PVC_BD_STEP(rc6_to_i915(rc6), STEP_A0, STEP_B0)) {
 		set(uncore, GEN9_PG_ENABLE, 0);
 		return;
 	}
@@ -412,7 +395,7 @@ static void gen6_rc6_enable(struct intel_rc6 *rc6)
 	    GEN6_RC_CTL_HW_ENABLE;
 
 	rc6vids = 0;
-	ret = snb_pcode_read(i915, GEN6_PCODE_READ_RC6VIDS, &rc6vids, NULL);
+	ret = snb_pcode_read(rc6_to_gt(rc6)->uncore, GEN6_PCODE_READ_RC6VIDS, &rc6vids, NULL);
 	if (GRAPHICS_VER(i915) == 6 && ret) {
 		drm_dbg(&i915->drm, "Couldn't check for BIOS workaround\n");
 	} else if (GRAPHICS_VER(i915) == 6 &&
@@ -422,7 +405,7 @@ static void gen6_rc6_enable(struct intel_rc6 *rc6)
 			GEN6_DECODE_RC6_VID(rc6vids & 0xff), 450);
 		rc6vids &= 0xffff00;
 		rc6vids |= GEN6_ENCODE_RC6_VID(450);
-		ret = snb_pcode_write(i915, GEN6_PCODE_WRITE_RC6VIDS, rc6vids);
+		ret = snb_pcode_write(rc6_to_gt(rc6)->uncore, GEN6_PCODE_WRITE_RC6VIDS, rc6vids);
 		if (ret)
 			drm_err(&i915->drm,
 				"Couldn't fix incorrect rc6 voltage\n");
@@ -654,24 +637,15 @@ static bool rc6_supported(struct intel_rc6 *rc6)
 	 * Wa_1509372804: pvc_ct[a*]
 	 */
 	if (!i915->params.rc6_ignore_steppings &&
-	    IS_PVC_CT_REVID(rc6_to_gt(rc6), PVC_CT_XT_REVID_A0, PVC_CT_XT_REVID_B0))
+	    IS_PVC_CT_STEP(i915, STEP_A0, STEP_B0))
 		return false;
 
 	/*
 	 * Wa_1508652630
 	 */
 	if (!i915->params.rc6_ignore_steppings &&
-	    IS_PVC_BD_REVID(i915, PVC_BD_REVID_A0, PVC_BD_REVID_B0) &&
+	    IS_PVC_BD_STEP(i915, STEP_A0, STEP_B0) &&
 	    i915->remote_tiles > 0)
-		return false;
-
-	/*
-	 * Wa_16015496043 & 16015476723 - FIXME when software Wa is finalized
-	 * Wa_16015295493 & Wa_16015350383 - FIXME when pcode Wa is merged
-	 */
-
-	if (!i915->params.rc6_ignore_steppings &&
-	    IS_PVC_BD_REVID(i915, PVC_BD_REVID_B0, STEP_FOREVER))
 		return false;
 
 	return true;
@@ -711,6 +685,9 @@ static void __intel_rc6_disable(struct intel_rc6 *rc6)
 	struct drm_i915_private *i915 = rc6_to_i915(rc6);
 	struct intel_uncore *uncore = rc6_to_uncore(rc6);
 	struct intel_gt *gt = rc6_to_gt(rc6);
+
+	if (i915->quiesce_gpu)
+		return;
 
 	/* Take control of RC6 back from GuC */
 	intel_guc_rc_disable(&gt->uc.guc);

@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 /* i915_drv.c -- i830,i845,i855,i865,i915 driver -*- linux-c -*-
  */
 /*
@@ -47,7 +30,9 @@
 #include <linux/aer.h>
 #include <linux/acpi.h>
 #include <linux/device.h>
+#if !IS_ENABLED(CONFIG_AUXILIARY_BUS)
 #include <linux/mfd/core.h>
+#endif
 #include <linux/module.h>
 #include <linux/oom.h>
 #include <linux/pci.h>
@@ -83,6 +68,8 @@
 #include "display/intel_vga.h"
 
 #include "gem/i915_gem_context.h"
+#include "gem/i915_gem_create.h"
+#include "gem/i915_gem_dmabuf.h"
 #include "gem/i915_gem_ioctls.h"
 #include "gem/i915_gem_mman.h"
 #include "gem/i915_gem_pm.h"
@@ -91,8 +78,8 @@
 #include "gt/intel_gt.h"
 #include "gt/intel_gt_pm.h"
 #include "gt/intel_rc6.h"
-#include "gt/intel_gsc.h"
 #include "gt/iov/intel_iov.h"
+#include "gt/iov/intel_iov_provisioning.h"
 
 #include "spi/intel_spi.h"
 
@@ -109,12 +96,13 @@
 #include "i915_perf.h"
 #include "i915_perf_stall_cntr.h"
 #include "i915_query.h"
+#include "i915_sriov.h"
 #include "i915_suspend.h"
 #include "i915_svm.h"
 #include "i915_switcheroo.h"
 #include "i915_sysfs.h"
 #include "i915_sysrq.h"
-#include "i915_trace.h"
+#include "i915_utils.h"
 #include "i915_vgpu.h"
 #include "i915_debugger.h"
 #include "intel_dram.h"
@@ -592,8 +580,8 @@ static int i915_driver_early_probe(struct drm_i915_private *dev_priv)
 
 err_gem:
 	i915_gem_cleanup_early(dev_priv);
-	i915_drm_clients_fini(&dev_priv->clients);
 	intel_gt_driver_late_release(to_root_gt(dev_priv));
+	i915_drm_clients_fini(&dev_priv->clients);
 	vlv_suspend_cleanup(dev_priv);
 err_workqueues:
 	i915_workqueues_cleanup(dev_priv);
@@ -657,7 +645,7 @@ static void i915_clear_pcie_errors(struct pci_dev *pdev)
 static int i915_driver_check_broken_features(struct drm_i915_private *dev_priv)
 {
 #ifdef CONFIG_PCI_ATS
-	if (IS_PVC_BD_REVID(dev_priv, PVC_BD_REVID_A0, PVC_BD_REVID_B0)) {
+	if (IS_PVC_BD_STEP(dev_priv, STEP_A0, STEP_B0)) {
 		struct pci_dev *pdev = to_pci_dev(dev_priv->drm.dev);
 		u16 val;
 
@@ -689,7 +677,7 @@ static int i915_driver_check_broken_features(struct drm_i915_private *dev_priv)
 #endif /* CONFIG_PCI_ATS */
 
 	/* Wa_16014292289:pvc[bd_a0] */
-	if (IS_PVC_BD_REVID(dev_priv, PVC_BD_REVID_A0, PVC_BD_REVID_B0)) {
+	if (IS_PVC_BD_STEP(dev_priv, STEP_A0, STEP_B0)) {
 		struct pci_bus *bus = to_pci_dev(dev_priv->drm.dev)->bus;
 		struct pci_dev *pdev;
 
@@ -716,9 +704,9 @@ static void i915_driver_late_release(struct drm_i915_private *dev_priv)
 	intel_power_domains_cleanup(dev_priv);
 	i915_gem_cleanup_early(dev_priv);
 	i915_debugger_fini(dev_priv);
-	i915_drm_clients_fini(&dev_priv->clients);
 	for_each_gt(dev_priv, id, gt)
 		intel_gt_driver_late_release(gt);
+	i915_drm_clients_fini(&dev_priv->clients);
 	vlv_suspend_cleanup(dev_priv);
 	i915_workqueues_cleanup(dev_priv);
 
@@ -766,7 +754,7 @@ static void init_fake_interrupts(struct intel_gt *gt)
 		return;
 
 	if (IS_XEHPSDV_GRAPHICS_STEP(gt->i915, STEP_A0, STEP_B0 + 1) ||
-	    IS_PVC_BD_REVID(gt->i915, PVC_BD_REVID_A0, PVC_BD_REVID_B1)) {
+	    IS_PVC_BD_STEP(gt->i915, STEP_A0, STEP_B1)) {
 		gt->fake_int.delay_slow = 1000 * 1000 * 100;	/* 100ms */
 		gt->fake_int.delay_fast = 1000 * 100;		/* 100us */
 
@@ -923,6 +911,22 @@ mask_err:
 	return ret;
 }
 
+static int i915_pcode_init(struct drm_i915_private *i915)
+{
+	struct intel_gt *gt;
+	int id, ret;
+
+	for_each_gt(i915, id, gt) {
+		ret = intel_pcode_init(gt->uncore);
+		if (ret) {
+			drm_err(&gt->i915->drm, "gt%d: intel_pcode_init failed %d\n", id, ret);
+			return ret;
+		}
+	}
+
+	return 0;
+}
+
 /**
  * i915_driver_hw_probe - setup state requiring device access
  * @dev_priv: device private
@@ -983,7 +987,11 @@ static int i915_driver_hw_probe(struct drm_i915_private *dev_priv)
 	if (ret)
 		goto err_perf;
 
+#if LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
 	ret = drm_aperture_remove_conflicting_pci_framebuffers(pdev, dev_priv->drm.driver);
+#elif LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0)
+	ret = drm_aperture_remove_conflicting_pci_framebuffers(pdev, "inteldrmfb");
+#endif /* LINUX_VERSION_IN_RANGE */
 	if (ret)
 		goto err_ggtt;
 
@@ -1041,9 +1049,11 @@ static int i915_driver_hw_probe(struct drm_i915_private *dev_priv)
 
 	intel_opregion_init(dev_priv);
 
-	ret = intel_pcode_init(dev_priv);
+	ret = i915_pcode_init(dev_priv);
 	if (ret)
 		goto err_msi;
+
+	intel_pm_vram_sr_setup(dev_priv);
 
 	/*
 	 * Fill the dram structure to get the system dram info. This will be
@@ -1105,7 +1115,11 @@ void i915_driver_register(struct drm_i915_private *dev_priv)
 
 	i915_gem_driver_register(dev_priv);
 	i915_pmu_register(dev_priv);
+#if IS_ENABLED(CONFIG_AUXILIARY_BUS)
+	intel_iaf_init_aux(dev_priv);
+#else
 	intel_iaf_init_mfd(dev_priv);
+#endif
 
 	intel_vgpu_register(dev_priv);
 
@@ -1151,7 +1165,6 @@ void i915_driver_register(struct drm_i915_private *dev_priv)
  */
 static void i915_driver_unregister(struct drm_i915_private *dev_priv)
 {
-	struct pci_dev *pdev = to_pci_dev(dev_priv->drm.dev);
 	struct intel_gt *gt;
 	unsigned int i;
 
@@ -1162,12 +1175,13 @@ static void i915_driver_unregister(struct drm_i915_private *dev_priv)
 	intel_runtime_pm_disable(&dev_priv->runtime_pm);
 	intel_power_domains_disable(dev_priv);
 
+#if !IS_ENABLED(CONFIG_AUXILIARY_BUS)
 	/*
 	 * mfd devices may be registered individually either by gt or display,
 	 * but they are unregistered all at once from i915
 	 */
-	mfd_remove_devices(&pdev->dev);
-
+	mfd_remove_devices(dev_priv->drm.dev);
+#endif
 	intel_display_driver_unregister(dev_priv);
 
 	i915_hwmon_unregister(dev_priv);
@@ -1184,8 +1198,14 @@ static void i915_driver_unregister(struct drm_i915_private *dev_priv)
 
 	i915_unregister_sysrq(dev_priv);
 
-	/* check if we already unplugged in handling a PCI error */
-	if (!dev_priv->drm.unplugged) {
+	/*
+	 * check if we already unplugged in handling a PCI error
+	 * check for quiesce_gpu as we are faking the drm unplug
+	 * in that path.
+	 * FIXME: This check is not needed when unbind is called
+	 * in error_detected callback
+	 */
+	if (!dev_priv->drm.unplugged || dev_priv->quiesce_gpu) {
 		i915_teardown_sysfs(dev_priv);
 		drm_dev_unplug(&dev_priv->drm);
 	}
@@ -1197,7 +1217,7 @@ void
 i915_print_iommu_status(struct drm_i915_private *i915, struct drm_printer *p)
 {
 	drm_printf(p, "iommu: %s\n",
-		   str_enabled_disabled(intel_vtd_active(i915)));
+		   str_enabled_disabled(i915_vtd_active(i915)));
 }
 
 static void i915_welcome_messages(struct drm_i915_private *dev_priv)
@@ -1328,7 +1348,7 @@ int i915_driver_probe(struct pci_dev *pdev, const struct pci_device_id *ent)
 
 	if (i915->params.smem_access_control == I915_SMEM_ACCESS_CONTROL_DEFAULT) {
 		if (IS_XEHPSDV_GRAPHICS_STEP(i915, STEP_A0,  STEP_B0) ||
-		    IS_PVC_BD_REVID(i915, PVC_BD_REVID_A0, PVC_BD_REVID_B0)) {
+		    IS_PVC_BD_STEP(i915, STEP_A0, STEP_B0)) {
 			/* Wa_16012239583:pvc */
 			i915->bind_ctxt_ready = false;
 			i915->params.smem_access_control = 5;
@@ -1387,7 +1407,7 @@ int i915_driver_probe(struct pci_dev *pdev, const struct pci_device_id *ent)
 	i915->do_release = true;
 
 	if ((IS_XEHPSDV_GRAPHICS_STEP(i915, STEP_A0, STEP_B0) ||
-	     IS_PVC_BD_REVID(i915, PVC_BD_REVID_A0, PVC_BD_REVID_B0)) &&
+	     IS_PVC_BD_STEP(i915, STEP_A0, STEP_B0)) &&
 	    i915->params.smem_access_control == 5)
 		i915->bind_ctxt_ready = true;
 
@@ -1804,6 +1824,8 @@ static int i915_drm_suspend_late(struct drm_device *dev, bool hibernation)
 
 	disable_rpm_wakeref_asserts(rpm);
 
+	i915_sriov_suspend_late(dev_priv);
+
 	/* Must be called before GGTT is suspended. */
 	intel_dpt_suspend(dev_priv);
 	ret = i915_gem_suspend_late(dev_priv);
@@ -1829,10 +1851,10 @@ static int i915_drm_suspend_late(struct drm_device *dev, bool hibernation)
 	}
 
 	/*
-	* FIXME: Temporary hammer to avoid freezing the machine on our DGFX
-	* This should be totally removed when we handle the pci states properly
-	* on runtime PM and on s2idle cases.
-	*/
+	 * FIXME: Temporary hammer to avoid freezing the machine on our DGFX
+	 * This should be totally removed when we handle the pci states properly
+	 * on runtime PM and on s2idle cases.
+	 */
 	if (suspend_to_idle(dev_priv))
 		pci_d3cold_disable(pdev);
 
@@ -1886,7 +1908,7 @@ static int i915_drm_resume(struct drm_device *dev)
 
 	disable_rpm_wakeref_asserts(&dev_priv->runtime_pm);
 
-	ret = intel_pcode_init(dev_priv);
+	ret = i915_pcode_init(dev_priv);
 	if (ret)
 		return ret;
 
@@ -2039,6 +2061,8 @@ static int i915_drm_resume_early(struct drm_device *dev)
 	i915_gem_resume_early(dev_priv);
 	/* Must be called after GGTT is resumed. */
 	intel_dpt_resume(dev_priv);
+
+	i915_sriov_resume_early(dev_priv);
 
 out:
 	enable_rpm_wakeref_asserts(&dev_priv->runtime_pm);
@@ -2198,6 +2222,31 @@ static int i915_pm_restore(struct device *kdev)
 	return i915_pm_resume(kdev);
 }
 
+static int intel_runtime_idle(struct device *kdev)
+{
+	struct drm_i915_private *dev_priv = kdev_to_i915(kdev);
+	int ret = 1;
+
+	if (!HAS_LMEM_SR(dev_priv)) {
+		/*TODO: Prepare for D3Cold-Off */
+		goto out;
+	}
+
+	disable_rpm_wakeref_asserts(&dev_priv->runtime_pm);
+
+	ret = intel_pm_vram_sr(dev_priv, true);
+	if (!ret)
+		drm_dbg(&dev_priv->drm, "VRAM Self Refresh enabled\n");
+
+	enable_rpm_wakeref_asserts(&dev_priv->runtime_pm);
+
+out:
+	pm_runtime_mark_last_busy(kdev);
+	pm_runtime_autosuspend(kdev);
+
+	return ret;
+}
+
 static int intel_runtime_suspend(struct device *kdev)
 {
 	struct drm_i915_private *dev_priv = kdev_to_i915(kdev);
@@ -2210,7 +2259,7 @@ static int intel_runtime_suspend(struct device *kdev)
 	if (drm_WARN_ON_ONCE(&dev_priv->drm, !HAS_RUNTIME_PM(dev_priv)))
 		return -ENODEV;
 
-	drm_dbg_kms(&dev_priv->drm, "Suspending device\n");
+	drm_dbg(&dev_priv->drm, "Suspending device\n");
 
 	disable_rpm_wakeref_asserts(rpm);
 
@@ -2255,10 +2304,10 @@ static int intel_runtime_suspend(struct device *kdev)
 			"Unclaimed access detected prior to suspending\n");
 
 	/*
-	* FIXME: Temporary hammer to avoid freezing the machine on our DGFX
-	* This should be totally removed when we handle the pci states properly
-	* on runtime PM and on s2idle cases.
-	*/
+	 * FIXME: Temporary hammer to avoid freezing the machine on our DGFX
+	 * This should be totally removed when we handle the pci states properly
+	 * on runtime PM and on s2idle cases.
+	 */
 	pci_d3cold_disable(pdev);
 	rpm->suspended = true;
 
@@ -2290,7 +2339,7 @@ static int intel_runtime_suspend(struct device *kdev)
 	if (!IS_VALLEYVIEW(dev_priv) && !IS_CHERRYVIEW(dev_priv))
 		intel_hpd_poll_enable(dev_priv);
 
-	drm_dbg_kms(&dev_priv->drm, "Device suspended\n");
+	drm_dbg(&dev_priv->drm, "Device suspended\n");
 	return 0;
 }
 
@@ -2306,7 +2355,7 @@ static int intel_runtime_resume(struct device *kdev)
 	if (drm_WARN_ON_ONCE(&dev_priv->drm, !HAS_RUNTIME_PM(dev_priv)))
 		return -ENODEV;
 
-	drm_dbg_kms(&dev_priv->drm, "Resuming device\n");
+	drm_dbg(&dev_priv->drm, "Resuming device\n");
 
 	drm_WARN_ON_ONCE(&dev_priv->drm, atomic_read(&rpm->wakeref_count));
 	disable_rpm_wakeref_asserts(rpm);
@@ -2352,7 +2401,7 @@ static int intel_runtime_resume(struct device *kdev)
 		drm_err(&dev_priv->drm,
 			"Runtime resume failed, disabling it (%d)\n", ret);
 	else
-		drm_dbg_kms(&dev_priv->drm, "Device resumed\n");
+		drm_dbg(&dev_priv->drm, "Device resumed\n");
 
 	return ret;
 }
@@ -2393,6 +2442,7 @@ const struct dev_pm_ops i915_pm_ops = {
 	.restore = i915_pm_restore,
 
 	/* S0ix (via runtime suspend) event handlers */
+	.runtime_idle = intel_runtime_idle,
 	.runtime_suspend = intel_runtime_suspend,
 	.runtime_resume = intel_runtime_resume,
 };
@@ -2510,6 +2560,7 @@ static const struct drm_ioctl_desc i915_ioctls[] = {
 	DRM_IOCTL_DEF_DRV(I915_GEM_THROTTLE, i915_gem_throttle_ioctl, DRM_RENDER_ALLOW),
 	DRM_IOCTL_DEF_DRV(I915_GEM_ENTERVT, drm_noop, DRM_AUTH|DRM_MASTER|DRM_ROOT_ONLY),
 	DRM_IOCTL_DEF_DRV(I915_GEM_LEAVEVT, drm_noop, DRM_AUTH|DRM_MASTER|DRM_ROOT_ONLY),
+	DRM_IOCTL_DEF_DRV(I915_GEM_CREATE_EXT, i915_gem_create_ext_ioctl, DRM_RENDER_ALLOW),
 	DRM_IOCTL_DEF_DRV(I915_GEM_PREAD, i915_gem_pread_ioctl, DRM_RENDER_ALLOW),
 	DRM_IOCTL_DEF_DRV(I915_GEM_PWRITE, i915_gem_pwrite_ioctl, DRM_RENDER_ALLOW),
 	DRM_IOCTL_DEF_DRV(I915_GEM_MMAP, i915_gem_mmap_ioctl, DRM_RENDER_ALLOW),
@@ -2553,6 +2604,21 @@ static const struct drm_ioctl_desc i915_ioctls[] = {
 	PRELIM_DRM_IOCTL_DEF_DRV(I915_GEM_CACHE_RESERVE, i915_gem_cache_reserve_ioctl, DRM_RENDER_ALLOW),
 	PRELIM_DRM_IOCTL_DEF_DRV(I915_GEM_VM_PREFETCH, i915_gem_vm_prefetch_ioctl, DRM_RENDER_ALLOW),
 };
+
+/*
+ * Interface history:
+ *
+ * 1.1: Original.
+ * 1.2: Add Power Management
+ * 1.3: Add vblank support
+ * 1.4: Fix cmdbuffer path, add heap destroy
+ * 1.5: Add vblank pipe configuration
+ * 1.6: - New ioctl for scheduling buffer swaps on vertical blank
+ *      - Support vertical blank on secondary display pipe
+ */
+#define DRIVER_MAJOR		1
+#define DRIVER_MINOR		6
+#define DRIVER_PATCHLEVEL	0
 
 static const struct drm_driver i915_drm_driver = {
 	/* Don't use MTRRs here; the Xserver or userspace app should

@@ -1,24 +1,10 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright © 2020 Intel Corporation
  */
+
+#include "gem/i915_gem_userptr.h"
+
 #include "gt/gen8_ppgtt.h"
 #include "gt/intel_context.h"
 #include "gt/intel_gt.h"
@@ -33,6 +19,36 @@
 #include "gem/i915_gem_mman.h"
 #include "intel_pagefault.h"
 #include "intel_uncore.h"
+#include "gem/i915_gem_vm_bind.h"
+
+/**
+ * DOC: Recoverable page fault implications
+ *
+ * Modern GPU hardware support recoverable page fault. This has extensive
+ * implications to driver implementation.
+ *
+ * DMA fence is used extensively to track object activity for cross-device
+ * and cross-application synchronization. But if recoverable page fault is
+ * enabled, using of DMA fence can potentially induce deadlock: A pending
+ * page fault holds up the GPU work which holds up the dma fence signaling,
+ * and memory allocation is usually required to resolve a page fault, but
+ * memory allocation is not allowed to gate dma fence signaling.
+ *
+ * Non-long-run context usually uses DMA fence for GPU job/object completion
+ * tracking, thus faultable vm is not allowed for non-long-run context.
+ *
+ * Suspend fence is used to suspend long run context before we unbind
+ * BOs, in case of userptr invalidation, memory shrinking or eviction.
+ * For faultable vm, there is no need to use suspend fence: we directly
+ * unbind BOs w/o suspend context and BOs will be rebound during a recoverable
+ * page fault handling thereafter.
+ *
+ * DMA fences attached to vm's active are used to track vm's activity.
+ * i.e., driver wait on those dma fences for vm to be idle. This method
+ * is useful for non-faultable vm. For faultable vm, we don't support
+ * any DMA fence because of the deadlock described above. Thus, we can't attach
+ * any DMA fences, including suspend fence or request fence, to a faultable vm.
+ */
 
 struct page_fault_info {
 	u8 access_type;
@@ -177,7 +193,6 @@ int intel_pagefault_process_page_fault_msg(struct intel_guc *guc,
 
 static void print_recoverable_fault(struct recoverable_page_fault_info *info)
 {
-	/*XXX: Move to trace_printk */
 	DRM_DEBUG_DRIVER("\n\tASID: %d\n"
 			 "\tVFID: %d\n"
 			 "\tPDATA: 0x%04x\n"
@@ -206,10 +221,10 @@ static bool userptr_needs_rebind(struct drm_i915_gem_object *obj)
 
 	if (!i915_gem_object_is_userptr(obj))
 		return ret;
-	read_lock(&i915->mm.notifier_lock);
+	i915_gem_userptr_lock_mmu_notifier(i915);
 	if (i915_gem_object_userptr_submit_done(obj))
 		ret = true;
-	read_unlock(&i915->mm.notifier_lock);
+	i915_gem_userptr_unlock_mmu_notifier(i915);
 	return ret;
 }
 
@@ -220,6 +235,7 @@ static int migrate_to_lmem(struct drm_i915_gem_object *obj,
 {
 	enum intel_engine_id id = gt->rsvd_bcs;
 	struct intel_context *ce;
+	int ret;
 
 	if (!gt->engine[id])
 		return -ENODEV;
@@ -239,6 +255,14 @@ static int migrate_to_lmem(struct drm_i915_gem_object *obj,
 	i915_gem_object_release_mmap(obj);
 	GEM_BUG_ON(obj->mm.mapping);
 	GEM_BUG_ON(obj->base.filp && mapping_mapped(obj->base.filp->f_mapping));
+
+	/* unmap to avoid further update to the page[s] */
+	ret = i915_gem_object_unbind(obj, ww, I915_GEM_OBJECT_UNBIND_ACTIVE);
+	if (ret) {
+		if (ret != -EDEADLK)
+			DRM_ERROR("Cannot unmap obj(%d)\n", ret);
+		return ret;
+	}
 
 	return i915_gem_object_migrate(obj, ww, ce, lmem_id, true);
 }
@@ -281,8 +305,10 @@ static int validate_fault(struct i915_vma *vma, enum recoverable_page_fault_type
 	case FAULT_READ_NOT_PRESENT:
 		break;
 	case FAULT_WRITE_NOT_PRESENT:
-		if (i915_gem_object_is_readonly(vma->obj))
+		if (i915_gem_object_is_readonly(vma->obj)) {
+			pr_err("Write Access Violation: read only\n");
 			err = -EACCES;
+		}
 		break;
 	case FAULT_ATOMIC_NOT_PRESENT:
 	case FAULT_ATOMIC_ACCESS_VIOLATION:
@@ -331,14 +357,12 @@ static int handle_i915_mm_fault(struct intel_guc *guc,
 		return -ENOENT;
 
 	vma = i915_find_vma(vm, info->page_addr);
-	if (vma)
-		vma = i915_vma_tryget(vma);
 	if (!vma) {
 		if (vm->has_scratch) {
 			u64 length = i915_vm_has_scratch_64K(vm) ? I915_GTT_PAGE_SIZE_64K : I915_GTT_PAGE_SIZE_4K;
 
-			DRM_DEBUG_DRIVER("Bind invalid va: 0x%08x_%08x to scratch\n",
-					 upper_32_bits(info->page_addr), lower_32_bits(info->page_addr));
+			print_recoverable_fault(info);
+			DRM_DEBUG_DRIVER("Bind invalid va to scratch\n");
 			gen12_init_fault_scratch(vm, info->page_addr, length, true);
 			vm->invalidate_tlb_scratch = true;
 			return 0;
@@ -358,6 +382,7 @@ static int handle_i915_mm_fault(struct intel_guc *guc,
 	if (err)
 		goto put_vma;
 
+ retry_userptr:
 	if (i915_gem_object_is_userptr(vma->obj)) {
 		err = i915_gem_object_userptr_submit_init(vma->obj);
 		if (err)
@@ -376,12 +401,10 @@ static int handle_i915_mm_fault(struct intel_guc *guc,
 	engine = gt->engine_class[info->engine_class][info->engine_instance];
 
 	lmem_id = get_lmem_region_id(vma->obj, gt);
-	if (access_is_atomic(err_code) ||
-	    (lmem_id && i915_gem_object_should_migrate(vma->obj, lmem_id))) {
+	if (i915_gem_object_should_migrate_lmem(vma->obj, lmem_id,
+					        access_is_atomic(err_code))) {
 		err = migrate_to_lmem(vma->obj, gt, lmem_id, &ww);
 
-		if (i915_gem_object_is_lmem(vma->obj))
-			DRM_DEBUG_DRIVER("Migrated object to LMEM\n");
 		/*
 		 * Migration is best effort.
 		 * if we see -EDEADLK handle that with proper backoff. Otherwise
@@ -390,6 +413,7 @@ static int handle_i915_mm_fault(struct intel_guc *guc,
 		 */
 		if (err == -EDEADLK)
 			goto err_ww;
+
 	}
 
 	err = vma_get_pages(vma);
@@ -442,17 +466,8 @@ err_pages:
 	if (!err)
 		err = i915_vma_wait_for_bind(vma);
 	if (!err && userptr_needs_rebind(vma->obj)) {
-		err = i915_gem_ww_ctx_backoff(&ww);
 		i915_gem_ww_ctx_fini(&ww);
-		if (err) {
-			goto put_vma;
-		} else {
-			err = i915_gem_object_userptr_submit_init(vma->obj);
-			if (err)
-				goto put_vma;
-			i915_gem_ww_ctx_init(&ww, false);
-			goto retry;
-		}
+		goto retry_userptr;
 	}
  err_ww:
 	if (err == -EDEADLK) {
@@ -463,7 +478,14 @@ err_pages:
 
 	i915_gem_ww_ctx_fini(&ww);
 put_vma:
+	if (i915_gem_object_is_userptr(vma->obj)) {
+		if (err == -EAGAIN)
+			/* Need to try again in the next page fault. */
+			err = 0;
+	}
+
 	i915_vma_put(vma);
+	__i915_vma_put(vma);
 	/*
 	 * Intermediate levels of page tables could have been cached in the tlbs
 	 * which maps to scarcth entries. Make sure they are invalidated, so
@@ -475,9 +497,10 @@ put_vma:
 		for_each_gt(vm->i915, i, gt) {
 			if (!atomic_read(&vm->active_contexts_gt[i]))
 				continue;
-			intel_invalidate_tlb_range(gt, vm,
-						   i915_vma_offset(vma),
-						   vma->size);
+
+			intel_gt_invalidate_tlb_range(gt, vm,
+						      i915_vma_offset(vma),
+						      i915_vma_size(vma));
 		}
 		vm->invalidate_tlb_scratch = false;
 	}
@@ -518,16 +541,13 @@ int intel_pagefault_req_process_msg(struct intel_guc *guc,
 		return -EPROTO;
 
 	get_fault_info(payload, &info);
-	print_recoverable_fault(&info);
 
 	ret = handle_i915_mm_fault(guc, &info);
-	if (ret)
+	if (unlikely(ret)) {
+		print_recoverable_fault(&info);
 		info.fault_unsuccessful = 1;
-
-	/* XXX: Move to trace_printk */
-	DRM_DEBUG_DRIVER("Fault response: %s, ret = %d\n",
-			 info.fault_unsuccessful ?
-			 "Unsuccessful" : "Successful", ret);
+		DRM_DEBUG_DRIVER("Fault response: Unsuccessful %d\n", ret);
+	}
 
 	reply.dw0 = FIELD_PREP(PAGE_FAULT_REPLY_VALID, 1) |
 		FIELD_PREP(PAGE_FAULT_REPLY_SUCCESS, info.fault_unsuccessful) |
@@ -558,3 +578,160 @@ const char *intel_pagefault_type2str(enum recoverable_page_fault_type type)
 
 	return faults[type];
 };
+
+const char *intel_access_type2str(int type)
+{
+	static const char * const access[] = {
+		[ACCESS_TYPE_READ] = "read",
+		[ACCESS_TYPE_WRITE] = "write",
+		[ACCESS_TYPE_ATOMIC] = "atomic",
+		[ACCESS_TYPE_RESERVED] = "reserved",
+	};
+
+	if (type > ACCESS_TYPE_RESERVED || !access[type])
+		return "invalid access type";
+
+	return access[type];
+};
+static struct i915_vma *get_acc_vma(struct intel_guc *guc,
+				    struct acc_info *info)
+{
+	struct i915_address_space *vm;
+	u64 page_va;
+
+	vm = faulted_vm(guc, info->asid);
+	if (GEM_WARN_ON(!vm))
+		return NULL;
+
+	page_va = info->va_range_base + (ffs(info->sub_granularity) - 1)
+		  * sub_granularity_in_byte(info->granularity);
+
+	return i915_find_vma(vm, page_va);
+}
+
+static int acc_migrate_to_lmem(struct intel_gt *gt, struct i915_vma *vma)
+{
+	struct i915_gem_ww_ctx ww;
+	int err = 0;
+
+	i915_gem_vm_bind_lock(vma->vm);
+
+	if (!i915_vma_is_bound(vma, PIN_USER)) {
+		i915_gem_vm_bind_unlock(vma->vm);
+		return 0;
+	}
+
+	i915_gem_ww_ctx_init(&ww, false);
+
+retry:
+	err = i915_gem_object_lock(vma->obj, &ww);
+	if (!err) {
+		enum intel_region_id lmem_id;
+
+		lmem_id = get_lmem_region_id(vma->obj, gt);
+		if (lmem_id)
+			err = migrate_to_lmem(vma->obj, gt, lmem_id, &ww);
+	}
+
+	if (err == -EDEADLK) {
+		err = i915_gem_ww_ctx_backoff(&ww);
+		if (!err)
+			goto retry;
+	}
+
+	i915_gem_ww_ctx_fini(&ww);
+	i915_gem_vm_bind_unlock(vma->vm);
+
+	return err;
+}
+
+static void print_access_counter(struct acc_info *info)
+{
+	DRM_DEBUG_DRIVER("Access counter request:\n"
+			"\tType: %s\n"
+			"\tASID: %d\n"
+			"\tVFID: %d\n"
+			"\tEngine: %s[%d]\n"
+			"\tGranularity: 0x%x KB Region/ %d KB sub-granularity\n"
+			"\tSub_Granularity Vector: 0x%08x\n"
+			"\tVA Range base: 0x%016llx\n",
+			info->access_type ? "AC_NTFY_VAL" : "AC_TRIG_VAL",
+			info->asid, info->vfid,
+			intel_engine_class_repr(info->engine_class),
+			info->engine_instance,
+			granularity_in_byte(info->granularity) / SZ_1K,
+			sub_granularity_in_byte(info->granularity) / SZ_1K,
+			info->sub_granularity,
+			info->va_range_base
+			);
+}
+
+static int handle_i915_acc(struct intel_guc *guc,
+			   struct acc_info *info)
+{
+	struct intel_gt *gt = guc_to_gt(guc);
+	struct i915_vma *vma;
+
+	if (info->access_type) {
+		print_access_counter(info);
+		return 0;
+	}
+
+	vma = get_acc_vma(guc, info);
+	if (!vma) {
+		print_access_counter(info);
+		DRM_DEBUG_DRIVER("get_acc_vma failed\n");
+		return 0;
+	}
+
+	if (i915_gem_object_is_userptr(vma->obj)) {
+		int err = i915_gem_object_userptr_submit_init(vma->obj);
+
+		if (err) {
+			print_access_counter(info);
+			DRM_DEBUG_DRIVER("userptr_submit_init failed %d\n", err);
+			goto put_vma;
+		}
+	}
+
+	acc_migrate_to_lmem(gt, vma);
+
+	if (i915_gem_object_is_userptr(vma->obj))
+		i915_gem_object_userptr_submit_done(vma->obj);
+
+	trace_intel_access_counter(gt, info);
+put_vma:
+	i915_vma_put(vma);
+	__i915_vma_put(vma);
+
+	return 0;
+}
+
+static void get_access_counter_info(struct access_counter_desc *desc,
+				    struct acc_info *info)
+{
+	info->granularity = FIELD_GET(ACCESS_COUNTER_GRANULARITY, desc->dw2);
+	info->sub_granularity =	FIELD_GET(ACCESS_COUNTER_SUBG_HI, desc->dw1) << 31 |
+				FIELD_GET(ACCESS_COUNTER_SUBG_LO, desc->dw0);
+	info->engine_class = FIELD_GET(ACCESS_COUNTER_ENG_CLASS, desc->dw1);
+	info->engine_instance = FIELD_GET(ACCESS_COUNTER_ENG_INSTANCE, desc->dw1);
+	info->asid =  FIELD_GET(ACCESS_COUNTER_ASID, desc->dw1);
+	info->vfid =  FIELD_GET(ACCESS_COUNTER_VFID, desc->dw2);
+	info->access_type = FIELD_GET(ACCESS_COUNTER_TYPE, desc->dw0);
+	info->va_range_base = make_u64(desc->dw3 & ACCESS_COUNTER_VIRTUAL_ADDR_RANGE_HI,
+			      desc->dw2 & ACCESS_COUNTER_VIRTUAL_ADDR_RANGE_LO);
+
+	GEM_BUG_ON(info->engine_class > MAX_ENGINE_CLASS ||
+		   info->engine_instance > MAX_ENGINE_INSTANCE);
+}
+
+int intel_access_counter_req_process_msg(struct intel_guc *guc, const u32 *payload, u32 len)
+{
+	struct acc_info info = {};
+
+	if (unlikely(len != 4))
+		return -EPROTO;
+
+	get_access_counter_info((struct access_counter_desc *)payload, &info);
+	return handle_i915_acc(guc, &info);
+}

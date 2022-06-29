@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 /* SPDX-License-Identifier: MIT */
 /*
  * Copyright © 2020 Intel Corporation
@@ -74,6 +57,9 @@ static inline int i915_vm_move_to_active(struct i915_address_space *vm,
 					 struct intel_context *ce,
 					 struct i915_request *rq)
 {
+	if (i915_vm_page_fault_enabled(vm))
+		return 0;
+
 	return i915_active_add_suspend_fence(&vm->active, ce, rq);
 }
 

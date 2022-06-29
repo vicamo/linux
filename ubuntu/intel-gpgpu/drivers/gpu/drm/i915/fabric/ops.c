@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright(c) 2019 - 2022 Intel Corporation.
@@ -214,6 +197,69 @@ int ops_port_var_table_read(struct fsubdev *sd, u32 port, u32 link_speed, struct
 	return ops_execute(sd, &cw, 1, &op_param, ibox);
 }
 
+int ops_linkmgr_trace_mask_set(struct fsubdev *sd, u64 mask)
+{
+	const u8 op_code = MBOX_OP_CODE_LINK_MGR_TRACE_MASK_SET;
+	struct mbdb_ibox *ibox;
+	struct mbdb_linkmgr_trace_mask_set_req {
+		u64 mask;
+	} __packed req;
+	struct mbdb_op_param op_param;
+	u64 cw;
+
+	ibox = mbdb_op_build_cw_and_acquire_ibox(sd, op_code, sizeof(req), NULL, 0, &cw,
+						 NON_POSTED_CHECK_OP);
+	if (IS_ERR(ibox))
+		return PTR_ERR(ibox);
+
+	req.mask = mask;
+
+	op_param.len = sizeof(req);
+	op_param.data = &req;
+
+	return ops_execute(sd, &cw, 1, &op_param, ibox);
+}
+
+int ops_linkmgr_trace_mask_get(struct fsubdev *sd, u64 *mask)
+{
+	const u8 op_code = MBOX_OP_CODE_LINK_MGR_TRACE_MASK_GET;
+	struct mbdb_ibox *ibox;
+	u64 cw;
+
+	ibox = mbdb_op_build_cw_and_acquire_ibox(sd, op_code, 0, mask, sizeof(*mask), &cw,
+						 NON_POSTED_CHECK_OP);
+	if (IS_ERR(ibox))
+		return PTR_ERR(ibox);
+
+	return ops_execute(sd, &cw, 0, NULL, ibox);
+}
+
+int ops_linkmgr_trace_dump(struct fsubdev *sd, u32 cnt, bool first,
+			   struct mbdb_op_linkmgr_trace_dump_rsp *rsp)
+{
+	const u8 op_code = MBOX_OP_CODE_LINK_MGR_TRACE_DUMP;
+	struct mbdb_ibox *ibox;
+	struct mbdb_linkmgr_trace_dump_req {
+		u32 cnt;
+		u32 first;
+	} __packed req;
+	struct mbdb_op_param op_param;
+	u64 cw;
+
+	ibox = mbdb_op_build_cw_and_acquire_ibox(sd, op_code, sizeof(req), rsp, sizeof(*rsp), &cw,
+						 NON_POSTED_CHECK_OP);
+	if (IS_ERR(ibox))
+		return PTR_ERR(ibox);
+
+	req.cnt = cnt;
+	req.first = first;
+
+	op_param.len = sizeof(req);
+	op_param.data = &req;
+
+	return ops_execute(sd, &cw, 1, &op_param, ibox);
+}
+
 int ops_serdes_eqinfo_get(struct fsubdev *sd, u32 port, struct mbdb_serdes_eq_info_get_rsp *rsp)
 {
 	const u8 op_code = MBOX_OP_CODE_SERDES_EQINFO_GET;
@@ -291,7 +337,7 @@ int ops_statedump(struct fsubdev *sd, u32 offset, struct mbdb_statedump_rsp *rsp
 }
 
 int ops_port_status_get(struct fsubdev *sd, u32 port, u8 num_csr_ranges,
-			struct mbdb_op_csr_range *csr_ranges,
+			const struct mbdb_op_csr_range *csr_ranges,
 			struct mbdb_op_port_status_get_rsp *rsp)
 {
 	const u8 op_code = MBOX_OP_CODE_PORT_STATUS_GET;
@@ -651,6 +697,13 @@ int ops_qsfpmgr_fault_trap_ack(struct fsubdev *sd, bool posted)
 	struct mbdb_ibox *ibox;
 	u64 cw;
 
+	/*
+	 * This opcode is optional and may not be supported in firmware.
+	 * Return EIO so the caller logs a message indicating we cannot issue the ack opcode.
+	 */
+	if (!test_bit(op_code, sd->fw_version.supported_opcodes))
+		return -EIO;
+
 	ibox = mbdb_op_build_cw_and_acquire_ibox(sd, op_code, 0, NULL, 0, &cw,
 						 POSTED_CHECK_OP(posted));
 	if (IS_ERR(ibox))
@@ -674,7 +727,7 @@ int ops_reset(struct fsubdev *sd, bool posted)
 }
 
 int ops_linkmgr_port_csr_wr(struct fsubdev *sd, u32 lpn, u32 offset,
-			    void *data, u16 len, bool posted)
+			    const void *data, u16 len, bool posted)
 {
 	const u8 op_code = MBOX_OP_CODE_LINK_MGR_PORT_CSR_WR;
 	struct mbdb_ibox *ibox;

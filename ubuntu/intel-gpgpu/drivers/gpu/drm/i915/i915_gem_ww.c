@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright © 2020 Intel Corporation
@@ -86,11 +69,11 @@ int __must_check i915_gem_ww_ctx_backoff(struct i915_gem_ww_ctx *ww)
 		ret = dma_resv_lock_slow_interruptible(obj->base.resv, &ww->ctx);
 	else
 		dma_resv_lock_slow(obj->base.resv, &ww->ctx);
+
 	if (ret) {
 		i915_gem_object_put(obj);
 		goto out;
 	}
-
 	/*
 	 * Unlocking the contended lock again, if it was locked for eviction.
 	 * We will most likely not need it in the retried transaction.

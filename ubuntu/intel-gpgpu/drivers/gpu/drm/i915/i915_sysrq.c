@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright © 2021 Intel Corporation
@@ -35,7 +18,7 @@
 #include "gt/intel_timeline.h"
 
 #include "i915_drv.h"
-#include "i915_globals.h"
+#include "i915_irq.h"
 #include "i915_request.h"
 #include "i915_sysrq.h"
 #include "intel_wakeref.h"
@@ -126,6 +109,7 @@ static void show_gt(struct intel_gt *gt, struct drm_printer *p)
 {
 	struct intel_engine_cs *engine;
 	enum intel_engine_id id;
+	intel_wakeref_t wakeref;
 
 	drm_printf(p, "GT%d awake? %s [%d], %llums\n",
 		   gt->info.id,
@@ -135,7 +119,8 @@ static void show_gt(struct intel_gt *gt, struct drm_printer *p)
 	if (gt->awake)
 		intel_wakeref_show(&gt->wakeref, p);
 
-	intel_guc_print_info(&gt->uc.guc, p);
+	with_intel_gt_pm_if_awake(gt, wakeref)
+		intel_guc_print_info(&gt->uc.guc, p);
 
 	for_each_engine(engine, gt, id) {
 		if (intel_engine_is_idle(engine))
@@ -173,7 +158,6 @@ static void show_gpu(void *data)
 	show_rpm(i915, &p);
 	show_gts(i915, &p);
 	show_gpu_mem(i915, &p);
-	i915_globals_show(&p);
 }
 
 int i915_register_sysrq(struct drm_i915_private *i915)

@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 /* SPDX-License-Identifier: MIT */
 /*
  * Copyright © 2022 Intel Corporation
@@ -58,6 +41,9 @@ int i915_sriov_pf_clear_vf(struct drm_i915_private *i915, unsigned int vfid);
 
 bool i915_sriov_pf_is_auto_provisioning_enabled(struct drm_i915_private *i915);
 int i915_sriov_pf_set_auto_provisioning(struct drm_i915_private *i915, bool enable);
+
+int i915_sriov_suspend_late(struct drm_i915_private *i915);
+int i915_sriov_resume_early(struct drm_i915_private *i915);
 
 /* VF only */
 void i915_sriov_vf_start_migration_recovery(struct drm_i915_private *i915);

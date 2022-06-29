@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 /* SPDX-License-Identifier: MIT */
 /*
  * Copyright(c) 2020 - 2022 Intel Corporation.
@@ -23,11 +6,13 @@
 #ifndef IAF_DRV_H_INCLUDED
 #define IAF_DRV_H_INCLUDED
 
-#include <linux/debugfs.h>
-#include <linux/fs.h>
+#if IS_ENABLED(CONFIG_AUXILIARY_BUS)
+#include <linux/auxiliary_bus.h>
+#else
+#include <linux/platform_device.h>
+#endif
 #include <linux/irqreturn.h>
 #include <linux/mtd/mtd.h>
-#include <linux/platform_device.h>
 #include <linux/rwsem.h>
 #include <linux/semaphore.h>
 #include <linux/slab.h>
@@ -40,6 +25,8 @@
 #include <drm/intel_iaf_platform.h>
 
 #include "csr.h"
+
+#include "statedump.h"
 
 #define DRIVER_NAME "iaf"
 
@@ -233,8 +220,6 @@
 			dev_dbg(fport_dev(_p), SD_PORT_FMT _fmt, \
 				sd_index(_p->sd), _p->lpn, ##__VA_ARGS__); \
 		} while (0)
-
-#define F_DENTRY(filp) ((filp)->f_path.dentry)
 
 /**
  * struct mbdb_op_fw_version_rsp - currently loaded firmware information
@@ -534,6 +519,7 @@ struct fport_routing {
  * @kobj: kobject for this port's sysfs directory node
  * @link_failures: attribute for link_failures sysfs file
  * @link_degrades: attribute for link_degrades sysfs file
+ * @unroute_link: Entry into the list of ports that are waiting to be unrouted.
  *
  * Used throughout the driver (mostly by the port manager and routing engine)
  * to maintain information about a given port.
@@ -555,6 +541,7 @@ struct fport {
 	struct kobject *kobj;
 	struct device_attribute link_failures;
 	struct device_attribute link_degrades;
+	struct list_head unroute_link;
 };
 
 /**
@@ -764,20 +751,6 @@ struct fsubdev_routing_info {
 	u16 plane_index;
 };
 
-struct state_dump {
-	struct debugfs_blob_wrapper blob;
-	/*
-	 * Blocks so only one process can state dump across open/read/release
-	 * of the debugfs node
-	 */
-	struct semaphore state_dump_sem;
-	/*
-	 * Stops all new mailbox traffic and waits until all ops in the device
-	 * have finished
-	 */
-	struct rw_semaphore state_dump_mbdb_sem;
-};
-
 /**
  * struct fsubdev - Per-subdevice state
  * @fw_work: workitem for firmware programming
@@ -795,6 +768,7 @@ struct state_dump {
  * @ok_to_schedule_pm_work: indicates it is OK to request port management
  * @pm_triggers: event triggering for port management
  * @debugfs_dir: sd-level debugfs dentry
+ * @debugfs_port_dir: debugfs_dir/port-level debugfs dentry
  * @kobj: kobject for this sd in the sysfs tree
  * @fw_comm_errors: attribute for fw_comm_errors sysfs file
  * @fw_error: attribute for fw_error sysfs file
@@ -844,6 +818,7 @@ struct fsubdev {
 	bool ok_to_schedule_pm_work;
 	DECLARE_BITMAP(pm_triggers, NUM_PM_TRIGGERS);
 	struct dentry *debugfs_dir;
+	struct dentry *debugfs_port_dir;
 	struct kobject *kobj;
 	struct device_attribute fw_comm_errors;
 	struct device_attribute fw_error;
@@ -980,10 +955,11 @@ struct psc_presence_rule {
  * @dev_disabled: On a PCIe error, disable access to the PCI bus
  * @fwinit_refcnt: number of subdevices needing firmware initialization
  * @all_sds_inited: indicates all subdevices have been initialized
- * @pdev: platform device passed in probe
+ * @pdev: bus device passed in probe
  * @pd: platform specific data
  * @fabric_id: xarray index based on parent index and product type
  * @link_config: link config pin values read from GPIO at startup
+ * @port_unroute_list: list of ports with pending unroute request
  * @mappings_ref.lock: protect the mappings_ref data
  * @mappings_ref.count: current mapped buffer count
  * @mappings_ref.remove_in_progress: indicate unmap should show completion
@@ -1031,10 +1007,15 @@ struct fdev {
 	bool dev_disabled;
 	atomic_t fwinit_refcnt;
 	bool all_sds_inited;
+#if IS_ENABLED(CONFIG_AUXILIARY_BUS)
+	struct auxiliary_device *pdev;
+#else
 	struct platform_device *pdev;
+#endif
 	const struct iaf_pdata *pd;
 	u32 fabric_id;
 	u32 link_config;
+	struct list_head port_unroute_list;
 
 	struct {
 		/* protect the mapping count and remove_in_progress flag */
@@ -1219,10 +1200,6 @@ static inline u64 flits_to_bytes(u64 flits)
 
 	return __builtin_umulll_overflow(flits, BYTES_PER_FLIT, &bytes) ? ULLONG_MAX : bytes;
 }
-
-struct dentry *get_debugfs_root_node(void);
-ssize_t blob_read(struct file *file, char __user *user_buffer, size_t count, loff_t *ppos);
-int blob_release(struct inode *inode, struct file *file);
 
 void indicate_subdevice_error(struct fsubdev *sd, enum sd_error err);
 

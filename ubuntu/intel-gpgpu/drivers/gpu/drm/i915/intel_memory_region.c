@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright © 2019 Intel Corporation
@@ -176,17 +159,13 @@ struct intel_memory_region *
 intel_memory_region_lookup(struct drm_i915_private *i915,
 			   u16 class, u16 instance)
 {
-	int i;
+	struct intel_memory_region *mr;
+	int id;
 
 	/* XXX: consider maybe converting to an rb tree at some point */
-	for (i = 0; i < ARRAY_SIZE(i915->mm.regions); ++i) {
-		struct intel_memory_region *region = i915->mm.regions[i];
-
-		if (!region)
-			continue;
-
-		if (region->type == class && region->instance == instance)
-			return region;
+	for_each_memory_region(mr, i915, id) {
+		if (mr->type == class && mr->instance == instance)
+			return mr;
 	}
 
 	return NULL;
@@ -263,18 +242,29 @@ static int intel_memory_region_evict(struct intel_memory_region *mem,
 	struct list_head still_in_list;
 	struct drm_i915_gem_object *obj;
 	struct list_head *phases[] = {
+		/*
+		 * Purgeable objects are deemed to be free by userspace
+		 * and exist purely as a means to cache pages. They are
+		 * a resource that we can reallocate from as userspace
+		 * must revalidate the purgeable object prior to use,
+		 * and be prepared to recover if the content was lost.
+		 *
+		 * It is always preferrable to reuse the purgeable objects
+		 * as we we can immediately reallocate their pages without
+		 * swapping them out to shmemfs, even to prefer waiting
+		 * for those to complete prior to looking at inactive
+		 * objects, as those inactive objects will need to be swapped
+		 * out and so impose their own execution barrier, similar
+		 * to waiting for work completion on the purgeable lists.
+		 */
 		&mem->objects.purgeable,
-		&mem->objects.list, /* inactive objects */
-		&mem->objects.list, /* wait for active objects */
+		&mem->objects.list,
 		NULL,
 	};
 	unsigned long timeout = 0;
 	struct list_head **phase;
 	resource_size_t found;
 	int err = 0;
-
-	/* Try to release all stale kernel objects, pinned by activity */
-	intel_gt_retire_requests(mem->gt);
 
 	found = 0;
 	phase = phases;
@@ -284,9 +274,9 @@ next:
 	mutex_lock(&mem->objects.lock);
 
 	while (found < target &&
-		(obj = list_first_entry_or_null(*phase,
-						typeof(*obj),
-						mm.region_link))) {
+	       (obj = list_first_entry_or_null(*phase,
+					       typeof(*obj),
+					       mm.region_link))) {
 		unsigned long flags = 0;
 
 		list_move_tail(&obj->mm.region_link, &still_in_list);
@@ -333,6 +323,7 @@ next:
 			/* May arrive from get_pages on another bo */
 			err = __i915_gem_object_put_pages(obj);
 			if (!err && !i915_gem_object_has_pages(obj)) {
+				/* conservative estimate of reclaimed pages */
 				found += obj->base.size;
 				if (obj->mm.madv == I915_MADV_DONTNEED)
 					obj->mm.madv = __I915_MADV_PURGED;
@@ -360,18 +351,37 @@ put:
 	if (err == -EDEADLK || err == -EINTR || err == -ERESTARTSYS)
 		return err;
 
-	if (found < target && mem->i915->params.enable_eviction) {
-		phase++;
-		if (!phase[1]) /* final pass, wait for active objects */
+	if (found < target) {
+		if (!timeout && !list_empty(&still_in_list)) {
+			/* Repeat, waiting for the active objects */
 			timeout = msecs_to_jiffies(CPTCFG_DRM_I915_FENCE_TIMEOUT);
-		if (*phase)
 			goto next;
+		}
+
+		if (mem->i915->params.enable_eviction) {
+			/* And try to release all stale kernel objects */
+			intel_gt_retire_requests(mem->gt);
+
+			timeout = 0;
+			if (*++phase)
+				goto next;
+		}
 	}
 
 	if (ww)
 		i915_gem_ww_ctx_unlock_evictions(ww);
 
-	return (found < target) ? -ENOSPC : 0;
+	/*
+	 * Keep retrying the allocation until there is nothing more to evict.
+	 *
+	 * If we have made any forward progress towards completing our
+	 * allocation; retry. On the next pass, especially if we are competing
+	 * with other threads, we may find more to evict and succeed. It is
+	 * not until there is nothing left to evict on this pass and make
+	 * no forward progress, do we conclude that it is better to report
+	 * failure.
+	 */
+	return found ? 0 : -ENOSPC;
 }
 
 int
@@ -530,7 +540,7 @@ static int intel_memory_region_memtest(struct intel_memory_region *mem,
 }
 
 struct intel_memory_region *
-intel_memory_region_create(struct drm_i915_private *i915,
+intel_memory_region_create(struct intel_gt *gt,
 			   resource_size_t start,
 			   resource_size_t size,
 			   resource_size_t min_page_size,
@@ -544,7 +554,8 @@ intel_memory_region_create(struct drm_i915_private *i915,
 	if (!mem)
 		return ERR_PTR(-ENOMEM);
 
-	mem->i915 = i915;
+	mem->gt = gt;
+	mem->i915 = gt->i915;
 	mem->region = (struct resource)DEFINE_RES_MEM(start, size);
 	mem->io_start = io_start;
 	mem->min_page_size = min_page_size;
@@ -640,6 +651,7 @@ int intel_memory_regions_hw_probe(struct drm_i915_private *i915)
 
 	for (i = 0; i < ARRAY_SIZE(i915->mm.regions); i++) {
 		struct intel_memory_region *mem = ERR_PTR(-ENODEV);
+		struct intel_gt *gt;
 		u16 type, instance;
 
 		if (!HAS_REGION(i915, BIT(i)))
@@ -647,17 +659,19 @@ int intel_memory_regions_hw_probe(struct drm_i915_private *i915)
 
 		type = intel_region_map[i].class;
 		instance = intel_region_map[i].instance;
+		gt = i915->gts[instance];
+
 		switch (type) {
 		case INTEL_MEMORY_SYSTEM:
-			mem = i915_gem_shmem_setup(i915);
+			mem = i915_gem_shmem_setup(gt);
 			break;
 		case INTEL_MEMORY_STOLEN_LOCAL:
-			mem = i915_gem_stolen_lmem_setup(i915);
+			mem = i915_gem_stolen_lmem_setup(gt);
 			if (!IS_ERR(mem))
 				i915->mm.stolen_region = mem;
 			break;
 		case INTEL_MEMORY_STOLEN_SYSTEM:
-			mem = i915_gem_stolen_smem_setup(i915);
+			mem = i915_gem_stolen_smem_setup(gt);
 			if (!IS_ERR(mem))
 				i915->mm.stolen_region = mem;
 			break;
@@ -675,7 +689,6 @@ int intel_memory_regions_hw_probe(struct drm_i915_private *i915)
 		mem->id = i;
 		mem->type = type;
 		mem->instance = instance;
-		mem->gt = i915->gts[instance];
 
 		i915->mm.regions[i] = mem;
 	}
@@ -726,6 +739,25 @@ void intel_memory_regions_driver_release(struct drm_i915_private *i915)
 		if (region)
 			intel_memory_region_put(region);
 	}
+}
+
+const char *intel_memory_region_id2str(enum intel_region_id id)
+{
+	static const char * const regions[] = {
+		[INTEL_REGION_SMEM] = "smem",
+		[INTEL_REGION_LMEM] = "lmem",
+		[INTEL_REGION_LMEM1] = "lmem1",
+		[INTEL_REGION_LMEM2] = "lmem2",
+		[INTEL_REGION_LMEM3] = "lmem3",
+		[INTEL_REGION_STOLEN_SMEM] = "stolen smem",
+		[INTEL_REGION_STOLEN_LMEM] = "stolen lmem",
+		[INTEL_REGION_UNKNOWN] = "unknown",
+	};
+
+	if (id > INTEL_REGION_UNKNOWN || !regions[id])
+		return "invalid memory region";
+
+	return regions[id];
 }
 
 void intel_memory_regions_remove(struct drm_i915_private *i915)

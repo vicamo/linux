@@ -1,25 +1,11 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 #ifndef __BACKPORT_SLAB_H
 #define __BACKPORT_SLAB_H
 #include_next <linux/slab.h>
 #include <linux/version.h>
+#include <linux/sched/mm.h>
+#if LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
 #include <linux/mm.h>
+#endif /* LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0) */
 
 #if LINUX_VERSION_IS_LESS(3,4,0)
 /* This backports:
@@ -149,6 +135,8 @@ struct kmem_cache_node {
 
 #endif /* CONFIG_SLOB */
 
+#if LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
+
 #if defined(CONFIG_SLUB) || defined(CONFIG_SLAB)
 
 /**
@@ -235,4 +223,5 @@ struct slab {
 #endif
 };
 
+#endif /* LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0) */
 #endif /* __BACKPORT_SLAB_H */

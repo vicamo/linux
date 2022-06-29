@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright(c) 2020 - 2022 Intel Corporation.
@@ -22,12 +5,15 @@
  */
 
 #include <linux/bitfield.h>
+#include <linux/completion.h>
 #include <linux/crc32c.h>
 #include <linux/delay.h>
 #include <linux/firmware.h>
 #include <linux/module.h>
 #include <linux/mtd/mtd.h>
 
+#include "dev_diag.h"
+#include "error.h"
 #include "fw.h"
 #include "iaf_drv.h"
 #include "ops.h"
@@ -131,18 +117,19 @@ enum {
 #define MAX_PSC_SIZE (1024 * 1024)
 #define SPI_HEADER_SIZE (8 * 1024)
 
-#define I915_SPI_DRIVER_NAME	"i915-spi"
+#define I915_SPI_DRIVER_NAME_AUX "i915_spi"
+#define I915_SPI_DRIVER_NAME_MFD "i915-spi"
 #define PSC_REGION_QUALIFIER	".PSC"
 
+#define PVC_FW_IMAGE  "i915/pvc_iaf_ver1.bin"
+#define PVC_FW_IMAGE_DEBUG_SIGNED  "i915/pvc_iaf_ver1d.bin"
 /*
  * FW image
  */
 #if IS_ENABLED(CPTCFG_IAF_DEBUG_ALTERNATE_FW_LOAD)
-static char *fw_image = "i915/pvc_iaf_ver1.bin";
+static char *fw_image = "";
 module_param(fw_image, charp, 0600);
 MODULE_PARM_DESC(fw_image, "Retrieve FW image from specified FW file");
-#else
-static const char * const fw_image = "i915/pvc_iaf_ver1.bin";
 #endif
 
 /**
@@ -271,24 +258,24 @@ struct psc_presence_config {
 /*
  * PSC image
  */
-#if IS_ENABLED(CPTCFG_IAF_DEBUG_ALTERNATE_FW_LOAD)
-static char *psc_file_override = "i915/default_iaf.pscbin";
+static char *psc_file_override = "";
 module_param(psc_file_override, charp, 0600);
 MODULE_PARM_DESC(psc_file_override,
 		 "Get PSC data from file (via FW API) instead of flash");
-#else
-static const char * const psc_file_override;
-#endif
 
 /*
  * firmware roption override
  */
+#define ROPTION_DEFAULT      0x00000201
+#define ROPTION_DEFAULT_STR  __stringify(ROPTION_DEFAULT)
+
 #if IS_ENABLED(CPTCFG_IAF_DEBUG_FIRMWARE_ROPTION)
-static u32 firmware_roption = 0x201;
+static u32 firmware_roption = ROPTION_DEFAULT;
 module_param(firmware_roption, uint, 0600);
-MODULE_PARM_DESC(firmware_roption, "Set the firmware roption debug register (default: 0x201)");
+MODULE_PARM_DESC(firmware_roption,
+		 "Set the firmware roption debug register (default: " ROPTION_DEFAULT_STR ")");
 #else
-static const u32 firmware_roption = 0x201;
+static const u32 firmware_roption = ROPTION_DEFAULT;
 #endif
 
 /*
@@ -320,10 +307,6 @@ static void init_opcodes(void)
 	__set_bit(MBOX_OP_CODE_LINK_MGR_PORT_CSR_RD, required_runtime_opcodes);
 	__set_bit(MBOX_OP_CODE_LINK_MGR_PORT_CSR_WR, required_runtime_opcodes);
 	__set_bit(MBOX_OP_CODE_RESET, required_runtime_opcodes);
-	__set_bit(MBOX_OP_CODE_QSFP_MGR_FAULT_TRAP_NOTIFICATION,
-		  required_runtime_opcodes);
-	__set_bit(MBOX_OP_CODE_QSFP_MGR_FAULT_TRAP_ACKNOWLEDGE,
-		  required_runtime_opcodes);
 	__set_bit(MBOX_OP_CODE_LINK_MGR_PORT_STATES_GET,
 		  required_runtime_opcodes);
 	__set_bit(MBOX_OP_CODE_LINK_MGR_PORT_BEACON_SET,
@@ -1430,7 +1413,7 @@ end:
 static int init_fw(struct fsubdev *sd)
 {
 	struct fdev *dev = sd->fdev;
-	const struct psc_data *psc = (const struct psc_data *)dev->psc.data;
+	const struct psc_data *psc;
 	struct mbdb_op_fw_version_rsp *fw_version = &sd->fw_version;
 	u8 socket = sd->fdev->pd->socket_id;
 	u8 sd_idx = sd_index(sd);
@@ -1439,10 +1422,17 @@ static int init_fw(struct fsubdev *sd)
 	int cnt;
 	int err;
 
-	wait_for_completion(&dev->psc.done);
+	err = wait_for_completion_killable(&dev->psc.done);
+	if (err) {
+		sd_err(sd, "Wait for psc done failed: %d\n", err);
+		return err;
+	}
 
 	if (dev->psc.err)
 		return dev->psc.err;
+
+	/* psc is only valid after the completion and if no error occurred */
+	psc = (const struct psc_data *)READ_ONCE(dev->psc.data);
 
 	if (full_pscbin_in_memory(dev, psc->identifier.psc_format_version)) {
 		size = psc->ini_bin[socket * IAF_MAX_SUB_DEVS + sd_idx].size;
@@ -1520,7 +1510,8 @@ end:
 
 static int spi_driver_match_fn(struct device *dev, void *data)
 {
-	return strcmp(dev_driver_string(dev), I915_SPI_DRIVER_NAME) == 0;
+	return strcmp(dev_driver_string(dev), I915_SPI_DRIVER_NAME_AUX) == 0 ||
+		strcmp(dev_driver_string(dev), I915_SPI_DRIVER_NAME_MFD) == 0;
 }
 
 /**
@@ -1642,7 +1633,14 @@ static void release_pscdata(struct fdev *dev)
 
 static void fw_initialization_complete(struct fdev *dev)
 {
-	/* normally checked by init_fw, check here also in case load_fw or start_fw failed */
+	/*
+	 * A failure before init_fw() will leave memory in use by the PSCBIN
+	 * thread.  Wait for PSCBIN thread to complete before cleanup.
+	 *
+	 * NOTE: Under certain circumstances this can lead to task-hung
+	 *       message.  On driver unload or psc.done completion the hang
+	 *       will resolve.
+	 */
 	wait_for_completion(&dev->psc.done);
 
 	dev_info(fdev_dev(dev), "Firmware Version: %s\n",
@@ -1721,6 +1719,8 @@ static void load_and_init_subdev(struct fsubdev *sd)
 	else
 		sd_dbg(sd, "debug mode: skipping port init\n");
 
+	reset_errors(sd);
+
 	sd_dbg(sd, "subdevice init complete\n");
 
 cleanup:
@@ -1757,8 +1757,10 @@ static void fetch_platform_specific_config(struct fdev *dev)
 	if (fetching_psc_from_spi)
 		do {
 			dev->psc.err = request_pscdata_from_spi(dev);
-		} while (dev->psc.err == -ENODEV && cnt++ < MAX_200MS_RETRIES &&
-			 !wait_for_completion_timeout(&dev->psc.abort, msecs_to_jiffies(200)));
+		} while (dev->psc.err == -ENODEV &&
+			 cnt++ < MAX_200MS_RETRIES &&
+			 !wait_for_completion_killable_timeout(&dev->psc.abort,
+							       msecs_to_jiffies(200)));
 
 	if (dev->psc.err) {
 		dev_err(fdev_dev(dev), "Error %d requesting PSC data\n", dev->psc.err);
@@ -1788,14 +1790,45 @@ end:
 	fdev_put(dev);
 }
 
+static const char *get_fw_image(struct fdev *dev)
+{
+#if IS_ENABLED(CPTCFG_IAF_DEBUG_ALTERNATE_FW_LOAD)
+	if (fw_image && fw_image[0])
+		return fw_image;
+#endif
+
+	switch (dev->pd->product) {
+	case IAF_PONTEVECCHIO:
+		/* WA_16011092478 */
+		if (IS_ANR_STEP(&dev->sd[0], ANR_ARI_STEP_A0,
+				ANR_ARI_STEP_A_LAST)) {
+			dev_info(fdev_dev(dev), "A0 firmware\n");
+			return PVC_FW_IMAGE_DEBUG_SIGNED;
+		}
+
+		return PVC_FW_IMAGE;
+	default:
+		break;
+	}
+
+	return NULL;
+}
+
 int load_and_init_fw(struct fdev *dev)
 {
+	const char *fw_image = NULL;
 	int err;
 
 	if (dev_is_startup_debug(dev)) {
 		/* complete remaining device initialization immediately */
 		iaf_complete_init_dev(dev);
 		return 0;
+	}
+
+	fw_image = get_fw_image(dev);
+	if (!fw_image) {
+		dev_err(fdev_dev(dev), "Could not determine fw file\n");
+		return -EINVAL;
 	}
 
 	kernel_param_lock(THIS_MODULE);
@@ -1856,7 +1889,11 @@ static void queue_load_and_init_all_subdevs(struct fdev *dev)
 
 static void wrk_load_and_init_subdev(struct work_struct *work)
 {
-	load_and_init_subdev(container_of(work, struct fsubdev, fw_work));
+	struct fsubdev *sd = container_of(work, struct fsubdev, fw_work);
+
+	load_and_init_subdev(sd);
+
+	create_optional_dev_debugfs_files(sd);
 }
 
 static void wrk_load_psc_data(struct work_struct *work)

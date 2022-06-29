@@ -1,21 +1,4 @@
 /*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
-/*
  * SPDX-License-Identifier: MIT
  *
  * Copyright © 2016 Intel Corporation
@@ -49,6 +32,9 @@ static inline bool i915_gem_object_size_2big(u64 size)
 
 void i915_gem_init__objects(struct drm_i915_private *i915);
 u32 i915_gem_object_max_page_size(struct drm_i915_gem_object *obj);
+
+void i915_objects_module_exit(void);
+int i915_objects_module_init(void);
 
 struct drm_i915_gem_object *i915_gem_object_alloc(void);
 void i915_gem_object_free(struct drm_i915_gem_object *obj);
@@ -237,8 +223,8 @@ static inline int __i915_gem_object_lock(struct drm_i915_gem_object *obj,
 		ret = dma_resv_lock(obj->base.resv, ww ? &ww->ctx : NULL);
 
 	if (!ret && ww) {
-		list_add_tail(&obj->obj_link, &ww->obj_list);
 		i915_gem_object_get(obj);
+		list_add_tail(&obj->obj_link, &ww->obj_list);
 		obj->evict_locked = false;
 	}
 
@@ -253,7 +239,8 @@ static inline int __i915_gem_object_lock(struct drm_i915_gem_object *obj,
 
 	if (ret == -EDEADLK) {
 		ww->contended_evict = false;
-		ww->contended = i915_gem_object_get(obj);
+		i915_gem_object_get(obj);
+		ww->contended = obj;
 	}
 
 	return ret;
@@ -800,7 +787,9 @@ int i915_window_blt_copy(struct drm_i915_gem_object *dst,
 			 struct drm_i915_gem_object *src, bool compressed);
 int i915_setup_blt_windows(struct drm_i915_private *i915);
 void i915_teardown_blt_windows(struct drm_i915_private *i915);
-bool i915_gem_object_should_migrate(struct drm_i915_gem_object *obj,
-				    enum intel_region_id dst_region_id);
+bool i915_gem_object_should_migrate_smem(struct drm_i915_gem_object *obj);
+bool i915_gem_object_should_migrate_lmem(struct drm_i915_gem_object *obj,
+					 enum intel_region_id dst_region_id,
+					 bool is_atomic_fault);
 
 #endif

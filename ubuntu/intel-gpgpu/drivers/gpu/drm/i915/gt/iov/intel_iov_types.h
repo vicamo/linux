@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 /* SPDX-License-Identifier: MIT */
 /*
  * Copyright © 2022 Intel Corporation
@@ -113,7 +96,7 @@ struct intel_iov_provisioning {
 	struct intel_iov_config *configs;
 	struct mutex lock;
 
-	I915_SELFTEST_DECLARE(bool self_done);
+	bool self_done;
 };
 
 #define VFID(n)		(n)
@@ -121,17 +104,24 @@ struct intel_iov_provisioning {
 
 /**
  * struct intel_iov_data - Data related to one VF.
- * @flr_in_progress: FLR in progress flag
+ * @state: VF state bits
  */
 struct intel_iov_data {
-	atomic_t flr_in_progress;
+	unsigned long state;
+#define IOV_VF_FLR_IN_PROGRESS		0
+#define IOV_VF_NEEDS_FLR_START		1
+#define IOV_VF_FLR_DONE_RECEIVED	2
+#define IOV_VF_NEEDS_FLR_FINISH		3
+#define IOV_VF_FLR_FAILED		(BITS_PER_LONG - 1)
 	unsigned int adverse_events[IOV_THRESHOLD_MAX];
 };
 
 /**
  * struct intel_iov_state - Placeholder for all VFs data.
+ * @worker: event processing worker
  */
 struct intel_iov_state {
+	struct work_struct worker;
 	struct intel_iov_data *data;
 };
 

@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright © 2020 Intel Corporation
@@ -197,12 +180,10 @@ eu_stall_data_in_buf(struct i915_eu_stall_cntr_stream *stream)
 	struct per_dss_buf *dss_buf;
 	u32 read_ptr, write_ptr;
 	unsigned long irqflags;
-	u64 subslice_mask;
 	u8 s, ss;
 	int iter;
 
-	subslice_mask = intel_sseu_get_subslices(&gt->info.sseu, 0);
-	for_each_pvc_subslice(s, ss, subslice_mask, iter) {
+	for_each_pvc_subslice(s, ss, gt->info.sseu.subslice_mask, iter) {
 		dss_buf = &stream->dss_buf[iter];
 		spin_lock_irqsave(&dss_buf->lock, irqflags);
 		read_ptr = dss_buf->read;
@@ -256,13 +237,11 @@ eu_stall_cntr_buf_check(struct i915_eu_stall_cntr_stream *stream)
 	struct intel_gt *gt = stream->tile_gt;
 	struct per_dss_buf *dss_buf;
 	bool min_data_present;
-	u64 subslice_mask;
 	u8 s, ss;
 	int iter;
 
 	min_data_present = false;
-	subslice_mask = intel_sseu_get_subslices(&gt->info.sseu, 0);
-	for_each_pvc_subslice(s, ss, subslice_mask, iter) {
+	for_each_pvc_subslice(s, ss, gt->info.sseu.subslice_mask, iter) {
 		write_ptr_reg = intel_uncore_read_with_mcr_steering(gt->uncore,
 								    XEHPC_EUSTALL_REPORT,
 								    s, ss);
@@ -479,14 +458,12 @@ i915_eu_stall_buf_read_locked(struct i915_eu_stall_cntr_stream *stream,
 	struct intel_gt *gt = stream->tile_gt;
 	size_t total_size = 0;
 	u8 slice, subslice;
-	u64 subslice_mask;
 	int ret = 0, iter;
 
 	if (count == 0)
 		return -EINVAL;
 
-	subslice_mask = intel_sseu_get_subslices(&gt->info.sseu, 0);
-	for_each_pvc_subslice(slice, subslice, subslice_mask, iter) {
+	for_each_pvc_subslice(slice, subslice, gt->info.sseu.subslice_mask, iter) {
 		ret = __i915_eu_stall_buf_read(stream, buf, count, &total_size,
 					       gt, slice, subslice);
 		if (ret || count == total_size)
@@ -520,7 +497,6 @@ static int alloc_eu_stall_cntr_buf(struct i915_eu_stall_cntr_stream *stream,
 	struct drm_i915_gem_object *bo;
 	struct sseu_dev_info *sseu;
 	struct i915_vma *vma;
-	u64 subslice_mask;
 	u8 *vaddr;
 	u32 size;
 	int ret;
@@ -530,8 +506,7 @@ static int alloc_eu_stall_cntr_buf(struct i915_eu_stall_cntr_stream *stream,
 	 * and calculate total buffer size based on that.
 	 */
 	sseu = &gt->info.sseu;
-	subslice_mask = intel_sseu_get_subslices(sseu, 0);
-	size = per_dss_buf_size * fls64(subslice_mask);
+	size = per_dss_buf_size * intel_sseu_highest_xehp_dss(sseu->subslice_mask);
 
 	bo = intel_gt_object_create_lmem(gt, size, 0);
 	if (IS_ERR(bo))
@@ -567,20 +542,49 @@ err:
 	return ret;
 }
 
+static u32
+gen_eustall_base(struct i915_eu_stall_cntr_stream *stream, bool enable)
+{
+	u32 val = i915_ggtt_offset(stream->vma);
+	u32 sz = stream->per_dss_buf_size >> 18;
+
+	drm_WARN_ON(&stream->tile_gt->i915->drm, !IS_ALIGNED(val, 64));
+
+	switch (stream->per_dss_buf_size) {
+	case SZ_128K:
+		sz = 0;
+		break;
+	case SZ_256K:
+		sz = 1;
+		break;
+	case SZ_512K:
+		sz = 2;
+		break;
+	default:
+		MISSING_CASE(stream->per_dss_buf_size);
+		sz = 2;
+	}
+
+	val |= REG_FIELD_PREP(XEHPC_EUSTALL_BASE_DSS_BUF_SZ, sz);
+	if (enable)
+		val |= XEHPC_EUSTALL_BASE_ENABLE_SAMPLING;
+
+	return val;
+}
+
 static void
 i915_eu_stall_stream_enable(struct i915_eu_stall_cntr_stream *stream)
 {
 	struct intel_gt *gt = stream->tile_gt;
 	intel_wakeref_t wakeref;
-	u32 reg_value;
 
 	with_intel_runtime_pm(gt->uncore->rpm, wakeref) {
-		/* Wa_22012878696:pvc[ct_xt_a0,ct_xt_b0) */
-		if (IS_PVC_CT_REVID(gt, PVC_CT_XT_REVID_A0, PVC_CT_XT_REVID_B0))
+		/* Wa_22012878696:pvc */
+		if (IS_PVC_CT_STEP(gt->i915, STEP_A0, STEP_B0))
 			intel_uncore_forcewake_get(gt->uncore, FORCEWAKE_RENDER);
-		reg_value = intel_uncore_read(gt->uncore, XEHPC_EUSTALL_BASE);
-		reg_value |= XEHPC_EUSTALL_BASE_ENABLE_SAMPLING;
-		intel_uncore_write(gt->uncore, XEHPC_EUSTALL_BASE, reg_value);
+
+		intel_uncore_write(gt->uncore, XEHPC_EUSTALL_BASE,
+				   gen_eustall_base(stream, true));
 	}
 }
 
@@ -589,12 +593,10 @@ i915_eu_stall_stream_disable(struct i915_eu_stall_cntr_stream *stream)
 {
 	struct intel_gt *gt = stream->tile_gt;
 	intel_wakeref_t wakeref;
-	u64 subslice_mask;
 	u32 reg_value;
 	u16 s, ss;
 	int iter;
 
-	subslice_mask = intel_sseu_get_subslices(&gt->info.sseu, 0);
 	with_intel_runtime_pm(gt->uncore->rpm, wakeref) {
 		/*
 		 * Before disabling EU stall sampling, check if any of the
@@ -606,18 +608,17 @@ i915_eu_stall_stream_disable(struct i915_eu_stall_cntr_stream *stream)
 		 * after disabling EU stall sampling and may cause erroneous
 		 * stall data in the subsequent stall data sampling run.
 		 */
-		for_each_pvc_subslice(s, ss, subslice_mask, iter) {
+		for_each_pvc_subslice(s, ss, gt->info.sseu.subslice_mask, iter) {
 			reg_value = intel_uncore_read_with_mcr_steering(gt->uncore,
 									XEHPC_EUSTALL_REPORT,
 									s, ss);
 			if (reg_value & XEHPC_EUSTALL_REPORT_OVERFLOW_DROP)
 				clear_dropped_eviction_line_bit(gt->uncore, s, ss);
 		}
-		reg_value = intel_uncore_read(gt->uncore, XEHPC_EUSTALL_BASE);
-		reg_value &= ~XEHPC_EUSTALL_BASE_ENABLE_SAMPLING;
-		intel_uncore_write(gt->uncore, XEHPC_EUSTALL_BASE, reg_value);
-		/* Wa_22012878696:pvc[ct_xt_a0,ct_xt_b0) */
-		if (IS_PVC_CT_REVID(gt, PVC_CT_XT_REVID_A0, PVC_CT_XT_REVID_B0))
+		intel_uncore_write(gt->uncore, XEHPC_EUSTALL_BASE,
+				   gen_eustall_base(stream, false));
+		/* Wa_22012878696:pvc */
+		if (IS_PVC_CT_STEP(gt->i915, STEP_A0, STEP_B0))
 			intel_uncore_forcewake_put(gt->uncore, FORCEWAKE_RENDER);
 	}
 }
@@ -650,21 +651,12 @@ static int i915_eu_stall_stream_init(struct i915_eu_stall_cntr_stream *stream,
 				     struct eu_stall_open_properties *props)
 {
 	u32 write_ptr_reg, write_ptr, read_ptr_reg;
-	u32 base_addr, vaddr_offset;
+	u32 vaddr_offset;
 	struct intel_gt *gt = stream->tile_gt;
 	struct per_dss_buf *dss_buf;
 	intel_wakeref_t wakeref;
-	u64 subslice_mask;
 	int ret, iter;
 	u16 s, ss;
-	u8 sz;
-
-	if (props->eu_stall_buf_sz == SZ_128K)
-		sz = 0;
-	else if (props->eu_stall_buf_sz == SZ_256K)
-		sz = 1;
-	else
-		sz = 2;
 
 	init_waitqueue_head(&stream->poll_wq);
 	INIT_WORK(&stream->buf_check_work, eu_stall_buf_check_work_fn);
@@ -681,21 +673,16 @@ static int i915_eu_stall_stream_init(struct i915_eu_stall_cntr_stream *stream,
 	if (ret)
 		return ret;
 
-	base_addr = i915_ggtt_offset(stream->vma);
-	drm_WARN_ON(&gt->i915->drm, !IS_ALIGNED(base_addr, 64));
-
 	with_intel_runtime_pm(gt->uncore->rpm, wakeref) {
 		intel_uncore_write(gt->uncore, XEHPC_EUSTALL_BASE,
-				   REG_FIELD_PREP(XEHPC_EUSTALL_BASE_DSS_BUF_SZ, sz) |
-				   lower_32_bits(base_addr));
-		intel_uncore_write(gt->uncore, XEHPC_EUSTALL_BASE_UPPER,
-				   upper_32_bits(base_addr));
+				   gen_eustall_base(stream, false));
+		/* GGTT addresses can never be > 32 bits */
+		intel_uncore_write(gt->uncore, XEHPC_EUSTALL_BASE_UPPER, 0);
 		intel_uncore_write(gt->uncore, XEHPC_EUSTALL_CTRL,
 				   REG_FIELD_PREP(EUSTALL_MOCS, gt->mocs.uc_index << 1) |
 				   REG_FIELD_PREP(EUSTALL_SAMPLE_RATE, props->eu_stall_sample_rate));
 
-		subslice_mask = intel_sseu_get_subslices(&gt->info.sseu, 0);
-		for_each_pvc_subslice(s, ss, subslice_mask, iter) {
+		for_each_pvc_subslice(s, ss, gt->info.sseu.subslice_mask, iter) {
 			write_ptr_reg = intel_uncore_read_with_mcr_steering(gt->uncore,
 									    XEHPC_EUSTALL_REPORT,
 									    s, ss);

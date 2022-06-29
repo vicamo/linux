@@ -1,26 +1,8 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright © 2021 Intel Corporation
  */
 #include <linux/pci.h>
-#include <linux/mfd/core.h>
 
 #include "gt/intel_gt.h"
 #include "gt/intel_gt_requests.h"
@@ -104,7 +86,6 @@ static pci_ers_result_t i915_pci_error_detected(struct pci_dev *pdev,
 	 */
 	device_for_each_child(&pdev->dev, NULL, device_set_offline);
 	intel_iaf_pcie_error_notify(i915);
-	mfd_remove_devices(&pdev->dev);
 
 	for_each_gt(i915, i, gt) {
 		intel_gt_set_wedged(gt);

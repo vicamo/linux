@@ -44,10 +44,17 @@ static inline unsigned long node_nr_slabs(struct kmem_cache_node *n)
 #define count_free  LINUX_I915_BACKPORT(count_free)
 #define node_nr_objs  LINUX_I915_BACKPORT(node_nr_objs)
 
+#if LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0)
+static int count_free(struct page *page)
+{
+	return page->objects - page->inuse;
+}
+#elif LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
 static int count_free(struct slab *slab)
 {
 	return slab->objects - slab->inuse;
 }
+#endif /* LINUX_VERSION_IN_RANGE */
 
 static inline unsigned long node_nr_objs(struct kmem_cache_node *n)
 {
@@ -71,6 +78,22 @@ static inline unsigned int oo_objects(struct kmem_cache_order_objects x)
 #define count_partial  LINUX_I915_BACKPORT(count_partial)
 
 #if defined(CONFIG_SLUB_DEBUG) || defined(CONFIG_SYSFS)
+
+#if LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0)
+static unsigned long count_partial(struct kmem_cache_node *n,
+					int (*get_count)(struct page *))
+{
+	unsigned long flags;
+	unsigned long x = 0;
+	struct page *page;
+
+	spin_lock_irqsave(&n->list_lock, flags);
+	list_for_each_entry(page, &n->partial, slab_list)
+		x += get_count(page);
+	spin_unlock_irqrestore(&n->list_lock, flags);
+	return x;
+}
+#elif LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
 static unsigned long count_partial(struct kmem_cache_node *n,
 					int (*get_count)(struct slab *))
 {
@@ -84,6 +107,7 @@ static unsigned long count_partial(struct kmem_cache_node *n,
 	spin_unlock_irqrestore(&n->list_lock, flags);
 	return x;
 }
+#endif /* LINUX_VERSION_IN_RANGE */
 
 #endif /* CONFIG_SLUB */
 #endif /* CONFIG_SLUB_DEBUG || CONFIG_SYSFS */

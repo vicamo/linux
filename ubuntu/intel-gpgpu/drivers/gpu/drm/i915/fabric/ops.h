@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 /* SPDX-License-Identifier: MIT */
 /*
  * Copyright(c) 2019 - 2022 Intel Corporation.
@@ -82,6 +65,12 @@
 
 #define MBOX_OP_CODE_VARIABLE_TABLE_READ 88
 #define MBOX_OP_CODE_VARIABLE_TABLE_WRITE 89
+
+/*  Firmware and System Related Debugging opcodes */
+
+#define MBOX_OP_CODE_LINK_MGR_TRACE_DUMP 85
+#define MBOX_OP_CODE_LINK_MGR_TRACE_MASK_GET 86
+#define MBOX_OP_CODE_LINK_MGR_TRACE_MASK_SET 87
 
 #define MBOX_OP_CODE_FAULT_TRAP 254
 
@@ -196,13 +185,13 @@ struct mbdb_serdes_eq_info {
 	s32 gf0;
 	s16 hdfe;
 	u8 nrz_slice_en;
-	u8 reserved2;
+	u8 rmt_tx_lane;
 	u16 lms_sum_err;
 	u16 lms_sum_err_shf;
 	u8 tx_fir_eh[4];
 	u8 tx_fir_eh_m1;
 	u8 pll_lol_cnt;
-	u8 reserved3[2];
+	u16 pmon_ulvt_freq;
 } __packed;
 
 struct mbdb_serdes_eq_info_get_rsp {
@@ -245,6 +234,14 @@ struct mbdb_op_rpipe_set {
 
 struct port_var_data {
 	u8 tx_tuning[LANES];
+} __packed;
+
+#define MAX_TRACE_ENTRIES ((MBOX_READ_DATA_SIZE_IN_BYTES - sizeof(u64)) / sizeof(u64))
+
+struct mbdb_op_linkmgr_trace_dump_rsp {
+	u32 cnt;
+	u32 more;
+	u64 entries[MAX_TRACE_ENTRIES];
 } __packed;
 
 #define MAX_CSRS 254
@@ -350,7 +347,7 @@ int ops_statedump(struct fsubdev *sd, u32 offset, struct mbdb_statedump_rsp *rsp
 	__attribute__((nonnull(1, 3)));
 
 int ops_port_status_get(struct fsubdev *sd, u32 port, u8 num_csr_ranges,
-			struct mbdb_op_csr_range *csr_ranges,
+			const struct mbdb_op_csr_range *csr_ranges,
 			struct mbdb_op_port_status_get_rsp *rsp)
 	__attribute__((nonnull(1, 4, 5)));
 
@@ -406,7 +403,7 @@ int ops_reset(struct fsubdev *sd, bool posted)
 	__attribute__((nonnull(1)));
 
 int ops_linkmgr_port_csr_wr(struct fsubdev *sd, u32 lpn, u32 offset,
-			    void *data, u16 len, bool posted)
+			    const void *data, u16 len, bool posted)
 	__attribute__((nonnull(1, 4)));
 
 int ops_linkmgr_port_csr_rd(struct fsubdev *sd, u32 lpn, u32 offset, u16 len,
@@ -447,6 +444,16 @@ int ops_csr_raw_read(struct fsubdev *sd, u32 addr, size_t read_len, void *data)
 int ops_fw_version(struct fsubdev *sd,
 		   struct mbdb_op_fw_version_rsp *fw_version)
 	__attribute__((nonnull(1, 2)));
+
+int ops_linkmgr_trace_dump(struct fsubdev *sd, u32 cnt, bool begin,
+			   struct mbdb_op_linkmgr_trace_dump_rsp *rsp)
+	__attribute__((nonnull(1, 4)));
+
+int ops_linkmgr_trace_mask_get(struct fsubdev *sd, u64 *mask)
+	__attribute__((nonnull(1, 2)));
+
+int ops_linkmgr_trace_mask_set(struct fsubdev *sd, u64 mask)
+	__attribute__((nonnull(1)));
 
 int ops_mem_posted_wr(struct fsubdev *sd, u32 addr, const u8 *data, u32 len)
 	__attribute__((nonnull(1)));

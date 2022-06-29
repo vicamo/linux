@@ -1,27 +1,9 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright © 2020 Intel Corporation
  */
 
 #include "gt/intel_gt.h"
-#include "gt/intel_gt_regs.h"
 #include "gt/intel_hwconfig_types.h"
 #include "i915_drv.h"
 #include "i915_memcpy.h"
@@ -169,6 +151,7 @@ static int fake_hwconfig_fill_buffer(struct intel_guc_hwconfig *hwconfig)
 	return table_size;
 }
 
+/*
 static int intel_hwconf_override_klv(struct intel_guc_hwconfig *hwconfig, u32 new_key, u32 new_len, u32 *new_value)
 {
 	u32 *old_array, *new_array, *new_ptr;
@@ -225,89 +208,15 @@ static int intel_hwconf_override_klv(struct intel_guc_hwconfig *hwconfig, u32 ne
 	kfree(old_array);
 	return 0;
 }
-
-static int fused_l3_banks(struct drm_i915_private *i915)
-{
-	u32 meml3, fused_banks, fused_base;
-	bool rambo;
-
-	meml3 = intel_uncore_read(&i915->uncore, GEN10_MIRROR_FUSE3);
-	fused_banks = hweight32(meml3 & GEN12_MEML3_EN_MASK) * 12;
-	rambo = meml3 & PVC_L3_MODE_FUSE_RAMBO;
-	fused_base = hweight32(meml3 & PVC_L3_MODE_FUSE_BASE_MASK);
-
-	switch (fused_banks) {
-	case 12:
-		if (fused_base == 2)
-			fused_banks = 8;
-		break;
-	case 24:
-		if (rambo)
-			fused_banks = 32;
-		break;
-	case 48:
-		if (rambo)
-			fused_banks = 64;
-		break;
-	}
-
-	return fused_banks;
-}
-
-static int sanitize_l3_size(struct drm_i915_private *i915)
-{
-	struct intel_gt *gt = to_gt(i915);
-	struct intel_guc_hwconfig *hwconfig = &gt->uc.guc.hwconfig;
-	u32 new_size, orig_size;
-	u32 spec_banks, fused_banks;
-
-	if (i915->params.l3_size_override == 0)
-		return 0;
-
-	orig_size = intel_guc_hwconfig_get_value(hwconfig,
-					INTEL_HWCONFIG_DEPRECATED_L3_CACHE_SIZE_IN_KB);
-
-	if (i915->params.l3_size_override > 0) {
-		new_size = i915->params.l3_size_override;
-		if (new_size > orig_size) {
-			drm_err(&i915->drm, "Invalid i915.l3_size_override. Value should never exceed the original spec size of %d\n", orig_size);
-			return -EINVAL;
-		}
-		drm_info(&i915->drm, "Overriding L3_size. Original:%d New:%d\n", orig_size, new_size);
-	} else {
-		spec_banks = intel_guc_hwconfig_get_value(hwconfig,
-						INTEL_HWCONFIG_DEPRECATED_L3_BANK_COUNT);
-		fused_banks = fused_l3_banks(i915);
-
-		if (fused_banks < spec_banks) {
-			new_size = fused_banks * orig_size / spec_banks;
-			drm_info(&i915->drm, "Fused-off banks found: Limiting L3 size to %d\n", new_size);
-		}
-	}
-
-	return intel_hwconf_override_klv(hwconfig, INTEL_HWCONFIG_DEPRECATED_L3_CACHE_SIZE_IN_KB, 1, &new_size);
-}
+*/
 
 static int intel_hwconf_apply_overrides(struct intel_guc_hwconfig *hwconfig)
 {
-	struct intel_guc *guc = hwconfig_to_guc(hwconfig);
-	struct intel_gt *gt = guc_to_gt(guc);
-	int count;
-
-	/* For A0 validation only: 22011497615 */
-	if (IS_PVC_BD_REVID(gt->i915, PVC_BD_REVID_A0, PVC_BD_REVID_B0)) {
-		int ret = sanitize_l3_size(gt->i915);
-		if (ret)
-			return ret;
-	}
-
-	count = intel_gt_get_l3bank_count(gt);
-	if (count < 0)
-		return 0;
-
-	return intel_hwconf_override_klv(hwconfig,
-					 INTEL_HWCONFIG_DEPRECATED_L3_BANK_COUNT,
-					 1, &count);
+	/*
+	 * Add table workarounds here with:
+	 *   intel_hwconf_override_klv(hwconfig, INTEL_HWCONFIG_XXX, len, data);
+	 */
+	return 0;
 }
 
 /**

@@ -1,21 +1,4 @@
 /*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
-/*
  * Copyright © 2014 Intel Corporation
  *
  * Permission is hereby granted, free of charge, to any person obtaining a
@@ -222,9 +205,6 @@ i915_param_named(enable_dpcd_backlight, int, 0400,
 	"Enable support for DPCD backlight control"
 	"(-1=use per-VBT LFP backlight type setting [default], 0=disabled, 1=enable, 2=force VESA interface, 3=force Intel interface)");
 
-i915_param_named_unsafe(l3_size_override, int, 0400,
-			"Override L3 size (0:disabled (default), -1:Check Fuses, N:Force L3 size to N)");
-
 i915_param_named_unsafe(enable_rc6, bool, 0400,
 	"Enable power-saving render C-state 6. (default: true)");
 i915_param_named_unsafe(rc6_ignore_steppings, bool, 0400,
@@ -298,7 +278,11 @@ i915_param_named_unsafe(force_alloc_contig, int, 0400,
 	"0=disabled [default], 1=SMEM only, 2=LMEM only, 3=both");
 #endif
 
-i915_param_named_unsafe(prelim_override_p2p_dist, bool, 0400, "Override P2P distance check (default: false)");
+i915_param_named_unsafe(prelim_override_p2p_dist, uint, 0400,
+			"Flags to determine P2P behavior: "
+			"Use kernel configured behavior (default: 0), "
+			"Override distance check (1), "
+			"Fabric path only (2)");
 
 i915_param_named_unsafe(smem_access_control, int, 0600,
 			"Bitmask to indicate WA enabled for pcie deadlock, bits 1 and 2 are mutually exclusive"
@@ -316,9 +300,14 @@ i915_param_named_unsafe(ulls_bcs0_pm_wa, bool, 0600,
 i915_param_named_unsafe(debug_pages, uint, 0400,
 			"Extra pages allocated for debug (default=0, Bit 31 indicates LMEM)");
 
+i915_param_named_unsafe(wa16012258806, bool, 0600,
+	"Apply workaround 16012258806 (default: false)");
+
 i915_param_named_unsafe(enable_stateless_mc, bool, 0400,
 	"Set default for PVC stateless memory compression (0=disabled [default],  1=enabled)");
 
+i915_param_named_unsafe(enable_mem_fence, bool, 0400,
+			"Set this true to enable MEM_FENCE workaround (default: false");
 /*
  * This module parameter is needed because SRIOV PF and IAF are mutually
  * exclusive (see HSDES #14014623804).  Until this is fixed, the driver
@@ -328,10 +317,6 @@ i915_param_named_unsafe(enable_stateless_mc, bool, 0400,
  * SRIOV PF is required.
  */
 i915_param_named(enable_iaf, bool, 0400, "Enable IAF feature (default: true)");
-
-i915_param_named_unsafe(max_freq_limit, uint, 0400,
-			"Set GT max frequency limit in MHz (default: 0 Uses Fused max freq) "
-			"For PVC, the default max freq is limited to 1000MHz as a workaround");
 
 static __always_inline void _print_param(struct drm_printer *p,
 					 const char *name,

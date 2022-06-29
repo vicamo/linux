@@ -1,29 +1,13 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
- * Copyright(c) 2019 - 2021 Intel Corporation.
+ * Copyright(c) 2019 - 2022 Intel Corporation.
  *
  */
 
 #include <linux/module.h>
 #include <linux/debugfs.h>
 
+#include "debugfs.h"
 #include "iaf_drv.h"
 #include "routing_event.h"
 #include "routing_engine.h"
@@ -74,24 +58,33 @@ static void rem_schedule(void)
 	rem_state = REM_STATE_QUEUED;
 }
 
-static void rem_disable_change_callback(void)
+static int rem_disable_change_callback(void)
 {
+	int ret = 0;
+
 	mutex_lock(&rem_lock);
 
 	switch (rem_state) {
 	case REM_STATE_DISABLED:
-		if (!routing_disable)
+		if (!routing_disable) {
 			rem_state = REM_STATE_IDLE;
+			if (rem_pending_requests != rem_serviced_requests)
+				rem_schedule();
+		}
+
 		break;
 	case REM_STATE_IDLE:
 		if (routing_disable)
 			rem_state = REM_STATE_DISABLED;
 		break;
 	default:
+		ret = -EBUSY;
 		break;
 	}
 
 	mutex_unlock(&rem_lock);
+
+	return ret;
 }
 
 static void routing_work_fn(struct work_struct *work)
@@ -227,14 +220,18 @@ void rem_route_finish(void)
 static int rem_routing_disable_set(const char *val,
 				   const struct kernel_param *kp)
 {
-	int err = param_set_bool(val, kp);
+	bool cur = routing_disable;
+	int err;
 
+	err = param_set_bool(val, kp);
 	if (err)
 		return err;
 
-	rem_disable_change_callback();
+	err = rem_disable_change_callback();
+	if (err)
+		routing_disable = cur;
 
-	return 0;
+	return err;
 }
 
 static struct kernel_param_ops disable_ops = {
@@ -243,7 +240,7 @@ static struct kernel_param_ops disable_ops = {
 };
 
 module_param_cb(routing_disable, &disable_ops, &routing_disable, 0600);
-MODULE_PARM_DESC(routing_disable, "Disables routing engine from automatically running (default: 0)");
+MODULE_PARM_DESC(routing_disable, "Disables routing engine from automatically running (default: N) (bool)");
 
 module_param(routing_min_delay_ms, ulong, 0600);
 MODULE_PARM_DESC(routing_min_delay_ms, "Minimum delay for scheduling the routing engine in microseconds (default: 1000)");

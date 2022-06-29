@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright © 2016-2019 Intel Corporation
@@ -58,7 +41,7 @@ static void uc_expand_default_options(struct intel_uc *uc)
 	}
 
 	/* Intermediate platforms are HuC authentication only */
-	if (IS_DG1(i915) || (IS_ALDERLAKE_S(i915) && !IS_ADLS_RPLS(i915))) {
+	if (IS_ALDERLAKE_S(i915) && !IS_ADLS_RPLS(i915)) {
 		i915->params.enable_guc = ENABLE_GUC_LOAD_HUC;
 		return;
 	}
@@ -71,7 +54,7 @@ static void uc_expand_default_options(struct intel_uc *uc)
 	 * use it as an sdv
 	 */
 	if (IS_XEHPSDV(i915) ||
-	    IS_PVC_BD_REVID(i915, PVC_BD_REVID_B0, STEP_FOREVER))
+	    IS_PVC_BD_STEP(i915, STEP_B0, STEP_FOREVER))
 		i915->params.enable_guc &= ~ENABLE_GUC_LOAD_HUC;
 }
 
@@ -82,6 +65,9 @@ static int __intel_uc_reset_hw(struct intel_uc *uc)
 	struct intel_gt *gt = uc_to_gt(uc);
 	int ret;
 	u32 guc_status;
+
+	if (gt->i915->quiesce_gpu)
+		return 0;
 
 	ret = i915_inject_probe_error(gt->i915, -ENXIO);
 	if (ret)
@@ -380,6 +366,9 @@ static int __uc_sanitize(struct intel_uc *uc)
 
 	GEM_BUG_ON(!intel_uc_supports_guc(uc));
 
+	if (guc_to_gt(guc)->i915->quiesce_gpu)
+		return 0;
+
 	intel_huc_sanitize(huc);
 	intel_guc_sanitize(guc);
 
@@ -608,6 +597,13 @@ err_submission:
 err_log_capture:
 	__uc_capture_load_err_log(uc);
 err_out:
+#if IS_ENABLED(CPTCFG_DRM_I915_CAPTURE_ERROR) && IS_ENABLED(CPTCFG_DRM_I915_DEBUG_GEM)
+	if (!i915_error_injected()) {
+		drm_info(&i915->drm, "Dumping on GuC load failure...\n");
+		intel_klog_error_capture(uc_to_gt(uc), (intel_engine_mask_t) ~0U);
+	}
+#endif
+
 	/* Return GT back to RPn */
 	intel_rps_lower_unslice(&uc_to_gt(uc)->rps);
 

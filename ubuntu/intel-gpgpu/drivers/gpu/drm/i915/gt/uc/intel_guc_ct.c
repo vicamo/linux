@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright © 2016-2019 Intel Corporation
@@ -30,7 +13,6 @@
 #include "intel_guc_ct.h"
 #include "intel_pagefault.h"
 #include "gt/intel_gt.h"
-#include "gem/i915_gem_lmem.h"
 #include "gt/iov/intel_iov_event.h"
 #include "gt/iov/intel_iov_relay.h"
 #include "gt/iov/intel_iov_service.h"
@@ -269,7 +251,7 @@ int intel_guc_ct_init(struct intel_guc_ct *ct)
 	GEM_BUG_ON(ct->vma);
 
 	blob_size = 2 * CTB_DESC_SIZE + CTB_H2G_BUFFER_SIZE + CTB_G2H_BUFFER_SIZE;
-	err = intel_guc_allocate_and_map_vma(guc, blob_size, &ct->vma, &blob);
+	err = __intel_guc_allocate_and_map_vma(guc, blob_size, true, &ct->vma, &blob);
 	if (unlikely(err)) {
 		CT_PROBE_ERROR(ct, "Failed to allocate %u for CTB data (%pe)\n",
 			       blob_size, ERR_PTR(err));
@@ -487,7 +469,7 @@ static int ct_write(struct intel_guc_ct *ct,
 	 * make sure H2G buffer update and LRC tail update (if this triggering a
 	 * submission) are visible before updating the descriptor tail
 	 */
-	intel_guc_write_barrier(ct_to_guc(ct));
+	i915_write_barrier(ct_to_i915(ct), i915_gem_object_is_lmem(ct->vma->obj));
 
 	/* update local copies */
 	ctb->tail = tail;
@@ -864,7 +846,7 @@ static struct ct_incoming_msg *ct_alloc_msg(u32 num_dwords)
 {
 	struct ct_incoming_msg *msg;
 
-	msg = kmalloc(sizeof(*msg) + sizeof(u32) * num_dwords, GFP_ATOMIC);
+	msg = kmalloc(struct_size(msg, msg, num_dwords), GFP_ATOMIC);
 	if (msg)
 		msg->size = num_dwords;
 	return msg;

@@ -1,21 +1,4 @@
 /*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
-/*
  * SPDX-License-Identifier: MIT
  *
  * Copyright © 2014-2016 Intel Corporation
@@ -86,7 +69,7 @@ i915_gem_mmap_ioctl(struct drm_device *dev, void *data,
 	 * mmap ioctl is disallowed for all discrete platforms,
 	 * and for all platforms with GRAPHICS_VER > 12.
 	 */
-	if (IS_DGFX(i915) || GRAPHICS_VER(i915) > 12)
+	if (IS_DGFX(i915) || GRAPHICS_VER_FULL(i915) > IP_VER(12, 0))
 		return -EOPNOTSUPP;
 
 	if (args->flags & ~(I915_MMAP_WC))
@@ -115,7 +98,7 @@ i915_gem_mmap_ioctl(struct drm_device *dev, void *data,
 
 	if (i915_gem_object_is_lmem(obj) &&
 	    i915_is_level4_wa_active(obj->mm.region->gt) &&
-	    !i915_gem_object_should_migrate(obj, INTEL_REGION_SMEM) &&
+	    !i915_gem_object_should_migrate_smem(obj) &&
 	    obj->mm.region->instance > 0) {
 		drm_dbg(dev, "Trying to mmap an lmem object when L4wa is enabled\n");
 	}
@@ -309,7 +292,7 @@ static vm_fault_t vm_fault_cpu(struct vm_fault *vmf)
 			continue;
 
 		/* Implicitly migrate BO to SMEM if criteria met */
-		if (i915_gem_object_should_migrate(obj, INTEL_REGION_SMEM)) {
+		if (i915_gem_object_should_migrate_smem(obj)) {
 			err = i915_gem_object_migrate_to_smem(obj, &ww, false);
 			if (err)
 				continue;
@@ -776,7 +759,7 @@ __assign_mmap_offset(struct drm_file *file,
 
 	if (i915_gem_object_is_lmem(obj) &&
 	    i915_is_level4_wa_active(obj->mm.region->gt) &&
-	    !i915_gem_object_should_migrate(obj, INTEL_REGION_SMEM) &&
+	    !i915_gem_object_should_migrate_smem(obj) &&
 	    obj->mm.region->instance > 0) {
 		drm_dbg(obj->base.dev,
 			"Trying to mmap an lmem object when L4wa is enabled\n");
@@ -801,11 +784,12 @@ i915_gem_dumb_mmap_offset(struct drm_file *file,
 			  u32 handle,
 			  u64 *offset)
 {
+	struct drm_i915_private *i915 = to_i915(dev);
 	enum i915_mmap_type mmap_type;
 
 	if (pat_enabled())
 		mmap_type = I915_MMAP_TYPE_WC;
-	else if (!i915_ggtt_has_aperture(to_gt(to_i915(dev))->ggtt))
+	else if (!i915_ggtt_has_aperture(to_gt(i915)->ggtt))
 		return -ENODEV;
 	else
 		mmap_type = I915_MMAP_TYPE_GTT;
@@ -989,9 +973,14 @@ int i915_gem_update_vma_info(struct drm_i915_gem_object *obj,
 	 * requires avoiding extraneous references to their filp, hence why
 	 * we prefer to use an anonymous file for their mmaps.
 	 */
+#if LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0)
+	fput(vma->vm_file);
+	vma->vm_file = anon;
+#elif LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
 	vma_set_file(vma, anon);
 	/* Drop the initial creation reference, the vma is now holding one. */
 	fput(anon);
+#endif /* LINUX_VERSION_IN_RANGE */
 
 	switch (mmo->mmap_type) {
 	case I915_MMAP_TYPE_WC:

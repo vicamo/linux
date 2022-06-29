@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright © 2019 Intel Corporation
@@ -399,7 +382,7 @@ static int igt_mock_splintered_region(void *arg)
 	 */
 
 	size = (SZ_4G - 1) & PAGE_MASK;
-	mem = mock_region_create(i915, 0, size, PAGE_SIZE, 0);
+	mem = mock_region_create(to_gt(i915), 0, size, PAGE_SIZE, 0);
 	if (IS_ERR(mem))
 		return PTR_ERR(mem);
 
@@ -482,7 +465,7 @@ static int igt_mock_max_segment(void *arg)
 	 */
 
 	size = SZ_8G;
-	mem = mock_region_create(i915, 0, size, PAGE_SIZE, 0);
+	mem = mock_region_create(to_gt(i915), 0, size, PAGE_SIZE, 0);
 	if (IS_ERR(mem))
 		return PTR_ERR(mem);
 
@@ -1540,7 +1523,7 @@ static int igt_lmem_pages_migrate_cross_tile(void *arg)
 	return ret;
 }
 
-static int mock_selftests(struct drm_i915_private *i915,
+static int mock_selftests(struct intel_gt *gt,
 			  u64 start, u64 end, u64 chunk,
 			  unsigned int flags,
 			  bool exact)
@@ -1556,7 +1539,7 @@ static int mock_selftests(struct drm_i915_private *i915,
 	struct intel_memory_region *mem;
 	int err = 0;
 
-	mem = mock_region_create(i915, start, end - start, chunk, flags);
+	mem = mock_region_create(gt, start, end - start, chunk, flags);
 	if (IS_ERR(mem)) {
 		pr_err("failed to create memory region [%llx, %llx]\n", start, end);
 		return PTR_ERR(mem);
@@ -1598,17 +1581,17 @@ int intel_memory_region_mock_selftests(void)
 		return -ENOMEM;
 
 	/* Ideal */
-	err = mock_selftests(i915, 0, SZ_2G, SZ_4K, 0, true);
+	err = mock_selftests(to_gt(i915), 0, SZ_2G, SZ_4K, 0, true);
 	if (err)
 		goto out;
 
 	/* Slight misalignment */
-	err = mock_selftests(i915, SZ_64K, SZ_2G, SZ_4K, 0, false);
+	err = mock_selftests(to_gt(i915), SZ_64K, SZ_2G, SZ_4K, 0, false);
 	if (err)
 		goto out;
 
 	/* Second slice */
-	err = mock_selftests(i915, SZ_2G, SZ_4G, SZ_4K, 0, true);
+	err = mock_selftests(to_gt(i915), SZ_2G, SZ_4G, SZ_4K, 0, true);
 	if (err)
 		goto out;
 

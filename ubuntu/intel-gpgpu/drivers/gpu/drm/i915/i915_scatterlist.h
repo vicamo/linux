@@ -1,21 +1,4 @@
 /*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
-/*
  * SPDX-License-Identifier: MIT
  *
  * Copyright © 2016 Intel Corporation
@@ -164,8 +147,13 @@ typedef unsigned int __sg_size_t; /* see linux/scatterlist.h */
 #define sg_alloc_table(sgt, nents, gfp) \
 	overflows_type(nents, __sg_size_t) ? -E2BIG : (sg_alloc_table)(sgt, (__sg_size_t)(nents), gfp)
 
+#if LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
 #define sg_alloc_table_from_pages_segment(sgt, pages, npages, offset, size, max_segment, gfp) \
-	overflows_type(npages, __sg_size_t) ? -E2BIG : (sg_alloc_table_from_pages_segment)(sgt, pages, (__sg_size_t)(npages), offset, size, max_segment, gfp)
+       overflows_type(npages, __sg_size_t) ? -E2BIG : (sg_alloc_table_from_pages_segment)(sgt, pages, (__sg_size_t)(npages), offset, size, max_segment, gfp)
+#else
+#define __sg_alloc_table_from_pages(sgt, pages, npages, offset, size, max_segment, prv, left, gfp) \
+	overflows_type(npages, __sg_size_t) ? ERR_PTR(-E2BIG) : (__sg_alloc_table_from_pages)(sgt, pages, (__sg_size_t)(npages), offset, size, max_segment, prv, left, gfp)
+#endif /* LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0) */
 
 #define sg_alloc_table_from_pages(sgt, pages, npages, offset, size, gfp) \
 	overflows_type(npages, __sg_size_t) ? -E2BIG : (sg_alloc_table_from_pages)(sgt, pages, (__sg_size_t)(npages), offset, size, gfp)

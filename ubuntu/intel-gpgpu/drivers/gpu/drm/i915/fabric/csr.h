@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 /* SPDX-License-Identifier: MIT */
 /*
  * Copyright(c) 2019 - 2021 Intel Corporation.
@@ -343,10 +326,35 @@ static inline u32 get_raw_port_base(u8 ppn)
 #define O_LCB_ERR_INFO_FEC_ERR_LN1            0x308648
 #define O_LCB_ERR_INFO_FEC_ERR_LN2            0x308650
 #define O_LCB_ERR_INFO_FEC_ERR_LN3            0x308658
+#define O_LCB_ERR_INFO_FX_RESYNC_CNT          0x308660
 #define O_BRG_CTX_ERR_STS                     0x036000
 #define O_BRG_CTX_ERR_CLR                     0x036008
 #define O_BRG_CTX_ERR_FIRST_HOST              0x036020
 #define O_BRG_CTX_ERR_FIRST_INFO              0x036028
+#define O_SRC_CTXT_SBE_CNT                    0x036040
+#define O_DST_CTXT_SBE_CNT                    0x036048
+#define O_SRC_CTXT_MBE_CNT                    0x036050
+#define O_DST_CTXT_MBE_CNT                    0x036058
+#define O_BRG_INCMD_PKTPAR_ERR                0x036060
+#define O_BRG_INPKT_POISON_SET                0x036068
+#define O_BRG_INRSP_PKTPAR_ERR                0x036070
+#define O_BRG_INDATA_PKTPAR_ERR               0x036078
+#define O_BRG_OUTPKT_POISON_SET               0x036080
+#define O_BRG_RPM_POISON_SET                  0x036088
+#define O_TPM_BRG_POISON_SET                  0x036090
+#define O_BRG_DROP_FABRIC_REQ                 0x036098
+#define O_BRG_DROP_MDFI_REQ                   0x0360a0
+#define O_BRG_DROP_FABRIC_RSP                 0x0360a8
+#define O_BRG_DROP_MDFI_RSP                   0x0360b0
+#define O_BRG_SRCCTXT_TO                      0x0360b8
+#define O_BRG_DSTCTXT_TO                      0x0360c0
+#define O_BRG_FIDMISS                         0x0360c8
+#define O_BRG_FIDMISS_INFO                    0x0360d0
+#define O_BRG_SRCCTXT_DUP_RSP                 0x0360d8
+#define O_BRG_SRCCTXT_DUP_RSPINFO             0x0360e0
+#define O_BRG_DSTCTXT_DUP_RSP                 0x0360e8
+#define O_BRG_DSTCTXT_DUP_RSPINFO             0x0360f0
+#define O_BRG_SFID_FILTER_DROP                0x0360f8
 #define O_BRG_0_ERR_STS                       0x036100
 #define O_BRG_0_ERR_CLR                       0x036108
 #define O_BRG_0_ERR_FIRST_HOST                0x036120

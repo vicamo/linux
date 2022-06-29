@@ -1,21 +1,4 @@
 /*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
-/*
  * Copyright © 2015-2016 Intel Corporation
  *
  * Permission is hereby granted, free of charge, to any person obtaining a
@@ -215,6 +198,7 @@
 #include <linux/uuid.h>
 
 #include "gem/i915_gem_context.h"
+#include "gem/i915_gem_internal.h"
 #include "gem/i915_gem_mman.h"
 #include "gt/intel_engine_pm.h"
 #include "gt/intel_engine_regs.h"
@@ -225,6 +209,7 @@
 #include "gt/intel_gt_clock_utils.h"
 #include "gt/intel_gt_regs.h"
 #include "gt/intel_lrc.h"
+#include "gt/intel_lrc_reg.h"
 #include "gt/intel_ring.h"
 #include "gt/uc/intel_guc_slpc.h"
 
@@ -301,6 +286,7 @@ u32 i915_perf_stream_paranoid = true;
 #define OAREPORT_REASON_CTX_SWITCH     (1<<3)
 #define OAREPORT_REASON_CLK_RATIO      (1<<5)
 
+#define HAS_MI_SET_PREDICATE(i915) (GRAPHICS_VER_FULL(i915) >= IP_VER(12, 50))
 
 /* For sysctl proc_dointvec_minmax of i915_oa_max_sample_rate
  *
@@ -1941,7 +1927,7 @@ static void i915_oa_stream_destroy(struct i915_perf_stream *stream)
 	    intel_uc_uses_guc_rc(&gt->uc) &&
 	    (IS_DG2_GRAPHICS_STEP(gt->i915, G10, STEP_A0, STEP_C0) ||
 	     IS_DG2_GRAPHICS_STEP(gt->i915, G11, STEP_A0, STEP_B0) ||
-	     IS_PVC_CT_REVID(gt, PVC_CT_XT_REVID_A0, PVC_CT_XT_REVID_C0)))
+	     IS_PVC_CT_STEP(gt->i915, STEP_A0, STEP_C0)))
 		drm_WARN_ON(&gt->i915->drm,
 			    intel_guc_slpc_unset_gucrc_mode(&gt->uc.guc.slpc));
 
@@ -2231,7 +2217,7 @@ static int alloc_noa_wait(struct i915_perf_stream *stream)
 	struct i915_vma *vma;
 	const u64 delay_ticks = 0xffffffffffffffff -
 		intel_gt_ns_to_clock_interval(gt,
-					      atomic64_read(&stream->perf->noa_programming_delay));
+		atomic64_read(&stream->perf->noa_programming_delay));
 	const u32 base = stream->engine->mmio_base;
 #define CS_GPR(x) GEN8_RING_CS_GPR(base, x)
 	u32 *batch, *ts0, *cs, *jump;
@@ -3258,7 +3244,6 @@ gen12_enable_metric_set(struct i915_perf_stream *stream,
 	struct drm_i915_private *i915 = stream->perf->i915;
 	struct intel_uncore *uncore = stream->uncore;
 	struct i915_oa_config *oa_config = stream->oa_config;
-	struct intel_gt *gt = stream->engine->gt;
 	bool periodic = stream->periodic;
 	u32 period_exponent = stream->period_exponent;
 	u32 sqcnt1;
@@ -3269,7 +3254,7 @@ gen12_enable_metric_set(struct i915_perf_stream *stream,
 	 * EU NOA signals behave incorrectly if EU clock gating is enabled.
 	 * Disable thread stall DOP gating and EU DOP gating.
 	 */
-	if (IS_PVC_CT_REVID(gt, PVC_CT_XT_REVID_A0, PVC_CT_XT_REVID_B0) ||
+	if (IS_PVC_CT_STEP(i915, STEP_A0, STEP_B0) ||
 	    IS_XEHPSDV(i915) || IS_DG2(i915)) {
 		intel_uncore_write(uncore, GEN8_ROW_CHICKEN,
 				_MASKED_BIT_ENABLE(STALL_DOP_GATING_DISABLE));
@@ -3360,14 +3345,13 @@ static void gen12_disable_metric_set(struct i915_perf_stream *stream)
 {
 	struct intel_uncore *uncore = stream->uncore;
 	struct drm_i915_private *i915 = stream->perf->i915;
-	struct intel_gt *gt = stream->engine->gt;
 	u32 sqcnt1;
 
 	/*
 	 * Wa_1508761755:xehpsdv, dg2, pvc
 	 * Enable thread stall DOP gating and EU DOP gating.
 	 */
-	if (IS_PVC_CT_REVID(gt, PVC_CT_XT_REVID_A0, PVC_CT_XT_REVID_B0) ||
+	if (IS_PVC_CT_STEP(i915, STEP_A0, STEP_B0) ||
 	    IS_XEHPSDV(i915) || IS_DG2(i915)) {
 		intel_uncore_write(uncore, GEN8_ROW_CHICKEN,
 				_MASKED_BIT_DISABLE(STALL_DOP_GATING_DISABLE));
@@ -3793,7 +3777,7 @@ static int i915_oa_stream_init(struct i915_perf_stream *stream,
 	    intel_uc_uses_guc_rc(&gt->uc) &&
 	    (IS_DG2_GRAPHICS_STEP(gt->i915, G10, STEP_A0, STEP_C0) ||
 	     IS_DG2_GRAPHICS_STEP(gt->i915, G11, STEP_A0, STEP_B0) ||
-	     IS_PVC_CT_REVID(gt, PVC_CT_XT_REVID_A0, PVC_CT_XT_REVID_C0))) {
+	     IS_PVC_CT_STEP(gt->i915, STEP_A0, STEP_C0))) {
 		ret = intel_guc_slpc_override_gucrc_mode(&gt->uc.guc.slpc,
 							 SLPC_GUCRC_MODE_GUCRC_NO_RC6);
 		if (ret) {
@@ -5155,8 +5139,8 @@ addr_err:
 	return ERR_PTR(err);
 }
 
-static ssize_t show_dynamic_id(struct device *dev,
-			       struct device_attribute *attr,
+static ssize_t show_dynamic_id(struct kobject *kobj,
+			       struct kobj_attribute *attr,
 			       char *buf)
 {
 	struct i915_oa_config *oa_config =
@@ -6009,9 +5993,10 @@ static int destroy_config(int id, void *p, void *data)
 	return 0;
 }
 
-void i915_perf_sysctl_register(void)
+int i915_perf_sysctl_register(void)
 {
 	sysctl_header = register_sysctl_table(dev_root);
+	return 0;
 }
 
 void i915_perf_sysctl_unregister(void)

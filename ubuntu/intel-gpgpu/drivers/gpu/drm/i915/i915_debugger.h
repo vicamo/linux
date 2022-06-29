@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 /* SPDX-License-Identifier: MIT */
 /*
  * Copyright © 2021 Intel Corporation
@@ -27,6 +10,7 @@
 
 struct drm_device;
 struct drm_file;
+struct drm_i915_gem_object;
 struct i915_drm_client;
 struct i915_gem_context;
 struct i915_uuid_resource;
@@ -74,6 +58,10 @@ void i915_debugger_vm_bind_destroy(struct i915_drm_client *client,
 void i915_debugger_context_param_vm(const struct i915_drm_client *client,
 				    struct i915_gem_context *ctx,
 				    struct i915_address_space *vm);
+
+void i915_debugger_revoke_ptes(struct i915_vma *vma);
+
+void i915_debugger_revoke_object_ptes(struct drm_i915_gem_object *obj);
 
 void i915_debugger_context_param_engines(struct i915_gem_context *ctx);
 
@@ -128,6 +116,10 @@ static inline void i915_debugger_vm_bind_destroy(struct i915_drm_client *client,
 static inline void i915_debugger_context_param_vm(const struct i915_drm_client *client,
 						  struct i915_gem_context *ctx,
 						  struct i915_address_space *vm) { }
+
+static inline void i915_debugger_revoke_ptes(struct i915_vma *vma) { }
+
+static inline void i915_debugger_revoke_object_ptes(struct drm_i915_gem_object *obj) { }
 
 static inline void i915_debugger_context_param_engines(struct i915_gem_context *ctx) { }
 

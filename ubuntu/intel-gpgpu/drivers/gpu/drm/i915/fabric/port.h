@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 /* SPDX-License-Identifier: MIT */
 /*
  * Copyright(c) 2019 - 2021 Intel Corporation.
@@ -37,6 +20,10 @@
 void initialize_fports(struct fsubdev *sd);
 void destroy_fports(struct fsubdev *sd);
 
+int enable_port(struct fport *p);
+int disable_port(struct fport *p);
+int enable_usage_port(struct fport *p);
+int disable_usage_port(struct fport *p);
 int enable_fports(struct fsubdev *sd, unsigned long *lpnmask, u8 max_ports);
 int disable_fports(struct fsubdev *sd, unsigned long *lpnmask, u8 max_ports);
 int enable_usage_fports(struct fsubdev *sd, unsigned long *lpnmask, u8 max_ports);
@@ -47,5 +34,8 @@ void port_link_width_degrade_trap_handler(struct fsubdev *sd);
 void port_link_quality_indicator_trap_handler(struct fsubdev *sd);
 void port_qsfp_presence_trap_handler(struct fsubdev *sd);
 void port_qsfp_fault_trap_handler(struct fsubdev *sd);
+const char *fw_log_state_name(u8 s);
+int signal_pm_thread(struct fsubdev *sd, enum pm_trigger_reasons event);
+s64 ms_elapsed_since_boot(void);
 
 #endif /* end of header file */

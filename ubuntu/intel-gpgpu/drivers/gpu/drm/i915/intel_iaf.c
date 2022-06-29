@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright © 2019 - 2022 Intel Corporation
@@ -22,7 +5,11 @@
 
 #include <linux/irq.h>
 #include <linux/firmware.h>
+#if IS_ENABLED(CONFIG_AUXILIARY_BUS)
+#include <linux/auxiliary_bus.h>
+#else
 #include <linux/mfd/core.h>
+#endif
 #include <linux/mutex.h>
 #include <linux/xarray.h>
 
@@ -109,7 +96,7 @@ static struct iaf_pdata *init_pd(struct drm_i915_private *i915)
 	struct iaf_pdata *pd;
 	u32 reg;
 
-	pd = kmalloc(sizeof(*pd), GFP_KERNEL);
+	pd = kzalloc(sizeof(*pd), GFP_KERNEL);
 	if (!pd)
 		return NULL;
 
@@ -121,6 +108,10 @@ static struct iaf_pdata *init_pd(struct drm_i915_private *i915)
 	pd->socket_id = i915->intel_iaf.socket_id;
 	pd->slot = PCI_SLOT(to_pci_dev(i915->drm.dev)->devfn);
 
+#if IS_ENABLED(CONFIG_AUXILIARY_BUS)
+	pd->resources = NULL;
+	pd->num_resources = 0;
+#endif
 	pd->register_dev = register_dev;
 	pd->unregister_dev = unregister_dev;
 	pd->dev_event = dev_event;
@@ -173,15 +164,20 @@ static struct resource *init_resource(struct drm_i915_private *i915,
 
 	res = res_base;
 	for_each_gt(i915, i, gt) {
+#if IS_ENABLED(CONFIG_AUXILIARY_BUS)
+		res->start = i915->intel_iaf.irq_base + i;
+		res->end = i915->intel_iaf.irq_base + i;
+#else
 		res->start = i;
 		res->end = i;
+#endif
 		res->flags = IORESOURCE_IRQ;
 		res++;
 
 		res->start = gt->phys_addr + CD_BASE_OFFSET;
 		res->end = res->start + CD_BAR_SIZE - 1;
 		res->flags = IORESOURCE_MEM;
-		drm_info(&i915->drm, "IAF: mfd_resource = %pR\n", res);
+		drm_info(&i915->drm, "IAF: mem_resource = %pR\n", res);
 		res++;
 
 		gt->iaf_irq = i915->intel_iaf.irq_base + i;
@@ -282,7 +278,7 @@ static bool iaf_power_enabled(struct drm_i915_private *i915)
 		REG_FIELD_PREP(GEN6_PCODE_MB_PARAM1, PCODE_MBOX_CD_STATUS) |
 		REG_FIELD_PREP(GEN6_PCODE_MB_PARAM2, 0);
 	u32 val = 0;
-	int err = snb_pcode_read(i915, mbox, &val, NULL);
+	int err = snb_pcode_read(&i915->uncore, mbox, &val, NULL);
 
 	if (err)
 		return false;
@@ -309,7 +305,7 @@ void intel_iaf_init_mmio(struct drm_i915_private *i915)
 		return;
 
 	i915->intel_iaf.power_enabled = true;
-	if (IS_PVC_BD_REVID(i915, PVC_BD_REVID_B0, STEP_FOREVER)) {
+	if (IS_PVC_BD_STEP(i915, STEP_B0, STEP_FOREVER)) {
 		if (!iaf_power_enabled(i915)) {
 			i915->intel_iaf.power_enabled = false;
 			drm_warn(&i915->drm, "IAF: power disabled\n");
@@ -404,6 +400,83 @@ set_range:
 	}
 }
 
+#if IS_ENABLED(CONFIG_AUXILIARY_BUS)
+static void intel_iaf_release_dev(struct device *dev)
+{
+	struct auxiliary_device *aux = to_auxiliary_dev(dev);
+	struct iaf_pdata *pd = container_of(aux, struct iaf_pdata, aux_dev);
+
+	kfree(pd->resources);
+	pd->resources = NULL;
+
+	kfree(pd);
+}
+
+/**
+ * intel_iaf_init_aux - Initialize resources and add auxiliary bus interface
+ * @i915: valid i915 instance
+ *
+ */
+void intel_iaf_init_aux(struct drm_i915_private *i915)
+{
+	struct device *dev = &to_pci_dev(i915->drm.dev)->dev;
+	struct resource *res = NULL;
+	struct iaf_pdata *pd;
+	int err = -ENOMEM;
+	u32 res_cnt;
+
+	if (!i915->intel_iaf.present)
+		return;
+
+	if (i915->intel_iaf.index < 0) {
+		err = i915->intel_iaf.index;
+		goto fail;
+	}
+
+	WARN(IS_SRIOV_VF(i915), "Intel IAF doesn't support VF\n");
+
+	pd = init_pd(i915);
+	if (!pd)
+		goto cleanup;
+
+	res = init_resource(i915, &res_cnt);
+	if (!res)
+		goto cleanup;
+
+	pd->resources = res;
+	pd->num_resources = res_cnt;
+
+	pd->aux_dev.name = "iaf";
+	pd->aux_dev.id = pd->index;
+	pd->aux_dev.dev.parent = dev;
+	pd->aux_dev.dev.release = intel_iaf_release_dev;
+
+	err = auxiliary_device_init(&pd->aux_dev);
+	if (err)
+		goto cleanup;
+
+	err = auxiliary_device_add(&pd->aux_dev);
+	if (err) {
+		auxiliary_device_uninit(&pd->aux_dev);
+		goto cleanup;
+	}
+
+	i915->intel_iaf.pd = pd;
+
+	return;
+
+cleanup:
+	xa_erase(&intel_fdevs, i915->intel_iaf.index);
+	irq_free_descs(i915->intel_iaf.irq_base, i915->remote_tiles + 1);
+	kfree(res);
+	kfree(pd);
+	i915->intel_iaf.index = err;
+fail:
+	drm_err(&i915->drm, "IAF: Failed to initialize fabric: %d\n", err);
+}
+
+#else
+
 /**
  * intel_iaf_init_mfd - Initialize resources and add MFD interface
  * @i915: valid i915 instance
@@ -414,7 +487,7 @@ set_range:
  */
 void intel_iaf_init_mfd(struct drm_i915_private *i915)
 {
-	struct device *dev = &to_pci_dev(i915->drm.dev)->dev;
+	struct device *dev = &i915->drm.pdev->dev;
 	struct resource *res = NULL;
 	struct mfd_cell fcell = {};
 	struct iaf_pdata *pd;
@@ -426,7 +499,7 @@ void intel_iaf_init_mfd(struct drm_i915_private *i915)
 
 	if (i915->intel_iaf.index < 0) {
 		err = i915->intel_iaf.index;
-		goto exunt;
+		goto fail;
 	}
 
 	WARN(IS_SRIOV_VF(i915), "Intel IAF doesn't support VF\n");
@@ -459,17 +532,23 @@ void intel_iaf_init_mfd(struct drm_i915_private *i915)
 cleanup:
 	xa_erase(&intel_fdevs, i915->intel_iaf.index);
 	irq_free_descs(i915->intel_iaf.irq_base, i915->remote_tiles + 1);
+	kfree(res);
 	kfree(pd);
 	i915->intel_iaf.index = err;
-exunt:
+fail:
 	drm_err(&i915->drm, "IAF: Failed to initialize fabric: %d\n", err);
 }
+#endif
 
 void intel_iaf_remove(struct drm_i915_private *i915)
 {
 	if (i915->intel_iaf.index < 0)
 		return;
 
+#if IS_ENABLED(CONFIG_AUXILIARY_BUS)
+	auxiliary_device_delete(&i915->intel_iaf.pd->aux_dev);
+	auxiliary_device_uninit(&i915->intel_iaf.pd->aux_dev);
+#endif
 	xa_erase(&intel_fdevs, i915->intel_iaf.index);
 	irq_free_descs(i915->intel_iaf.irq_base, i915->remote_tiles + 1);
 

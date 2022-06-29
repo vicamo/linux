@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 /* SPDX-License-Identifier: MIT */
 /*
  * Copyright © 2020 Intel Corporation
@@ -206,8 +189,8 @@ typedef u64 gen8_pte_t;
 
 enum i915_cache_level;
 
-struct drm_i915_file_private;
 struct drm_i915_gem_object;
+struct i915_drm_client;
 struct i915_fence_reg;
 struct i915_vma;
 struct intel_gt;
@@ -300,15 +283,16 @@ struct i915_address_space {
 	u32 poison; /* value used to fill the scratch page */
 
 	/*
-	 * Every address space belongs to a struct file - except for the global
-	 * GTT that is owned by the driver (and so @file is set to NULL). In
-	 * principle, no information should leak from one context to another
-	 * (or between files/processes etc) unless explicitly shared by the
-	 * owner. Tracking the owner is important in order to free up per-file
-	 * objects along with the file, to aide resource tracking, and to
-	 * assign blame.
+	 * Every address space belongs to a struct file, a single client -
+	 * except for the global GTT that is owned by the driver (and so @file
+	 * is set to NULL). In principle, no information should leak from one
+	 * context to another (or between files/processes etc) unless
+	 * explicitly shared by the owner. Tracking the owner is important in
+	 * order to free up per-file objects along with the file, to aide
+	 * resource tracking, and to assign blame.
 	 */
-	struct drm_i915_file_private *file;
+	struct i915_drm_client *client;
+
 	u64 total;		/* size addr space maps (ex. 2GB for ggtt) */
 	u64 reserved;		/* size addr space reserved */
 	u64 min_alignment[INTEL_MEMORY_STOLEN_LOCAL + 1];
@@ -357,6 +341,11 @@ struct i915_address_space {
 	struct drm_i915_gem_object *root_obj;
 	struct list_head priv_obj_list;
 	atomic_t invalidations;
+
+	struct {
+		struct i915_vma *vma;
+		struct drm_i915_gem_object *obj;
+	} mfence;
 
 	/* EU debugger */
 	spinlock_t debugger_lock;
@@ -438,7 +427,7 @@ struct i915_address_space {
 	struct work_struct vm_bind_free_work;
 
 	/* Per tile active users of this VM */
-	atomic_t active_contexts_gt[I915_MAX_TILES];
+	atomic_t active_contexts_gt[I915_MAX_GT];
 };
 
 /*
@@ -501,6 +490,8 @@ struct i915_ppgtt {
 #define i915_is_ggtt(vm) ((vm)->is_ggtt)
 #define i915_is_dpt(vm) ((vm)->is_dpt)
 #define i915_is_ggtt_or_dpt(vm) (i915_is_ggtt(vm) || i915_is_dpt(vm))
+
+bool intel_vm_no_concurrent_access_wa(struct drm_i915_private *i915);
 
 int __must_check
 i915_vm_lock_objects(struct i915_address_space *vm, struct i915_gem_ww_ctx *ww);

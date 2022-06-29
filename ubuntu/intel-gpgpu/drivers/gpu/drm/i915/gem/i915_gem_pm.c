@@ -1,21 +1,4 @@
 /*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
-/*
  * SPDX-License-Identifier: MIT
  *
  * Copyright © 2019 Intel Corporation
@@ -27,6 +10,7 @@
 #include "gt/intel_gt_pm.h"
 #include "gt/intel_gt_requests.h"
 
+#include "i915_driver.h"
 #include "i915_drv.h"
 #include "i915_gem_evict.h"
 
@@ -85,6 +69,9 @@ static int lmem_suspend(struct drm_i915_private *i915)
 	struct intel_memory_region *mem;
 	int id;
 
+	if (i915->quiesce_gpu)
+		return 0;
+
 	for_each_memory_region(mem, i915, id) {
 		struct drm_i915_gem_object *obj;
 
@@ -93,7 +80,7 @@ static int lmem_suspend(struct drm_i915_private *i915)
 
 		/* singlethreaded suspend; list immutable */
 		list_for_each_entry(obj, &mem->objects.list, mm.region_link) {
-			int err;
+			int err = 0;
 
 			if (obj->swapto ||
 			    !i915_gem_object_has_pinned_pages(obj))
@@ -103,7 +90,7 @@ static int lmem_suspend(struct drm_i915_private *i915)
 			if (!kref_get_unless_zero(&obj->base.refcount))
 				continue;
 
-			i915_gem_object_lock(obj, NULL);
+                        i915_gem_object_lock(obj, NULL);
 			err = perma_pinned_swapout(obj);
 			i915_gem_object_unlock(obj);
 

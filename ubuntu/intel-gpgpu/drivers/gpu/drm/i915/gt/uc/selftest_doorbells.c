@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright © 2019 Intel Corporation
@@ -136,7 +119,7 @@ static int __guc_deregister_context(struct intel_guc *guc,u32 ctx_id)
 	if (ret)
 		return ret;
 
-	return wait_for(READ_ONCE(ct->rcv_override) == NULL, 1);
+	return wait_for(READ_ONCE(ct->rcv_override) == NULL, 10);
 }
 
 static int
@@ -317,7 +300,7 @@ static int guc_doorbell_wq_item_append(struct live_doorbells *arg)
 static int guc_wq_item_wait(struct live_doorbells *arg)
 {
 	struct guc_sched_wq_desc *wq_desc = get_wq_desc(arg);
-	return wait_for(READ_ONCE(wq_desc->head) == READ_ONCE(wq_desc->tail), 1);
+	return wait_for(READ_ONCE(wq_desc->head) == READ_ONCE(wq_desc->tail), 10);
 }
 
 static void guc_ring_memory_doorbell(void *db_vaddr)

@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright © 2020 Intel Corporation
@@ -38,9 +21,11 @@
 /*
  * SF_* - scale factors for particular quantities according to hwmon spec.
  * - power  - microwatts
+ * - curr   - milliamperes
  * - energy - microjoules
  */
 #define SF_POWER	1000000
+#define SF_CURR		1000
 #define SF_ENERGY	1000000
 
 #define FIELD_SHIFT(__mask)				    \
@@ -363,40 +348,81 @@ static const struct hwmon_channel_info i915_power = {
 	.config = i915_config_power,
 };
 
+/*
+ * HWMON SENSOR TYPE = hwmon_curr
+ *  - Peak current      (curr1_crit)
+ */
+static const u32 i915_config_curr[] = {
+	HWMON_C_CRIT,
+	0
+};
+
+static const struct hwmon_channel_info i915_curr = {
+	.type = hwmon_curr,
+	.config = i915_config_curr,
+};
+
+/*
+ * HWMON SENSOR TYPE = hwmon_in
+ *  - Voltage Input value (in0_input)
+ */
+static const u32 i915_config_in[] = {
+	HWMON_I_INPUT,
+	0
+};
+
+static const struct hwmon_channel_info i915_in = {
+	.type = hwmon_in,
+	.config = i915_config_in,
+};
+
 static const struct hwmon_channel_info *i915_info[] = {
 	&i915_power,
+	&i915_curr,
+	&i915_in,
 	NULL
 };
+
+/* I1 is exposed as power_crit or as curr_crit depending on bit 31 */
+static int pcode_read_i1(struct drm_i915_private *i915, u32 *uval)
+{
+	return snb_pcode_read_p(&i915->uncore, PCODE_POWER_SETUP,
+				POWER_SETUP_SUBCOMMAND_READ_I1, 0, uval);
+}
+
+static int pcode_write_i1(struct drm_i915_private *i915, u32 uval)
+{
+	return  snb_pcode_write_p(&i915->uncore, PCODE_POWER_SETUP,
+				  POWER_SETUP_SUBCOMMAND_WRITE_I1, 0, uval);
+}
 
 static umode_t
 i915_power_is_visible(const struct i915_hwmon_drvdata *ddat, u32 attr, int chan)
 {
 	struct drm_i915_private *i915 = ddat->dd_uncore->i915;
 	struct i915_hwmon *hwmon = ddat->dd_hwmon;
-	i915_reg_t rgadr;
+	u32 uval;
 
 	switch (attr) {
 	case hwmon_power_max:
-		rgadr = hwmon->rg.pkg_rapl_limit;
-		break;
+		if (i915_mmio_reg_valid(hwmon->rg.pkg_rapl_limit))
+			return 0664;
+		return 0;
 	case hwmon_power_crit:
-		return IS_DGFX(i915) ? 0664 : 0;
+		if (!IS_DGFX(i915) || pcode_read_i1(i915, &uval) ||
+		    !(uval & POWER_SETUP_I1_WATTS))
+			return 0;
+		return 0644;
 	default:
 		return 0;
 	}
-
-	if (!i915_mmio_reg_valid(rgadr))
-		return 0;
-
-	return 0664;
 }
 
 static int
 i915_power_read(struct i915_hwmon_drvdata *ddat, u32 attr, int chan, long *val)
 {
-	struct drm_i915_private *i915 = ddat->dd_uncore->i915;
 	struct i915_hwmon *hwmon = ddat->dd_hwmon;
-	int ret = 0;
+	int ret;
 	u32 uval;
 
 	switch (attr) {
@@ -407,23 +433,19 @@ i915_power_read(struct i915_hwmon_drvdata *ddat, u32 attr, int chan, long *val)
 					     FIELD_SHIFT(PKG_PWR_LIM_1),
 					     hwmon->scl_shift_power,
 					     SF_POWER);
-		break;
+		return 0;
 	case hwmon_power_crit:
-		ret = __snb_pcode_read(i915, PCODE_POWER_SETUP,
-				       POWER_SETUP_SUBCOMMAND_READ_I1, 0, &uval);
+		ret = pcode_read_i1(ddat->dd_uncore->i915, &uval);
 		if (ret)
 			return ret;
-		if (!(uval & POWER_SETUP_I1_WATTS)) {
-			drm_err(&i915->drm, "Power I1 value is in Amperes\n");
+		if (!(uval & POWER_SETUP_I1_WATTS))
 			return -ENODEV;
-		}
-		*val = _scale_and_shift(uval, SF_POWER, POWER_SETUP_I1_SHIFT);
-		break;
+		*val = _scale_and_shift(REG_FIELD_GET(POWER_SETUP_I1_DATA_MASK, uval),
+					SF_POWER, POWER_SETUP_I1_SHIFT);
+		return 0;
 	default:
-		ret = -EOPNOTSUPP;
+		return -EOPNOTSUPP;
 	}
-
-	return ret;
 }
 
 static int
@@ -431,7 +453,6 @@ i915_power_write(struct i915_hwmon_drvdata *ddat, u32 attr, int chan, long val)
 {
 	struct i915_hwmon *hwmon = ddat->dd_hwmon;
 	u32 uval;
-	int ret = 0;
 
 	switch (attr) {
 	case hwmon_power_max:
@@ -441,17 +462,100 @@ i915_power_write(struct i915_hwmon_drvdata *ddat, u32 attr, int chan, long val)
 				       FIELD_SHIFT(PKG_PWR_LIM_1),
 				       hwmon->scl_shift_power,
 				       SF_POWER, val);
-		break;
+		return 0;
 	case hwmon_power_crit:
 		uval = DIV_ROUND_CLOSEST_ULL(val << POWER_SETUP_I1_SHIFT, SF_POWER);
-		ret = __snb_pcode_write(ddat->dd_uncore->i915, PCODE_POWER_SETUP,
-					POWER_SETUP_SUBCOMMAND_WRITE_I1, 0, uval);
-		break;
+		return pcode_write_i1(ddat->dd_uncore->i915, uval);
 	default:
-		ret = -EOPNOTSUPP;
+		return -EOPNOTSUPP;
+	}
+}
+
+static umode_t
+i915_curr_is_visible(const struct i915_hwmon_drvdata *ddat, u32 attr)
+{
+	struct drm_i915_private *i915 = ddat->dd_uncore->i915;
+	u32 uval;
+
+	switch (attr) {
+	case hwmon_curr_crit:
+		if (!IS_DGFX(i915) || pcode_read_i1(i915, &uval) ||
+		    (uval & POWER_SETUP_I1_WATTS))
+			return 0;
+		return 0644;
+	default:
+		return 0;
+	}
+}
+
+static int
+i915_curr_read(struct i915_hwmon_drvdata *ddat, u32 attr, long *val)
+{
+	int ret;
+	u32 uval;
+
+	switch (attr) {
+	case hwmon_curr_crit:
+		ret = pcode_read_i1(ddat->dd_uncore->i915, &uval);
+		if (ret)
+			return ret;
+		if (uval & POWER_SETUP_I1_WATTS)
+			return -ENODEV;
+		*val = _scale_and_shift(REG_FIELD_GET(POWER_SETUP_I1_DATA_MASK, uval),
+					SF_CURR, POWER_SETUP_I1_SHIFT);
+		return 0;
+	default:
+		return -EOPNOTSUPP;
+	}
+}
+
+static int
+i915_curr_write(struct i915_hwmon_drvdata *ddat, u32 attr, long val)
+{
+	u32 uval;
+
+	switch (attr) {
+	case hwmon_curr_crit:
+		uval = DIV_ROUND_CLOSEST_ULL(val << POWER_SETUP_I1_SHIFT, SF_CURR);
+		return pcode_write_i1(ddat->dd_uncore->i915, uval);
+	default:
+		return -EOPNOTSUPP;
+	}
+}
+
+static umode_t
+i915_in_is_visible(const struct i915_hwmon_drvdata *ddat, u32 attr)
+{
+	struct drm_i915_private *i915 = ddat->dd_uncore->i915;
+
+	switch (attr) {
+	case hwmon_in_input:
+		return (IS_DG1(i915) || IS_DG2(i915)) ? 0444 : 0;
+	default:
+		return 0;
 	}
 
-	return ret;
+	return 0444;
+}
+
+static int
+i915_in_read(struct i915_hwmon_drvdata *ddat, u32 attr, long *val)
+{
+	struct i915_hwmon *hwmon = ddat->dd_hwmon;
+	intel_wakeref_t wakeref;
+	u32 reg_value;
+
+	switch (attr) {
+	case hwmon_in_input:
+		with_intel_runtime_pm(ddat->dd_uncore->rpm, wakeref)
+			reg_value = intel_uncore_read(ddat->dd_uncore, hwmon->rg.gt_perf_status);
+		*val = DIV_ROUND_CLOSEST(REG_FIELD_GET(GEN12_VOLTAGE_MASK, reg_value) * 25, 10);
+		break;
+	default:
+		return -EOPNOTSUPP;
+	}
+
+	return 0;
 }
 
 static umode_t
@@ -463,6 +567,10 @@ i915_is_visible(const void *drvdata, enum hwmon_sensor_types type,
 	switch (type) {
 	case hwmon_power:
 		return i915_power_is_visible(ddat, attr, channel);
+	case hwmon_curr:
+		return i915_curr_is_visible(ddat, attr);
+	case hwmon_in:
+		return i915_in_is_visible(ddat, attr);
 	default:
 		return 0;
 	}
@@ -477,6 +585,10 @@ i915_read(struct device *dev, enum hwmon_sensor_types type, u32 attr,
 	switch (type) {
 	case hwmon_power:
 		return i915_power_read(ddat, attr, channel, val);
+	case hwmon_curr:
+		return i915_curr_read(ddat, attr, val);
+	case hwmon_in:
+		return i915_in_read(ddat, attr, val);
 	default:
 		return -EOPNOTSUPP;
 	}
@@ -491,6 +603,8 @@ i915_write(struct device *dev, enum hwmon_sensor_types type, u32 attr,
 	switch (type) {
 	case hwmon_power:
 		return i915_power_write(ddat, attr, channel, val);
+	case hwmon_curr:
+		return i915_curr_write(ddat, attr, val);
 	default:
 		return -EOPNOTSUPP;
 	}
@@ -526,24 +640,28 @@ i915_hwmon_get_preregistration_info(struct drm_i915_private *i915)
 		hwmon->rg.pkg_rapl_limit = PCU_PACKAGE_RAPL_LIMIT;
 		hwmon->rg.energy_status_all = PCU_PACKAGE_ENERGY_STATUS;
 		hwmon->rg.energy_status_tile = INVALID_MMIO_REG;
+		hwmon->rg.gt_perf_status = GEN12_RPSTAT1;
 	} else if (IS_XEHPSDV(i915)) {
 		hwmon->rg.pkg_power_sku_unit = GT0_PACKAGE_POWER_SKU_UNIT;
 		hwmon->rg.pkg_power_sku = GT0_PACKAGE_POWER_SKU;
 		hwmon->rg.pkg_rapl_limit = GT0_PACKAGE_RAPL_LIMIT;
 		hwmon->rg.energy_status_all = GT0_PLATFORM_ENERGY_STATUS;
 		hwmon->rg.energy_status_tile = GT0_PACKAGE_ENERGY_STATUS;
+		hwmon->rg.gt_perf_status = INVALID_MMIO_REG;
 	} else if (IS_PONTEVECCHIO(i915)) {
 		hwmon->rg.pkg_power_sku_unit = PVC_GT0_PACKAGE_POWER_SKU_UNIT;
 		hwmon->rg.pkg_power_sku = PVC_GT0_PACKAGE_POWER_SKU;
 		hwmon->rg.pkg_rapl_limit = PVC_GT0_PACKAGE_RAPL_LIMIT;
 		hwmon->rg.energy_status_all = PVC_GT0_PLATFORM_ENERGY_STATUS;
 		hwmon->rg.energy_status_tile = PVC_GT0_PACKAGE_ENERGY_STATUS;
+		hwmon->rg.gt_perf_status = INVALID_MMIO_REG;
 	} else {
 		hwmon->rg.pkg_power_sku_unit = INVALID_MMIO_REG;
 		hwmon->rg.pkg_power_sku = INVALID_MMIO_REG;
 		hwmon->rg.pkg_rapl_limit = INVALID_MMIO_REG;
 		hwmon->rg.energy_status_all = INVALID_MMIO_REG;
 		hwmon->rg.energy_status_tile = INVALID_MMIO_REG;
+		hwmon->rg.gt_perf_status = INVALID_MMIO_REG;
 	}
 
 	wakeref = intel_runtime_pm_get(uncore->rpm);

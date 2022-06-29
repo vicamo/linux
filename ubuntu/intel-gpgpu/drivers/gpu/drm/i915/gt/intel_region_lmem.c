@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright © 2019 Intel Corporation
@@ -29,7 +12,6 @@
 #include "gt/intel_gt.h"
 #include "gt/intel_gt_regs.h"
 #include "gt/iov/intel_iov_utils.h"
-#include "intel_region_lmem.h"
 #include "intel_pci_config.h"
 
 static void
@@ -357,6 +339,7 @@ create_region:
 
 	min_page_size = HAS_64K_PAGES(i915) ? I915_GTT_PAGE_SIZE_64K :
 						I915_GTT_PAGE_SIZE_4K;
+
 	if (i915->params.lmem_size > 0)
 		lmem_size = min_t(resource_size_t, lmem_size,
 				  mul_u32_u32(i915->params.lmem_size, SZ_1M));
@@ -364,7 +347,7 @@ create_region:
 	/* Add the DPA (device physical address) offset */
 	lmem_base += i915->intel_iaf.dpa;
 
-	mem = intel_memory_region_create(i915,
+	mem = intel_memory_region_create(gt,
 					 lmem_base,
 					 lmem_size,
 					 min_page_size,

@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright © 2016-2019 Intel Corporation
@@ -69,24 +52,24 @@ void intel_uc_fw_change_status(struct intel_uc_fw *uc_fw,
  * firmware as TGL.
  */
 #define INTEL_GUC_FIRMWARE_DEFS(fw_def, guc_def) \
-	fw_def(PONTEVECCHIO, 0, guc_def(pvc,  70, 0, 7)) \
-	fw_def(DG2,          0, guc_def(dg2,  70, 0, 7)) \
-	fw_def(XEHPSDV,  0, guc_def(xehpsdv,  70, 0, 7)) \
-	fw_def(ALDERLAKE_P,  0, guc_def(adlp, 70, 0, 7)) \
-	fw_def(ALDERLAKE_S,  0, guc_def(tgl,  70, 0, 7)) \
-	fw_def(DG1,          0, guc_def(dg1,  70, 0, 7)) \
-	fw_def(ROCKETLAKE,   0, guc_def(tgl,  70, 0, 7)) \
-	fw_def(TIGERLAKE,    0, guc_def(tgl,  70, 0, 7)) \
-	fw_def(JASPERLAKE,   0, guc_def(ehl,  70, 0, 7)) \
-	fw_def(ELKHARTLAKE,  0, guc_def(ehl,  70, 0, 7)) \
-	fw_def(ICELAKE,      0, guc_def(icl,  70, 0, 7)) \
-	fw_def(COMETLAKE,    5, guc_def(cml,  70, 0, 7)) \
-	fw_def(COMETLAKE,    0, guc_def(kbl,  70, 0, 7)) \
-	fw_def(COFFEELAKE,   0, guc_def(kbl,  70, 0, 7)) \
-	fw_def(GEMINILAKE,   0, guc_def(glk,  70, 0, 7)) \
-	fw_def(KABYLAKE,     0, guc_def(kbl,  70, 0, 7)) \
-	fw_def(BROXTON,      0, guc_def(bxt,  70, 0, 7)) \
-	fw_def(SKYLAKE,      0, guc_def(skl,  70, 0, 7))
+	fw_def(PONTEVECCHIO, 0, guc_def(pvc,  70, 2, 0)) \
+	fw_def(DG2,          0, guc_def(dg2,  70, 2, 0)) \
+	fw_def(XEHPSDV,  0, guc_def(xehpsdv,  70, 2, 0)) \
+	fw_def(ALDERLAKE_P,  0, guc_def(adlp, 70, 2, 0)) \
+	fw_def(ALDERLAKE_S,  0, guc_def(tgl,  70, 2, 0)) \
+	fw_def(DG1,          0, guc_def(dg1,  70, 2, 0)) \
+	fw_def(ROCKETLAKE,   0, guc_def(tgl,  70, 2, 0)) \
+	fw_def(TIGERLAKE,    0, guc_def(tgl,  70, 2, 0)) \
+	fw_def(JASPERLAKE,   0, guc_def(ehl,  70, 2, 0)) \
+	fw_def(ELKHARTLAKE,  0, guc_def(ehl,  70, 2, 0)) \
+	fw_def(ICELAKE,      0, guc_def(icl,  70, 2, 0)) \
+	fw_def(COMETLAKE,    5, guc_def(cml,  70, 2, 0)) \
+	fw_def(COMETLAKE,    0, guc_def(kbl,  70, 2, 0)) \
+	fw_def(COFFEELAKE,   0, guc_def(kbl,  70, 2, 0)) \
+	fw_def(GEMINILAKE,   0, guc_def(glk,  70, 2, 0)) \
+	fw_def(KABYLAKE,     0, guc_def(kbl,  70, 2, 0)) \
+	fw_def(BROXTON,      0, guc_def(bxt,  70, 2, 0)) \
+	fw_def(SKYLAKE,      0, guc_def(skl,  70, 2, 0))
 
 #define INTEL_HUC_FIRMWARE_DEFS(fw_def, huc_dma_def, huc_gsc_def) \
 	fw_def(PONTEVECCHIO, 0, huc_dma_def(pvc,  7, 8, 7)) \

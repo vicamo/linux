@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 /* SPDX-License-Identifier: MIT */
 /*
  * Copyright © 2019 Intel Corporation
@@ -54,14 +37,19 @@ enum {
 	INTEL_RPS_TIMER,
 };
 
-/*
+/**
+ * struct intel_rps_freq_caps - rps freq capabilities
+ * @rp0_freq: non-overclocked max frequency
+ * @rp1_freq: "less than" RP0 power/freqency
+ * @min_freq: aka RPn, minimum frequency
+ *
  * Freq caps exposed by HW, values are in "hw units" and intel_gpu_freq()
  * should be used to convert to MHz
  */
 struct intel_rps_freq_caps {
-	u8 rp0_freq;		/* non-overclocked max frequency */
-	u8 rp1_freq;		/* "less than" RP0 power/freqency */
-	u8 min_freq;		/* aka RPn, minimum frequency */
+	u8 rp0_freq;
+	u8 rp1_freq;
+	u8 min_freq;
 };
 
 struct intel_rps {

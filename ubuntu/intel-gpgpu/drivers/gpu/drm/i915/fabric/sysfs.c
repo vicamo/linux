@@ -1,23 +1,6 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
- * Copyright(c) 2020 - 2021 Intel Corporation.
+ * Copyright(c) 2020 - 2022 Intel Corporation.
  *
  */
 
@@ -87,11 +70,7 @@ static ssize_t sd_failure_show(struct device *dev, struct device_attribute *attr
 static ssize_t iaf_fabric_id_show(struct device *dev,
 				  struct device_attribute *attr, char *buf)
 {
-	struct platform_device *pdev;
-	struct fdev *fdev;
-
-	pdev = container_of(dev, struct platform_device, dev);
-	fdev = platform_get_drvdata(pdev);
+	struct fdev *fdev = dev_get_drvdata(dev);
 
 	return sysfs_emit(buf, "0x%x\n", fdev->fabric_id);
 }
@@ -101,10 +80,7 @@ static DEVICE_ATTR_RO(iaf_fabric_id);
 static ssize_t pscbin_brand_show(struct device *dev,
 				 struct device_attribute *attr, char *buf)
 {
-	struct fdev *fdev;
-
-	fdev = platform_get_drvdata(container_of(dev, struct platform_device,
-						 dev));
+	struct fdev *fdev = dev_get_drvdata(dev);
 
 	return sysfs_emit(buf, "%s\n", fdev->psc.brand ? fdev->psc.brand :
 			  "UNKNOWN");
@@ -113,10 +89,7 @@ static ssize_t pscbin_brand_show(struct device *dev,
 static ssize_t pscbin_product_show(struct device *dev,
 				   struct device_attribute *attr, char *buf)
 {
-	struct fdev *fdev;
-
-	fdev = platform_get_drvdata(container_of(dev, struct platform_device,
-						 dev));
+	struct fdev *fdev = dev_get_drvdata(dev);
 
 	return sysfs_emit(buf, "%s\n", fdev->psc.product ? fdev->psc.product :
 			  "UNKNOWN");
@@ -125,10 +98,7 @@ static ssize_t pscbin_product_show(struct device *dev,
 static ssize_t pscbin_version_show(struct device *dev,
 				   struct device_attribute *attr, char *buf)
 {
-	struct fdev *fdev;
-
-	fdev = platform_get_drvdata(container_of(dev, struct platform_device,
-						 dev));
+	struct fdev *fdev = dev_get_drvdata(dev);
 
 	return sysfs_emit(buf, "%s\n", fdev->psc.version[0] ?
 			  fdev->psc.version : "UNKNOWN");
@@ -142,10 +112,8 @@ static ssize_t firmware_version_show(struct device *dev,
 				     struct device_attribute *attr, char *buf)
 {
 	struct fsubdev *sd;
-	struct fdev *fdev;
+	struct fdev *fdev = dev_get_drvdata(dev);
 
-	fdev = platform_get_drvdata(container_of(dev, struct platform_device,
-						 dev));
 	sd = fdev->sd;
 	if (!sd)
 		return -EINVAL;
@@ -161,7 +129,7 @@ static DEVICE_ATTR_RO(firmware_version);
 #if IS_ENABLED(CPTCFG_IAF_ANTI_ROLLBACK)
 static ssize_t min_svn_show(struct device *dev, struct device_attribute *attr, char *buf)
 {
-	struct fdev *fdev = platform_get_drvdata(container_of(dev, struct platform_device, dev));
+	struct fdev *fdev = dev_get_drvdata(dev);
 
 	return sysfs_emit(buf, "%u\n", get_min_svn(fdev));
 }
@@ -187,12 +155,8 @@ static ssize_t prevent_rollback_store(struct device *dev,
 				      struct device_attribute *attr,
 				      const char *buf, size_t count)
 {
-	struct platform_device *pdev;
-	struct fdev *fdev;
+	struct fdev *fdev = dev_get_drvdata(dev);
 	int err;
-
-	pdev = container_of(dev, struct platform_device, dev);
-	fdev = platform_get_drvdata(pdev);
 
 	err = iaf_commit_svn(fdev);
 

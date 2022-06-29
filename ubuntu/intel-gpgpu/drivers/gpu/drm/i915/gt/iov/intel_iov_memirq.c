@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright © 2020 Intel Corporation
@@ -65,22 +48,24 @@
 
 static int vf_create_memirq_data(struct intel_iov *iov)
 {
+	struct drm_i915_private *i915 = iov_to_i915(iov);
+	struct intel_gt *gt = iov_to_gt(iov);
 	struct drm_i915_gem_object *obj;
 	void *vaddr;
 	int err;
 	u32 *enable_vector;
 
 	GEM_BUG_ON(!intel_iov_is_vf(iov));
-	GEM_BUG_ON(!HAS_MEMORY_IRQ_STATUS(iov_to_i915(iov)));
+	GEM_BUG_ON(!HAS_MEMORY_IRQ_STATUS(i915));
 	GEM_BUG_ON(iov->vf.irq.obj);
 
-	obj = i915_gem_object_create_shmem(iov_to_i915(iov), SZ_4K);
+	obj = i915_gem_object_create_shmem(i915, SZ_4K);
 	if (IS_ERR(obj)) {
 		err = PTR_ERR(obj);
 		goto out;
 	}
 
-	vaddr = i915_gem_object_pin_map_unlocked(obj, I915_MAP_WC);
+	vaddr = i915_gem_object_pin_map_unlocked(obj, i915_coherent_map_type(i915, obj, true));
 	if (IS_ERR(vaddr)) {
 		err = PTR_ERR(vaddr);
 		goto out_obj;
@@ -90,8 +75,15 @@ static int vf_create_memirq_data(struct intel_iov *iov)
 	iov->vf.irq.vaddr = vaddr;
 
 	enable_vector = (u32*)(vaddr + I915_VF_IRQ_ENABLE);
-	/*XXX: we should start with all irqs disabled: 0xffff0000 */
-	*enable_vector = 0xffff;
+
+	/* Wa:16014207253 */
+	if (gt->fake_int.enabled) {
+		drm_info(&gt->i915->drm, "Using fake interrupt w/a, gt = %d\n", gt->info.id);
+		*enable_vector = 0x0;
+	} else {
+		/*XXX: we should start with all irqs disabled: 0xffff0000 */
+		*enable_vector = 0xffff;
+	}
 
 	return 0;
 
@@ -302,6 +294,7 @@ void intel_iov_memirq_handler(struct intel_iov *iov)
 		return;
 
 	MEMIRQ_DEBUG(gt, "SOURCE %*ph\n", 32, source_base);
+	MEMIRQ_DEBUG(gt, "SOURCE %*ph\n", 32, source_base + 32);
 
 	/* TODO: Only check active engines */
 	for_each_engine(engine, gt, id) {

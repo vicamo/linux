@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright © 2020 Intel Corporation
@@ -25,15 +8,30 @@
 #include <linux/fault-inject.h>
 #include <linux/pseudo_fs.h>
 
+#include <drm/drm_cache.h>
+
+#include "gem/i915_gem_internal.h"
 #include "gem/i915_gem_lmem.h"
 #include "gem/i915_gem_region.h"
 #include "gem/i915_gem_vm_bind.h"
 
 #include "i915_svm.h"
 #include "i915_trace.h"
+#include "i915_utils.h"
 #include "intel_gt.h"
 #include "intel_gt_regs.h"
 #include "intel_gtt.h"
+
+
+static bool intel_ggtt_update_needs_vtd_wa(struct drm_i915_private *i915)
+{
+	return IS_BROXTON(i915) && i915_vtd_active(i915);
+}
+
+bool intel_vm_no_concurrent_access_wa(struct drm_i915_private *i915)
+{
+	return IS_CHERRYVIEW(i915) || intel_ggtt_update_needs_vtd_wa(i915);
+}
 
 struct drm_i915_gem_object *alloc_pt_lmem(struct i915_address_space *vm, int sz)
 {
@@ -80,10 +78,7 @@ int map_pt_dma(struct i915_address_space *vm, struct drm_i915_gem_object *obj)
 	enum i915_map_type type;
 	void *vaddr;
 
-	type = I915_MAP_WB;
-	if (i915_gem_object_is_lmem(obj))
-		type = I915_MAP_WC;
-
+	type = i915_coherent_map_type(vm->i915, obj, true);
 	vaddr = i915_gem_object_pin_map_unlocked(obj, type);
 	if (IS_ERR(vaddr))
 		return PTR_ERR(vaddr);
@@ -97,10 +92,7 @@ int map_pt_dma_locked(struct i915_address_space *vm, struct drm_i915_gem_object 
 	enum i915_map_type type;
 	void *vaddr;
 
-	type = I915_MAP_WB;
-	if (i915_gem_object_is_lmem(obj))
-		type = I915_MAP_WC;
-
+	type = i915_coherent_map_type(vm->i915, obj, true);
 	vaddr = i915_gem_object_pin_map(obj, type);
 	if (IS_ERR(vaddr))
 		return PTR_ERR(vaddr);
@@ -146,6 +138,12 @@ static void __i915_vm_close(struct i915_address_space *vm)
 		__i915_vma_put(vma);
 		i915_gem_object_put(obj);
 	}
+
+	if (vm->mfence.obj) {
+		i915_gem_object_put(vm->mfence.obj);
+		vm->mfence.vma = NULL;
+		vm->mfence.obj = NULL;
+	}
 }
 
 /* lock the vm into the current ww, if we lock one, we lock all */
@@ -164,6 +162,9 @@ int i915_vm_lock_objects(struct i915_address_space *vm,
 
 void i915_address_space_fini(struct i915_address_space *vm)
 {
+	if (vm->client)
+		i915_drm_client_put(vm->client);
+
 	i915_active_fini(&vm->active);
 
 	drm_mm_takedown(&vm->mm);
@@ -217,7 +218,7 @@ void i915_vm_release(struct kref *kref)
 	GEM_BUG_ON(i915_is_ggtt(vm));
 	trace_i915_ppgtt_release(vm);
 
-	queue_rcu_work(vm->i915->wq, &vm->rcu);
+	queue_rcu_work(system_unbound_wq, &vm->rcu);
 }
 
 static void i915_vm_close_work(struct work_struct *wrk)
@@ -233,7 +234,7 @@ void i915_vm_close(struct i915_address_space *vm)
 {
 	GEM_BUG_ON(atomic_read(&vm->open) <= 0);
 	if (atomic_dec_and_test(&vm->open))
-		queue_work(vm->i915->wq, &vm->close_work);
+		queue_work(system_unbound_wq, &vm->close_work);
 	else
 		i915_vm_put(vm);
 }
@@ -248,7 +249,6 @@ static int __i915_vm_active(struct i915_active *ref)
 	return i915_vm_tryopen(active_to_vm(ref)) ? 0 : -ENOENT;
 }
 
-__i915_active_call
 static void __i915_vm_retire(struct i915_active *ref)
 {
 	i915_vm_close(active_to_vm(ref));
@@ -257,7 +257,6 @@ static void __i915_vm_retire(struct i915_active *ref)
 int i915_address_space_init(struct i915_address_space *vm, int subclass)
 {
 	u64 min_alignment;
-	int i;
 
 	GEM_BUG_ON(!vm->total);
 
@@ -282,7 +281,22 @@ int i915_address_space_init(struct i915_address_space *vm, int subclass)
 	mutex_init(&vm->mutex);
 	mutex_init(&vm->svm_mutex);
 	lockdep_set_subclass(&vm->mutex, subclass);
-	fs_reclaim_taints_mutex(&vm->mutex);
+
+	if (!intel_vm_no_concurrent_access_wa(vm->i915)) {
+		fs_reclaim_taints_mutex(&vm->mutex);
+	} else {
+		/*
+		 * CHV + BXT VTD workaround use stop_machine(),
+		 * which is allowed to allocate memory. This means &vm->mutex
+		 * is the outer lock, and in theory we can allocate memory inside
+		 * it through stop_machine().
+		 *
+		 * Add the annotation for this, we use trylock in shrinker.
+		 */
+		mutex_acquire(&vm->mutex.dep_map, 0, 0, _THIS_IP_);
+		might_alloc(GFP_KERNEL);
+		mutex_release(&vm->mutex.dep_map, _THIS_IP_);
+	}
 	dma_resv_init(&vm->_resv);
 
 	vm->inode = alloc_anon_inode(vm->i915->drm.anon_inode->i_sb);
@@ -330,14 +344,11 @@ int i915_address_space_init(struct i915_address_space *vm, int subclass)
 	spin_lock_init(&vm->vm_rebind_lock);
 	vm->has_scratch = true;
 
-	i915_active_init(&vm->active, __i915_vm_active, __i915_vm_retire);
+	i915_active_init(&vm->active, __i915_vm_active, __i915_vm_retire, 0);
 
 	init_llist_head(&vm->vm_bind_free_list);
 	atomic_set(&vm->invalidations, 0);
 	i915_gem_vm_bind_init(vm);
-
-	for (i = 0; i < I915_MAX_TILES; i++)
-		atomic_set(&vm->active_contexts_gt[i], 0);
 
 	if (HAS_UM_QUEUES(vm->i915) && subclass == VM_CLASS_PPGTT) {
 		u32 asid;
@@ -418,7 +429,7 @@ fill_page_dma(struct drm_i915_gem_object *p, const u64 val, unsigned int count)
 	vaddr = __px_vaddr(p, &needs_flush);
 	memset64(vaddr, val, count);
 	if (needs_flush)
-		clflush_cache_range(vaddr, PAGE_SIZE);
+		drm_clflush_virt_range(vaddr, PAGE_SIZE);
 }
 
 static u32 poison_scratch_page(struct drm_i915_gem_object *scratch)
@@ -443,6 +454,7 @@ static u32 poison_scratch_page(struct drm_i915_gem_object *scratch)
 	}
 
 	memset32(vaddr, val, scratch->base.size / sizeof(u32));
+	drm_clflush_virt_range(vaddr, scratch->base.size);
 
 	return val;
 }

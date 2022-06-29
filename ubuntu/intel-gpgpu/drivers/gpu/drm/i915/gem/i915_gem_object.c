@@ -1,21 +1,4 @@
 /*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
-/*
  * Copyright © 2017 Intel Corporation
  *
  * Permission is hereby granted, free of charge, to any person obtaining a
@@ -41,6 +24,7 @@
 
 #include <drm/drm_print.h>
 #include <linux/sched/mm.h>
+#include <linux/iosys-map.h>
 
 #include <drm/drm_cache.h>
 
@@ -51,24 +35,22 @@
 #include "gt/intel_gt_requests.h"
 #include "gt/intel_ring.h"
 
+#include "i915_debugger.h"
 #include "i915_drv.h"
 #include "i915_gem_clflush.h"
 #include "i915_gem_context.h"
+#include "i915_gem_dmabuf.h"
 #include "i915_gem_lmem.h"
 #include "i915_gem_mman.h"
 #include "i915_gem_object.h"
 #include "i915_gem_object_blt.h"
 #include "i915_gem_region.h"
 #include "i915_gem_vm_bind.h"
-#include "i915_globals.h"
 #include "i915_memcpy.h"
 #include "i915_svm.h"
 #include "i915_trace.h"
 
-static struct i915_global_object {
-	struct i915_global base;
-	struct kmem_cache *slab_objects;
-} global;
+static struct kmem_cache *slab_objects;
 
 static const struct drm_gem_object_funcs i915_gem_object_funcs;
 
@@ -76,7 +58,7 @@ struct drm_i915_gem_object *i915_gem_object_alloc(void)
 {
 	struct drm_i915_gem_object *obj;
 
-	obj = kmem_cache_zalloc(global.slab_objects, GFP_KERNEL);
+	obj = kmem_cache_zalloc(slab_objects, GFP_KERNEL);
 	if (!obj)
 		return NULL;
 	obj->base.funcs = &i915_gem_object_funcs;
@@ -86,7 +68,7 @@ struct drm_i915_gem_object *i915_gem_object_alloc(void)
 
 void i915_gem_object_free(struct drm_i915_gem_object *obj)
 {
-	return kmem_cache_free(global.slab_objects, obj);
+	return kmem_cache_free(slab_objects, obj);
 }
 
 void i915_gem_object_init(struct drm_i915_gem_object *obj,
@@ -158,34 +140,39 @@ void i915_gem_object_set_cache_coherency(struct drm_i915_gem_object *obj,
 		!(obj->cache_coherent & I915_BO_CACHE_COHERENT_FOR_WRITE);
 }
 
-bool i915_gem_object_should_migrate(struct drm_i915_gem_object *obj,
-				    enum intel_region_id dst_region_id)
+bool i915_gem_object_should_migrate_smem(struct drm_i915_gem_object *obj)
 {
-	struct intel_memory_region *dst_mem;
-	bool should_migrate = false;
-	u32 mask;
-
-	if (!obj->mm.n_placements || obj->mm.region->id == dst_region_id)
+	if (!obj->mm.n_placements || obj->mm.region->id == INTEL_REGION_SMEM)
 		return false;
 
-	/* reject migration if region not contained in placement list */
-	mask = obj->memory_mask;
-	if (!(mask & BIT(dst_region_id)))
+	/* reject migration if smem not contained in placement list */
+	if (!(obj->memory_mask & BIT(INTEL_REGION_SMEM)))
 		return false;
 
-	dst_mem = to_i915(obj->base.dev)->mm.regions[dst_region_id];
-
-	if (dst_mem->type == INTEL_MEMORY_SYSTEM)
-		should_migrate =
-			i915_gem_object_allows_atomic_system(obj) ||
-			i915_gem_object_test_preferred_location(obj, dst_region_id);
-	else if (dst_mem->type == INTEL_MEMORY_LOCAL)
-		should_migrate =
-			i915_gem_object_allows_atomic_device(obj) ||
-			i915_gem_object_test_preferred_location(obj, dst_region_id);
-
-	return should_migrate;
+	return i915_gem_object_allows_atomic_system(obj) ||
+	       i915_gem_object_test_preferred_location(obj, INTEL_REGION_SMEM);
 }
+
+bool i915_gem_object_should_migrate_lmem(struct drm_i915_gem_object *obj,
+					 enum intel_region_id dst_region_id,
+					 bool is_atomic_fault)
+{
+	if (!dst_region_id)
+		return false;
+
+	if (is_atomic_fault)
+		return true;
+
+	if (i915_gem_object_allows_atomic_device(obj) &&
+	    !i915_gem_object_is_lmem(obj))
+		return true;
+
+	if (i915_gem_object_test_preferred_location(obj, dst_region_id))
+		return true;
+
+	return false;
+}
+
 
 /* Similar to system madvise, we convert hints to stored flags */
 int i915_gem_object_set_hint(struct drm_i915_gem_object *obj,
@@ -493,15 +480,6 @@ static void i915_gem_free_object(struct drm_gem_object *gem_obj)
 	atomic_inc(&i915->mm.free_count);
 
 	/*
-	 * This serializes freeing with the shrinker. Since the free
-	 * is delayed, first by RCU then by the workqueue, we want the
-	 * shrinker to be able to free pages of unreferenced objects,
-	 * or else we may oom whilst there are plenty of deferred
-	 * freed objects.
-	 */
-	i915_gem_object_make_unshrinkable(obj);
-
-	/*
 	 * Since we require blocking on struct_mutex to unbind the freed
 	 * object from the GPU before releasing resources back to the
 	 * system, we can not do that directly from the RCU callback (which may
@@ -652,7 +630,6 @@ int i915_gem_object_migrate(struct drm_i915_gem_object *obj,
 		return 0;
 
 	mem = i915->mm.regions[id];
-
 	alloc_flags = i915_modparams.force_alloc_contig & ALLOC_CONTIGUOUS_LMEM ?
 		I915_BO_ALLOC_CONTIGUOUS : 0;
 	donor = i915_gem_object_create_region(mem, obj->base.size, alloc_flags);
@@ -691,7 +668,8 @@ int i915_gem_object_migrate(struct drm_i915_gem_object *obj,
 	intel_gt_retire_requests(to_gt(i915));
 
 	i915_gem_object_unbind(donor, ww, 0);
-	err = i915_gem_object_unbind(obj, ww, 0);
+	err = i915_gem_object_unbind(obj, ww, nowait ? I915_GEM_OBJECT_UNBIND_ACTIVE
+				     : 0);
 	if (err)
 		goto unlock_donor;
 
@@ -744,40 +722,45 @@ struct object_memcpy_info {
 	bool write;
 	int clflush;
 	struct page *page;
-	void *vaddr;
-	void *(*get_vaddr)(struct object_memcpy_info *info,
+	struct iosys_map map;
+	struct iosys_map *(*get_map)(struct object_memcpy_info *info,
 			   unsigned long idx);
-	void (*put_vaddr)(struct object_memcpy_info *info);
+	void (*put_map)(struct object_memcpy_info *info);
 };
 
-static
-void *lmem_get_vaddr(struct object_memcpy_info *info, unsigned long idx)
+static struct iosys_map *
+lmem_get_map(struct object_memcpy_info *info, unsigned long idx)
 {
-	info->vaddr = i915_gem_object_lmem_io_map_page(info->obj, idx);
-	return info->vaddr;
+	void __iomem *vaddr;
+
+	vaddr = i915_gem_object_lmem_io_map_page(info->obj, idx);
+	iosys_map_set_vaddr_iomem(&info->map, vaddr);
+
+	return &info->map;
 }
 
-static
-void lmem_put_vaddr(struct object_memcpy_info *info)
+static void lmem_put_map(struct object_memcpy_info *info)
 {
-	io_mapping_unmap(info->vaddr);
+	io_mapping_unmap(info->map.vaddr_iomem);
 }
 
-static
-void *smem_get_vaddr(struct object_memcpy_info *info, unsigned long idx)
+static struct iosys_map *
+smem_get_map(struct object_memcpy_info *info, unsigned long idx)
 {
+	void *vaddr;
+
 	info->page = i915_gem_object_get_page(info->obj, idx);
-	info->vaddr = kmap(info->page);
+	vaddr = kmap(info->page);
+	iosys_map_set_vaddr(&info->map, vaddr);
 	if (info->clflush & CLFLUSH_BEFORE)
-		drm_clflush_virt_range(info->vaddr, PAGE_SIZE);
-	return info->vaddr;
+		drm_clflush_virt_range(info->map.vaddr, PAGE_SIZE);
+	return &info->map;
 }
 
-static
-void smem_put_vaddr(struct object_memcpy_info *info)
+static void smem_put_map(struct object_memcpy_info *info)
 {
 	if (info->clflush & CLFLUSH_AFTER)
-		drm_clflush_virt_range(info->vaddr, PAGE_SIZE);
+		drm_clflush_virt_range(info->map.vaddr, PAGE_SIZE);
 	kunmap(info->page);
 }
 
@@ -805,8 +788,8 @@ i915_gem_object_prepare_memcpy(struct drm_i915_gem_object *obj,
 		if (!ret) {
 			info->wakeref =
 				intel_runtime_pm_get(&i915->runtime_pm);
-			info->get_vaddr = lmem_get_vaddr;
-			info->put_vaddr = lmem_put_vaddr;
+			info->get_map = lmem_get_map;
+			info->put_map = lmem_put_map;
 		}
 	} else {
 		if (write)
@@ -818,8 +801,8 @@ i915_gem_object_prepare_memcpy(struct drm_i915_gem_object *obj,
 
 		if (!ret) {
 			i915_gem_object_finish_access(obj);
-			info->get_vaddr = smem_get_vaddr;
-			info->put_vaddr = smem_put_vaddr;
+			info->get_map = smem_get_map;
+			info->put_map = smem_put_map;
 		}
 	}
 
@@ -854,7 +837,7 @@ int i915_gem_object_memcpy(struct drm_i915_gem_object *dst,
 			   struct drm_i915_gem_object *src)
 {
 	struct object_memcpy_info sinfo, dinfo;
-	void *svaddr, *dvaddr;
+	struct iosys_map *smap, *dmap;
 	unsigned long npages;
 	int i, ret;
 
@@ -868,16 +851,13 @@ int i915_gem_object_memcpy(struct drm_i915_gem_object *dst,
 
 	npages = min(src->base.size, dst->base.size) / PAGE_SIZE;
 	for (i = 0; i < npages; i++) {
-		svaddr = sinfo.get_vaddr(&sinfo, i);
-		dvaddr = dinfo.get_vaddr(&dinfo, i);
+		smap = sinfo.get_map(&sinfo, i);
+		dmap = dinfo.get_map(&dinfo, i);
 
-		/* a performance optimization */
-		if (!i915_gem_object_is_lmem(src) ||
-		    !i915_memcpy_from_wc(dvaddr, svaddr, PAGE_SIZE))
-			memcpy(dvaddr, svaddr, PAGE_SIZE);
+		i915_memcpy_iosys_map(dmap, smap, PAGE_SIZE);
 
-		dinfo.put_vaddr(&dinfo);
-		sinfo.put_vaddr(&sinfo);
+		dinfo.put_map(&dinfo);
+		sinfo.put_map(&sinfo);
 
 		cond_resched();
 	}
@@ -985,35 +965,17 @@ void i915_gem_init__objects(struct drm_i915_private *i915)
 	INIT_WORK(&i915->mm.free_work, __i915_gem_free_work);
 }
 
-static void i915_global_objects_show(struct drm_printer *p)
+void i915_objects_module_exit(void)
 {
-	i915_globals_show_slab(global.slab_objects, "drm_i915_gem_object", p);
+	kmem_cache_destroy(slab_objects);
 }
 
-static void i915_global_objects_shrink(void)
+int __init i915_objects_module_init(void)
 {
-	kmem_cache_shrink(global.slab_objects);
-}
-
-static void i915_global_objects_exit(void)
-{
-	kmem_cache_destroy(global.slab_objects);
-}
-
-static struct i915_global_object global = { {
-	.show = i915_global_objects_show,
-	.shrink = i915_global_objects_shrink,
-	.exit = i915_global_objects_exit,
-} };
-
-int __init i915_global_objects_init(void)
-{
-	global.slab_objects =
-		KMEM_CACHE(drm_i915_gem_object, SLAB_HWCACHE_ALIGN);
-	if (!global.slab_objects)
+	slab_objects = KMEM_CACHE(drm_i915_gem_object, SLAB_HWCACHE_ALIGN);
+	if (!slab_objects)
 		return -ENOMEM;
 
-	i915_global_register(&global.base);
 	return 0;
 }
 
@@ -1039,7 +1001,8 @@ int i915_gem_object_migrate_region(struct drm_i915_gem_object *obj,
 
 	ret = i915_gem_object_prepare_move(obj, ww);
 	if (ret) {
-		DRM_ERROR("Cannot set memory region, object in use(%d)\n", ret);
+		if (ret != -EDEADLK)
+			DRM_ERROR("Cannot set memory region, object in use(%d)\n", ret);
 	        goto err;
 	}
 
@@ -1398,7 +1361,7 @@ i915_ccs_batch_prepare(struct i915_request *rq,
 	int num_ccs_blocks, src_mem_access, dst_mem_access;
 	struct i915_vma *src, *dst;
 	struct intel_gt *gt = lmem->vm->gt;
-	u8 mocs = gt->mocs.uc_index << 1;
+	u32 mocs = FIELD_PREP(XY_CSC_BLT_MOCS_INDEX_MASK, gt->mocs.uc_index);
 
 	GEM_BUG_ON(size > BLT_WINDOW_SZ);
 	/*
@@ -1433,11 +1396,9 @@ i915_ccs_batch_prepare(struct i915_request *rq,
 		(((num_ccs_blocks - 1) & 1023) << CCS_SIZE_SHIFT);
 
 	*cmd++ = lower_32_bits(i915_vma_offset(src));
-	*cmd++ = upper_32_bits(i915_vma_offset(src)) |
-	    mocs << XY_CTRL_SURF_MOCS_SHIFT;
+	*cmd++ = upper_32_bits(i915_vma_offset(src)) | mocs;
 	*cmd++ = lower_32_bits(i915_vma_offset(dst));
-	*cmd++ = upper_32_bits(i915_vma_offset(dst)) |
-	    mocs << XY_CTRL_SURF_MOCS_SHIFT;
+	*cmd++ = upper_32_bits(i915_vma_offset(dst)) | mocs;
 	cmd = i915_flush_dw(cmd, dst, MI_FLUSH_LLC | MI_INVALIDATE_TLB);
 	cmd = i915_flush_dw(cmd, dst, MI_FLUSH_CCS);
 	*cmd++ = 0;

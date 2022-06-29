@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright © 2019 Intel Corporation
@@ -24,7 +7,6 @@
 #include "gem/i915_gem_pm.h"
 
 #include "i915_drv.h"
-#include "i915_globals.h"
 #include "i915_trace.h"
 #include "i915_suspend_fence.h"
 
@@ -33,14 +15,11 @@
 #include "intel_engine_pm.h"
 #include "intel_ring.h"
 
-static struct i915_global_context {
-	struct i915_global base;
-	struct kmem_cache *slab_ce;
-} global;
+static struct kmem_cache *slab_ce;
 
 static struct intel_context *intel_context_alloc(void)
 {
-	return kmem_cache_zalloc(global.slab_ce, GFP_KERNEL);
+	return kmem_cache_zalloc(slab_ce, GFP_KERNEL);
 }
 
 static void rcu_context_free(struct rcu_head *rcu)
@@ -48,7 +27,7 @@ static void rcu_context_free(struct rcu_head *rcu)
 	struct intel_context *ce = container_of(rcu, typeof(*ce), rcu);
 
 	trace_intel_context_free(ce);
-	kmem_cache_free(global.slab_ce, ce);
+	kmem_cache_free(slab_ce, ce);
 }
 
 void intel_context_free(struct intel_context *ce)
@@ -353,7 +332,6 @@ void __intel_context_do_unpin(struct intel_context *ce, int sub)
 	intel_context_put(ce);
 }
 
-__i915_active_call
 static void __intel_context_retire(struct i915_active *active)
 {
 	struct intel_context *ce = container_of(active, typeof(*ce), active);
@@ -421,7 +399,8 @@ intel_context_init(struct intel_context *ce, struct intel_engine_cs *engine)
 	ce->engine = engine;
 	ce->ops = engine->cops;
 	ce->sseu = engine->sseu;
-	ce->ring = __intel_context_ring_size(SZ_4K);
+	ce->ring = NULL;
+	ce->ring_size = SZ_4K;
 	get_random_bytes(&ce->dbg_id.lrc_id, sizeof(ce->dbg_id.lrc_id));
 
 	ewma_runtime_init(&ce->stats.runtime.avg);
@@ -453,8 +432,9 @@ intel_context_init(struct intel_context *ce, struct intel_engine_cs *engine)
 			   sw_fence_dummy_notify);
 	i915_sw_fence_commit(&ce->guc_state.blocked);
 
-	i915_active_init(&ce->active, __intel_context_active,
-			 i915_active_may_sleep(__intel_context_retire));
+	i915_active_init(&ce->active,
+			 __intel_context_active, __intel_context_retire,
+			 I915_ACTIVE_RETIRE_SLEEPS);
 }
 
 void intel_context_fini(struct intel_context *ce)
@@ -478,46 +458,38 @@ void intel_context_fini(struct intel_context *ce)
 	i915_sw_fence_fini(&ce->guc_state.blocked);
 }
 
-static void i915_global_context_show(struct drm_printer *p)
+void i915_context_module_exit(void)
 {
-	i915_globals_show_slab(global.slab_ce, "intel_context", p);
+	kmem_cache_destroy(slab_ce);
 }
 
-static void i915_global_context_shrink(void)
+int __init i915_context_module_init(void)
 {
-	kmem_cache_shrink(global.slab_ce);
-}
-
-static void i915_global_context_exit(void)
-{
-	kmem_cache_destroy(global.slab_ce);
-}
-
-static struct i915_global_context global = { {
-	.show = i915_global_context_show,
-	.shrink = i915_global_context_shrink,
-	.exit = i915_global_context_exit,
-} };
-
-int __init i915_global_context_init(void)
-{
-	global.slab_ce = KMEM_CACHE(intel_context, SLAB_HWCACHE_ALIGN);
-	if (!global.slab_ce)
+	slab_ce = KMEM_CACHE(intel_context, SLAB_HWCACHE_ALIGN);
+	if (!slab_ce)
 		return -ENOMEM;
 
-	i915_global_register(&global.base);
 	return 0;
 }
 
 void intel_context_enter_engine(struct intel_context *ce)
 {
 	intel_engine_pm_get(ce->engine);
+	if (ce->vm->gt != ce->engine->gt) {
+		ce->vm_remote_gt_wakeref = intel_gt_pm_get(ce->vm->gt);
+		ce->vm_remote_gt = ce->vm->gt;
+	}
 	intel_timeline_enter(ce->timeline);
 }
 
 void intel_context_exit_engine(struct intel_context *ce)
 {
 	intel_timeline_exit(ce->timeline);
+	if (ce->vm_remote_gt) {
+		intel_gt_pm_put_async(ce->vm_remote_gt,
+				      ce->vm_remote_gt_wakeref);
+		ce->vm_remote_gt = NULL;
+	}
 	intel_engine_pm_put(ce->engine);
 }
 
@@ -570,18 +542,6 @@ retry:
 	}
 
 	i915_gem_ww_ctx_fini(&ww);
-
-	if (IS_ERR(rq))
-		return rq;
-
-	/*
-	 * timeline->mutex should be the inner lock, but is used as outer lock.
-	 * Hack around this to shut up lockdep in selftests..
-	 */
-	lockdep_unpin_lock(&ce->timeline->mutex, rq->cookie);
-	mutex_release(&ce->timeline->mutex.dep_map, _RET_IP_);
-	mutex_acquire(&ce->timeline->mutex.dep_map, SINGLE_DEPTH_NESTING, 0, _RET_IP_);
-	rq->cookie = lockdep_pin_lock(&ce->timeline->mutex);
 
 	if (IS_ERR(rq))
 		return rq;

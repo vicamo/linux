@@ -333,6 +333,24 @@ static inline void iosys_map_memset(struct iosys_map *dst, size_t offset,
 		memset(dst->vaddr + offset, value, len);
 }
 
+#ifdef CONFIG_64BIT
+
+#define __iosys_map_u64_case(val_, map_, offset_)				\
+	u64: val_ = readq((map_)->vaddr_iomem + offset_),
+
+#else
+#define __iosys_map_u64_case(val_, map_, offset_)
+#endif
+
+#define __iosys_map_rd_io(val__, map__, offset__, type__) _Generic(val__,	\
+	u8: val__ = readb((map__)->vaddr_iomem + offset__),			\
+	u16: val__ = readw((map__)->vaddr_iomem + offset__),			\
+	u32: val__ = readl((map__)->vaddr_iomem + offset__),			\
+	__iosys_map_u64_case(val__, map__, offset__)				\
+	default: memcpy_fromio(&(val__),					\
+			       (map__)->vaddr_iomem + offset__,			\
+			       sizeof(val__)));
+
 /**
  * iosys_map_rd - Read a C-type value from the iosys_map
  *
@@ -346,10 +364,14 @@ static inline void iosys_map_memset(struct iosys_map *dst, size_t offset,
  * Returns:
  * The value read from the mapping.
  */
-#define iosys_map_rd(map__, offset__, type__) ({			\
-	type__ val;							\
-	iosys_map_memcpy_from(&val, map__, offset__, sizeof(val));	\
-	val;								\
+#define iosys_map_rd(map__, offset__, type__) ({				\
+	type__ val;								\
+	if ((map__)->is_iomem) {						\
+		__iosys_map_rd_io(val, map__, offset__, type__);		\
+	} else {								\
+		memcpy(&val, (map__)->vaddr + offset__, sizeof(val));		\
+	}									\
+	val;									\
 })
 
 /**

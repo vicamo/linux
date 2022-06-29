@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright © 2019 Intel Corporation
@@ -142,9 +125,17 @@ intel_vga_set_state(struct drm_i915_private *i915, bool enable_decode)
 }
 
 static unsigned int
+#if LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
 intel_vga_set_decode(struct pci_dev *pdev, bool enable_decode)
+#elif LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0)
+intel_vga_set_decode(void *cookie, bool enable_decode)
+#endif /* LINUX_VERSION_IN_RANGE */
 {
+#if LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
 	struct drm_i915_private *i915 = pdev_to_i915(pdev);
+#elif LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0)
+	struct drm_i915_private *i915 = cookie;
+#endif /* LINUX_VERSION_IN_RANGE */
 
 	intel_vga_set_state(i915, enable_decode);
 
@@ -169,7 +160,12 @@ int intel_vga_register(struct drm_i915_private *i915)
 	 * then we do not take part in VGA arbitration and the
 	 * vga_client_register() fails with -ENODEV.
 	 */
+#if LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
 	ret = vga_client_register(pdev, intel_vga_set_decode);
+#elif LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0)
+	ret = vga_client_register(pdev, i915, NULL, intel_vga_set_decode);
+#endif /* LINUX_VERSION_IN_RANGE */
+
 	if (ret && ret != -ENODEV)
 		return ret;
 
@@ -180,5 +176,9 @@ void intel_vga_unregister(struct drm_i915_private *i915)
 {
 	struct pci_dev *pdev = to_pci_dev(i915->drm.dev);
 
-	vga_client_register(pdev, NULL);
+#if LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0)
+	vga_client_unregister(pdev);
+#elif LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0)
+	vga_client_register(pdev, NULL, NULL, NULL);
+#endif /* LINUX_VERSION_IN_RANGE */
 }

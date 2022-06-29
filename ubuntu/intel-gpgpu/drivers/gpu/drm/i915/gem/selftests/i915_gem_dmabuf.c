@@ -1,21 +1,4 @@
 /*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
-/*
  * SPDX-License-Identifier: MIT
  *
  * Copyright © 2016 Intel Corporation
@@ -125,8 +108,8 @@ static int igt_dmabuf_import_same_driver_lmem(void *arg)
 
 	obj = i915_gem_object_create_lmem(i915, PAGE_SIZE, 0);
 	if (IS_ERR(obj)) {
-		pr_err("i915_gem_object_create_lmem failed with err=%ld\n",
-		       PTR_ERR(dmabuf));
+		pr_err("__i915_gem_object_create_user failed with err=%ld\n",
+		       PTR_ERR(obj));
 		err = PTR_ERR(obj);
 		goto out_ret;
 	}
@@ -196,8 +179,8 @@ static int igt_dmabuf_import_same_driver(struct drm_i915_private *i915,
 	obj = i915_gem_object_create_user(i915, PAGE_SIZE,
 					  regions, num_regions);
 	if (IS_ERR(obj)) {
-		pr_err("i915_gem_object_create_user failed with err=%ld\n",
-		       PTR_ERR(dmabuf));
+		pr_err("__i915_gem_object_create_user failed with err=%ld\n",
+		       PTR_ERR(obj));
 		err = PTR_ERR(obj);
 		goto out_ret;
 	}
@@ -258,7 +241,7 @@ static int igt_dmabuf_import_same_driver(struct drm_i915_private *i915,
 		goto out_detach;
 	}
 
-	timeout = dma_resv_wait_timeout_rcu(dmabuf->resv, false, true, 5 * HZ);
+	timeout = dma_resv_wait_timeout(dmabuf->resv, false, true, 5 * HZ);
 	if (!timeout) {
 		pr_err("dmabuf wait for exclusive fence timed out.\n");
 		timeout = -ETIME;

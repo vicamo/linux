@@ -1,21 +1,4 @@
 /*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
-/*
  * Copyright © 2008-2018 Intel Corporation
  *
  * Permission is hereby granted, free of charge, to any person obtaining a
@@ -788,14 +771,13 @@ enum i915_request_state {
 
 enum i915_request_state i915_test_request_state(struct i915_request *rq);
 
+void i915_request_module_exit(void);
+int i915_request_module_init(void);
+
 #ifdef CONFIG_LOCKDEP
-
 void i915_fence_check_lr_lockdep(struct dma_fence *fence);
-
 #else
-
-#define  i915_fence_check_lr_lockdep(_a) do {} while (0)
-
+static inline void i915_fence_check_lr_lockdep(struct dma_fence *fence) { }
 #endif
 
 #endif /* I915_REQUEST_H */

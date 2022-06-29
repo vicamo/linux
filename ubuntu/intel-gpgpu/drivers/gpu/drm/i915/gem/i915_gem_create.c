@@ -1,20 +1,3 @@
-/*
- * INTEL CONFIDENTIAL
- *
- * Copyright (C) 2020-2022 Intel Corporation
- *
- * This software and the related documents are Intel copyrighted materials,
- * and your use of them is governed by the express license under which they
- * were provided to you ("LICENSE"). Unless the LICENSE provides otherwise,
- * you may not use, modify, copy, publish, distribute, disclose or transmit
- * this software or the related documents without Intel's prior written
- * permission.
- *
- * This software and the related documents are provided as is, with no
- * express or implied warranties, other than those that are expressly
- * stated in the License.
- *
- */
 // SPDX-License-Identifier: MIT
 /*
  * Copyright © 2020 Intel Corporation
@@ -28,6 +11,7 @@
 #include "gt/intel_gt.h"
 
 #include "i915_drv.h"
+#include "i915_gem_create.h"
 #include "i915_trace.h"
 #include "i915_user_extensions.h"
 
@@ -52,6 +36,10 @@ static void object_set_placements(struct drm_i915_gem_object *obj,
 {
 	GEM_BUG_ON(!n_placements);
 
+	/*
+	 * For the common case of one memory region, skip storing an
+	 * allocated array and just point at the region directly.
+	 */
 	if (n_placements == 1) {
 		struct intel_memory_region *mr = placements[0];
 		struct drm_i915_private *i915 = mr->i915;
@@ -269,8 +257,8 @@ i915_gem_dumb_create(struct drm_file *file,
 		     struct drm_device *dev,
 		     struct drm_mode_create_dumb *args)
 {
-	struct intel_memory_region *stack[1];
 	struct drm_i915_gem_object *obj;
+	struct intel_memory_region *mr;
 	enum intel_memory_type mem_type;
 	int cpp = DIV_ROUND_UP(args->bpp, 8);
 	u32 format;
@@ -307,14 +295,12 @@ i915_gem_dumb_create(struct drm_file *file,
 	if (HAS_LMEM(to_i915(dev)))
 		mem_type = INTEL_MEMORY_LOCAL;
 
-	i915_gem_flush_free_objects(to_i915(dev));
-
 	obj = i915_gem_object_alloc();
 	if (!obj)
 		return -ENOMEM;
 
-	stack[0] = intel_memory_region_by_type(to_i915(dev), mem_type);
-	object_set_placements(obj, stack, 1);
+	mr = intel_memory_region_by_type(to_i915(dev), mem_type);
+	object_set_placements(obj, &mr, 1);
 
 	ret = setup_object(obj, args->size);
 	if (ret)
@@ -363,7 +349,7 @@ static void repr_placements(char *buf, size_t size,
 	}
 }
 
-static int set_placements(struct prelim_drm_i915_gem_object_param *args,
+static int prelim_set_placements(struct prelim_drm_i915_gem_object_param *args,
 			  struct create_ext *ext_data)
 {
 	struct drm_i915_private *i915 = ext_data->i915;
@@ -475,7 +461,7 @@ static int __create_setparam(struct prelim_drm_i915_gem_object_param *args,
 
 	switch (lower_32_bits(args->param)) {
 	case PRELIM_I915_PARAM_MEMORY_REGIONS:
-		return set_placements(args, ext_data);
+		return prelim_set_placements(args, ext_data);
 	}
 
 	return -EINVAL;
@@ -505,7 +491,7 @@ static int ext_set_vm_private(struct i915_user_extension __user *base,
 	return 0;
 }
 
-static const i915_user_extension_fn create_extensions[] = {
+static const i915_user_extension_fn prelim_create_extensions[] = {
 	[PRELIM_I915_USER_EXT_MASK(PRELIM_I915_GEM_CREATE_EXT_SETPARAM)] = create_setparam,
 	[PRELIM_I915_USER_EXT_MASK(PRELIM_I915_GEM_CREATE_EXT_VM_PRIVATE)] = ext_set_vm_private,
 };
@@ -536,8 +522,8 @@ i915_gem_create_ioctl(struct drm_device *dev, void *data,
 
 	ext_data.vanilla_object = obj;
 	ret = i915_user_extensions(u64_to_user_ptr(args->extensions),
-				   create_extensions,
-				   ARRAY_SIZE(create_extensions),
+				   prelim_create_extensions,
+				   ARRAY_SIZE(prelim_create_extensions),
 				   &ext_data);
 	placements_ext = obj->mm.placements;
 	if (ret)
@@ -591,6 +577,207 @@ object_free:
 	return ret;
 }
 
+static int set_placements(struct drm_i915_gem_create_ext_memory_regions *args,
+			  struct create_ext *ext_data)
+{
+	struct drm_i915_private *i915 = ext_data->i915;
+	struct drm_i915_gem_memory_class_instance __user *uregions =
+		u64_to_user_ptr(args->regions);
+	struct drm_i915_gem_object *obj = ext_data->vanilla_object;
+	struct intel_memory_region **placements;
+	u32 mask;
+	int i, ret = 0;
+
+	if (args->pad) {
+		drm_dbg(&i915->drm, "pad should be zero\n");
+		ret = -EINVAL;
+	}
+
+	if (!args->num_regions) {
+		drm_dbg(&i915->drm, "num_regions is zero\n");
+		ret = -EINVAL;
+	}
+
+	if (args->num_regions > ARRAY_SIZE(i915->mm.regions)) {
+		drm_dbg(&i915->drm, "num_regions is too large\n");
+		ret = -EINVAL;
+	}
+
+	if (ret)
+		return ret;
+
+	placements = kmalloc_array(args->num_regions,
+				   sizeof(struct intel_memory_region *),
+				   GFP_KERNEL);
+	if (!placements)
+		return -ENOMEM;
+
+	mask = 0;
+	for (i = 0; i < args->num_regions; i++) {
+		struct drm_i915_gem_memory_class_instance region;
+		struct intel_memory_region *mr;
+
+		if (copy_from_user(&region, uregions, sizeof(region))) {
+			ret = -EFAULT;
+			goto out_free;
+		}
+
+		mr = intel_memory_region_lookup(i915,
+						region.memory_class,
+						region.memory_instance);
+		if (!mr || mr->private) {
+			drm_dbg(&i915->drm, "Device is missing region { class: %d, inst: %d } at index = %d\n",
+				region.memory_class, region.memory_instance, i);
+			ret = -EINVAL;
+			goto out_dump;
+		}
+
+		if (mask & BIT(mr->id)) {
+			drm_dbg(&i915->drm, "Found duplicate placement %s -> { class: %d, inst: %d } at index = %d\n",
+				mr->name, region.memory_class,
+				region.memory_instance, i);
+			ret = -EINVAL;
+			goto out_dump;
+		}
+
+		placements[i] = mr;
+		mask |= BIT(mr->id);
+
+		++uregions;
+	}
+
+	if (obj->mm.placements) {
+		ret = -EINVAL;
+		goto out_dump;
+	}
+
+	object_set_placements(obj, placements, args->num_regions);
+	if (args->num_regions == 1)
+		kfree(placements);
+
+	return 0;
+
+out_dump:
+	if (1) {
+		char buf[256];
+
+		if (obj->mm.placements) {
+			repr_placements(buf,
+					sizeof(buf),
+					obj->mm.placements,
+					obj->mm.n_placements);
+			drm_dbg(&i915->drm,
+				"Placements were already set in previous EXT. Existing placements: %s\n",
+				buf);
+		}
+
+		repr_placements(buf, sizeof(buf), placements, i);
+		drm_dbg(&i915->drm, "New placements(so far validated): %s\n", buf);
+	}
+
+out_free:
+	kfree(placements);
+	return ret;
+}
+
+static int ext_set_placements(struct i915_user_extension __user *base,
+			      void *data)
+{
+	struct drm_i915_gem_create_ext_memory_regions ext;
+
+	if (copy_from_user(&ext, base, sizeof(ext)))
+		return -EFAULT;
+
+	return set_placements(&ext, data);
+}
+
+static const i915_user_extension_fn create_extensions[] = {
+	[I915_GEM_CREATE_EXT_MEMORY_REGIONS] = ext_set_placements,
+};
+
+/**
+ * Creates a new mm object and returns a handle to it.
+ * @dev: drm device pointer
+ * @data: ioctl data blob
+ * @file: drm file pointer
+ */
+int
+i915_gem_create_ext_ioctl(struct drm_device *dev, void *data,
+			  struct drm_file *file)
+{
+	struct drm_i915_private *i915 = to_i915(dev);
+	struct drm_i915_gem_create_ext *args = data;
+	struct create_ext ext_data = { .i915 = i915 };
+	struct intel_memory_region **placements_ext;
+	struct drm_i915_gem_object *obj;
+	int ret;
+
+	return -EINVAL;
+
+	if (args->flags)
+		return -EINVAL;
+
+	i915_gem_flush_free_objects(i915);
+
+	obj = i915_gem_object_alloc();
+	if (!obj)
+		return -ENOMEM;
+
+	ext_data.vanilla_object = obj;
+	ret = i915_user_extensions(u64_to_user_ptr(args->extensions),
+				   create_extensions,
+				   ARRAY_SIZE(create_extensions),
+				   &ext_data);
+	placements_ext = obj->mm.placements;
+	if (ret)
+		goto object_free;
+
+	if (ext_data.vm_id) {
+		obj->vm = i915_address_space_lookup(file->driver_priv,
+						    ext_data.vm_id);
+		if (unlikely(!obj->vm)) {
+			ret = -ENOENT;
+			goto object_free;
+		}
+	}
+
+	if (!placements_ext) {
+		struct intel_memory_region *mr =
+			intel_memory_region_by_type(i915, INTEL_MEMORY_SYSTEM);
+
+		object_set_placements(obj, &mr, 1);
+	}
+
+	ret = setup_object(obj, args->size);
+	if (ret)
+		goto vm_put;
+
+	ret = clear_object(obj);
+	if (ret)
+		goto object_put;
+
+	if (obj->vm) {
+		list_add_tail(&obj->priv_obj_link, &obj->vm->priv_obj_list);
+		obj->base.resv = obj->vm->root_obj->base.resv;
+		i915_vm_put(obj->vm);
+	}
+
+	return i915_gem_publish(obj, file, &args->size, &args->handle);
+object_put:
+	if (obj->vm)
+		i915_vm_put(obj->vm);
+	i915_gem_object_put(obj);
+	return ret;
+vm_put:
+	if (obj->vm)
+		i915_vm_put(obj->vm);
+object_free:
+	if (obj->mm.n_placements > 1)
+		kfree(placements_ext);
+	i915_gem_object_free(obj);
+	return ret;
+}
+
 /*
  * Creates a new object using the similar path as DRM_I915_GEM_CREATE_EXT.
  * This function is exposed primarily for selftests
@@ -599,8 +786,8 @@ object_free:
  */
 struct drm_i915_gem_object *
 i915_gem_object_create_user(struct drm_i915_private *i915, u64 size,
-			      struct intel_memory_region **placements,
-			      unsigned int n_placements)
+			    struct intel_memory_region **placements,
+			    unsigned int n_placements)
 {
 	struct drm_i915_gem_object *obj;
 	int ret;
@@ -647,3 +834,4 @@ object_free:
 	i915_gem_object_free(obj);
 	return ERR_PTR(ret);
 }
+
