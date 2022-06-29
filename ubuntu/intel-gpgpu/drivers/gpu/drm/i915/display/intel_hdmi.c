@@ -1987,12 +1987,13 @@ static bool intel_hdmi_sink_bpc_possible(struct drm_connector *connector,
 		if (ycbcr420_output)
 			return hdmi->y420_dc_modes & DRM_EDID_YCBCR420_DC_36;
 		else
-#if (LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0) && UBUNTU_BACKPORT_RELEASE_CODE >= UBUNTU_BACKPORT_RELEASE_VERSION(1004,4)) \
-	|| (LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0) && UBUNTU_BACKPORT_RELEASE_CODE >= UBUNTU_BACKPORT_RELEASE_VERSION(1035,38))
+#if LINUX_VERSION_IS_GEQ(5,17,2) \
+	|| (LINUX_VERSION_IS_GEQ(5,16,19) && LINUX_VERSION_IS_LESS(5,17,0)) \
+	|| (LINUX_VERSION_IS_GEQ(5,15,33) && LINUX_VERSION_IS_LESS(5,16,0))
 			return info->edid_hdmi_rgb444_dc_modes & DRM_EDID_HDMI_DC_36;
 #else
 			return info->edid_hdmi_dc_modes & DRM_EDID_HDMI_DC_36;
-#endif /* #define UBUNTU_BACKPORT_RELEASE_CODE >= UBUNTU_BACKPORT_RELEASE_VERSION(1004,4) */
+#endif
 	case 10:
 		if (!has_hdmi_sink)
 			return false;
@@ -2000,12 +2001,13 @@ static bool intel_hdmi_sink_bpc_possible(struct drm_connector *connector,
 		if (ycbcr420_output)
 			return hdmi->y420_dc_modes & DRM_EDID_YCBCR420_DC_30;
 		else
-#if (LINUX_VERSION_IN_RANGE(5,17,0, 5,18,0) && UBUNTU_BACKPORT_RELEASE_CODE >= UBUNTU_BACKPORT_RELEASE_VERSION(1004,4)) \
-	|| (LINUX_VERSION_IN_RANGE(5,14,0, 5,15,0) && UBUNTU_BACKPORT_RELEASE_CODE >= UBUNTU_BACKPORT_RELEASE_VERSION(1035,38))
+#if LINUX_VERSION_IS_GEQ(5,17,2) \
+	|| (LINUX_VERSION_IS_GEQ(5,16,19) && LINUX_VERSION_IS_LESS(5,17,0)) \
+	|| (LINUX_VERSION_IS_GEQ(5,15,33) && LINUX_VERSION_IS_LESS(5,16,0))
 			return info->edid_hdmi_rgb444_dc_modes & DRM_EDID_HDMI_DC_30;
 #else
 			return info->edid_hdmi_dc_modes & DRM_EDID_HDMI_DC_30;
-#endif /* #define UBUNTU_BACKPORT_RELEASE_CODE >= UBUNTU_BACKPORT_RELEASE_VERSION(1004,4) */
+#endif
 	case 8:
 		return true;
 	default:
