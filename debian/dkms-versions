@@ -1,3 +1,3 @@
-zfs-linux 0.8.3-1ubuntu12.14
-virtualbox 6.1.32-dfsg-1~ubuntu1.20.04.1
-wireguard-linux-compat 1.0.20201112-1~20.04.1
+zfs-linux 0.8.3-1ubuntu12.14 modulename=zfs debpath=pool/universe/z/%package%/zfs-dkms_%version%_all.deb arch=amd64 arch=arm64 arch=ppc64el arch=s390x rprovides=spl-modules rprovides=spl-dkms rprovides=zfs-modules rprovides=zfs-dkms
+virtualbox 6.1.32-dfsg-1~ubuntu1.20.04.1 modulename=virtualbox debpath=pool/universe/v/%package%/virtualbox-guest-dkms_%version%_all.deb arch=amd64 rprovides=virtualbox-guest-dkms
+wireguard-linux-compat 1.0.20201112-1~20.04.1 modulename=wireguard debpath=pool/multiverse/w/%package%/wireguard-dkms_%version%_all.deb
