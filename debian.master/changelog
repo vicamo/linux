@@ -1,4 +1,12 @@
-linux (5.15.0-9041.44+exp.33) jammy; urgency=medium
+linux (5.15.0-2041.44+laird.2) jammy; urgency=medium
+
+  * Add laird
+    - UBUNTU: [Packaging] dkms-build -- support in-tree dkms source directory
+    - Add laird backport
+    - add dkms.conf
+    - fix dkms.conf
+    - fix debian.master/reconstruct
+    - UBUNTU: debian/dkms-versions -- add ubuntu/laird
 
   [experimental]
 
