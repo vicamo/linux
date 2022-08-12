@@ -1,4 +1,7 @@
-linux-oem-5.6 (5.6.0-1057.61) focal; urgency=medium
+linux-oem-5.6 (5.6.0-2057.61+lp1984144.1) focal; urgency=medium
+
+  * UBUNTU: SAUCE: mac80211: Fix kernel hang when driver fails to make
+    progress (LP: #1984144)
 
   * focal/linux-oem-5.6: 5.6.0-1057.61 -proposed tracker (LP: #1927621)
 
