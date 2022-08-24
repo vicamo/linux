@@ -1,4 +1,58 @@
-linux-oem-6.0 (6.0.0-1005.5) jammy; urgency=medium
+linux-oem-6.0 (6.0.0-9005.5+exp.13) jammy; urgency=medium
+
+  [experimental]
+
+  * Revert "Revert "UBUNTU: [Config] enable Intel DMA remapping options by
+    default""
+
+  * Support MIPI camera through Intel IPU6 (LP: #1987595)
+    - UBUNTU: [Packaging] debian/dkms-versions -- add
+      intel-ipu6-dkms/intel-vsc-dkms
+    - [DONOTSUBMIT] debian/dkms-versions -- use intel-ipu6-dkms/intel-vsc-dkms
+      from PPA
+
+  * amd_sfh modprobe fails when no sensor reported from AMD MP2 (LP: #1993240)
+    - HID: amd_sfh: Change dev_err to dev_dbg for additional debug info
+    - HID: amd_sfh: Handle condition of "no sensors" for SFH1.1
+
+  * ASMedia 4242 F/W upgrade support (LP: #1989001)
+    - thunderbolt: Allow NVM upgrade of USB4 host routers
+    - thunderbolt: Extend NVM version fields to 32-bits
+    - thunderbolt: Rename and make nvm_read() available for other files
+    - thunderbolt: Provide tb_retimer_nvm_read() analogous to
+      tb_switch_nvm_read()
+    - thunderbolt: Move vendor specific NVM handling into nvm.c
+    - thunderbolt: Add support for ASMedia NVM image format
+
+  * net: wwan: t7xx: Add AP CLDMA and GNSS port (LP: #1950282)
+    - net: wwan: t7xx: Add AP CLDMA
+    - net: wwan: t7xx: Infrastructure for early port configuration
+    - net: wwan: t7xx: PCIe reset rescan
+    - net: wwan: t7xx: Enable devlink based fw flashing and coredump
+      collection
+
+  [next]
+
+  * UBUNTU: SAUCE: drm/amd/display: Enable dpia support for dcn314
+    (LP: #1992723)
+
+  * Add support for AMD PMF Cool and Quiet Framework (CnQF) (LP: #1991609)
+    - platform/x86/amd/pmf: Add support for CnQF
+    - platform/x86/amd/pmf: Add sysfs to toggle CnQF
+    - Documentation/ABI/testing/sysfs-amd-pmf: Add ABI doc for AMD PMF
+
+  * UBUNTU: SAUCE: crypto: ccp: Add support for TEE for PCI ID 0x14CA
+    (LP: #1991608)
+
+  * Fix a race condition with AMD PMF and Thinkpad-ACPI (LP: #1993242)
+    - platform/x86/amd/pmf: Fix undefined reference to platform_profile
+    - platform/x86/amd/pmf: Fix clang unused variable warning
+    - platform/x86/amd/pmf: install notify handler after acpi init
+
+  * UBUNTU: SAUCE: iommu: intel-ipu: use IOMMU passthrough mode for Intel IPUs
+    on Raptor Lake (LP: #1989041)
+
+  [6.0.0-1005.5]
 
   * jammy/linux-oem-6.0: 6.0.0-1005.5 -proposed tracker (LP: #1991640)
 
