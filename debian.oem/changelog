@@ -1,3 +1,73 @@
+linux-oem-6.1 (6.1.0-9024.24+exp.24) jammy; urgency=medium
+
+  [ experimental ]
+
+  * [DONOTSUBMIT] UBUNTU: debian/dkms-versions -- update ipu6 drivers
+    (LP: #2021740)
+
+  * Bluetooth: btrtl: Firmware format v2 support (LP: #2025672)
+
+  * Fibocom WWAN FM350-GL (LP: #2004448)
+    - Revert "UBUNTU: SAUCE: net: wwan: t7xx: Devlink documentation"
+    - Revert "UBUNTU: SAUCE: net: wwan: t7xx: Enable devlink based fw flashing and coredump collection"
+    - Revert "UBUNTU: SAUCE: net: wwan: t7xx: PCIe reset rescan"
+    - Revert "UBUNTU: SAUCE: net: wwan: t7xx: Infrastructure for early port configuration"
+    - UBUNTU: SAUCE: net: wwan: t7xx: Infrastructure for early port configuration
+    - UBUNTU: SAUCE: net: wwan: t7xx: PCIe reset rescan
+    - UBUNTU: SAUCE: net: wwan: t7xx: Enable devlink based fw flashing and coredump collection
+    - UBUNTU: SAUCE: net: wwan: t7xx: Devlink documentation
+    - UBUNTU: SAUCE: net: wwan: t7xx: support uevent
+
+  * net: wwan: t7xx: Fix Runtime PM initialization (LP: #2006259)
+    - net: wwan: t7xx: Add NAPI support
+    - UBUNTU: SAUCE: net: wwan: t7xx: Fix Runtime PM resume sequence
+
+  [ next ]
+
+  * UBUNTU: [Packaging] support modaliases for standalone dkms packages
+    (LP: #2021740)
+
+  * commits to be released:
+    - net: sched: sch_qfq: Fix UAF in qfq_dequeue()
+    - UBUNTU: SAUCE: ASoC: Intel: soc-acpi-intel-rpl-match: add rt711-l0-rt1316-l12 support
+    - net: devlink: convert devlink port type-specific pointers to union
+    - net: devlink: move port_type_warn_schedule() call to __devlink_port_type_set()
+    - net: devlink: move port_type_netdev_checks() call to __devlink_port_type_set()
+    - net: devlink: take RTNL in port_fill() function only if it is not held
+    - net: devlink: track netdev with devlink_port assigned
+    - net: make drivers to use SET_NETDEV_DEVLINK_PORT to set devlink_port
+    - net: devlink: remove netdev arg from devlink_port_type_eth_set()
+    - net: devlink: remove net namespace check from devlink_nl_port_fill()
+    - net: devlink: store copy netdevice ifindex and ifname to allow port_fill() without RTNL held
+    - net: devlink: add not cleared type warning to port unregister
+    - net: devlink: use devlink_port pointer instead of ndo_get_devlink_port
+    - net: expose devlink port over rtnetlink
+    - net: devlink: convert port_list into xarray
+    - devlink: rename devlink_netdevice_event -> devlink_port_netdevice_event
+    - devlink: split out core code
+    - netlink: add macro for checking dump ctx size
+    - devlink: use an explicit structure for dump context
+    - net: devlink: make the devlink_ops::info_get() callback optional
+    - devlink: remove start variables from dumps
+    - devlink: drop the filter argument from devlinks_xa_find_get
+    - devlink: health: combine loops in dump
+    - devlink: restart dump based on devlink instance ids (simple)
+    - devlink: restart dump based on devlink instance ids (nested)
+    - devlink: restart dump based on devlink instance ids (function)
+    - devlink: uniformly take the devlink instance lock in the dump loop
+    - devlink: bump the instance index directly when iterating
+    - devlink: update the code in netns move to latest helpers
+    - devlink: protect devlink->dev by the instance lock
+    - devlink: always check if the devlink instance is registered
+    - devlink: remove the registration guarantee of references
+    - devlink: don't require setting features before registration
+    - devlink: allow registering parameters after the instance
+    - netdevsim: rename a label
+    - netdevsim: move devlink registration under the instance lock
+    - devlink: keep the instance mutex alive until references are gone
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Thu, 25 May 2023 01:08:30 +0800
+
 linux-oem-6.1 (6.1.0-1024.24) jammy; urgency=medium
 
   * jammy/linux-oem-6.1: 6.1.0-1024.24 -proposed tracker (LP: #2038210)
