@@ -1,4 +1,26 @@
-linux-oem-6.0 (6.0.0-1008.8) jammy; urgency=medium
+linux-oem-6.0 (6.0.0-9008.8+exp.19) jammy; urgency=medium
+
+  [experimental]
+
+  * Revert "Revert "UBUNTU: [Config] enable Intel DMA remapping options by
+    default""
+
+  * Support MIPI camera through Intel IPU6 (LP: #1987595)
+    - UBUNTU: [Packaging] debian/dkms-versions -- add
+      intel-ipu6-dkms/intel-vsc-dkms
+    - [DONOTSUBMIT] debian/dkms-versions -- use intel-ipu6-dkms/intel-vsc-dkms
+      from PPA
+
+  * ASMedia 4242 F/W upgrade support (LP: #1989001)
+    - thunderbolt: Allow NVM upgrade of USB4 host routers
+    - thunderbolt: Extend NVM version fields to 32-bits
+    - thunderbolt: Rename and make nvm_read() available for other files
+    - thunderbolt: Provide tb_retimer_nvm_read() analogous to
+      tb_switch_nvm_read()
+    - thunderbolt: Move vendor specific NVM handling into nvm.c
+    - thunderbolt: Add support for ASMedia NVM image format
+
+  [ 6.0.0-1008.8 ]
 
   * jammy/linux-oem-6.0: 6.0.0-1008.8 -proposed tracker (LP: #1996347)
 
