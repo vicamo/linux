@@ -1,4 +1,26 @@
-linux-oem-6.0 (6.0.0-1004.4) jammy; urgency=medium
+linux-oem-6.0 (6.0.0-9004.4+exp.7) jammy; urgency=medium
+
+  [experimental]
+
+  * Support MIPI camera through Intel IPU6 (LP: #1987595)
+    - UBUNTU: [Packaging] debian/dkms-versions -- add
+      intel-ipu6-dkms/intel-vsc-dkms
+    - [DONOTSUBMIT] debian/dkms-versions -- use intel-ipu6-dkms/intel-vsc-dkms
+      from PPA
+
+  * net: wwan: t7xx: Add AP CLDMA and GNSS port (LP: #1950282)
+    - net: wwan: t7xx: Add AP CLDMA
+    - net: wwan: t7xx: Infrastructure for early port configuration
+    - net: wwan: t7xx: PCIe reset rescan
+    - net: wwan: t7xx: Enable devlink based fw flashing and coredump
+      collection
+
+  [next]
+
+  * UBUNTU: SAUCE: iommu: intel-ipu: use IOMMU passthrough mode for Intel IPUs
+    on Raptor Lake (LP: #1989041)
+
+  [6.0.0-1004.4]
 
   * jammy/linux-oem-6.0: 6.0.0-1004.4 -proposed tracker (LP: #1990391)
 
