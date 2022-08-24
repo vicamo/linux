@@ -1,4 +1,53 @@
-linux-oem-6.1 (6.1.0-1004.4) jammy; urgency=medium
+linux-oem-6.1 (6.1.0-9004.4+exp.5) jammy; urgency=medium
+
+  [ experimental ]
+
+  * Support Realtek RTL8852BE (LP: #1978554)
+    - wifi: rtw89: 8852b: add BB and RF tables (1 of 2)
+    - wifi: rtw89: 8852b: add BB and RF tables (2 of 2)
+    - wifi: rtw89: 8852b: add tables for RFK
+    - wifi: rtw89: phy: make generic txpwr setting functions
+    - wifi: rtw89: debug: txpwr_table considers sign
+    - wifi: rtw89: 8852b: add chip_ops::set_txpwr
+    - wifi: rtw89: 8852b: add chip_ops to read efuse
+    - wifi: rtw89: 8852b: add chip_ops to read phy cap
+    - wifi: rtw89: 8852be: add 8852BE PCI entry
+    - wifi: rtw89: phy: ignore warning of bb gain cfg_type 4
+    - wifi: rtw89: coex: move chip_ops::btc_bt_aci_imp to a generic code
+    - wifi: rtw89: parse PHY status only when PPDU is to_self
+    - wifi: rtw89: 8852b: set proper configuration before loading NCTL
+    - wifi: rtw89: 8852b: add HFC quota arrays
+    - wifi: rtw89: make generic functions to convert subband gain index
+    - wifi: rtw89: 8852b: add chip_ops::set_channel
+    - wifi: rtw89: correct 6 GHz scan behavior
+    - wifi: mac80211: add internal handler for wake_tx_queue
+    - wifi: rtw89: 8852b: add chip_ops::set_channel_help
+    - wifi: rtw89: 8852b: add power on/off functions
+    - wifi: rtw89: 8852b: add basic baseband chip_ops
+    - wifi: rtw89: 8852b: add chip_ops to get thermal
+    - wifi: rtw89: 8852b: add chip_ops related to BT coexistence
+    - wifi: rtw89: 8852b: add chip_ops to query PPDU
+    - wifi: rtw89: 8852b: add chip_ops to configure TX/RX path
+    - wifi: rtw89: 8852b: add functions to control BB to assist RF calibrations
+    - wifi: rtw89: 8852b: add basic attributes of chip_info
+    - wifi: rtw89: 8852b: rfk: add DACK
+    - wifi: rtw89: 8852b: rfk: add RCK
+    - wifi: rtw89: 8852b: rfk: add RX DCK
+    - wifi: rtw89: 8852b: rfk: add IQK
+    - wifi: rtw89: 8852b: rfk: add TSSI
+    - wifi: rtw89: 8852b: rfk: add DPK
+    - wifi: rtw89: 8852b: add chip_ops related to RF calibration
+    - wifi: rtw89: phy: add dummy C2H handler to avoid warning message
+    - wifi: rtw89: 8852b: add 8852be to Makefile and Kconfig
+    - Enable CONFIG_RTW89_8852BE
+    - wifi: mac80211: add wake_tx_queue callback to drivers
+    - wifi: realtek: remove duplicated wake_tx_queue
+    - [DONOTSUBMIT] UBUNTU: abi: update removed symbols
+
+  * UBUNTU: SAUCE: drm/amdgpu: skip MES for S0ix as well since it's part of
+    GFX (LP: #2000088)
+
+  [ 6.1.0-1004.4 ]
 
   * jammy/linux-oem-6.1: 6.1.0-1004.4 -proposed tracker (LP: #2001678)
 
