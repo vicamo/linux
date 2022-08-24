@@ -1,3 +1,41 @@
+linux-oem-6.1 (6.1.0-9027.27+exp.32) jammy; urgency=medium
+
+  [ experimental ]
+
+  * [DONOTSUBMIT] UBUNTU: debian/dkms-versions -- update ipu6 drivers
+    (LP: #2021740)
+
+  * Bluetooth: btrtl: Firmware format v2 support (LP: #2025672)
+
+  * Fibocom WWAN FM350-GL (LP: #2004448)
+    - Revert "UBUNTU: SAUCE: net: wwan: t7xx: Devlink documentation"
+    - Revert "UBUNTU: SAUCE: net: wwan: t7xx: Enable devlink based fw flashing and coredump collection"
+    - Revert "UBUNTU: SAUCE: net: wwan: t7xx: PCIe reset rescan"
+    - Revert "UBUNTU: SAUCE: net: wwan: t7xx: Infrastructure for early port configuration"
+    - UBUNTU: SAUCE: net: wwan: t7xx: Infrastructure for early port configuration
+    - UBUNTU: SAUCE: net: wwan: t7xx: PCIe reset rescan
+    - UBUNTU: SAUCE: net: wwan: t7xx: Enable devlink based fw flashing and coredump collection
+    - UBUNTU: SAUCE: net: wwan: t7xx: Devlink documentation
+    - UBUNTU: SAUCE: net: wwan: t7xx: support uevent
+
+  * net: wwan: t7xx: Fix Runtime PM initialization (LP: #2006259)
+    - net: wwan: t7xx: Add NAPI support
+    - UBUNTU: SAUCE: net: wwan: t7xx: Fix Runtime PM resume sequence
+
+  * UBUNTU: [Packaging] Statically link libcpupower into cpupower tool
+    (LP: #2025971)
+
+  [ next ]
+
+  * commits to be released:
+    - netfilter: nf_tables: remove catchall element in GC sync path
+    - UBUNTU: SAUCE: drm/amd/display: fix hw rotated modes when PSR-SU is
+      enabled
+    - ALSA: hda/realtek: Enable headset on Lenovo M90 Gen5
+    - drm/amd: Disable PSR-SU on Parade 0803 TCON
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Thu, 25 May 2023 01:08:30 +0800
+
 linux-oem-6.1 (6.1.0-1027.27) jammy; urgency=medium
 
   * jammy/linux-oem-6.1: 6.1.0-1027.27 -proposed tracker (LP: #2041604)
