@@ -1,4 +1,22 @@
-linux-oem-6.1 (6.1.0-1003.3) jammy; urgency=medium
+linux-oem-6.1 (6.1.0-9003.3+exp.4) jammy; urgency=medium
+
+  [ experimental ]
+
+  * UBUNTU: SAUCE: drm/amdgpu: skip MES for S0ix as well since it's part of
+    GFX (LP: #2000088)
+
+  * Soundwire support for the Intel RPL Gen platforms -- follow-ups
+    (LP: #2000030)
+    - UBUNTU: SAUCE: ASoC: Intel: soc-acpi: add configuration for variant
+      of 0C40 product
+    - UBUNTU: SAUCE: ASoC: Intel: soc-acpi: add configuration for variant
+      of 0C11 product
+
+  [ next ]
+
+  * Bluetooth: btusb: Add new PID/VID 0489:e0f2 for MT7921 (LP: #1998885)
+
+  [ 6.1.0-1003.3 ]
 
   * jammy/linux-oem-6.1: 6.1.0-1003.3 -proposed tracker (LP: #1999780)
 
