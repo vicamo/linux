@@ -1,4 +1,39 @@
-linux-oem-6.1 (6.1.0-1008.8) jammy; urgency=medium
+linux-oem-6.1 (6.1.0-9008.8+exp.13) jammy; urgency=medium
+
+  [ experimental ]
+
+  * experimental fixes:
+    - [DONOTSUBMIT] UBUNTU: debian/dkms-versions -- fix v4l2loopback
+      (LP: #2007333)
+    - [DONOTSUBMIT] UBUNTU: debian/dkms-versions -- update ipu6 drivers
+      (LP: #2007368)
+
+  * Fibocom WWAN FM350-GL (LP: #2004448)
+    - Revert "UBUNTU: SAUCE: net: wwan: t7xx: Devlink documentation"
+    - Revert "UBUNTU: SAUCE: net: wwan: t7xx: Enable devlink based fw flashing and coredump collection"
+    - Revert "UBUNTU: SAUCE: net: wwan: t7xx: PCIe reset rescan"
+    - Revert "UBUNTU: SAUCE: net: wwan: t7xx: Infrastructure for early port configuration"
+    - UBUNTU: SAUCE: net: wwan: t7xx: Infrastructure for early port configuration
+    - UBUNTU: SAUCE: net: wwan: t7xx: PCIe reset rescan
+    - UBUNTU: SAUCE: net: wwan: t7xx: Enable devlink based fw flashing and coredump collection
+    - UBUNTU: SAUCE: net: wwan: t7xx: Devlink documentation
+    - UBUNTU: SAUCE: net: wwan: t7xx: support uevent
+
+  * net: wwan: t7xx: Fix Runtime PM initialization (LP: #2006259)
+    - net: wwan: t7xx: Add NAPI support
+    - UBUNTU: SAUCE: net: wwan: t7xx: Fix Runtime PM resume sequence
+
+  [ next ]
+
+  * wifi: mt76: mt7921: add support to update fw capability with MTFG table
+    (LP: #2009642)
+
+  * PCI: vmd: guard device addition and removal (LP: #2011389)
+
+  * UBUNTU: [Config] Enable CONFIG_SND_HDA_INTEL_HDMI_SILENT_STREAM
+    (LP: #2009024)
+
+  [ 6.1.0-1008.8 ]
 
   * jammy/linux-oem-6.1: 6.1.0-1008.8 -proposed tracker (LP: #2008352)
 
