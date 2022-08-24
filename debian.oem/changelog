@@ -1,4 +1,63 @@
-linux-oem-6.1 (6.1.0-1002.2) jammy; urgency=medium
+linux-oem-6.1 (6.1.0-9002.2+exp.1) jammy; urgency=medium
+
+  [experimental]
+
+  * Disable dkms failed to build
+    - [DONOTSUBMIT] debian/dkms-versions -- disable zfs build
+    - [DONOTSUBMIT] debian/dkms-versions -- disable ipu6/ivsc build
+
+  * Fix backport-iwlwifi-dkms FTBFS against v6.1.0-rc1 (LP: #1993632)
+    - UBUNTU: [Packaging] debian/dkms-versions -- bump backport-iwlwifi-dkms
+      version
+    - [DONOTSUBMIT] debian/dkms-versions -- use backport-iwlwifi-dkms from PPA
+
+  * [DONOTSUBMIT] debian/dkms-versions -- import dkms to be supported
+
+  [next]
+
+  * Soundwire support for the Intel RPL Gen platforms (LP: #1997944)
+    - ASoC: Intel: sof_sdw: Add support for SKU 0C10 product
+    - ASoC: Intel: soc-acpi: add SKU 0C10 SoundWire configuration
+    - ASoC: Intel: sof_sdw: Add support for SKU 0C40 product
+    - ASoC: Intel: soc-acpi: add SKU 0C40 SoundWire configuration
+    - ASoC: Intel: sof_sdw: Add support for SKU 0C4F product
+    - ASoC: rt1318: Add RT1318 SDCA vendor-specific driver
+    - ASoC: intel: sof_sdw: add rt1318 codec support.
+    - ASoC: Intel: sof_sdw: Add support for SKU 0C11 product
+    - ASoC: Intel: soc-acpi: add SKU 0C11 SoundWire configuration
+    - UBUNTU: SAUCE: ASoC: Intel: soc-acpi: update codec addr on 0C11/0C4F
+      product
+    - UBUNTU: [Config] enable CONFIG_SND_SOC_RT1318_SDW
+
+  * Enable Intel FM350 wwan CCCI driver port logging (LP: #1997686)
+    - net: wwan: t7xx: use union to group port type specific data
+    - net: wwan: t7xx: Add port for modem logging
+
+  * commits to be released:
+    - UBUNTU: SAUCE: Bluetooth: btusb: Add support for Foxconn Mediatek Chip
+    - UBUNTU: [Config] Enable CONFIG_HSA_AMD_P2P
+    - UBUNTU: [Config] Enable audio for AMD PinkSardine
+    - UBUNTU: SAUCE: r8169: Enable chip-specific ASPM regardless of PCIe ASPM status
+    - UBUNTU: SAUCE: r8169: Use mutex to guard config register locking
+    - UBUNTU: SAUCE: r8169: Implement dynamic ASPM mechanism
+    - UBUNTU: SAUCE: drm/i915/display: Drop check for doublescan mode in modevalid
+    - UBUNTU: SAUCE: drm/i915/display: Prune Interlace modes for Display >=12
+    - UBUNTU: SAUCE: iommu: intel-ipu: use IOMMU passthrough mode for Intel IPUs on Raptor Lake
+    - Revert "ALSA: hda: Fix page fault in snd_hda_codec_shutdown()"
+    - video/aperture: Call sysfb_disable() before removing PCI devices
+    - ACPI: video: Force backlight native for more TongFang devices
+    - drm/bridge: ps8640: Add back the 50 ms mystery delay after HPD
+    - usb: dwc3: gadget: Force sending delayed status during soft disconnect
+    - usb: dwc3: gadget: Don't delay End Transfer on delayed_status
+    - x86/tdx: Panic on bad configs that #VE on "private" memory access
+    - net/mlx5e: Add missing sanity checks for max TX WQE size
+    - UBUNTU: SAUCE: ALSA: hda/cirrus: Add extra 10 ms delay to allow PLL
+      settle and lock.
+    - wifi: rtw88: 8821c: enable BT device recovery mechanism
+    - drm/i915/rpl-p: Add stepping info
+    - UBUNTU: debian/dkms-versions -- manual update for IPU6/IVSC.
+
+  [ 6.1.0-1002.2 ]
 
   * jammy/linux-oem-6.1: 6.1.0-1002.2 -proposed tracker (LP: #1998516)
 
