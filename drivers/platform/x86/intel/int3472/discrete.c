@@ -62,10 +62,14 @@ static const struct int3472_sensor_config int3472_sensor_configs[] = {
 	{ "GEFF150023R", REGULATOR_SUPPLY("avdd", NULL), NULL, false },
 	/* Surface Go 1&2 - OV5693, Front */
 	{ "YHCU", REGULATOR_SUPPLY("avdd", NULL), NULL, false },
+	/* Dell Latitude 7640 - OV02C10, Front */
+	{ "LM3643", { 0 }, NULL, true },
 	/* Dell Latitude 9420 - OV01A1S, Front */
 	{ "0BF111N3", { 0 }, NULL, true },
 	/* Dell Latitude 9420 - HM11B1, Front */
 	{ "9BF123N3", { 0 }, NULL, true },
+	/* Dell XPS 9320 - OV01A10, Front */
+	{ "0BF122N3", { 0 }, NULL, true },
 	/* Lenovo X1 Yoga - OV2740, Front */
 	{ "CJFLE23", { 0 }, NULL, true },
 };
