@@ -98,6 +98,7 @@ skl_int3472_get_sensor_module_config(struct int3472_discrete_device *int3472)
 		return ERR_PTR(-EINVAL);
 	}
 
+	dev_warn(int3472->dev, "sensor name: %s\n", obj->string.pointer);
 	for (i = 0; i < ARRAY_SIZE(int3472_sensor_configs); i++) {
 		if (!strcmp(int3472_sensor_configs[i].sensor_module_name,
 			    obj->string.pointer))
