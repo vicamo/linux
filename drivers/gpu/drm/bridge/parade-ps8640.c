@@ -402,6 +402,9 @@ static int __maybe_unused ps8640_resume(struct device *dev)
 	/* We just reset things, so we need a delay after the first HPD */
 	ps_bridge->need_post_hpd_delay = true;
 
+	/* We just reset things, so we need a delay after the first HPD */
+	ps_bridge->need_post_hpd_delay = true;
+
 	/*
 	 * Mystery 200 ms delay for the "MCU to be ready". It's unclear if
 	 * this is truly necessary since the MCU will already signal that
