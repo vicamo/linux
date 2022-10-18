@@ -1,4 +1,7 @@
-linux-oem-6.0 (6.0.0-9005.5+exp.13) jammy; urgency=medium
+linux-oem-6.0 (6.0.0-2005.5+exp.13+lp1991500.1) jammy; urgency=medium
+
+  * Revert "platform/x86: amd-pmc: Avoid reading SMU version at probe time"
+    (LP: #1991500)
 
   [experimental]
 
