@@ -1,4 +1,7 @@
-linux-oem-6.0 (6.0.0-9005.5+exp.13) jammy; urgency=medium
+linux-oem-6.0 (6.0.0-9005.5+exp.13+lp1991500.2) jammy; urgency=medium
+
+  * platform/x86/amd: pmc: Read SMU version during suspend on Cezanne systems
+    (LP: #1991500)
 
   [experimental]
 
