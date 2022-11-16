@@ -1,4 +1,13 @@
-linux (5.15.0-9054.60+exp.43) jammy; urgency=medium
+linux (5.15.0-2054.60+exp.43+lp1996620.1) jammy; urgency=medium
+
+  * vmd: Enable PCIe ASPM and LTR on select hardware (LP: #1996620)
+    - Revert "UBUNTU: SAUCE: vmd: fixup bridge ASPM by driver name instead"
+    - Revert "UBUNTU: SAUCE: PCI/ASPM: Enable LTR for endpoints behind VMD"
+    - Revert "UBUNTU: SAUCE: PCI/ASPM: Enable ASPM for links under VMD domain"
+    - UBUNTU: SAUCE: PCI/ASPM: Add pci_enable_link_state()
+    - UBUNTU: SAUCE: PCI: vmd: Use PCI_VDEVICE in device list
+    - UBUNTU: SAUCE: PCI: vmd: Create feature grouping for client products
+    - UBUNTU: SAUCE: PCI: vmd: Add quirk to configure PCIe ASPM and LTR
 
   [ experimental ]
 
