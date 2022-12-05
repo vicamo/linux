@@ -1,4 +1,12 @@
-linux-oem-6.0 (6.0.0-9009.9+exp.25) jammy; urgency=medium
+linux-oem-6.0 (6.0.0-2009.9+exp.25+lp1997936.1) jammy; urgency=medium
+
+  * FM350 FW update failure (LP: #1997936)
+    - Revert "net: wwan: t7xx: Add port for modem logging"
+    - Revert "net: wwan: t7xx: use union to group port type specific data"
+    - UBUNTU: SAUCE: net: wwan: t7xx: skip timeout error in pm_init
+    - net: wwan: t7xx: Infrastructure for early port configuration
+    - net: wwan: t7xx: PCIe reset rescan
+    - net: wwan: t7xx: Enable devlink based fw flashing and coredump collection
 
   [experimental]
 
