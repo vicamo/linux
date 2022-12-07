@@ -1,0 +1,2 @@
+ipu6-drivers 0~git202211220708.278b7e3d-0ubuntu0.22.04.1 modulename=ipu6 debpath=pool/universe/i/%package%/intel-ipu6-dkms_%version%_amd64.deb arch=amd64 rprovides=ipu6-modules rprovides=intel-ipu6-dkms type=standalone
+ivsc-driver 0~git202211241536.70d95269-0ubuntu0.22.04.1 modulename=ivsc debpath=pool/universe/i/%package%/intel-vsc-dkms_%version%_amd64.deb arch=amd64 rprovides=ivsc-modules rprovides=intel-vsc-dkms type=standalone
