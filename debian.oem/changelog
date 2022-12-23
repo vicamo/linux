@@ -1,4 +1,9 @@
-linux-oem-6.0 (6.0.0-9009.9+exp.27) jammy; urgency=medium
+linux-oem-6.0 (6.0.0-2009.9+exp.27+lp2000133.1) jammy; urgency=medium
+
+  * Fix UBSAN errors on AMD navi31 GPU (LP: #2000133)
+    - drm/amdkfd: introduce dummy cache info for property asic
+    - drm/amdkfd: Remove unused variable
+    - drm/amdkfd: Fix the warning of array-index-out-of-bounds
 
   [experimental]
 
