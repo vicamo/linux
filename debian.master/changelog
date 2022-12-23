@@ -1,4 +1,9 @@
-linux (6.1.0-9010.10+exp.9) lunar; urgency=medium
+linux (6.1.0-2010.10+exp.9+lp2000133.1) lunar; urgency=medium
+
+  * Fix UBSAN errors on AMD navi31 GPU (LP: #2000133)
+    - drm/amdkfd: introduce dummy cache info for property asic
+    - drm/amdkfd: Remove unused variable
+    - drm/amdkfd: Fix the warning of array-index-out-of-bounds
 
   [experimental]
 
