@@ -3930,7 +3930,6 @@ EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0x09ce9884	rtw89_ch
 EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0x0a845157	rtw89_core_fill_txdesc
 EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0x0c002c60	rtw89_phy_load_txpwr_byrate
 EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0x1008b893	rtw89_core_deinit
-EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0x147e9afc	rtw89_rs_nss_max
 EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0x18d1ff83	rtw89_core_napi_stop
 EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0x1b2e7446	rtw89_btc_set_policy_v1
 EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0x1c03c79d	rtw89_phy_tssi_ctrl_set_bandedge_cfg
@@ -3941,7 +3940,6 @@ EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0x366d4576	rtw89_ph
 EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0x38de7ede	rtw89_ops
 EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0x425106a4	rtw89_phy_write_rf_v1
 EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0x45cdcf1c	rtw89_mac_size
-EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0x4b1a79fe	rtw89_phy_fill_txpwr_limit
 EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0x4de2b575	rtw89_mac_write_xtal_si
 EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0x50e650b1	rtw89_ser_notify
 EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0x52b055da	rtw89_btc_set_policy
@@ -3954,7 +3952,6 @@ EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0x67a85047	rtw89_co
 EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0x6bc83a79	rtw89_phy_get_txsc
 EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0x6f5ba355	rtw89_fw_h2c_rf_ntfy_mcc
 EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0x6f8ff708	rtw89_mac_resume_sch_tx
-EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0x74b4b3b5	rtw89_phy_read_txpwr_byrate
 EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0x74eda911	rtw89_mac_set_err_status
 EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0x7b1a803d	rtw89_fw_h2c_dctl_sec_cam_v1
 EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0x82e6f034	rtw89_phy_read_txpwr_limit
@@ -3968,9 +3965,7 @@ EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0x957c899d	rtw89_ma
 EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0xb0b96207	rtw89_core_napi_deinit
 EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0xb2217875	rtw89_rfk_parser
 EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0xbaca0377	rtw89_core_rx
-EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0xc334190a	rtw89_phy_fill_txpwr_limit_ru
 EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0xc623bcec	rtw89_free_ieee80211_hw
-EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0xc95534b0	rtw89_rs_idx_max
 EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0xcccb44c6	rtw89_mac_coex_init
 EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0xd17c7a3c	rtw89_mac_resume_sch_tx_v1
 EXPORT_SYMBOL	 drivers/net/wireless/realtek/rtw89/rtw89_core 0xd45791df	rtw89_mac_enable_bb_rf
