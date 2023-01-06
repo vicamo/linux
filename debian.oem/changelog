@@ -1,4 +1,12 @@
-linux-oem-6.1 (6.1.0-9004.4+exp.5) jammy; urgency=medium
+linux-oem-6.1 (6.1.0-2004.4+exp.5.lp2002089.1) jammy; urgency=medium
+
+  * Mediatek FM350-GL wwan module init failure (LP: #2002089)
+    - UBUNTU: SAUCE: Revert "net: wwan: t7xx: Add AP CLDMA"
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add AP CLDMA
+    - UBUNTU: SAUCE: net: wwan: t7xx: Infrastructure for early port configuration
+    - UBUNTU: SAUCE: net: wwan: t7xx: PCIe reset rescan
+    - UBUNTU: SAUCE: net: wwan: t7xx: Enable devlink based fw flashing and coredump collection
+    - UBUNTU: SAUCE: net: wwan: t7xx: Devlink documentation
 
   [ experimental ]
 
