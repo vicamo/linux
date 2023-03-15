@@ -1,4 +1,6 @@
-linux (6.2.0-9016.16+exp.19) lunar; urgency=medium
+linux (6.2.0-2016.16+lp1974429.1) lunar; urgency=medium
+
+  * r8152: add USB device driver for config selection (LP: #1974429)
 
   [experimental]
 
