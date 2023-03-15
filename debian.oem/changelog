@@ -1,4 +1,6 @@
-linux-oem-6.1 (6.1.0-9008.8+exp.13) jammy; urgency=medium
+linux-oem-6.1 (6.1.0-2008.8+lp1974429.1) jammy; urgency=medium
+
+  * r8152: add USB device driver for config selection (LP: #1974429)
 
   [ experimental ]
 
