@@ -1,4 +1,8 @@
-linux-oem-6.1 (6.1.0-9009.9+exp.15) jammy; urgency=medium
+linux-oem-6.1 (6.1.0-2009.9+exp.15+lp2011389.1) jammy; urgency=medium
+
+  * Test review comment (LP: #2011389)
+    - Revert "PCI: vmd: guard device addition and removal"
+    - UBUNTU: SAUCE: Guard pci_create_sysfs_dev_files with atomic value
 
   [ experimental ]
 
