@@ -9,6 +9,7 @@
 #define __LINUX_CAM_NAMESPACE_H__
 
 #include <linux/cam/cam-graph.h>
+#include <linux/rhashtable-types.h>
 #include <linux/rwsem.h>
 #include <linux/types.h>
 #include <linux/kref.h>
