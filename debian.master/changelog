@@ -1,4 +1,203 @@
-linux (6.2.0-21.21) lunar; urgency=medium
+linux (6.2.0-2021.21+kcam.1) lunar; urgency=medium
+
+  [ Kcam ]
+
+  * Ubuntu additional fixes:
+    - UBUNTU: [Config] enable kcam
+
+  * chromiumos kernel, kcam branch, v6.0-1294-gb1c4a8d2fe60:
+    - CHROMIUM: Add README file
+    - CHROMIUM: Add CAM
+    - CHROMIUM: Add VCAM-test
+    - CHROMIUM: cam: remove several CAM_OBJ_TYPE_OPERATION type checks
+    - CHROMIUM: libkc: do not close fd 0
+    - CHROMIUM: cam: move DMA fence lock to cam_device
+    - CHROMIUM: cam: check if fence is signaled in syncfile activation
+    - CHROMIUM: cam: decrement num_blockers after failed signaled activation
+    - CHROMIUM: cam: process dma_fence_add_callback() return codes
+    - CHROMIUM: cam: add graph stack unit-tests
+    - CHROMIUM: Add presubmit config
+    - CHROMIUM: cam: Fix drivers/Kconfig
+    - CHROMIUM: cam: Add ringbuffer unit tests
+    - CHROMIUM: cam: Check entry size is power of 2
+    - CHROMIUM: cam: clear user output buffer before use
+    - CHROMIUM: cam: user put_user() in entities/events enumeration
+    - CHROMIUM: cam: add RCU note to operation enumeration
+    - CHROMIUM: cam: remove extra line
+    - CHROMIUM: vcam: remove extra platform_set_drvdata()
+    - CHROMIUM: cam: move cam_output_next_entry() in enum functions
+    - CHROMIUM: cam: introduce cam_output_init()
+    - CHROMIUM: cam: merge cam_output_init() and cam_output_clear()
+    - CHROMIUM: cam: introduce cam_output_has_buffer()
+    - CHROMIUM: cam: handle no-origin buffer in cam_output_init()
+    - CHROMIUM: cam: increment num_entries when we have to
+    - CHROMIUM: vcamtest: test NULL output address
+    - CHROMIUM: vcamtest: drop goto label
+    - CHROMIUM: cam: zero out query ->num_ops
+    - CHROMIUM: cam: always zero out output num_entries
+    - CHROMIUM: vcamtest: change query_entities_count() test
+    - CHROMUIM: vcamtest: fix typo in message
+    - CHROMIUM: cam: actually set num_blockers in trace
+    - CHROMIUM: libkc: change malloc to calloc
+    - CHROMIUM: vcamtest/libkc: add query num_entries helpers
+    - CHROMIUM: libkc: remove for_each_query_syncfile()
+    - CHROMIUM: vcamtest: test compound qury IOCTL with payload
+    - CHROMIUM: vcamtest: also test num_entries in test_compound_query()
+    - CHROMIUM: cam: remove unused cam_graph_node
+    - CHROMIUM: cam: fix dependency API name typos
+    - CHROMIUM: cam: activate all signals for weak mode
+    - CHROMIUM: cam: fix a trivial UAPI typo
+    - CHROMIUM: cam: remove output from operation
+    - CHROMIUM: cam: remove unnecessary variable updates
+    - CHROMIUM: cam: make the check strict
+    - CHROMIUM: cam: Make rb as local variable in unit test
+    - CHROMIUM: cam: rework ioctl handling
+    - CHROMIUM: cam: copy/put to user only required fields
+    - CHROMIUM: cam: do not allocate kernel buffer for rw_list
+    - CHROMIUM: cam/vcam: do not enforce int type in initializer list
+    - CHROMIUM: cam: fix cam_entity_registe() doc
+    - CHROMIUM: cam: fix cam_event_lookup() doc
+    - CHROMIUM: cam: fix cam_drain_active_signals() doc
+    - CHROMIUM: libkc: do not enforce type in initializer list
+    - CHROMIUM: vcamtest: add test for RW-list with zero num_ents
+    - CHROMIUM: cam: add back copy_from_user() RW-insn sanity check
+    - CHROMIUM: vcamtest: test when RW insn points past allocated RW list
+    - CHROMIUM: libkc: skip CAM_NO_RD_WR RW-lists in libkc_operation_put()
+    - CHROMIUM: cam: rely on copy_from_user() check
+    - CHROMIUM: vcam: add write size check
+    - CHROMIUM: vcam: fix typo in log
+    - CHROMIUM: vcamtest: do not use loops in tests for invalid RW lists
+    - CHROMIUM: vcamtest: fix return value on error
+    - vcamtest: init list_heads
+    - vcamtest: buffers don't need parent entry
+    - cam: fix rhashtable (namespace) walk
+    - cam: wait for IO-thread exit
+    - cam: create pipeline per file-handle
+    - vcamtest: add multithreaded test
+    - libkc: log thread ID to make multi-threaded logs more readable
+    - cam: rework CAM syncfile handling
+    - vcamtest: test CAM in/out syncfiles in multi-threaded test
+    - vcamtest: do not test invalid OPs in multi-threaded mode
+    - vcam: introduce vcam_buffer wrapper for CAM buffer
+    - vcamtest: test add/remove buffers in multi-threaded mode
+    - vcamtest: test pipeline destruction vs IO thread exit
+    - vcamtest: add a simple marker to signify end of tests
+    - vcamtest: add two more logs markers
+    - cam: rename cam_pipeline_active function
+    - cam: remove a leftover comment
+    - cam: rework operation_add ioctl
+    - vcamtest: do not use garbage for OP id
+    - cam: put outsyncfile when cancel OP
+    - vcamtest: add test invalid dependency with fence export test
+    - vcamtest: switch invalid OP function to libkc_operation_at()
+    - cam: forbid error injection in cam_pipeline_enqueue_cancel()
+    - cam: RCU is awesome when you are holding it right
+    - cam: do not use RCU in graph operations
+    - vcamtest: remove unused variable
+    - cam: rename linked graph object
+    - cam: rename graph link API
+    - cam: rename link object variable in graph walk
+    - cam: abandon rule that we can only link to entities
+    - cam: do not link syncfile to CAM root entity
+    - cam: rework events drain
+    - cam: do not forget to put looked object
+    - cam: do not forget to put inserted object
+    - libkc: check for ioctl payload size overflow
+    - vcamtest: test ioctl payload overflow
+    - vcamtest: add more operations in multi-threaded test
+    - cam: use wait_queue for pipeline IO-thread
+    - cam/uapi/vcamtest: add sequential number to cam_completion
+    - vcamtest: add completion buffer overflow check
+    - cam: do not use acquire/release semantics in ringbuffer
+    - cam: rework cam_ringbuffer_read()
+    - cam: introduce a simple CIRC_ADD macro
+    - cam: do not wakeup ringbuffer waiter in ringbuffer release
+    - cam: use correct CIRC_SPACE comparison
+    - cam: wakeup ringbuffer queue unconditionally
+    - cam: complete shift to multi-pipeline
+    - vcam: do not cache cam buffers
+    - cam: add more ftrace events for analysis
+    - CHROMIUM: add a tool for KCAM event analysis
+    - CHROMIUM: cam: convert enum values to strings
+    - CHROMIUM: koa: expect state and type as string
+    - CHROMIUM: cam/UAPI: define CAM DMA buf instruction
+    - CHROMIUM: cam/UAPI/vcamtest: extend RW instructions with CAM buffer ID
+    - CHROMIUM: cam/vcam: remove/disable current buffer add/remove code/test
+    - CHROMIUM: cam: add ->device callback to entities
+    - CHROMIUM: cam: graph link does not need cam parameter
+    - CHROMIUM: UAPI/vcamtest: rename RW instruction field
+    - CHROMIUM: rework cam_obj_buffer API
+    - CHROMIUM: cam: add one more namepsace to pipeline
+    - CHROMIUM: cam: buffers belong to USER_ID namespace
+    - CHROMIUM: cam: dmabuf add/remove insn handlers
+    - CHROMIUM: vcamtest: enable dmabuf add/remove tests
+    - CHROMIUM: cam: do not link buffers to entities
+    - CHROMIUM: libkc: make objects per-libkc
+    - CHROMIUM: cam: fix some typos
+    - CHROMIUM: cam: add DMA-buf instructions handlers
+    - CHROMIUM: vcamtest: put dmabuf on error
+    - CHROMIUM: vcamtest: extend DMA-buffer test
+    - CHROMIUM: cam: UAPI: dbuf should be an 8-byte integer
+    - CHROMIUM: cam: log passed DMA-buffer in entity read/write
+    - CHROMIUM: vcamtest: split add_buffer test
+    - CHROMIUM: cam: remove leftover stack variables
+    - CHROMIUM: cam: fix doc warning
+    - CHROMIUM: cam: rollback instructions during OP enqueue cancellation
+    - CHROMIUM: cam: fix some comments warnings
+    - CHROMIUM: cam: execute some instruction at prepare() stage
+    - CHROMIUM: vcamtest: test DMA buffer import cancellation
+    - CHROMIUM: cam: add initial instance API
+    - CHROMIUM: cam: extend entity ops
+    - CHROMIUM: cam: call entity instance callbacks
+    - CHROMIUM: cam: limit number of entity instances
+    - CHROMIUM: cam: uapi: rename DMABUF op defines
+    - CHROMIUM: cam: add entity instance instruction
+    - CHROMIUM: cam: split pipeline objects ID range
+    - CHROMIUM: vcamtest: test root entity instance creation
+    - CHROMIUM: cam: fix documentation warning
+    - CHROMIUM: vcamtest: test entity instances limit
+    - CHROMIUM: vcamtest: use for_each_rw_instruction in test_add_buffer_cancellation
+    - CHROMIUM: vcam/vcamtest: add entity with instances
+    - CHROMIUM: cam: set signal instance when appropriate
+    - CHROMIUM: vcam: implement entity instance callbacks
+    - CHROMIUM: cam:vcamtest/uapi: rename some UAPI defines
+    - CHROMIUM: cam: extend entity ops
+    - CHROMIUM: cam: provide driver API to increment buffer/instance get
+    - CHROMIUM: cam: add driver API to access instance driver data
+    - CHROMIUM: cam: add exec_instance to operation
+    - CHROMIUM: cam: pass op to buffer/instance instruction handlers
+    - CHROMIUM: cam: simplify instruction handling API
+    - CHROMIUM: cam: provide driver API to trigger instance event
+    - CHROMIUM: vcam: implement entity instances support
+    - CHROMIUM: cam: add CAM_ENTITY_FLAG_REQUIRE_INSTANCE
+    - CHROMIUM: cam/uapi/vcamtest: turn out-fence into OP instruction
+    - CHROMIUM: cam: split context related instruction handling
+    - CHROMIUM: vcamtest: implement entity instance test
+    - CHROMIUM: cam: pass entity driver data to entity ops callbacks
+    - CHROMIUM: cam: do not overflow instance ID
+    - CHROMIUM: cam: reorder IFs in instance release
+    - CHROMIUM: cam/uapi: fix comments
+    - CHROMIUM: vcam: use macro for entity configuration
+    - CHROMIUM: cam: do not attempt to create instance on instance-less entity
+    - CHROMIUM: cam: do not use arch function
+    - CHROMIUM: cam: rename nr_instances to instances_avail
+    - CHROMIUM: vcamtest: change the number of instances in limit test
+    - CHROMIUM: cam: do not overflow entity instances_avail
+    - CHROMIUM: cam: fix typo
+    - CHROMIUM: cam/uapi: propagate OP instructions errors
+    - CHROMIUM: vcamtest: test instruction error code in buffer test
+    - CHROMIUM: cam: return ENOENT from cam_obj_remove_id()
+    - CHROMIUM: cam: return cam_obj_remove_id() error from buffer/instance destruction
+    - CHROMIUM: cam: track instance/buffer destruction insn errors
+    - CHROMIUM: vcamtest: clear instruction error
+    - CHROMIUM: libkcs/vcamtest: introduce libkc_failed_instruction()
+    - CHROMIUM: vcamtest: read completion of CAM_OUT_FENCE_INSTRUCTION
+    - CHROMIUM: vcamtest: add libkc_failed_instruction() to more functions
+    - CHROMIUM: vcamtest: test unknown buffer removal
+    - CHROMIUM: vcamtest: test unknown instance destruction
+    - CHROMIUM: cam: switch to deferred buffer and instance release
+
+  [ 6.2.0-21.21 ]
 
   * lunar/linux: 6.2.0-21.21 -proposed tracker (LP: #2016249)
 
