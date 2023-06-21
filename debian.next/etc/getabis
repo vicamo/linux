@@ -8,12 +8,13 @@ repo_list=(
 	"http://ppa.launchpad.net/canonical-kernel-team/bootstrap/ubuntu/pool/main/l/linux"
 	"http://ppa.launchpad.net/canonical-kernel-team/unstable/ubuntu/pool/main/l/linux-unstable"
 	"http://ppa.launchpad.net/canonical-kernel-team/bootstrap/ubuntu/pool/main/l/linux-unstable"
+	"https://ppa.launchpadcontent.net/canonical-hwe-team/experimental-next/ubuntu/pool/main/l/linux-next"
 )
 
 package_prefixes linux-buildinfo
 
-getall armhf generic
-getall amd64 generic
-getall arm64 generic generic-64k
-getall ppc64el generic
-getall s390x generic
+getall armhf next
+getall amd64 next
+getall arm64 next
+getall ppc64el next
+getall s390x next

@@ -1,7 +1,7 @@
 human_arch	= 64 bit x86
 build_arch	= x86
 defconfig	= defconfig
-flavours	= generic
+flavours	= next
 build_image	= bzImage
 kernel_file	= arch/$(build_arch)/boot/bzImage
 install_file	= vmlinuz
@@ -14,10 +14,15 @@ do_tools_perf   = true
 do_tools_perf_jvmti = true
 do_tools_bpftool = true
 do_tools_x86	= true
-do_tools_hyperv	= true
+do_tools_hyperv	= false
 do_tools_host = true
 do_extras_package = true
 do_tools_common = true
 do_tools_acpidbg = true
 do_odm_drivers  = true
 do_lib_rust     = false
+
+# next
+do_doc_package		= false
+do_libc_dev_package	= false
+do_source_package	= false
