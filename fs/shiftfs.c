@@ -144,7 +144,7 @@ static void shiftfs_copyattr(struct inode *from, struct inode *to)
 	to->i_mode = from->i_mode;
 	to->i_atime = from->i_atime;
 	to->i_mtime = from->i_mtime;
-	to->i_ctime = from->i_ctime;
+	inode_set_ctime_to_ts(to, inode_get_ctime(from));
 	i_size_write(to, i_size_read(from));
 }
 
@@ -169,7 +169,7 @@ static void shiftfs_file_accessed(struct file *file)
 		return;
 
 	upperi->i_mtime = loweri->i_mtime;
-	upperi->i_ctime = loweri->i_ctime;
+	inode_set_ctime_to_ts(upperi, inode_get_ctime(loweri));
 
 	touch_atime(&file->f_path);
 }
