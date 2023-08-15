@@ -12,6 +12,8 @@ CONFIG_RUST                                     note<'required to enable Rust su
 CONFIG_RUST_IS_AVAILABLE                        policy<{'amd64': '-'}>
 CONFIG_RUST_IS_AVAILABLE                        note<'required to enable Rust support, LP: #1993183'>
 
+CONFIG_SECURITY_APPARMOR_RESTRICT_USERNS        policy<{'amd64': '-'}>
+CONFIG_SECURITY_APPARMOR_RESTRICT_USERNS        note<'disabled for oem-6.5 to avoid surprises in jammy'>
 
 # ---- Annotations without notes ----
 
