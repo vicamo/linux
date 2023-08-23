@@ -38,7 +38,7 @@ static struct tty_struct *tty;
 static struct file *ftty;
 
 unsigned int (*io_serial_in)(struct uart_port *p, int offset);
-int (*uart_write)(struct tty_struct *tty, const unsigned char *buf, int count);
+ssize_t (*uart_write)(struct tty_struct *tty, const unsigned char *buf, size_t count);
 void (*uart_flush_chars)(struct tty_struct *tty);
 
 
@@ -153,9 +153,9 @@ static const struct dmi_system_id dell_uart_backlight_alpha_platform[] = {
 	{ }
 };
 
-static int dell_uart_write(struct uart_8250_port *up, __u8 *buf, int len)
+static ssize_t dell_uart_write(struct uart_8250_port *up, __u8 *buf, size_t len)
 {
-	int actual = 0;
+	ssize_t actual = 0;
 	struct uart_port *port = &up->port;
 
 	tty_port_tty_wakeup(&port->state->port);
