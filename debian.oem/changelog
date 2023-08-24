@@ -1,3 +1,9 @@
+linux-oem-6.5 (6.5.0-2002.2+exp.4+lp2032157.1) jammy; urgency=medium
+
+  * SAUCE: net: usb: rtl8150: avoid PID collision with RTL8851BE (LP: #2032157)
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Fri, 25 Aug 2023 00:56:21 +0800
+
 linux-oem-6.5 (6.5.0-9002.2+exp.4) jammy; urgency=medium
 
   [ experimental ]
