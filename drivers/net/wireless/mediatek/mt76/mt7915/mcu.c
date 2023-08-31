@@ -1925,10 +1925,8 @@ mt7915_mcu_add_inband_discov(struct mt7915_dev *dev, struct ieee80211_vif *vif,
 		skb = ieee80211_get_unsol_bcast_probe_resp_tmpl(hw, vif);
 	}
 
-	if (!skb) {
-		dev_kfree_skb(rskb);
+	if (!skb)
 		return -EINVAL;
-	}
 
 	info = IEEE80211_SKB_CB(skb);
 	info->control.vif = vif;
