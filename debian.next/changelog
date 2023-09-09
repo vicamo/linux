@@ -1,3 +1,9 @@
+linux-next (6.5.0-20230831.7) mantic; urgency=medium
+
+  * Dummy entry.
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Sat, 09 Sep 2023 16:47:35 +0800
+
 linux (6.5.0-5.5) mantic; urgency=medium
 
   * mantic/linux: 6.5.0-5.5 -proposed tracker (LP: #2034546)
