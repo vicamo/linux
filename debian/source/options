@@ -1,6 +1,9 @@
 # Ignore vbox symlinks, we will regenerate these at clean (LP:1426113)
 ## autoreconstruct -- begin
 # Ignore any symlinks created since the orig which are rebuilt by reconstruct.
+extend-diff-ignore=^arch/arm64/boot/dts/arm/vexpress-v2m-rs1.dtsi$
+extend-diff-ignore=^tools/testing/selftests/drivers/net/mlxsw/spectrum-2/port_range_scale.sh$
+extend-diff-ignore=^tools/testing/selftests/powerpc/vphn/asm/vphn.h$
 ## autoreconstruct -- end
 
 # force "dpkg-source -I -i" behavior
