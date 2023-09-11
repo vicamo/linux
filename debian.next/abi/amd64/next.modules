@@ -6021,7 +6021,6 @@ viperboard_adc
 virt_wifi
 virtio-gpu
 virtio-rng
-virtio_blk
 virtio_bt
 virtio_crypto
 virtio_dma_buf

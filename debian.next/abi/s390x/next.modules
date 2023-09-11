@@ -852,7 +852,6 @@ vhost_scsi
 vhost_vsock
 virtio-gpu
 virtio-rng
-virtio_blk
 virtio_crypto
 virtio_dma_buf
 virtio_input

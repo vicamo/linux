@@ -525,6 +525,7 @@ firmware:       amdgpu/vcn_4_0_0.bin
 firmware:       amdgpu/vcn_4_0_2.bin
 firmware:       amdgpu/vcn_4_0_3.bin
 firmware:       amdgpu/vcn_4_0_4.bin
+firmware:       amdgpu/vcn_4_0_5.bin
 firmware:       amdgpu/vega10_acg_smc.bin
 firmware:       amdgpu/vega10_asd.bin
 firmware:       amdgpu/vega10_cap.bin
@@ -588,6 +589,7 @@ firmware:       amdgpu/verde_pfp.bin
 firmware:       amdgpu/verde_rlc.bin
 firmware:       amdgpu/verde_smc.bin
 firmware:       amdgpu/verde_uvd.bin
+firmware:       amdgpu/vpe_6_1_0.bin
 firmware:       amdgpu/yellow_carp_ce.bin
 firmware:       amdgpu/yellow_carp_dmcub.bin
 firmware:       amdgpu/yellow_carp_me.bin
