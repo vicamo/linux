@@ -1,3 +1,16 @@
+linux (6.5.0-9006.6+exp.13+lp2034720.1) mantic; urgency=medium
+
+  * Enable dynamic boost control in ccp kernel driver (LP: #2034720)
+    - crypto: ccp - Rename macro for security attributes
+    - crypto: ccp - Add support for displaying PSP firmware versions
+    - crypto: ccp - Add bootloader and TEE version offsets
+    - crypto: ccp - move setting PSP master to earlier in the init
+    - crypto: ccp - Add support for fetching a nonce for dynamic boost control
+    - crypto: ccp - Add support for setting user ID for dynamic boost control
+    - crypto: ccp - Add support for getting and setting DBC parameters
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Wed, 24 May 2023 23:11:59 +0800
+
 linux (6.5.0-9006.6+exp.13) mantic; urgency=medium
 
   [ experimental ]
