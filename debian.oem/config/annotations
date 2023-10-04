@@ -10076,6 +10076,7 @@ CONFIG_WATCHDOG_PRETIMEOUT_GOV_PANIC            policy<{'amd64': 'm'}>
 CONFIG_WATCHDOG_PRETIMEOUT_GOV_SEL              policy<{'amd64': 'm'}>
 CONFIG_WATCHDOG_SYSFS                           policy<{'amd64': 'y'}>
 CONFIG_WATCH_QUEUE                              policy<{'amd64': 'y'}>
+CONFIG_WBRF_AMD_ACPI                            policy<{'amd64': 'y'}>
 CONFIG_WCN36XX                                  policy<{'amd64': 'm'}>
 CONFIG_WCN36XX_DEBUGFS                          policy<{'amd64': 'n'}>
 CONFIG_WDAT_WDT                                 policy<{'amd64': 'm'}>
