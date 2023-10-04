@@ -1,3 +1,24 @@
+linux-oem-6.1 (6.1.0-2023.23+exp.23+lp2021998.1) jammy; urgency=medium
+
+  * Wifi RF Mitigations for A+A designs (LP: #2021998)
+    - UBUNTU: SAUCE: ACPI: Add support for AMD ACPI based Wifi band RFI
+      mitigation feature
+    - UBUNTU: SAUCE: cfg80211: expose nl80211_chan_width_to_mhz for wide
+      sharing
+    - UBUNTU: SAUCE: wifi: mac80211: Add support for WBRF features
+    - UBUNTU: SAUCE: drm/amd/pm: update driver_if and ppsmc headers for coming
+      wbrf feature
+    - UBUNTU: SAUCE: drm/amd/pm: setup the framework to support Wifi RFI
+      mitigation feature
+    - UBUNTU: SAUCE: drm/amd/pm: add flood detection for wbrf events
+    - UBUNTU: SAUCE: drm/amd/pm: enable Wifi RFI mitigation feature support
+      for SMU13.0.0
+    - UBUNTU: SAUCE: drm/amd/pm: enable Wifi RFI mitigation feature support
+      for SMU13.0.7
+    - UBUNTU: [Config] enable WBRF_AMD_ACPI
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Wed, 04 Oct 2023 15:44:05 +0800
+
 linux-oem-6.1 (6.1.0-9023.23+exp.23) jammy; urgency=medium
 
   [ experimental ]
