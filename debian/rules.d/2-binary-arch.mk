@@ -643,7 +643,14 @@ ifeq ($(do_extras_package),true)
 endif
 
 	$(foreach _m,$(all_standalone_dkms_modules), \
-	  $(if $(enable_$(_m)),$(call dh_all,$(dkms_$(_m)_pkg_name)-$*);)\
+	  $(if $(enable_$(_m)), \
+	    if [ -f "$(call dkms_dir_prefix,$(builddir)/build-$*)/$(_m).modaliases" ]; then \
+	      cp $(call dkms_dir_prefix,$(builddir)/build-$*)/$(_m).modaliases \
+	          $(DROOT)/$(dkms_$(_m)_pkg_name)-$*.modaliases; \
+	      dh_modaliases -p$(dkms_$(_m)_pkg_name)-$*; \
+	    fi; \
+	    $(call dh_all,$(dkms_$(_m)_pkg_name)-$*); \
+	  )\
 	)
 
 	$(call dh_all,$(pkgbldinfo))
