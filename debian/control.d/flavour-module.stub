@@ -7,6 +7,7 @@ Priority: optional
 Depends:
  ${misc:Depends},
  linux-image-PKGVER-ABINUM-FLAVOUR | linux-image-unsigned-PKGVER-ABINUM-FLAVOUR,
+XB-Modaliases: ${modaliases}
 Built-Using: ${linux:BuiltUsing}
 Description: Linux kernel MODULE modules for version PKGVER-ABINUM
  This package provides the Linux kernel MODULE modules for version

@@ -154,6 +154,7 @@ clean: debian/control debian/canonical-certs.pem debian/canonical-revoked-certs.
 	# Remove generated intermediate files
 	rm -f $(DROOT)/control.stub $(DEBIAN)/control.stub
 	rm -f $(DROOT)/scripts/fix-filenames
+	rm -f $(DROOT)/*.modaliases
 
 .PHONY: distclean
 distclean: clean

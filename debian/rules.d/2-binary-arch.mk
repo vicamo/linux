@@ -425,6 +425,9 @@ endif
 	$(foreach _m,$(all_dkms_modules), \
 	  $(if $(enable_$(_m)), \
 	    $(call build_dkms,$(dkms_$(_m)_pkg_name)-$*,$(dkms_$(_m)_pkgdir)/lib/modules/$(abi_release)-$*/$(dkms_$(_m)_subdir),$(dbgpkgdir_dkms),$(_m),$(dkms_$(_m)_debpath)); \
+	    $(if $(filter $(_m),$(all_standalone_dkms_modules)), \
+	      if [ -f "$(dkms_dir)/$(_m).modaliases" ]; then cp "$(dkms_dir)/$(_m).modaliases" "$(CURDIR)/debian/$(dkms_$(_m)_pkg_name)-$*.modaliases"; fi; \
+	    ) \
 	  ) \
 	)
 
@@ -639,7 +642,12 @@ ifeq ($(do_extras_package),true)
 endif
 
 	$(foreach _m,$(all_standalone_dkms_modules), \
-	  $(if $(enable_$(_m)),$(call dh_all,$(dkms_$(_m)_pkg_name)-$*) -- -Znone;)\
+	  $(if $(enable_$(_m)), \
+	    if [ -f "$(CURDIR)/debian/$(dkms_$(_m)_pkg_name)-$*.modaliases" ]; then \
+	      dh_modaliases -p$(dkms_$(_m)_pkg_name)-$*; \
+	    fi; \
+	    $(call dh_all,$(dkms_$(_m)_pkg_name)-$*) -- -Znone; \
+	  )\
 	)
 
 	$(call dh_all,$(pkgbldinfo))
