@@ -1,4 +1,7 @@
-linux-oem-6.1 (6.1.0-9024.24+exp.24) jammy; urgency=medium
+linux-oem-6.1 (6.1.0-3024.24+exp.24+lp2038985.1) jammy; urgency=medium
+
+  * UBUNTU: SAUCE: usb: typec: ucsi: Use GET_CAPABILITY attributes data to set
+    power supply scope (LP: #2038985)
 
   [ experimental ]
 
