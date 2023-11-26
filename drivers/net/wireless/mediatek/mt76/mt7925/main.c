@@ -261,7 +261,8 @@ __mt7925_set_stream_he_eht_caps(struct mt792x_phy *phy,
 		n++;
 	}
 
-	_ieee80211_set_sband_iftype_data(sband, data, n);
+	sband->iftype_data = data;
+	sband->n_iftype_data = n;
 }
 
 void mt7925_set_stream_he_eht_caps(struct mt792x_phy *phy)
