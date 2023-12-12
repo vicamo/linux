@@ -1,4 +1,7 @@
-linux-oem-6.5 (6.5.0-9009.10+exp.35) jammy; urgency=medium
+linux-oem-6.5 (6.5.0-2009.10+exp.35+lp2031359.1) jammy; urgency=medium
+
+  * UBUNTU: SAUCE: nvme: read a dummy RP register to flash the IO
+    (LP: #2031359)
 
   [ experimental ]
 
