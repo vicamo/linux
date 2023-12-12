@@ -1036,8 +1036,22 @@ static void nvme_pci_complete_batch(struct io_comp_batch *iob)
 static inline bool nvme_cqe_pending(struct nvme_queue *nvmeq)
 {
 	struct nvme_completion *hcqe = &nvmeq->cqes[nvmeq->cq_head];
+	struct nvme_dev *dev = nvmeq->dev;
+	bool res;
+	u32 reg_vs;
 
-	return (le16_to_cpu(READ_ONCE(hcqe->status)) & 1) == nvmeq->cq_phase;
+	res = ((le16_to_cpu(READ_ONCE(hcqe->status)) & 1) == nvmeq->cq_phase);
+
+	/*
+	 * When Submission Queue is not empty and Completion Queue is empty, read a
+	 * dummy RP register to flash the IO.
+	 */
+	if ((hcqe->sq_head != nvmeq->sq_tail) && res==false) {
+		reg_vs = readl(dev->bar + NVME_REG_VS);
+		res = ((le16_to_cpu(READ_ONCE(hcqe->status)) & 1) == nvmeq->cq_phase);
+	}
+
+	return res;
 }
 
 static inline void nvme_ring_cq_doorbell(struct nvme_queue *nvmeq)
