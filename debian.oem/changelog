@@ -1,4 +1,11 @@
-linux-oem-6.5 (6.5.0-9010.11+exp.36) jammy; urgency=medium
+linux-oem-6.5 (6.5.0-2010.11+exp.36.lp2041800.1) jammy; urgency=medium
+
+  * USBIO Bridge drivers for Intel MeteoLake platform with Lattice AIC
+    (LP: #2041800)
+    - UBUNTU: [Packaging] dkms-build -- support in-tree dkms source directory
+    - UBUNTU: SAUCE: usbio-drivers: import intel-usbio-dkms source
+    - UBUNTU: debian/dkms-versions -- build usbio-drivers from the in-tree
+      copy
 
   [ experimental ]
 
