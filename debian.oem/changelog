@@ -1,3 +1,16 @@
+linux-oem-6.5 (6.5.0-2011.12+exp.39.lp2049358.1) jammy; urgency=medium
+
+  * mtk_t7xx WWAN module fails to probe with: Invalid device status 0x1
+    (LP: #2049358)
+    - UBUNTU: SAUCE: wwan: core: Add WWAN fastboot port type
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add sysfs attribute for device state
+      machine
+    - UBUNTU: SAUCE: net: wwan: t7xx: Infrastructure for early port
+      configuration
+    - UBUNTU: SAUCE: net: wwan: t7xx: Add fastboot WWAN port
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Mon, 15 Jan 2024 17:34:30 +0800
+
 linux-oem-6.5 (6.5.0-9011.12+exp.39) jammy; urgency=medium
 
   [ experimental ]
