@@ -1,3 +1,81 @@
+linux-unstable (6.8.0-2013.13+exp.3+ipu.2) noble; urgency=medium
+
+  * [PATCH] media: hi556: Add reset / clk / regulator support
+    - media: hi556: Return -EPROBE_DEFER if no endpoint is found
+    - media: hi556: Add support for reset GPIO
+    - media: hi556: Add support for external clock
+    - media: hi556: Add support for avdd regulator
+
+  * media: Add ov01a1s driver
+    - media: Add ov01a1s driver
+    - media: ov01a1s: Remove non upstream iVSC support
+    - media: ov01a1s: remove versioned kernel code
+    - media: ov01a1s: remove use of power_ctrl_logic
+    - media: ov01a1s: fix build against v6.8
+    - UBUNTU: [Config] enable ov01a1s camera sensor
+
+  * [PATCH v3+sailus] Intel IPU6 and IPU6 input system drivers
+    - media: intel/ipu6: add Intel IPU6 PCI device driver
+    - media: intel/ipu6: add IPU auxiliary devices
+    - media: intel/ipu6: add IPU6 buttress interface driver
+    - media: intel/ipu6: CPD parsing for get firmware components
+    - media: intel/ipu6: add IPU6 DMA mapping API and MMU table
+    - media: intel/ipu6: add syscom interfaces between firmware and driver
+    - media: intel/ipu6: input system ABI between firmware and driver
+    - media: intel/ipu6: add IPU6 CSI2 receiver v4l2 sub-device
+    - media: intel/ipu6: add the CSI2 DPHY implementation
+    - media: intel/ipu6: add input system driver
+    - media: intel/ipu6: input system video capture nodes
+    - media: intel/ipu6: add Kconfig and Makefile
+    - media: Kconfig: Select MEDIA_CONTROLLER for VIDEO_V4L2_SUBDEV_API
+    - MAINTAINERS: add maintainers for Intel IPU6 input system driver
+    - Documentation: add Intel IPU6 ISYS driver admin-guide doc
+    - Documentation: add documentation of Intel IPU6 driver and hardware overview
+    - media: intel/ipu6: support line-based metadata capture support
+    - UBUNTU: [Config] enable Intel ipu6
+
+  * [PATCH v3] IPU bridge improvements for IPU6
+    - media: ipu-bridge: Add ov01a10 in Dell XPS 9315
+    - media: ipu-bridge: Move graph checking to IPU bridge
+    - media: ipu-bridge: Serialise calls to IPU bridge init
+    - media: ipu6: Add PCI device table header
+    - media: ivsc: csi: Use IPU bridge
+
+  * [PATCH v7] Generic line based metadata support, internal pads
+    - media: mc: Add INTERNAL pad flag
+    - media: Documentation: Add "stream" into glossary
+    - media: uapi: Add generic serial metadata mbus formats
+    - media: uapi: Document which mbus format fields are valid for metadata
+    - media: uapi: Add generic 8-bit metadata format definitions
+    - media: v4l: Support line-based metadata capture
+    - media: Documentation: Additional streams generally don't harm capture
+    - media: Documentation: Document embedded data guidelines for camera sensors
+    - media: Documentation: v4l: Document internal source pads
+    - media: Documentation: Document S_ROUTING behaviour
+    - media: v4l: subdev: Add a function to lock two sub-device states, use it
+    - media: v4l: subdev: Move G_ROUTING handling below S_ROUTING
+    - media: v4l: subdev: Copy argument back to user also for S_ROUTING
+    - media: v4l: subdev: Add len_routes field to struct v4l2_subdev_routing
+    - media: v4l: subdev: Return routes set using S_ROUTING
+    - media: v4l: subdev: Allow a larger number of routes than there's room for
+    - media: v4l: subdev: Add trivial set_routing support
+    - media: ccs: No need to set streaming to false in power off
+    - media: ccs: Use {enable,disable}_streams operations
+    - media: ccs: Track streaming state
+    - media: ccs: Move ccs_validate_csi_data_format up
+    - media: ccs: Support frame descriptors
+    - media: uapi: ccs: Add media bus code for MIPI CCS embedded data
+    - media: ccs: Add support for embedded data stream
+    - media: ccs: Remove ccs_get_crop_compose helper
+    - media: ccs: Rely on sub-device state locking
+    - media: ccs: Compute binning configuration from sub-device state
+    - media: ccs: Compute scaling configuration from sub-device state
+    - media: ccs: Remove which parameter from ccs_propagate
+    - media: Documentation: ccs: Document routing
+    - media: uapi: v4l: subdev: Enable streams API
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 05 Mar 2024 00:13:37 +0800
+
 linux-unstable (6.8.0-9013.13+exp.3) noble; urgency=medium
 
   [ experimental ]
