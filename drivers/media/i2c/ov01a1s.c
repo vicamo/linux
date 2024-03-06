@@ -11,12 +11,8 @@
 #include <media/v4l2-ctrls.h>
 #include <media/v4l2-device.h>
 #include <media/v4l2-fwnode.h>
-#if IS_ENABLED(CONFIG_INTEL_SKL_INT3472)
 #include <linux/clk.h>
 #include <linux/gpio/consumer.h>
-#elif IS_ENABLED(CONFIG_POWER_CTRL_LOGIC)
-#include "power_ctrl_logic.h"
-#endif
 
 #define OV01A1S_LINK_FREQ_400MHZ	400000000ULL
 #define OV01A1S_SCLK			40000000LL
@@ -319,13 +315,6 @@ struct ov01a1s {
 	/* Clock provider */
 	struct clk *clk;
 #endif
-
-	enum {
-		OV01A1S_USE_DEFAULT = 0,
-#if IS_ENABLED(CONFIG_INTEL_SKL_INT3472) || IS_ENABLED(CONFIG_POWER_CTRL_LOGIC)
-		OV01A1S_USE_INT3472 = 1,
-#endif
-	} power_type;
 
 	/* Streaming on/off */
 	bool streaming;
@@ -670,19 +659,12 @@ static int ov01a1s_power_off(struct device *dev)
 	struct ov01a1s *ov01a1s = to_ov01a1s(sd);
 	int ret = 0;
 
-#if IS_ENABLED(CONFIG_INTEL_SKL_INT3472)
-	if (ov01a1s->power_type == OV01A1S_USE_INT3472) {
-		gpiod_set_value_cansleep(ov01a1s->reset_gpio, 1);
-		gpiod_set_value_cansleep(ov01a1s->powerdown_gpio, 1);
-		if (ov01a1s->avdd)
-			ret = regulator_disable(ov01a1s->avdd);
-		clk_disable_unprepare(ov01a1s->clk);
-		msleep(20);
-	}
-#elif IS_ENABLED(CONFIG_POWER_CTRL_LOGIC)
-	if (ov01a1s->power_type == OV01A1S_USE_INT3472)
-		ret = power_ctrl_logic_set_power(0);
-#endif
+	gpiod_set_value_cansleep(ov01a1s->reset_gpio, 1);
+	gpiod_set_value_cansleep(ov01a1s->powerdown_gpio, 1);
+	if (ov01a1s->avdd)
+		ret = regulator_disable(ov01a1s->avdd);
+	clk_disable_unprepare(ov01a1s->clk);
+	msleep(20);
 
 	return ret;
 }
@@ -693,23 +675,16 @@ static int ov01a1s_power_on(struct device *dev)
 	struct ov01a1s *ov01a1s = to_ov01a1s(sd);
 	int ret = 0;
 
-#if IS_ENABLED(CONFIG_INTEL_SKL_INT3472)
-	if (ov01a1s->power_type == OV01A1S_USE_INT3472) {
-		ret = clk_prepare_enable(ov01a1s->clk);
-		if (ret)
-			return ret;
-		if (ov01a1s->avdd)
-			ret = regulator_enable(ov01a1s->avdd);
-		if (ret)
-			return ret;
-		gpiod_set_value_cansleep(ov01a1s->powerdown_gpio, 0);
-		gpiod_set_value_cansleep(ov01a1s->reset_gpio, 0);
-		msleep(20);
-	}
-#elif IS_ENABLED(CONFIG_POWER_CTRL_LOGIC)
-	if (ov01a1s->power_type == OV01A1S_USE_INT3472)
-		ret = power_ctrl_logic_set_power(1);
-#endif
+	ret = clk_prepare_enable(ov01a1s->clk);
+	if (ret)
+		return ret;
+	if (ov01a1s->avdd)
+		ret = regulator_enable(ov01a1s->avdd);
+	if (ret)
+		return ret;
+	gpiod_set_value_cansleep(ov01a1s->powerdown_gpio, 0);
+	gpiod_set_value_cansleep(ov01a1s->reset_gpio, 0);
+	msleep(20);
 
 	return ret;
 }
@@ -904,7 +879,6 @@ static void ov01a1s_remove(struct i2c_client *client)
 	mutex_destroy(&ov01a1s->mutex);
 }
 
-#if IS_ENABLED(CONFIG_INTEL_SKL_INT3472)
 static int ov01a1s_parse_gpio(struct ov01a1s *ov01a1s)
 {
 	struct device *dev = &ov01a1s->client->dev;
@@ -941,23 +915,12 @@ static int ov01a1s_parse_gpio(struct ov01a1s *ov01a1s)
 
 	return 0;
 }
-#endif
 
 static int ov01a1s_parse_power(struct ov01a1s *ov01a1s)
 {
 	int ret = 0;
 
-#if IS_ENABLED(CONFIG_INTEL_SKL_INT3472)
 	ret = ov01a1s_parse_gpio(ov01a1s);
-#elif IS_ENABLED(CONFIG_POWER_CTRL_LOGIC)
-	ret = power_ctrl_logic_set_power(1);
-#endif
-#if IS_ENABLED(CONFIG_INTEL_SKL_INT3472) || IS_ENABLED(CONFIG_POWER_CTRL_LOGIC)
-	if (!ret) {
-		ov01a1s->power_type = OV01A1S_USE_INT3472;
-		return 0;
-	}
-#endif
 	if (ret == -EAGAIN)
 		return -EPROBE_DEFER;
 
@@ -979,11 +942,8 @@ static int ov01a1s_probe(struct i2c_client *client)
 		return ret;
 
 	v4l2_i2c_subdev_init(&ov01a1s->sd, client, &ov01a1s_subdev_ops);
-#if IS_ENABLED(CONFIG_INTEL_SKL_INT3472)
-	/* In other cases, power is up in ov01a1s_parse_power */
-	if (ov01a1s->power_type == OV01A1S_USE_INT3472)
-		ov01a1s_power_on(&client->dev);
-#endif
+	ov01a1s_power_on(&client->dev);
+
 	ret = ov01a1s_identify_module(ov01a1s);
 	if (ret) {
 		dev_err(&client->dev, "failed to find sensor: %d", ret);
