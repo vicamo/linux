@@ -1,4 +1,9 @@
-linux-oem-6.5 (6.5.0-9019.20+exp.42) jammy; urgency=medium
+linux-oem-6.5 (6.5.0-3019.20+lp2060101.1) jammy; urgency=medium
+
+  * Intel MTL IPU6 MIPI Camera enablement - OV08X40 (LP: #2060101)
+    - media: ov08x40: Fix hblank out of range issue
+    - media: ov08x40: Modify the tline calculation in different modes
+    - media/i2c:Add new sensor OV08X40 driver
 
   [ experimental ]
 
