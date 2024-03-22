@@ -1,3 +1,29 @@
+linux-oem-6.11 (6.11.0-9006.6+exp.13) noble; urgency=medium
+
+  * INVALID or PRIVATE BUG (LP: #2077522)
+    - SAUCE: r8169: correct the reset timing of RTL8125 for link-change event
+
+  * Need driver support for Realtek RTL8126A rev.b 5Gbps ethernet (LP: #2079017)
+    - r8169: add support for RTL8126A rev.b
+
+  * Unable to use AMD Instinct MI300 with integrated display (LP: #2078773)
+    - drm: Use XArray instead of IDR for minors
+    - accel: Use XArray instead of IDR for minors
+    - drm: Expand max DRM device number to full MINORBITS
+
+  * AMD ACP7.1 support (LP: #2077941)
+    - ASoC: amd: acp: add ZSC control register programming sequence
+    - SAUCE: ASoC: amd: acp: add legacy driver support for ACP7.1 based platforms
+
+  * Support Intel IPU7 MIPI camera (LP: #2071821)
+    - SAUCE: media: Support ov05c10 camera sensor
+
+  * Support AMD Strix-Halo Image Signal Processing (ISP) unit (LP: #2069019)
+    - SAUCE: ispkernel 3.0 release
+    - [Config] Enable AMD_ISP4
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Fri, 22 Mar 2024 12:00:59 +0800
+
 linux-oem-6.11 (6.11.0-1006.6) noble; urgency=medium
 
   * noble/linux-oem-6.11: 6.11.0-1006.6 -proposed tracker (LP: #2080832)
