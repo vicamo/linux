@@ -1,3 +1,54 @@
+linux-oem-6.11 (6.11.0-9007.7+exp.26) noble; urgency=medium
+
+  * Failed to build against linux-6.12, multiple errors (LP: #2083994)
+    - [Packaging] debian.oem/dkms-versions -- use iwlwifi from PPA
+
+  * support USB bridge device 06cb:0701 Synaptics, Inc. SVP7500 (LP: #2080622)
+    - [Packaging] debian.oem/dkms-versions -- use usbio from PPA
+
+  * Failed to build against linux-6.12, multiple errors (LP: #2083997)
+    - [Packaging] debian.oem/dkms-versions -- use ipu7 from PPA
+
+  * Failed to build against linux-6.12, multiple errors (LP: #2083996)
+    - [Packaging] debian.oem/dkms-versions -- use ipu6 from PPA
+
+  * Support AMD Strix-Halo Image Signal Processing (ISP) unit (LP: #2069019)
+    - SAUCE: ispkernel 3.0 release
+    - [Config] Enable AMD_ISP4
+
+  * Stalls unless C-states disabled - Intel Lunarlake (LP: #2087815)
+    - SAUCE: x86/cpu: Add INTEL_FAM6_LUNARLAKE_M to X86_BUG_MONITOR
+
+  * [SRU] Fix error of resume on rtl8168fp (LP: #2087507)
+    - r8169: avoid unsolicited interrupts
+
+  * Unreadable thunderbolt nvm_version under sysfs (LP: #2085945)
+    - thunderbolt: Add only on-board retimers when !CONFIG_USB4_DEBUGFS_MARGINING
+
+  * NVIDIA WANR_ON call trace right after power on or resumed on 6.11 kernel
+    (LP: #2086668)
+    - mm: introduce ARCH_SUPPORTS_HUGE_PFNMAP and special bits to pmd/pud
+    - mm: new follow_pfnmap API
+    - mm/x86/pat: use the new follow_pfnmap API
+    - mm/x86: support large pfn mappings
+    - mm: fix follow_pfnmap API lockdep assert
+    - [Config] enable ARCH_SUPPORTS_{HUGE,PMD,PUD}_PFNMAP
+
+  * Ubuntu 24.04 OS can't install on the nvme(on PCH) with raid on mode
+    (LP: #2085853)
+    - SAUCE: PCI: vmd: Clean up vmd_enable_domain function
+    - SAUCE: PCI: vmd: Add VMD PCH rootbus support
+    - SAUCE: PCI: vmd: Add WA for VMD PCH rootbus support
+
+  * Fix phantom monitor on some machines with kernel 6.11 (LP: #2085456)
+    - firmware/sysfb: Disable sysfb for firmware buffers with unknown parent
+
+  * Internal microphone recording voice with noise on Dell D14 AIO systems
+    (LP: #2085777)
+    - ALSA: hda/realtek: Limit internal Mic boost on Dell platform
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Fri, 22 Mar 2024 12:00:59 +0800
+
 linux-oem-6.11 (6.11.0-1007.7) noble; urgency=medium
 
   * noble/linux-oem-6.11: 6.11.0-1007.7 -proposed tracker (LP: #2085318)
