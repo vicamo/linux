@@ -1,3 +1,38 @@
+linux-oem-6.11 (6.11.0-9008.8+exp.28) noble; urgency=medium
+
+  * support USB bridge device 06cb:0701 Synaptics, Inc. SVP7500 (LP: #2080622)
+    - [Packaging] debian.oem/dkms-versions -- use usbio from PPA
+
+  * Failed to build against linux-6.12, multiple errors (LP: #2083997)
+    - [Packaging] debian.oem/dkms-versions -- use ipu7 from PPA
+
+  * Failed to build against linux-6.12, multiple errors (LP: #2083996)
+    - [Packaging] debian.oem/dkms-versions -- use ipu6 from PPA
+
+  * Support AMD Strix-Halo Image Signal Processing (ISP) unit (LP: #2069019)
+    - SAUCE: ispkernel 3.0 release
+    - [Config] Enable AMD_ISP4
+
+  * DP/MST Bandwidth issue when connect dual 4k@60Hz or 5k@120Hz on a dock
+    (LP: #2088972)
+    - drm/i915/display: Check whether platform supports joiner
+    - drm/i915/display: Simplify intel_joiner_num_pipes and its usage
+    - drm/i915/display: Use joined pipes in intel_dp_joiner_needs_dsc
+    - drm/i915/display: Use joined pipes in intel_mode_valid_max_plane_size
+    - drm/i915/display: Use joined pipes in dsc helpers for slices, bpp
+
+  * Disable C1 auto-demotion during suspend for MTL/ARL/LNL platforms
+    (LP: #2088964)
+    - platform/x86/intel/pmc: Refactor platform resume functions to use
+      cnl_resume()
+    - platform/x86/intel/pmc: Disable C1 auto-demotion during suspend
+
+  *  Dell Alienware sysytem reports error of dell_smbios in demsg
+    (LP: #2088414)
+    - platform/x86: dell-smbios-base: Extends support to Alienware products
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Fri, 22 Mar 2024 12:00:59 +0800
+
 linux-oem-6.11 (6.11.0-1008.8) noble; urgency=medium
 
   * noble/linux-oem-6.11: 6.11.0-1008.8 -proposed tracker (LP: #2088051)
