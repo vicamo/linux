@@ -1,3 +1,33 @@
+linux-oem-6.11 (6.11.0-9017.17+exp.46) noble; urgency=medium
+
+  * Packaging resync (LP: #1786013)
+    - [Packaging] debian.oem/dkms-versions -- update from kernel-versions
+
+  * [Enablement] TI AMP TAS2781 Enablement (2) (LP: #2102065)
+    - ALSA: hda/tas2781: Fix index issue in tas2781 hda SPI driver
+    - ALSA: hda/tas2781: Update tas2781 hda SPI driver
+
+  * Dell machine cannot wake up from suspend via KB (LP: #2101931)
+    - ACPI: button: Install notifier for system events as well
+
+  * [SRU] Fix Lenovo M70/90 gen6 micmute key and led (LP: #2101811)
+    - ALSA: hda/realtek - add supported Mic Mute LED for Lenovo platform
+    - ALSA: hda: realtek: fix incorrect IS_REACHABLE() usage
+
+  * Disable Human Presence Detection on AMD SFH (LP: #2100748)
+    - HID: amd_sfh: Allow configuring whether HPD is enabled or disabled
+    - HID: amd_sfh: Default to HPD disabled
+    - HID: amd_sfh: Don't show wrong status for amd_sfh_hpd_info()
+
+  *  proc_thermal_pci 0000:00:04.0: failed to add RAPL MMIO interface (2)
+    (LP: #2100820)
+    - thermal: intel: int340x: processor: Enable MMIO RAPL for Panther Lake
+
+  * Miscellaneous Ubuntu changes
+    - [Packaging] distribute sources list generation to all processes
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Fri, 22 Mar 2024 12:00:59 +0800
+
 linux-oem-6.11 (6.11.0-1017.17) noble; urgency=medium
 
   * noble/linux-oem-6.11: 6.11.0-1017.17 -proposed tracker (LP: #2098204)
