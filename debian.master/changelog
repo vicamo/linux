@@ -1,3 +1,68 @@
+linux-unstable (6.12.0-9001.1~exp.3) plucky; urgency=medium
+
+  * Failed to build against linux-6.12, multiple errors (LP: #2083994)
+    - [Packaging] debian.master/dkms-versions -- use iwlwifi from PPA
+
+  * support USB bridge device 06cb:0701 Synaptics, Inc. SVP7500 (LP: #2080622)
+    - [Packaging] debian.master/dkms-versions -- use usbio from PPA
+
+  * Failed to build against linux-6.12, multiple errors (LP: #2083997)
+    - [Packaging] debian.master/dkms-versions -- use ipu7 from PPA
+
+  * Failed to build against linux-6.12, multiple errors (LP: #2083996)
+    - [Packaging] debian.master/dkms-versions -- use ipu6 from PPA
+
+  * Support AMD Strix-Halo Image Signal Processing (ISP) unit (LP: #2069019)
+    - SAUCE: ispkernel 3.0 release
+    - [Config] Enable AMD_ISP4
+
+  * Internal microphone recording voice with noise on Dell D14 AIO systems
+    (LP: #2085777)
+    - ALSA: hda/realtek: Limit internal Mic boost on Dell platform
+
+  * iwlwifi 0000:00:14.3: Failed to start RT ucode: -110 (LP: #2085504)
+    - SAUCE: Revert "wifi: iwlwifi: remove retry loops in start"
+
+  * Bluetooth[8086:a876] crash with "hci0: Failed to read MSFT supported
+    features (-110)" (LP: #2085485)
+    - Bluetooth: btintel_pcie: Add handshake between driver and firmware
+    - Bluetooth: btintel_pcie: Add recovery mechanism
+
+  * BT Switch cannot open under Ubuntu 24.04 on MT7920 (LP: #2085437)
+    - SAUCE: Bluetooth: btmtk: Remove resetting mt7921 before downloading the fw
+
+  * OVTI08F4:00: number of CSI2 data lanes 2 is not supported (LP: #2084059)
+    - SAUCE: media: ipu-bridge: Add support for additional link frequencies
+
+  * Fix USB device suspend failure while HCD in S4 wakeup (LP: #2085410)
+    - SAUCE: USB: Fix the issue of task recovery failure caused by USB status when
+      S4 wakes up
+
+  * [SRU] add support of QCA BT 0489:e0fc (LP: #2085406)
+    - SAUCE: Bluetooth: btusb: add Foxconn 0xe0fc for Qualcomm WCN785x
+
+  * The ASPM is disabled on Realtek NIC which prevents the system  from entering
+    s0ix (LP: #2085398)
+    - SAUCE: r8169: Add Dell platforms to the ASPM quirk
+
+  * Service LED will show 1A8W when unplug WD22TB4 with TBT3 HDD then resume
+    from suspend (LP: #2082225)
+    - SAUCE: PCI: pciehp: Fix system hang during resume with daisy-chained hotplug
+      controllers
+
+  * Fix distorted sound output after suspend more than 30 seconds on Cirrus
+    audio codec (LP: #2084759)
+    - SAUCE: mfd: cs42l43: Disable IRQs during suspend
+
+  * Dell AIO backlight is not working, dell_uart_backlight module is missing
+    (LP: #2083800)
+    - [Config] enable CONFIG_DELL_UART_BACKLIGHT
+
+  * Miscellaneous Ubuntu changes
+    - debian.master/dkms-versions: add back vision-drivers
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Fri, 22 Mar 2024 12:00:59 +0800
+
 linux-unstable (6.12.0-1.1) plucky; urgency=medium
 
   * Support ov05c10 camera sensor in Intel ipu-bridge (LP: #2081866)
