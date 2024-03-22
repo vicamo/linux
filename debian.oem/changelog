@@ -1,3 +1,64 @@
+linux-oem-6.11 (6.11.0-9009.9+exp.32) noble; urgency=medium
+
+  * New upstream core91 release (LP: #2085453)
+    - [Packaging] debian.oem/dkms-versions -- use iwlwifi from plucky
+    - [Packaging] debian.oem/dkms-versions -- use iwlwifi from PPA
+
+  * support USB bridge device 06cb:0701 Synaptics, Inc. SVP7500 (LP: #2080622)
+    - [Packaging] debian.oem/dkms-versions -- use usbio from PPA
+
+  * Failed to build against linux-6.12, multiple errors (LP: #2083997)
+    - [Packaging] debian.oem/dkms-versions -- use ipu7 from PPA
+
+  * Failed to build against linux-6.12, multiple errors (LP: #2083996)
+    - [Packaging] debian.oem/dkms-versions -- use ipu6 from PPA
+
+  * Support AMD Strix-Halo Image Signal Processing (ISP) unit (LP: #2069019)
+    - SAUCE: ispkernel 3.0 release
+    - [Config] Enable AMD_ISP4
+
+  * display brightness level not retained over reboot with amdgpu (LP: #2090789)
+    - drm/amd/display: Fix brightness level not retained over reboot
+
+  * Adding support for Realtek sof-soundwire audio on Dell GhostRider platform
+    (LP: #2086250)
+    - ASoC: Intel: sof_sdw: add rt1320 amp support
+    - ASoC: rt1320: Add support for version C
+    - ASoC: rt1320: reads patch code from firmware file
+    - ASoC: Intel: soc-acpi: arl: Fix some missing empty terminators
+    - ASoC: rt1320: fix the range of patch code address
+    - ASoC: sdw_utils: Add support for exclusion DAI quirks
+    - ASoC: sdw_utils: Add quirk to exclude amplifier function
+    - ASoC: intel: sof_sdw: add quirk for Dell SKU
+    - ASoC: Intel: soc-acpi-intel-arl-match: Add rt722 and rt1320 support
+    - ASoC: intel: sof_sdw: add quirk for Dell SKU
+
+  * Enable AMD Panel Replay (LP: #2089556)
+    - drm/amd/display: Re-enable panel replay feature
+    - drm/amd/display: Run idle optimizations at end of vblank handler
+    - drm/amd/display: Change some variable name of psr
+    - drm/amd/display: Fix Panel Replay not update screen correctly
+
+  * Kernel sometimes panics after executing `hcitool inq` [WCN7851 0489:e0f3]
+    (LP: #2090890)
+    - SAUCE: Bluetooth: btusb: avoid NULL pointer dereference in skb_dequeue()
+
+  * [SRU] Add audio rt713 and rt718 support on ThinkPad TM2 (LP: #2089891)
+    - ASoC: Intel: soc-acpi: lnl: Add match entry for TM2 laptops
+
+  * Support cs42l43 on some platforms (LP: #2089644)
+    - ASoC: Intel: soc-acpi: arl: Add match entries for new cs42l43 laptops
+    - ASoC: Intel: soc-acpi: adl: Add match entries for new cs42l43 laptops
+    - ASoC: Intel: soc-acpi: lnl: Add match entries for new cs42l43 laptops
+
+  * Set PCBeep to default value for ALC274 (LP: #2089811)
+    - ALSA: hda/realtek: Set PCBeep to default value for ALC274
+
+  * Enable ASPM on Realtek NIC on Dell platform (LP: #2089810)
+    - SAUCE: r8169: Add one Dell platform to the ASPM quirk
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Fri, 22 Mar 2024 12:00:59 +0800
+
 linux-oem-6.11 (6.11.0-1009.9) noble; urgency=medium
 
   * noble/linux-oem-6.11: 6.11.0-1009.9 -proposed tracker (LP: #2086266)
