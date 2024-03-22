@@ -1,3 +1,14 @@
+linux-oem-6.8 (6.8.0-9019.19+exp.25) noble; urgency=medium
+
+  * Failed to build against linux-6.11 (LP: #2076262)
+    - [Packaging] debian.oem/dkms-versions -- install ipu6 from noble-updates
+
+  * UBSAN: array-index-out-of-bounds in module mt76 in mt76_wcid_cleanup
+    (LP: #2091077)
+    - wifi: mt76: mt7915: fix oops on non-dbdc mt7986
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Fri, 22 Mar 2024 12:00:59 +0800
+
 linux-oem-6.8 (6.8.0-1019.19) noble; urgency=medium
 
   * noble/linux-oem-6.8: 6.8.0-1019.19 -proposed tracker (LP: #2090352)
