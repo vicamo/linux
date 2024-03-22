@@ -1,3 +1,10 @@
+linux (6.8.0-9051.52+exp.26) noble; urgency=medium
+
+  * Packaging resync (LP: #1786013)
+    - [Packaging] debian.master/dkms-versions -- update from kernel-versions
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Fri, 22 Mar 2024 12:00:59 +0800
+
 linux (6.8.0-51.52) noble; urgency=medium
 
   * noble/linux: 6.8.0-51.52 -proposed tracker (LP: #2090369)
