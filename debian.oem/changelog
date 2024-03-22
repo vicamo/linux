@@ -1,3 +1,32 @@
+linux-oem-6.11 (6.11.0-9010.10+exp.36) noble; urgency=medium
+
+  * support USB bridge device 06cb:0701 Synaptics, Inc. SVP7500 (LP: #2080622)
+    - [Packaging] debian.oem/dkms-versions -- use usbio from PPA
+
+  * Failed to build against linux-6.12, multiple errors (LP: #2083997)
+    - [Packaging] debian.oem/dkms-versions -- use ipu7 from PPA
+
+  * Failed to build against linux-6.12, multiple errors (LP: #2083996)
+    - [Packaging] debian.oem/dkms-versions -- use ipu6 from oracular-proposed
+
+  * Support AMD Strix-Halo Image Signal Processing (ISP) unit (LP: #2069019)
+    - SAUCE: ispkernel 3.0 release
+    - [Config] Enable AMD_ISP4
+
+  * UBSAN: array-index-out-of-bounds in module mt76 in mt76_wcid_cleanup
+    (LP: #2091077)
+    - wifi: mt76: mt7915: fix oops on non-dbdc mt7986
+
+  * Support for Cirrus codec on Tarako RPL platform (LP: #2089885)
+    - ALSA/ASoC/SoundWire: Intel: use single definition for SDW_INTEL_MAX_LINKS
+    - soundwire: intel: add probe-time check on link id
+    - soundwire: intel: increase maximum number of links
+    - ASoC: Intel: soc-acpi-intel-rpl-match: add missing empty item
+    - ASoC: Intel: sof_sdw: Add missing quirks from some new Dell
+    - ASoC: SOF: ipc3-topology: Convert the topology pin index to ALH dai index
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Fri, 22 Mar 2024 12:00:59 +0800
+
 linux-oem-6.11 (6.11.0-1010.10) noble; urgency=medium
 
   * noble/linux-oem-6.11: 6.11.0-1010.10 -proposed tracker (LP: #2090462)
