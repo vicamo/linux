@@ -1,3 +1,42 @@
+linux-unstable (6.14.0-9004.4+exp.20) plucky; urgency=medium
+
+  * New upstream core93 release (LP: #2098677)
+    - [Packaging] debian.master/dkms-versions -- use iwlwifi from ppa
+
+  * Failed to build against v6.13 (LP: #2099881)
+    - [Packaging] debian.master/dkms-versions -- use ipu6,ipu7 from ppa
+
+  * Packaging resync (LP: #1786013)
+    - [Packaging] debian.master/dkms-versions -- update from kernel-versions
+
+  * Support AMD Strix-Halo Image Signal Processing (ISP) unit (LP: #2069019)
+    - SAUCE: ispkernel 3.0 release
+    - [Config] Enable AMD_ISP4
+
+  * Ubuntu 24.04 OS can't install on the nvme(on PCH) with raid on mode
+    (LP: #2085853)
+    - SAUCE: PCI: vmd: Clean up vmd_enable_domain function
+    - SAUCE: PCI: vmd: Add VMD PCH rootbus support
+    - SAUCE: PCI: vmd: Add WA for VMD PCH rootbus support
+
+  * The ASPM is disabled on Realtek NIC which prevents the system  from entering
+    s0ix (LP: #2085398)
+    - SAUCE: r8169: Add Dell platforms to the ASPM quirk
+
+  * Service LED will show 1A8W when unplug WD22TB4 with TBT3 HDD then resume
+    from suspend (LP: #2082225)
+    - SAUCE: PCI: pciehp: Fix system hang during resume with daisy-chained hotplug
+      controllers
+
+  * Dell AIO backlight is not working, dell_uart_backlight module is missing
+    (LP: #2083800)
+    - [Config] enable CONFIG_DELL_UART_BACKLIGHT
+
+  * Miscellaneous Ubuntu changes
+    - [Packaging] distribute sources list generation to all processes
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Fri, 22 Mar 2024 12:00:59 +0800
+
 linux-unstable (6.14.0-4.4) plucky; urgency=medium
 
   * plucky/linux-unstable: 6.14.0-4.4 -proposed tracker (LP: #2098877)
