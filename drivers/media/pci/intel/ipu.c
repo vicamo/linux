@@ -414,11 +414,19 @@ int request_cpd_fw(const struct firmware **firmware_p, const char *name,
 {
 	const struct firmware *fw;
 	struct firmware *tmp;
+	char buf[32];
 	int ret;
 
-	ret = request_firmware(&fw, name, device);
-	if (ret)
-		return ret;
+	snprintf(buf, sizeof(buf), "intel/ipu/%s", name);
+	ret = request_firmware(&fw, buf, device);
+	if (ret) {
+		if (ret == -ENOENT) {
+			snprintf(buf, sizeof(buf), "intel/%s", name);
+			ret = request_firmware(&fw, buf, device);
+		}
+		if (ret)
+			return ret;
+	}
 
 	if (is_vmalloc_addr(fw->data)) {
 		*firmware_p = fw;
