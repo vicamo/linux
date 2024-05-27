@@ -21,9 +21,18 @@ CONFIG_CC_VERSION_TEXT                          policy<{'amd64': '"x86_64-linux-
 CONFIG_CONSTRUCTORS                             policy<{'amd64': '-'}>
 CONFIG_DEBUG_INFO_COMPRESSED_ZSTD               policy<{'amd64': '-'}>
 CONFIG_GCC_VERSION                              policy<{'amd64': '120300'}>
+CONFIG_GPIO_LJCA                                policy<{'amd64': 'm'}>
+CONFIG_I2C_LJCA                                 policy<{'amd64': 'm'}>
+CONFIG_INTEL_MEI_VSC                            policy<{'amd64': 'm'}>
+CONFIG_INTEL_VSC                                policy<{'amd64': 'm'}>
+CONFIG_INTEL_VSC_ACE                            policy<{'amd64': 'm'}>
+CONFIG_INTEL_VSC_ACE_DEBUG                      policy<{'amd64': 'm'}>
+CONFIG_INTEL_VSC_CSI                            policy<{'amd64': 'm'}>
+CONFIG_INTEL_VSC_PSE                            policy<{'amd64': 'm'}>
 CONFIG_IPU_ISYS_BRIDGE                          policy<{'amd64': 'y'}>
 CONFIG_IPU_SINGLE_BE_SOC_DEVICE                 policy<{'amd64': 'n'}>
 CONFIG_LD_VERSION                               policy<{'amd64': '23800'}>
+CONFIG_MFD_LJCA                                 policy<{'amd64': 'm'}>
 CONFIG_MT7925E                                  policy<{'amd64': 'm'}>
 CONFIG_MT7925U                                  policy<{'amd64': 'm'}>
 CONFIG_MT7925_COMMON                            policy<{'amd64': 'm'}>
@@ -38,6 +47,7 @@ CONFIG_SND_HDA_SCODEC_CS35L56                   policy<{'amd64': 'm'}>
 CONFIG_SND_HDA_SCODEC_CS35L56_I2C               policy<{'amd64': 'm'}>
 CONFIG_SND_HDA_SCODEC_CS35L56_SPI               policy<{'amd64': 'm'}>
 CONFIG_SND_HDA_SCODEC_TAS2781_I2C               policy<{'amd64': 'm'}>
+CONFIG_SPI_LJCA                                 policy<{'amd64': 'm'}>
 CONFIG_VIDEO_GC5035                             policy<{'amd64': 'm'}>
 CONFIG_VIDEO_HM11B1                             policy<{'amd64': 'm'}>
 CONFIG_VIDEO_HM2170                             policy<{'amd64': 'm'}>
