@@ -762,6 +762,16 @@ config I2C_KEMPLD
 	  This driver can also be built as a module. If so, the module
 	  will be called i2c-kempld.
 
+config I2C_LJCA
+        tristate "I2C functionality of INTEL La Jolla Cove Adapter"
+        depends on MFD_LJCA
+        help
+         If you say yes to this option, I2C functionality support of INTEL
+         La Jolla Cove Adapter (LJCA) will be included.
+
+         This driver can also be built as a module.  If so, the module
+         will be called i2c-ljca.
+
 config I2C_LPC2K
 	tristate "I2C bus support for NXP LPC2K/LPC178x/18xx/43xx"
 	depends on OF && (ARCH_LPC18XX || COMPILE_TEST)
