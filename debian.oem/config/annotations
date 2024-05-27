@@ -22,7 +22,9 @@ CONFIG_CONSTRUCTORS                             policy<{'amd64': '-'}>
 CONFIG_DEBUG_INFO_COMPRESSED_ZSTD               policy<{'amd64': '-'}>
 CONFIG_GCC_VERSION                              policy<{'amd64': '120300'}>
 CONFIG_GPIO_LJCA                                policy<{'amd64': 'm'}>
+CONFIG_GPIO_USBIO                               policy<{'amd64': 'm'}>
 CONFIG_I2C_LJCA                                 policy<{'amd64': 'm'}>
+CONFIG_I2C_USBIO                                policy<{'amd64': 'm'}>
 CONFIG_INTEL_MEI_VSC                            policy<{'amd64': 'm'}>
 CONFIG_INTEL_VSC                                policy<{'amd64': 'm'}>
 CONFIG_INTEL_VSC_ACE                            policy<{'amd64': 'm'}>
@@ -33,6 +35,7 @@ CONFIG_IPU_ISYS_BRIDGE                          policy<{'amd64': 'y'}>
 CONFIG_IPU_SINGLE_BE_SOC_DEVICE                 policy<{'amd64': 'n'}>
 CONFIG_LD_VERSION                               policy<{'amd64': '23800'}>
 CONFIG_MFD_LJCA                                 policy<{'amd64': 'm'}>
+CONFIG_MFD_USBIO                                policy<{'amd64': 'm'}>
 CONFIG_MT7925E                                  policy<{'amd64': 'm'}>
 CONFIG_MT7925U                                  policy<{'amd64': 'm'}>
 CONFIG_MT7925_COMMON                            policy<{'amd64': 'm'}>
