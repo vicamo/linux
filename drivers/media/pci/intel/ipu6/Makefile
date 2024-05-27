@@ -53,5 +53,5 @@ endif
 
 obj-$(CONFIG_VIDEO_INTEL_IPU6)		+= intel-ipu6-psys.o
 
-ccflags-y += -I$(src)/..
+ccflags-y += -I$(srctree)/$(src)/..
 ccflags-y += -I$(src)
