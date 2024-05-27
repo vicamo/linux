@@ -13,6 +13,7 @@
 #include <linux/sizes.h>
 #include <linux/swap.h>
 #include <linux/types.h>
+#include <linux/version.h>
 
 #include "hw-vsc.h"
 
