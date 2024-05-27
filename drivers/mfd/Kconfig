@@ -2329,5 +2329,14 @@ config MFD_LJCA
           GPIO_LJCA, etc. must be enabled in order to use the
           functionality of the device.
 
+config MFD_USBIO
+	tristate "Intel USBIO Bridge driver support"
+	select MFD_CORE
+	depends on USB
+	help
+	  This adds support for Intel USBIO Bridge driver Additional drivers
+	  such as I2C_USBIO, GPIO_USBIO, etc. must be enabled in order to use
+	  the functionality of the device.
+
 endmenu
 endif

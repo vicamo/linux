@@ -284,3 +284,4 @@ obj-$(CONFIG_MFD_RSMU_I2C)	+= rsmu-i2c.o
 obj-$(CONFIG_MFD_RSMU_SPI)	+= rsmu-spi.o
 
 obj-$(CONFIG_MFD_LJCA)		+= ljca.o
+obj-$(CONFIG_MFD_USBIO)		+= usbio.o
