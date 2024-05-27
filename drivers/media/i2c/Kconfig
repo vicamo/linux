@@ -907,6 +907,19 @@ config VIDEO_HM2172
 		To compile this driver as a module, choose M here: the
 		module will be called hm2172.
 
+config VIDEO_GC5035
+	tristate "GalaxyCore gc5035 sensor support"
+	depends on VIDEO_DEV && I2C
+	select MEDIA_CONTROLLER
+	select VIDEO_V4L2_SUBDEV_API
+	select V4L2_FWNODE
+	help
+		This is a Video4Linux2 sensor driver for the GalaxyCore
+		gc5035 camera.
+
+		To compile this driver as a module, choose M here: the
+		module will be called gc5035.
+
 source "drivers/media/i2c/ccs/Kconfig"
 source "drivers/media/i2c/et8ek8/Kconfig"
 
