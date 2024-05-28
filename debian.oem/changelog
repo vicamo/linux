@@ -1,4 +1,4 @@
-linux-oem-6.5 (6.5.0-20240409.1023+ipu6.1) jammy; urgency=medium
+linux-oem-6.5 (6.5.0-20240409.1023+ipu6.2) jammy; urgency=medium
 
   * ipu6-drivers
     - [IPU6][PATCHES] media/i2c:Add new sensor OV08X40 driver
@@ -7,6 +7,7 @@ linux-oem-6.5 (6.5.0-20240409.1023+ipu6.1) jammy; urgency=medium
     - UBUNTU: SAUCE: [IPU6] add missed gc5035 Kconfig entry
     - UBUNTU: SAUCE: [IPU6] include linux/version.h
     - UBUNTU: SAUCE: [IPU6] fix inclusion path
+    - UBUNTU: SAUCE: [IPU6] sync link-frequencies from ipu-bridge
     - UBUNTU: [Config] updateconfigs for IPU6
 
   * ivsc-driver
