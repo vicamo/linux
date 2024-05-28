@@ -1,3 +1,27 @@
+linux (6.8.0-20240409.35+ipu6.3) noble; urgency=medium
+
+  * ipu6-drivers
+    - [IPU6][PATCHES] media: ov08x40: Add Tline calculation and handshake pin
+      support
+    - [IPU6][PATCHES] media: Add IPU6 and supported sensors config
+    - [IPU6] Add ipu6-drivers source from Release_20240409
+    - UBUNTU: SAUCE: [IPU6] add missed gc5035 Kconfig entry
+    - UBUNTU: SAUCE: [IPU6] include linux/version.h
+    - UBUNTU: SAUCE: [IPU6] fix inclusion path
+    - UBUNTU: SAUCE: [IPU6] fix Kconfig
+    - UBUNTU: SAUCE: [IPU6] fallback to old firmware path
+    - UBUNTU: SAUCE: [IPU6] sync link-frequencies from ipu-bridge
+    - UBUNTU: SAUCE: [IPU6] skip hwcfg checking for Dell Non-CVF platforms
+    - UBUNTU: [Config] updateconfigs for IPU6
+
+  * usbio-drivers
+    - [IPU6] Add usbio-drivers source from WW50'23-USBIO-PV
+    - UBUNTU: SAUCE: [IPU6] Modify Kconfig/Makefile for usbio-drivers
+    - UBUNTU: SAUCE: [IPU6] replace strlcpy with strscpy
+    - UBUNTU: [Config] updateconfigs for usbio-drivers
+
+ -- You-Sheng <vicamo.yang@canonical.com>  Tue, 28 May 2024 09:30:36 +0800
+
 linux (6.8.0-35.35) noble; urgency=medium
 
   * noble/linux: 6.8.0-35.35 -proposed tracker (LP: #2065886)
