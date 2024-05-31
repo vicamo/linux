@@ -3,13 +3,27 @@
 
 #include <asm/unaligned.h>
 #include <linux/acpi.h>
+#include <linux/clk.h>
 #include <linux/delay.h>
 #include <linux/i2c.h>
 #include <linux/module.h>
 #include <linux/pm_runtime.h>
+#include <linux/version.h>
 #include <media/v4l2-ctrls.h>
 #include <media/v4l2-device.h>
 #include <media/v4l2-fwnode.h>
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 6, 0) && \
+    IS_ENABLED(CONFIG_INTEL_VSC)
+#include <linux/vsc.h>
+
+static const struct acpi_device_id cvfd_ids[] = {
+	{ "INTC1059", 0 },
+	{ "INTC1095", 0 },
+	{ "INTC100A", 0 },
+	{ "INTC10CF", 0 },
+	{}
+};
+#endif
 
 #define HI556_REG_VALUE_08BIT		1
 #define HI556_REG_VALUE_16BIT		2
@@ -63,14 +77,6 @@
 #define HI556_REG_ISP_TPG_EN		0x01
 #define HI556_REG_TEST_PATTERN		0x0201
 
-/* HI556 native and active pixel array size. */
-#define HI556_NATIVE_WIDTH		2592U
-#define HI556_NATIVE_HEIGHT		1944U
-#define HI556_PIXEL_ARRAY_LEFT		0U
-#define HI556_PIXEL_ARRAY_TOP		0U
-#define HI556_PIXEL_ARRAY_WIDTH	2592U
-#define HI556_PIXEL_ARRAY_HEIGHT	1944U
-
 enum {
 	HI556_LINK_FREQ_437MHZ_INDEX,
 };
@@ -95,9 +101,6 @@ struct hi556_mode {
 
 	/* Frame height in pixels */
 	u32 height;
-
-	/* Analog crop rectangle. */
-	struct v4l2_rect crop;
 
 	/* Horizontal timining size */
 	u32 llp;
@@ -389,49 +392,6 @@ static const struct hi556_reg mode_2592x1944_regs[] = {
 	{0x0958, 0xbb80},
 };
 
-static const struct hi556_reg mode_2592x1444_regs[] = {
-	{0x0a00, 0x0000},
-	{0x0b0a, 0x8252},
-	{0x0f30, 0xe545},
-	{0x0f32, 0x7067},
-	{0x004a, 0x0100},
-	{0x004c, 0x0000},
-	{0x000c, 0x0022},
-	{0x0008, 0x0b00},
-	{0x005a, 0x0202},
-	{0x0012, 0x000e},
-	{0x0018, 0x0a33},
-	{0x0022, 0x0008},
-	{0x0028, 0x0017},
-	{0x0024, 0x0122},
-	{0x002a, 0x0127},
-	{0x0026, 0x012a},
-	{0x002c, 0x06cf},
-	{0x002e, 0x1111},
-	{0x0030, 0x1111},
-	{0x0032, 0x1111},
-	{0x0006, 0x0821},
-	{0x0a22, 0x0000},
-	{0x0a12, 0x0a20},
-	{0x0a14, 0x05a4},
-	{0x003e, 0x0000},
-	{0x0074, 0x081f},
-	{0x0070, 0x040f},
-	{0x0804, 0x0300},
-	{0x0806, 0x0100},
-	{0x0a04, 0x014a},
-	{0x090c, 0x0fdc},
-	{0x090e, 0x002d},
-	{0x0902, 0x4319},
-	{0x0914, 0xc10a},
-	{0x0916, 0x071f},
-	{0x0918, 0x0408},
-	{0x091a, 0x0c0d},
-	{0x091c, 0x0f09},
-	{0x091e, 0x0a00},
-	{0x0958, 0xbb80},
-};
-
 static const struct hi556_reg mode_1296x972_regs[] = {
 	{0x0a00, 0x0000},
 	{0x0b0a, 0x8259},
@@ -504,14 +464,8 @@ static const struct hi556_link_freq_config link_freq_configs[] = {
 
 static const struct hi556_mode supported_modes[] = {
 	{
-		.width = HI556_PIXEL_ARRAY_WIDTH,
-		.height = HI556_PIXEL_ARRAY_HEIGHT,
-		.crop = {
-			.left = HI556_PIXEL_ARRAY_LEFT,
-			.top = HI556_PIXEL_ARRAY_TOP,
-			.width = HI556_PIXEL_ARRAY_WIDTH,
-			.height = HI556_PIXEL_ARRAY_HEIGHT
-		},
+		.width = 2592,
+		.height = 1944,
 		.fll_def = HI556_FLL_30FPS,
 		.fll_min = HI556_FLL_30FPS_MIN,
 		.llp = 0x0b00,
@@ -522,32 +476,8 @@ static const struct hi556_mode supported_modes[] = {
 		.link_freq_index = HI556_LINK_FREQ_437MHZ_INDEX,
 	},
 	{
-		.width = HI556_PIXEL_ARRAY_WIDTH,
-		.height = 1444,
-		.crop = {
-			.left = HI556_PIXEL_ARRAY_LEFT,
-			.top = 250,
-			.width = HI556_PIXEL_ARRAY_WIDTH,
-			.height = 1444
-		},
-		.fll_def = 0x821,
-		.fll_min = 0x821,
-		.llp = 0x0b00,
-		.reg_list = {
-			.num_of_regs = ARRAY_SIZE(mode_2592x1444_regs),
-			.regs = mode_2592x1444_regs,
-		},
-		.link_freq_index = HI556_LINK_FREQ_437MHZ_INDEX,
-	},
-	{
 		.width = 1296,
 		.height = 972,
-		.crop = {
-			.left = HI556_PIXEL_ARRAY_LEFT,
-			.top = HI556_PIXEL_ARRAY_TOP,
-			.width = HI556_PIXEL_ARRAY_WIDTH,
-			.height = HI556_PIXEL_ARRAY_HEIGHT
-		},
 		.fll_def = HI556_FLL_30FPS,
 		.fll_min = HI556_FLL_30FPS_MIN,
 		.llp = 0x0b00,
@@ -571,6 +501,21 @@ struct hi556 {
 	struct v4l2_ctrl *hblank;
 	struct v4l2_ctrl *exposure;
 
+	/* GPIO for reset */
+	struct gpio_desc *reset;
+	/* GPIO for Lattice handshake */
+	struct gpio_desc *handshake;
+	/* regulator */
+	struct regulator *avdd;
+	/* Clock provider */
+	struct clk *img_clk;
+
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 6, 0) && \
+    IS_ENABLED(CONFIG_INTEL_VSC)
+	struct vsc_mipi_config conf;
+	struct vsc_camera_status status;
+	struct v4l2_ctrl *privacy_status;
+#endif
 	/* Current mode */
 	const struct hi556_mode *cur_mode;
 
@@ -582,6 +527,10 @@ struct hi556 {
 
 	/* True if the device has been identified */
 	bool identified;
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 6, 0) && \
+    IS_ENABLED(CONFIG_INTEL_VSC)
+	bool use_intel_vsc;
+#endif
 };
 
 static u64 to_pixel_rate(u32 f_index)
@@ -755,6 +704,13 @@ static int hi556_set_ctrl(struct v4l2_ctrl *ctrl)
 		ret = hi556_test_pattern(hi556, ctrl->val);
 		break;
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 6, 0) && \
+    IS_ENABLED(CONFIG_INTEL_VSC)
+	case V4L2_CID_PRIVACY:
+		dev_dbg(&client->dev, "set privacy to %d", ctrl->val);
+		break;
+#endif
+
 	default:
 		ret = -EINVAL;
 		break;
@@ -776,7 +732,12 @@ static int hi556_init_controls(struct hi556 *hi556)
 	int ret;
 
 	ctrl_hdlr = &hi556->ctrl_handler;
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 6, 0) && \
+    IS_ENABLED(CONFIG_INTEL_VSC)
+	ret = v4l2_ctrl_handler_init(ctrl_hdlr, 9);
+#else
 	ret = v4l2_ctrl_handler_init(ctrl_hdlr, 8);
+#endif
 	if (ret)
 		return ret;
 
@@ -810,6 +771,12 @@ static int hi556_init_controls(struct hi556 *hi556)
 					  h_blank);
 	if (hi556->hblank)
 		hi556->hblank->flags |= V4L2_CTRL_FLAG_READ_ONLY;
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 6, 0) && \
+    IS_ENABLED(CONFIG_INTEL_VSC)
+	hi556->privacy_status = v4l2_ctrl_new_std(ctrl_hdlr, &hi556_ctrl_ops,
+						  V4L2_CID_PRIVACY, 0, 1, 1,
+						  !(hi556->status.status));
+#endif
 
 	v4l2_ctrl_new_std(ctrl_hdlr, &hi556_ctrl_ops, V4L2_CID_ANALOGUE_GAIN,
 			  HI556_ANAL_GAIN_MIN, HI556_ANAL_GAIN_MAX,
@@ -869,57 +836,16 @@ static int hi556_identify_module(struct hi556 *hi556)
 	return 0;
 }
 
-static const struct v4l2_rect *
-__hi556_get_pad_crop(struct hi556 *hi556,
-		     struct v4l2_subdev_state *sd_state,
-		     unsigned int pad, enum v4l2_subdev_format_whence which)
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 6, 0) && \
+    IS_ENABLED(CONFIG_INTEL_VSC)
+static void hi556_vsc_privacy_callback(void *handle,
+				       enum vsc_privacy_status status)
 {
-	switch (which) {
-	case V4L2_SUBDEV_FORMAT_TRY:
-		return v4l2_subdev_get_try_crop(&hi556->sd, sd_state, pad);
-	case V4L2_SUBDEV_FORMAT_ACTIVE:
-		return &hi556->cur_mode->crop;
-	}
+	struct hi556 *hi556 = handle;
 
-	return NULL;
+	v4l2_ctrl_s_ctrl(hi556->privacy_status, !status);
 }
-
-static int hi556_get_selection(struct v4l2_subdev *sd,
-			       struct v4l2_subdev_state *sd_state,
-			       struct v4l2_subdev_selection *sel)
-{
-	switch (sel->target) {
-	case V4L2_SEL_TGT_CROP: {
-		struct hi556 *hi556 = to_hi556(sd);
-
-		mutex_lock(&hi556->mutex);
-		sel->r = *__hi556_get_pad_crop(hi556, sd_state, sel->pad,
-						sel->which);
-		mutex_unlock(&hi556->mutex);
-
-		return 0;
-	}
-
-	case V4L2_SEL_TGT_NATIVE_SIZE:
-		sel->r.top = 0;
-		sel->r.left = 0;
-		sel->r.width = HI556_NATIVE_WIDTH;
-		sel->r.height = HI556_NATIVE_HEIGHT;
-
-		return 0;
-
-	case V4L2_SEL_TGT_CROP_DEFAULT:
-	case V4L2_SEL_TGT_CROP_BOUNDS:
-		sel->r.top = HI556_PIXEL_ARRAY_TOP;
-		sel->r.left = HI556_PIXEL_ARRAY_LEFT;
-		sel->r.width = HI556_PIXEL_ARRAY_WIDTH;
-		sel->r.height = HI556_PIXEL_ARRAY_HEIGHT;
-
-		return 0;
-	}
-
-	return -EINVAL;
-}
+#endif
 
 static int hi556_start_streaming(struct hi556 *hi556)
 {
@@ -1004,6 +930,83 @@ static int hi556_set_stream(struct v4l2_subdev *sd, int enable)
 	return ret;
 }
 
+static int hi556_power_off(struct device *dev)
+{
+	struct v4l2_subdev *sd = dev_get_drvdata(dev);
+	struct hi556 *hi556 = to_hi556(sd);
+	int ret = 0;
+
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 6, 0) && \
+    IS_ENABLED(CONFIG_INTEL_VSC)
+	if (hi556->use_intel_vsc) {
+		ret = vsc_release_camera_sensor(&hi556->status);
+		if (ret && ret != -EAGAIN)
+			dev_err(dev, "Release VSC failed");
+
+		return ret;
+	}
+#endif
+	gpiod_set_value_cansleep(hi556->reset, 1);
+	gpiod_set_value_cansleep(hi556->handshake, 0);
+	if (hi556->avdd)
+		ret = regulator_disable(hi556->avdd);
+	clk_disable_unprepare(hi556->img_clk);
+
+	return ret;
+}
+
+static int hi556_power_on(struct device *dev)
+{
+	struct v4l2_subdev *sd = dev_get_drvdata(dev);
+	struct hi556 *hi556 = to_hi556(sd);
+	int ret;
+
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 6, 0) && \
+    IS_ENABLED(CONFIG_INTEL_VSC)
+	if (hi556->use_intel_vsc) {
+		hi556->conf.lane_num = HI556_DATA_LANES;
+		/* frequency unit 100k */
+		hi556->conf.freq = HI556_LINK_FREQ_437MHZ / 100000;
+		ret = vsc_acquire_camera_sensor(&hi556->conf,
+						hi556_vsc_privacy_callback,
+						hi556, &hi556->status);
+		if (ret == -EAGAIN)
+			return -EPROBE_DEFER;
+		if (ret) {
+			dev_err(dev, "Acquire VSC failed");
+			return ret;
+		}
+		if (hi556->privacy_status)
+			__v4l2_ctrl_s_ctrl(hi556->privacy_status,
+					   !(hi556->status.status));
+
+		return ret;
+	}
+#endif
+	ret = clk_prepare_enable(hi556->img_clk);
+	if (ret < 0) {
+		dev_err(dev, "failed to enable imaging clock: %d", ret);
+		return ret;
+	}
+	if (hi556->avdd) {
+		ret = regulator_enable(hi556->avdd);
+		if (ret < 0) {
+			dev_err(dev, "failed to enable avdd: %d", ret);
+			clk_disable_unprepare(hi556->img_clk);
+			return ret;
+		}
+	}
+	gpiod_set_value_cansleep(hi556->handshake, 1);
+	gpiod_set_value_cansleep(hi556->reset, 0);
+
+	/* Lattice MIPI aggregator with some version FW needs longer delay
+	   after handshake triggered. We set 25ms as a safe value and wait
+	   for a stable version FW. */
+	msleep_interruptible(25);
+
+	return ret;
+}
+
 static int __maybe_unused hi556_suspend(struct device *dev)
 {
 	struct v4l2_subdev *sd = dev_get_drvdata(dev);
@@ -1043,7 +1046,11 @@ error:
 }
 
 static int hi556_set_format(struct v4l2_subdev *sd,
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 14, 0)
+			    struct v4l2_subdev_pad_config *cfg,
+#else
 			    struct v4l2_subdev_state *sd_state,
+#endif
 			    struct v4l2_subdev_format *fmt)
 {
 	struct hi556 *hi556 = to_hi556(sd);
@@ -1058,7 +1065,13 @@ static int hi556_set_format(struct v4l2_subdev *sd,
 	mutex_lock(&hi556->mutex);
 	hi556_assign_pad_format(mode, &fmt->format);
 	if (fmt->which == V4L2_SUBDEV_FORMAT_TRY) {
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 14, 0)
+		*v4l2_subdev_get_try_format(sd, cfg, fmt->pad) = fmt->format;
+#elif LINUX_VERSION_CODE < KERNEL_VERSION(6, 8, 0)
 		*v4l2_subdev_get_try_format(sd, sd_state, fmt->pad) = fmt->format;
+#else
+		*v4l2_subdev_state_get_format(sd_state, fmt->pad) = fmt->format;
+#endif
 	} else {
 		hi556->cur_mode = mode;
 		__v4l2_ctrl_s_ctrl(hi556->link_freq, mode->link_freq_index);
@@ -1085,16 +1098,29 @@ static int hi556_set_format(struct v4l2_subdev *sd,
 }
 
 static int hi556_get_format(struct v4l2_subdev *sd,
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 14, 0)
+			    struct v4l2_subdev_pad_config *cfg,
+#else
 			    struct v4l2_subdev_state *sd_state,
+#endif
 			    struct v4l2_subdev_format *fmt)
 {
 	struct hi556 *hi556 = to_hi556(sd);
 
 	mutex_lock(&hi556->mutex);
 	if (fmt->which == V4L2_SUBDEV_FORMAT_TRY)
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 14, 0)
+		fmt->format =
+			*v4l2_subdev_get_try_format(&hi556->sd, cfg, fmt->pad);
+#elif LINUX_VERSION_CODE < KERNEL_VERSION(6, 8, 0)
 		fmt->format = *v4l2_subdev_get_try_format(&hi556->sd,
 							  sd_state,
 							  fmt->pad);
+#else
+		fmt->format = *v4l2_subdev_state_get_format(
+							  sd_state,
+							  fmt->pad);
+#endif
 	else
 		hi556_assign_pad_format(hi556->cur_mode, &fmt->format);
 
@@ -1104,7 +1130,11 @@ static int hi556_get_format(struct v4l2_subdev *sd,
 }
 
 static int hi556_enum_mbus_code(struct v4l2_subdev *sd,
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 14, 0)
+				struct v4l2_subdev_pad_config *cfg,
+#else
 				struct v4l2_subdev_state *sd_state,
+#endif
 				struct v4l2_subdev_mbus_code_enum *code)
 {
 	if (code->index > 0)
@@ -1116,7 +1146,11 @@ static int hi556_enum_mbus_code(struct v4l2_subdev *sd,
 }
 
 static int hi556_enum_frame_size(struct v4l2_subdev *sd,
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 14, 0)
+				 struct v4l2_subdev_pad_config *cfg,
+#else
 				 struct v4l2_subdev_state *sd_state,
+#endif
 				 struct v4l2_subdev_frame_size_enum *fse)
 {
 	if (fse->index >= ARRAY_SIZE(supported_modes))
@@ -1136,19 +1170,18 @@ static int hi556_enum_frame_size(struct v4l2_subdev *sd,
 static int hi556_open(struct v4l2_subdev *sd, struct v4l2_subdev_fh *fh)
 {
 	struct hi556 *hi556 = to_hi556(sd);
-	struct v4l2_rect *try_crop;
 
 	mutex_lock(&hi556->mutex);
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 14, 0)
+	hi556_assign_pad_format(&supported_modes[0],
+				v4l2_subdev_get_try_format(sd, fh->pad, 0));
+#elif LINUX_VERSION_CODE < KERNEL_VERSION(6, 8, 0)
 	hi556_assign_pad_format(&supported_modes[0],
 				v4l2_subdev_get_try_format(sd, fh->state, 0));
-
-	/* Initialize try_crop rectangle. */
-	try_crop = v4l2_subdev_get_try_crop(sd, fh->state, 0);
-	try_crop->top = HI556_PIXEL_ARRAY_TOP;
-	try_crop->left = HI556_PIXEL_ARRAY_LEFT;
-	try_crop->width = HI556_PIXEL_ARRAY_WIDTH;
-	try_crop->height = HI556_PIXEL_ARRAY_HEIGHT;
-
+#else
+	hi556_assign_pad_format(&supported_modes[0],
+				v4l2_subdev_state_get_format(fh->state, 0));
+#endif
 	mutex_unlock(&hi556->mutex);
 
 	return 0;
@@ -1161,7 +1194,6 @@ static const struct v4l2_subdev_video_ops hi556_video_ops = {
 static const struct v4l2_subdev_pad_ops hi556_pad_ops = {
 	.set_fmt = hi556_set_format,
 	.get_fmt = hi556_get_format,
-	.get_selection = hi556_get_selection,
 	.enum_mbus_code = hi556_enum_mbus_code,
 	.enum_frame_size = hi556_enum_frame_size,
 };
@@ -1179,7 +1211,74 @@ static const struct v4l2_subdev_internal_ops hi556_internal_ops = {
 	.open = hi556_open,
 };
 
-static int hi556_check_hwcfg(struct device *dev)
+static int hi556_get_pm_resources(struct device *dev)
+{
+	struct v4l2_subdev *sd = dev_get_drvdata(dev);
+	struct hi556 *hi556 = to_hi556(sd);
+	int ret;
+
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 6, 0) && \
+    IS_ENABLED(CONFIG_INTEL_VSC)
+	acpi_handle handle = ACPI_HANDLE(dev);
+	struct acpi_handle_list dep_devices;
+	acpi_status status;
+	int i = 0;
+
+	hi556->use_intel_vsc = false;
+	if (!acpi_has_method(handle, "_DEP"))
+		return false;
+
+	status = acpi_evaluate_reference(handle, "_DEP", NULL, &dep_devices);
+	if (ACPI_FAILURE(status)) {
+		acpi_handle_debug(handle, "Failed to evaluate _DEP.\n");
+		return false;
+	}
+	for (i = 0; i < dep_devices.count; i++) {
+		struct acpi_device *dep_device = NULL;
+
+		if (dep_devices.handles[i])
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 17, 0)
+			acpi_bus_get_device(dep_devices.handles[i], &dep_device);
+#else
+			dep_device =
+				acpi_fetch_acpi_dev(dep_devices.handles[i]);
+#endif
+
+		if (dep_device && acpi_match_device_ids(dep_device, cvfd_ids) == 0) {
+			hi556->use_intel_vsc = true;
+			return 0;
+		}
+	}
+#endif
+	hi556->reset = devm_gpiod_get_optional(dev, "reset", GPIOD_OUT_LOW);
+	if (IS_ERR(hi556->reset))
+		return dev_err_probe(dev, PTR_ERR(hi556->reset),
+				     "failed to get reset gpio\n");
+
+	hi556->handshake = devm_gpiod_get_optional(dev, "handshake",
+						   GPIOD_OUT_LOW);
+	if (IS_ERR(hi556->handshake))
+		return dev_err_probe(dev, PTR_ERR(hi556->handshake),
+				     "failed to get handshake gpio\n");
+
+	hi556->img_clk = devm_clk_get_optional(dev, NULL);
+	if (IS_ERR(hi556->img_clk))
+		return dev_err_probe(dev, PTR_ERR(hi556->img_clk),
+				     "failed to get imaging clock\n");
+
+	hi556->avdd = devm_regulator_get_optional(dev, "avdd");
+	if (IS_ERR(hi556->avdd)) {
+		ret = PTR_ERR(hi556->avdd);
+		hi556->avdd = NULL;
+		if (ret != -ENODEV)
+			return dev_err_probe(dev, ret,
+					     "failed to get avdd regulator\n");
+	}
+
+	return 0;
+}
+
+static int __maybe_unused hi556_check_hwcfg(struct device *dev)
 {
 	struct fwnode_handle *ep;
 	struct fwnode_handle *fwnode = dev_fwnode(dev);
@@ -1190,8 +1289,9 @@ static int hi556_check_hwcfg(struct device *dev)
 	int ret = 0;
 	unsigned int i, j;
 
-	if (!fwnode)
-		return -ENXIO;
+	ep = fwnode_graph_get_next_endpoint(fwnode, NULL);
+	if (!ep)
+		return -EPROBE_DEFER;
 
 	ret = fwnode_property_read_u32(fwnode, "clock-frequency", &mclk);
 	if (ret) {
@@ -1203,10 +1303,6 @@ static int hi556_check_hwcfg(struct device *dev)
 		dev_err(dev, "external clock %d is not supported", mclk);
 		return -EINVAL;
 	}
-
-	ep = fwnode_graph_get_next_endpoint(fwnode, NULL);
-	if (!ep)
-		return -ENXIO;
 
 	ret = v4l2_fwnode_endpoint_alloc_parse(ep, &bus_cfg);
 	fwnode_handle_put(ep);
@@ -1247,7 +1343,11 @@ check_hwcfg_error:
 	return ret;
 }
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 1, 0)
+static int hi556_remove(struct i2c_client *client)
+#else
 static void hi556_remove(struct i2c_client *client)
+#endif
 {
 	struct v4l2_subdev *sd = i2c_get_clientdata(client);
 	struct hi556 *hi556 = to_hi556(sd);
@@ -1257,6 +1357,10 @@ static void hi556_remove(struct i2c_client *client)
 	v4l2_ctrl_handler_free(sd->ctrl_handler);
 	pm_runtime_disable(&client->dev);
 	mutex_destroy(&hi556->mutex);
+
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 1, 0)
+	return 0;
+#endif
 }
 
 static int hi556_probe(struct i2c_client *client)
@@ -1266,24 +1370,38 @@ static int hi556_probe(struct i2c_client *client)
 	int ret;
 
 	ret = hi556_check_hwcfg(&client->dev);
-	if (ret) {
-		dev_err(&client->dev, "failed to check HW configuration: %d",
-			ret);
-		return ret;
-	}
+	if (ret)
+		return dev_err_probe(&client->dev, ret,
+				     "failed to check HW configuration: %d",
+				     ret);
 
 	hi556 = devm_kzalloc(&client->dev, sizeof(*hi556), GFP_KERNEL);
-	if (!hi556)
-		return -ENOMEM;
+	if (!hi556) {
+		ret = -ENOMEM;
+		goto probe_error_ret;
+	}
 
 	v4l2_i2c_subdev_init(&hi556->sd, client, &hi556_subdev_ops);
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 17, 0)
 	full_power = acpi_dev_state_d0(&client->dev);
+#else
+	full_power = true;
+#endif
 	if (full_power) {
+		ret = hi556_get_pm_resources(&client->dev);
+		if (ret)
+			return ret;
+		ret = hi556_power_on(&client->dev);
+		if (ret) {
+			dev_err_probe(&client->dev, ret,
+				      "failed to power on\n");
+			goto probe_error_ret;
+		}
 		ret = hi556_identify_module(hi556);
 		if (ret) {
 			dev_err(&client->dev, "failed to find sensor: %d", ret);
-			return ret;
+			goto probe_error_ret;
 		}
 	}
 
@@ -1328,11 +1446,14 @@ probe_error_v4l2_ctrl_handler_free:
 	v4l2_ctrl_handler_free(hi556->sd.ctrl_handler);
 	mutex_destroy(&hi556->mutex);
 
+probe_error_ret:
+	hi556_power_off(&client->dev);
 	return ret;
 }
 
 static const struct dev_pm_ops hi556_pm_ops = {
 	SET_SYSTEM_SLEEP_PM_OPS(hi556_suspend, hi556_resume)
+	SET_RUNTIME_PM_OPS(hi556_power_off, hi556_power_on, NULL)
 };
 
 #ifdef CONFIG_ACPI
@@ -1350,9 +1471,15 @@ static struct i2c_driver hi556_i2c_driver = {
 		.pm = &hi556_pm_ops,
 		.acpi_match_table = ACPI_PTR(hi556_acpi_ids),
 	},
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 6, 0)
+	.probe_new = hi556_probe,
+#else
 	.probe = hi556_probe,
+#endif
 	.remove = hi556_remove,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 17, 0)
 	.flags = I2C_DRV_ACPI_WAIVE_D0_PROBE,
+#endif
 };
 
 module_i2c_driver(hi556_i2c_driver);
