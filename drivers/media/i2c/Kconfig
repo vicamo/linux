@@ -373,6 +373,7 @@ config VIDEO_OV02A10
 
 config VIDEO_OV02C10
 	tristate "OmniVision OV02C10 sensor support"
+	depends on ACPI || COMPILE_TEST
 	help
 	  This is a Video4Linux2 sensor driver for the OmniVision
 	  OV02C10 camera.
@@ -382,12 +383,14 @@ config VIDEO_OV02C10
 
 config VIDEO_OV02E10
 	tristate "OmniVision OV02E10 sensor support"
+	depends on ACPI || COMPILE_TEST
 	help
 	  This is a Video4Linux2 sensor driver for the OmniVision
 	  ov02e10 camera.
 
 config VIDEO_OV08A10
 	tristate "OmniVision OV08A10 sensor support"
+	depends on ACPI || COMPILE_TEST
 	help
 	  This is a Video4Linux2 sensor driver for the OmniVision
 	  OV08A10 camera sensor.
