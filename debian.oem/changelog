@@ -1,3 +1,9 @@
+linux-oem-6.5 (6.5.0-2026.27+ppa.1) jammy; urgency=medium
+
+  * UBUNTU: SAUCE: PCI: vmd: remove secondary bus reset (LP: #2072162)
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 30 Jul 2024 11:19:41 +0800
+
 linux-oem-6.5 (6.5.0-1026.27) jammy; urgency=medium
 
   * jammy/linux-oem-6.5: 6.5.0-1026.27 -proposed tracker (LP: #2068340)
