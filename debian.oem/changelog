@@ -1,3 +1,16 @@
+linux-oem-6.11 (6.11.0-2006.6+lp2081130.4) noble; urgency=medium
+
+  * Intel(R) PRO/1000 I219 ethernet adapter [8086:550c] may block entrance of
+    modern standby (LP: #2081130)
+    - platform/x86: intel/pmc: Ignore all LTRs during suspend
+    - e1000e: change I219 (19) devices to ADP
+    - SAUCE: x86/apic: Always explicitly disarm TSC-deadline timer
+    - SAUCE: platform/x86/intel/pmc: Refactor platform resume functions to use
+      cnl_resume()
+    - SAUCE: platform/x86/intel/pmc: Disable C1 auto-demotion during suspend
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Thu, 19 Sep 2024 12:05:24 +0800
+
 linux-oem-6.11 (6.11.0-1006.6) noble; urgency=medium
 
   * noble/linux-oem-6.11: 6.11.0-1006.6 -proposed tracker (LP: #2080832)
