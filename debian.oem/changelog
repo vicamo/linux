@@ -1,4 +1,8 @@
-linux-oem-6.11 (6.11.0-9006.6+exp.13) noble; urgency=medium
+linux-oem-6.11 (6.11.0-2006.6+lp2081796.1) noble; urgency=medium
+
+  * Support Qualcomm WCN7851 Dual Bluetooth Adapter 0489:E0F3 (LP: #2081796)
+    - SAUCE: Bluetooth: btusb: Add one more ID 0x0489:0xe0f3 for Qualcomm
+      WCN785x
 
   * INVALID or PRIVATE BUG (LP: #2077522)
     - SAUCE: r8169: correct the reset timing of RTL8125 for link-change event
