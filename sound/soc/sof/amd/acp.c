@@ -29,6 +29,10 @@ static struct acp_quirk_entry quirk_valve_galileo = {
 	.skip_iram_dram_size_mod = true,
 };
 
+static struct acp_quirk_entry quirk_acp63 = {
+	.signed_fw_image = true,
+};
+
 const struct dmi_system_id acp_sof_quirk_table[] = {
 	{
 		/* Steam Deck OLED device */
@@ -37,6 +41,13 @@ const struct dmi_system_id acp_sof_quirk_table[] = {
 			DMI_MATCH(DMI_PRODUCT_NAME, "Galileo"),
 		},
 		.driver_data = &quirk_valve_galileo,
+	},
+	{
+		.matches = {
+			DMI_MATCH(DMI_SYS_VENDOR, "AMD"),
+			DMI_MATCH(DMI_PRODUCT_FAMILY, "Phoenix"),
+		},
+		.driver_data = &quirk_acp63,
 	},
 	{}
 };
