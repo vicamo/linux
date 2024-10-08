@@ -6504,6 +6504,7 @@ int follow_pfn(struct vm_area_struct *vma, unsigned long address,
 	unsigned long *pfn)
 {
 	int ret = -EINVAL;
+#if defined(follow_pte)
 	spinlock_t *ptl;
 	pte_t *ptep;
 
@@ -6512,6 +6513,19 @@ int follow_pfn(struct vm_area_struct *vma, unsigned long address,
 		return ret;
 	*pfn = pte_pfn(ptep_get(ptep));
 	pte_unmap_unlock(ptep, ptl);
+#else
+	struct follow_pfnmap_args args = {
+		.vma = vma,
+		.address = address,
+	};
+
+	ret = follow_pfnmap_start(&args);
+	if (ret)
+		return ret;
+
+	*pfn = args.pfn;
+	follow_pfnmap_end(&args);
+#endif
 	return 0;
 }
 EXPORT_SYMBOL(follow_pfn);
