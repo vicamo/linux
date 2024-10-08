@@ -1374,7 +1374,6 @@ static const struct file_operations rfkill_fops = {
 	.unlocked_ioctl	= rfkill_fop_ioctl,
 	.compat_ioctl	= compat_ptr_ioctl,
 #endif
-	.llseek		= no_llseek,
 };
 
 #define RFKILL_NAME "rfkill"
