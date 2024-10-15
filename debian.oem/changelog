@@ -1,4 +1,4 @@
-linux-oem-6.11 (6.11.0-9006.6+exp.20) noble; urgency=medium
+linux-oem-6.11 (6.11.0-2006.6+lp2084059.1) noble; urgency=medium
 
   * Failed to build against linux-6.12, multiple errors (LP: #2083994)
     - [Packaging] debian.oem/dkms-versions -- use iwlwifi from PPA
