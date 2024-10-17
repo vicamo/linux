@@ -1,3 +1,52 @@
+linux-oem-6.11 (6.11.0-2007.7+amd.sof.1) noble; urgency=medium
+
+  * Miscellaneous Ubuntu changes
+    - SAUCE: ASoC: amd: acp: Add ALC722 codec based machines for acp 6.3 platform
+    - SAUCE: ASoC: amd: acp: add sof quirks for ACP6.3 based platform.
+    - SAUCE: ASoC: amd: Add ALC722 codec support for acp6.3 platform
+    - SAUCE: ASoC: amd: acp_config: update DMI quirks for acp6.3 platform
+    - SAUCE: ASoC: SOF: amd: update platform name for acp6.3
+    - SAUCE: ASoC: SOF: amd: add support for signed firmware loading for acp6.3
+    - SAUCE: ASoC: SOF: amd: update sof quirks for loading signed firmware
+    - SAUCE: ASoC: SOF: amd: add conditional check for data bin transfer
+    - [Config] Enable AMD SOF Machine Driver Support
+
+  * Miscellaneous upstream changes
+    - ASoC: intel: rename soundwire machine driver soc ops
+    - ASoC: intel: rename soundwire codec helper functions
+    - ASoC: intel: rename maxim codec macros
+    - ASoC: intel: rename ignore_pch_dmic variable name
+    - ASoC: intel/sdw-utils: move soundwire machine driver soc ops
+    - ASoC: intel: move soundwire machine driver common structures
+    - ASoC: intel/sdw_utils: move soundwire machine driver helper functions
+    - ASoC: intel/sdw_utils: move dmic codec helper function
+    - ASoC: intel/sdw_utils: move rtk dmic helper functions
+    - ASoC: intel/sdw_utils: move rt712 sdca helper functions
+    - ASoC: intel/sdw_utils: move rt722 sdca helper functions
+    - ASoC: intel: split soundwire machine driver private data
+    - ASoC: intel/sdw_utils: move rt5682 codec helper function
+    - ASoC: intel/sdw_utils: move rtk jack common helper functions
+    - ASoC: intel/sdw_utils: move rt700 and rt711 codec helper functions
+    - ASoC: intel/sdw_utils: move rtk amp codec helper functions
+    - ASoC: intel/sdw_utils: move cirrus soundwire codec helper functions
+    - ASoC: intel/sdw_utils: move maxim codec helper functions
+    - ASoC: intel/sdw_utils: move dai id common macros
+    - ASoC: intel/sdw_utils: move soundwire dai type macros
+    - ASoC: intel/sdw_utils: move soundwire codec_info_list structure
+    - ASoC: intel/sdw_utils: move machine driver dai link helper functions
+    - ASoC: sdw_utils: refactor sof_sdw_card_late_probe function
+    - ASoC: intel/sdw_utils: refactor init_dai_link() and init_simple_dai_link()
+    - ASoC: soc-acpi: add pci revision id field in mach params structure
+    - ASoC: amd: acp: add soundwire machines for acp6.3 based platform
+    - ASoC: SOF: amd: add alternate machines for acp6.3 based platform
+    - ASoC: SOF: amd: update mach params subsystem_rev variable
+    - ASoC: amd/sdw_utils: add sof based soundwire generic machine driver
+    - ASoC: SOF: amd: update conditional check for cache register update
+    - ASoC: amd: acp: replace desc->rev check with acp pci revision id
+    - ASoC: SOF: amd: remove unused variable from sof_amd_acp_desc structure
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Thu, 17 Oct 2024 15:46:06 +0800
+
 linux-oem-6.11 (6.11.0-1007.7) noble; urgency=medium
 
   * noble/linux-oem-6.11: 6.11.0-1007.7 -proposed tracker (LP: #2085318)
