@@ -1,3 +1,32 @@
+linux-unstable (6.12.0-2001.1+amd.sof.2) oracular; urgency=medium
+
+  * Failed to build against linux-6.12, multiple errors (LP: #2083994)
+    - [Packaging] debian.master/dkms-versions -- use iwlwifi from PPA
+
+  * support USB bridge device 06cb:0701 Synaptics, Inc. SVP7500 (LP: #2080622)
+    - [Packaging] debian.master/dkms-versions -- use usbio from PPA
+
+  * Failed to build against linux-6.12, multiple errors (LP: #2083997)
+    - [Packaging] debian.master/dkms-versions -- use ipu7 from PPA
+
+  * Failed to build against linux-6.12, multiple errors (LP: #2083996)
+    - [Packaging] debian.master/dkms-versions -- use ipu6 from PPA
+
+  * Packaging resync (LP: #1786013)
+    - [Packaging] debian.master/dkms-versions -- disable zfs
+
+  * Miscellaneous Ubuntu changes
+    - SAUCE: ASoC: amd: acp: Add ALC722 codec based machines for acp 6.3 platform
+    - SAUCE: ASoC: amd: acp: add sof quirks for ACP6.3 based platform.
+    - SAUCE: ASoC: amd: Add ALC722 codec support for acp6.3 platform
+    - SAUCE: ASoC: amd: acp_config: update DMI quirks for acp6.3 platform
+    - SAUCE: ASoC: SOF: amd: update platform name for acp6.3
+    - SAUCE: ASoC: SOF: amd: add support for signed firmware loading for acp6.3
+    - SAUCE: ASoC: SOF: amd: update sof quirks for loading signed firmware
+    - SAUCE: ASoC: SOF: amd: add conditional check for data bin transfer
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Thu, 17 Oct 2024 14:38:52 +0800
+
 linux-unstable (6.12.0-1.1) oracular; urgency=medium
 
   * Miscellaneous Ubuntu changes
