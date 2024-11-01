@@ -364,6 +364,15 @@ config VIDEO_OV08D10
           To compile this driver as a module, choose M here: the
           module will be called ov08d10.
 
+config VIDEO_OV08A10
+	tristate "OmniVision OV08A10 sensor support"
+	help
+	  This is a Video4Linux2 sensor driver for the OmniVision
+	  OV08A10 camera sensor.
+
+	  To compile this driver as a module, choose M here: the
+	  module will be called ov08a10.
+
 config VIDEO_OV08X40
 	tristate "OmniVision OV08X40 sensor support"
 	help
