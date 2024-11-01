@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0
-// Copyright (c) 2019 Intel Corporation.
+// Copyright (c) 2021-2022 Intel Corporation.
 
+#include <linux/version.h>
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 12, 0)
 #include <asm/unaligned.h>
+#else
+#include <linux/unaligned.h>
+#endif
 #include <linux/acpi.h>
 #include <linux/clk.h>
 #include <linux/delay.h>
@@ -19,7 +24,7 @@
 #define OV8856_REG_VALUE_24BIT		3
 
 #define OV8856_LINK_FREQ_360MHZ		360000000ULL
-#define OV8856_LINK_FREQ_180MHZ		180000000ULL
+#define OV8856_LINK_FREQ_264MHZ		264000000ULL
 #define OV8856_SCLK			144000000ULL
 #define OV8856_XVCLK_19_2		19200000
 #define OV8856_DATA_LANES		4
@@ -78,6 +83,19 @@
 #define OV8856_TEST_PATTERN_ENABLE	BIT(7)
 #define OV8856_TEST_PATTERN_BAR_SHIFT	2
 
+/* Flip Mirror Controls from sensor */
+#define OV8856_REG_FORMAT1			0x3820
+#define OV8856_REG_FORMAT2			0x3821
+#define OV8856_REG_FORMAT1_A_VFLIP		BIT(1)
+#define OV8856_REG_FORMAT1_D_VFLIP		BIT(2)
+#define OV8856_REG_FORMAT1_VFLIP_BLC		BIT(6)
+#define OV8856_REG_FORMAT2_A_HFLIP		BIT(1)
+#define OV8856_REG_FORMAT2_D_HFLIP		BIT(2)
+#define OV8856_REG_ISP_CTRL_1			0x376b
+#define OV8856_REG_ISP_CTRL_2			0x5001
+#define OV8856_REG_ISP_CTRL_3			0x5004
+#define OV8856_REG_ISP_CTRL_4			0x502e
+
 #define to_ov8856(_sd)			container_of(_sd, struct ov8856, sd)
 
 static const char * const ov8856_supply_names[] = {
@@ -88,7 +106,7 @@ static const char * const ov8856_supply_names[] = {
 
 enum {
 	OV8856_LINK_FREQ_720MBPS,
-	OV8856_LINK_FREQ_360MBPS,
+	OV8856_LINK_FREQ_528MBPS,
 };
 
 struct ov8856_reg {
@@ -135,31 +153,32 @@ static const struct ov8856_reg mipi_data_rate_720mbps[] = {
 	{0x0303, 0x01},
 	{0x030b, 0x02},
 	{0x030d, 0x4b},
-	{0x031e, 0x0c},
+	{0x031e, 0x0c}
 };
 
-static const struct ov8856_reg mipi_data_rate_360mbps[] = {
+static const struct ov8856_reg mipi_data_rate_528mbps[] = {
 	{0x0103, 0x01},
 	{0x0100, 0x00},
-	{0x0302, 0x4b},
-	{0x0303, 0x03},
+	{0x0302, 0x37},
+	{0x0303, 0x01},
 	{0x030b, 0x02},
 	{0x030d, 0x4b},
-	{0x031e, 0x0c},
+	{0x031e, 0x0c}
 };
 
 static const struct ov8856_reg mode_3280x2464_regs[] = {
-	{0x3000, 0x20},
-	{0x3003, 0x08},
-	{0x300e, 0x20},
+	{0x0303, 0x01},
+	{0x031e, 0x0c},
+	{0x3000, 0x00},
+	{0x300e, 0x00},
 	{0x3010, 0x00},
 	{0x3015, 0x84},
 	{0x3018, 0x72},
 	{0x3021, 0x23},
 	{0x3033, 0x24},
 	{0x3500, 0x00},
-	{0x3501, 0x9a},
-	{0x3502, 0x20},
+	{0x3501, 0x9c},
+	{0x3502, 0x80},
 	{0x3503, 0x08},
 	{0x3505, 0x83},
 	{0x3508, 0x01},
@@ -217,35 +236,36 @@ static const struct ov8856_reg mode_3280x2464_regs[] = {
 	{0x3800, 0x00},
 	{0x3801, 0x00},
 	{0x3802, 0x00},
-	{0x3803, 0x06},
+	{0x3803, 0x00},
 	{0x3804, 0x0c},
 	{0x3805, 0xdf},
 	{0x3806, 0x09},
-	{0x3807, 0xa7},
+	{0x3807, 0xaf},
 	{0x3808, 0x0c},
-	{0x3809, 0xd0},
+	{0x3809, 0xe0},
 	{0x380a, 0x09},
-	{0x380b, 0xa0},
+	{0x380b, 0xb0},
 	{0x380c, 0x07},
-	{0x380d, 0x88},
+	{0x380d, 0x90},
 	{0x380e, 0x09},
-	{0x380f, 0xb8},
+	{0x380f, 0xd8},
 	{0x3810, 0x00},
 	{0x3811, 0x00},
 	{0x3812, 0x00},
-	{0x3813, 0x01},
+	{0x3813, 0x00},
 	{0x3814, 0x01},
 	{0x3815, 0x01},
 	{0x3816, 0x00},
 	{0x3817, 0x00},
 	{0x3818, 0x00},
-	{0x3819, 0x10},
+	{0x3819, 0x00},
 	{0x3820, 0x80},
 	{0x3821, 0x46},
 	{0x382a, 0x01},
 	{0x382b, 0x01},
 	{0x3830, 0x06},
 	{0x3836, 0x02},
+	{0x3837, 0x10},
 	{0x3862, 0x04},
 	{0x3863, 0x08},
 	{0x3cc0, 0x33},
@@ -291,9 +311,22 @@ static const struct ov8856_reg mode_3280x2464_regs[] = {
 	{0x484b, 0x05},
 	{0x5000, 0x57},
 	{0x5001, 0x0a},
-	{0x5004, 0x04},
+	{0x5004, 0x00},
 	{0x502e, 0x03},
 	{0x5030, 0x41},
+	{0x5795, 0x02},
+	{0x5796, 0x20},
+	{0x5797, 0x20},
+	{0x5798, 0x2a},
+	{0x5799, 0x2a},
+	{0x579a, 0x00},
+	{0x579b, 0x50},
+	{0x579c, 0x00},
+	{0x579d, 0x38},
+	{0x579e, 0x0c},
+	{0x579f, 0x40},
+	{0x57a0, 0x09},
+	{0x57a1, 0x40},
 	{0x5780, 0x14},
 	{0x5781, 0x0f},
 	{0x5782, 0x44},
@@ -315,19 +348,6 @@ static const struct ov8856_reg mode_3280x2464_regs[] = {
 	{0x5792, 0x00},
 	{0x5793, 0x52},
 	{0x5794, 0xa3},
-	{0x5795, 0x02},
-	{0x5796, 0x20},
-	{0x5797, 0x20},
-	{0x5798, 0xd5},
-	{0x5799, 0xd5},
-	{0x579a, 0x00},
-	{0x579b, 0x50},
-	{0x579c, 0x00},
-	{0x579d, 0x2c},
-	{0x579e, 0x0c},
-	{0x579f, 0x40},
-	{0x57a0, 0x09},
-	{0x57a1, 0x40},
 	{0x59f8, 0x3d},
 	{0x5a08, 0x02},
 	{0x5b00, 0x02},
@@ -335,13 +355,32 @@ static const struct ov8856_reg mode_3280x2464_regs[] = {
 	{0x5b02, 0x03},
 	{0x5b03, 0xcf},
 	{0x5b05, 0x6c},
-	{0x5e00, 0x00}
+	{0x5e00, 0x00},
+	{0x3800, 0x00},
+	{0x3801, 0x00},
+	{0x3802, 0x00},
+	{0x3803, 0x06},
+	{0x3804, 0x0c},
+	{0x3805, 0xdf},
+	{0x3806, 0x09},
+	{0x3807, 0xa7},
+	{0x3808, 0x0c},
+	{0x3809, 0xd0},
+	{0x380a, 0x09},
+	{0x380b, 0xa0},
+	{0x380c, 0x07},
+	{0x380d, 0x8c},
+	{0x380e, 0x09},
+	{0x380f, 0xca},
+	{0x3810, 0x00},
+	{0x3811, 0x08},
+	{0x3812, 0x00},
+	{0x3813, 0x01}
 };
 
 static const struct ov8856_reg mode_1640x1232_regs[] = {
-	{0x3000, 0x20},
-	{0x3003, 0x08},
-	{0x300e, 0x20},
+	{0x3000, 0x00},
+	{0x300e, 0x00},
 	{0x3010, 0x00},
 	{0x3015, 0x84},
 	{0x3018, 0x72},
@@ -407,35 +446,36 @@ static const struct ov8856_reg mode_1640x1232_regs[] = {
 	{0x3800, 0x00},
 	{0x3801, 0x00},
 	{0x3802, 0x00},
-	{0x3803, 0x06},
+	{0x3803, 0x0c},
 	{0x3804, 0x0c},
 	{0x3805, 0xdf},
 	{0x3806, 0x09},
-	{0x3807, 0xa7},
+	{0x3807, 0xa3},
 	{0x3808, 0x06},
-	{0x3809, 0x68},
+	{0x3809, 0x60},
 	{0x380a, 0x04},
-	{0x380b, 0xd0},
-	{0x380c, 0x0e},
-	{0x380d, 0xec},
+	{0x380b, 0xc8},
+	{0x380c, 0x07},
+	{0x380d, 0x8c},
 	{0x380e, 0x04},
-	{0x380f, 0xe8},
+	{0x380f, 0xde},
 	{0x3810, 0x00},
-	{0x3811, 0x00},
+	{0x3811, 0x08},
 	{0x3812, 0x00},
-	{0x3813, 0x01},
+	{0x3813, 0x02},
 	{0x3814, 0x03},
 	{0x3815, 0x01},
 	{0x3816, 0x00},
 	{0x3817, 0x00},
 	{0x3818, 0x00},
-	{0x3819, 0x10},
+	{0x3819, 0x00},
 	{0x3820, 0x90},
 	{0x3821, 0x67},
 	{0x382a, 0x03},
 	{0x382b, 0x01},
 	{0x3830, 0x06},
 	{0x3836, 0x02},
+	{0x3837, 0x10},
 	{0x3862, 0x04},
 	{0x3863, 0x08},
 	{0x3cc0, 0x33},
@@ -484,6 +524,19 @@ static const struct ov8856_reg mode_1640x1232_regs[] = {
 	{0x5004, 0x04},
 	{0x502e, 0x03},
 	{0x5030, 0x41},
+	{0x5795, 0x00},
+	{0x5796, 0x10},
+	{0x5797, 0x10},
+	{0x5798, 0x73},
+	{0x5799, 0x73},
+	{0x579a, 0x00},
+	{0x579b, 0x28},
+	{0x579c, 0x00},
+	{0x579d, 0x16},
+	{0x579e, 0x06},
+	{0x579f, 0x20},
+	{0x57a0, 0x04},
+	{0x57a1, 0xa0},
 	{0x5780, 0x14},
 	{0x5781, 0x0f},
 	{0x5782, 0x44},
@@ -505,19 +558,6 @@ static const struct ov8856_reg mode_1640x1232_regs[] = {
 	{0x5792, 0x00},
 	{0x5793, 0x52},
 	{0x5794, 0xa3},
-	{0x5795, 0x00},
-	{0x5796, 0x10},
-	{0x5797, 0x10},
-	{0x5798, 0x73},
-	{0x5799, 0x73},
-	{0x579a, 0x00},
-	{0x579b, 0x28},
-	{0x579c, 0x00},
-	{0x579d, 0x16},
-	{0x579e, 0x06},
-	{0x579f, 0x20},
-	{0x57a0, 0x04},
-	{0x57a1, 0xa0},
 	{0x59f8, 0x3d},
 	{0x5a08, 0x02},
 	{0x5b00, 0x02},
@@ -525,7 +565,41 @@ static const struct ov8856_reg mode_1640x1232_regs[] = {
 	{0x5b02, 0x03},
 	{0x5b03, 0xcf},
 	{0x5b05, 0x6c},
-	{0x5e00, 0x00}
+	{0x5e00, 0x00},
+	{0x3800, 0x00},
+	{0x3801, 0x00},
+	{0x3802, 0x00},
+	{0x3803, 0x00},
+	{0x3804, 0x0c},
+	{0x3805, 0xdf},
+	{0x3806, 0x09},
+	{0x3807, 0xaf},
+	{0x3808, 0x06},
+	{0x3809, 0x68},
+	{0x380a, 0x04},
+	{0x380b, 0xd0},
+	{0x380e, 0x04},
+	{0x380f, 0xee},
+	{0x3810, 0x00},
+	{0x3811, 0x04},
+	{0x3812, 0x00},
+	{0x3813, 0x05},
+	{0x3500, 0x00},
+	{0x3501, 0x4e},
+	{0x3502, 0x80},
+	{0x3820, 0x90},
+	{0x3821, 0x67},
+	{0x502e, 0x03},
+	{0x5001, 0x0a},
+	{0x5004, 0x04},
+	{0x376b, 0x30},
+	{0x030d, 0x4b},
+	{0x030b, 0x02},
+	{0x4837, 0x1e},
+	{0x380c, 0x0c},
+	{0x380d, 0x60},
+	{0x380e, 0x05},
+	{0x380f, 0xea}
 };
 
 static const char * const ov8856_test_pattern_menu[] = {
@@ -538,7 +612,7 @@ static const char * const ov8856_test_pattern_menu[] = {
 
 static const s64 link_freq_menu_items[] = {
 	OV8856_LINK_FREQ_360MHZ,
-	OV8856_LINK_FREQ_180MHZ
+	OV8856_LINK_FREQ_264MHZ
 };
 
 static const struct ov8856_link_freq_config link_freq_configs[] = {
@@ -548,10 +622,10 @@ static const struct ov8856_link_freq_config link_freq_configs[] = {
 			.regs = mipi_data_rate_720mbps,
 		}
 	},
-	[OV8856_LINK_FREQ_360MBPS] = {
+	[OV8856_LINK_FREQ_528MBPS] = {
 		.reg_list = {
-			.num_of_regs = ARRAY_SIZE(mipi_data_rate_360mbps),
-			.regs = mipi_data_rate_360mbps,
+			.num_of_regs = ARRAY_SIZE(mipi_data_rate_528mbps),
+			.regs = mipi_data_rate_528mbps,
 		}
 	}
 };
@@ -579,7 +653,7 @@ static const struct ov8856_mode supported_modes[] = {
 			.num_of_regs = ARRAY_SIZE(mode_1640x1232_regs),
 			.regs = mode_1640x1232_regs,
 		},
-		.link_freq_index = OV8856_LINK_FREQ_360MBPS,
+		.link_freq_index = OV8856_LINK_FREQ_528MBPS,
 	}
 };
 
@@ -685,8 +759,8 @@ static int ov8856_write_reg_list(struct ov8856 *ov8856,
 				       r_list->regs[i].val);
 		if (ret) {
 			dev_err_ratelimited(&client->dev,
-				    "failed to write reg 0x%4.4x. error = %d",
-				    r_list->regs[i].address, ret);
+					    "failed to W reg 0x%4.4x err %d",
+					    r_list->regs[i].address, ret);
 			return ret;
 		}
 	}
@@ -789,6 +863,7 @@ static int ov8856_init_controls(struct ov8856 *ov8856)
 {
 	struct v4l2_ctrl_handler *ctrl_hdlr;
 	s64 exposure_max, h_blank;
+	const struct ov8856_mode *cur_mode = ov8856->cur_mode;
 	int ret;
 
 	ctrl_hdlr = &ov8856->ctrl_handler;
@@ -797,25 +872,29 @@ static int ov8856_init_controls(struct ov8856 *ov8856)
 		return ret;
 
 	ctrl_hdlr->lock = &ov8856->mutex;
-	ov8856->link_freq = v4l2_ctrl_new_int_menu(ctrl_hdlr, &ov8856_ctrl_ops,
-					   V4L2_CID_LINK_FREQ,
-					   ARRAY_SIZE(link_freq_menu_items) - 1,
-					   0, link_freq_menu_items);
+	ov8856->link_freq =
+	    v4l2_ctrl_new_int_menu(ctrl_hdlr, &ov8856_ctrl_ops,
+				   V4L2_CID_LINK_FREQ,
+				   ARRAY_SIZE(link_freq_menu_items) - 1,
+				   0, link_freq_menu_items);
 	if (ov8856->link_freq)
 		ov8856->link_freq->flags |= V4L2_CTRL_FLAG_READ_ONLY;
 
-	ov8856->pixel_rate = v4l2_ctrl_new_std(ctrl_hdlr, &ov8856_ctrl_ops,
-				       V4L2_CID_PIXEL_RATE, 0,
-				       to_pixel_rate(OV8856_LINK_FREQ_720MBPS),
-				       1,
-				       to_pixel_rate(OV8856_LINK_FREQ_720MBPS));
-	ov8856->vblank = v4l2_ctrl_new_std(ctrl_hdlr, &ov8856_ctrl_ops,
-			  V4L2_CID_VBLANK,
-			  ov8856->cur_mode->vts_min - ov8856->cur_mode->height,
-			  OV8856_VTS_MAX - ov8856->cur_mode->height, 1,
-			  ov8856->cur_mode->vts_def - ov8856->cur_mode->height);
-	h_blank = to_pixels_per_line(ov8856->cur_mode->hts,
-		  ov8856->cur_mode->link_freq_index) - ov8856->cur_mode->width;
+	ov8856->pixel_rate =
+	    v4l2_ctrl_new_std(ctrl_hdlr, &ov8856_ctrl_ops,
+			      V4L2_CID_PIXEL_RATE, 0,
+			      to_pixel_rate(OV8856_LINK_FREQ_720MBPS),
+			      1, to_pixel_rate(OV8856_LINK_FREQ_720MBPS));
+	ov8856->vblank =
+	    v4l2_ctrl_new_std(ctrl_hdlr, &ov8856_ctrl_ops,
+			      V4L2_CID_VBLANK,
+			      cur_mode->vts_min - cur_mode->height,
+			      OV8856_VTS_MAX - cur_mode->height, 1,
+			      cur_mode->vts_def - cur_mode->height);
+	h_blank = to_pixels_per_line(cur_mode->hts,
+				     cur_mode->link_freq_index) -
+					cur_mode->width;
+
 	ov8856->hblank = v4l2_ctrl_new_std(ctrl_hdlr, &ov8856_ctrl_ops,
 					   V4L2_CID_HBLANK, h_blank, h_blank, 1,
 					   h_blank);
@@ -828,7 +907,7 @@ static int ov8856_init_controls(struct ov8856 *ov8856)
 	v4l2_ctrl_new_std(ctrl_hdlr, &ov8856_ctrl_ops, V4L2_CID_DIGITAL_GAIN,
 			  OV8856_DGTL_GAIN_MIN, OV8856_DGTL_GAIN_MAX,
 			  OV8856_DGTL_GAIN_STEP, OV8856_DGTL_GAIN_DEFAULT);
-	exposure_max = ov8856->cur_mode->vts_def - OV8856_EXPOSURE_MAX_MARGIN;
+	exposure_max = cur_mode->vts_def - OV8856_EXPOSURE_MAX_MARGIN;
 	ov8856->exposure = v4l2_ctrl_new_std(ctrl_hdlr, &ov8856_ctrl_ops,
 					     V4L2_CID_EXPOSURE,
 					     OV8856_EXPOSURE_MIN, exposure_max,
@@ -1027,7 +1106,11 @@ static int __maybe_unused ov8856_resume(struct device *dev)
 }
 
 static int ov8856_set_format(struct v4l2_subdev *sd,
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 14, 0)
 			     struct v4l2_subdev_pad_config *cfg,
+#else
+			     struct v4l2_subdev_state *sd_state,
+#endif
 			     struct v4l2_subdev_format *fmt)
 {
 	struct ov8856 *ov8856 = to_ov8856(sd);
@@ -1042,7 +1125,13 @@ static int ov8856_set_format(struct v4l2_subdev *sd,
 	mutex_lock(&ov8856->mutex);
 	ov8856_update_pad_format(mode, &fmt->format);
 	if (fmt->which == V4L2_SUBDEV_FORMAT_TRY) {
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 14, 0)
 		*v4l2_subdev_get_try_format(sd, cfg, fmt->pad) = fmt->format;
+#elif LINUX_VERSION_CODE < KERNEL_VERSION(6, 8, 0)
+		*v4l2_subdev_get_try_format(sd, sd_state, fmt->pad) = fmt->format;
+#else
+		*v4l2_subdev_state_get_format(sd_state, fmt->pad) = fmt->format;
+#endif
 	} else {
 		ov8856->cur_mode = mode;
 		__v4l2_ctrl_s_ctrl(ov8856->link_freq, mode->link_freq_index);
@@ -1068,15 +1157,27 @@ static int ov8856_set_format(struct v4l2_subdev *sd,
 }
 
 static int ov8856_get_format(struct v4l2_subdev *sd,
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 14, 0)
 			     struct v4l2_subdev_pad_config *cfg,
+#else
+			     struct v4l2_subdev_state *sd_state,
+#endif
 			     struct v4l2_subdev_format *fmt)
 {
 	struct ov8856 *ov8856 = to_ov8856(sd);
 
 	mutex_lock(&ov8856->mutex);
 	if (fmt->which == V4L2_SUBDEV_FORMAT_TRY)
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 14, 0)
 		fmt->format = *v4l2_subdev_get_try_format(&ov8856->sd, cfg,
 							  fmt->pad);
+#elif LINUX_VERSION_CODE < KERNEL_VERSION(6, 8, 0)
+		fmt->format = *v4l2_subdev_get_try_format(&ov8856->sd,
+							  sd_state, fmt->pad);
+#else
+		fmt->format = *v4l2_subdev_state_get_format(
+							  sd_state, fmt->pad);
+#endif
 	else
 		ov8856_update_pad_format(ov8856->cur_mode, &fmt->format);
 
@@ -1086,7 +1187,11 @@ static int ov8856_get_format(struct v4l2_subdev *sd,
 }
 
 static int ov8856_enum_mbus_code(struct v4l2_subdev *sd,
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 14, 0)
 				 struct v4l2_subdev_pad_config *cfg,
+#else
+				 struct v4l2_subdev_state *sd_state,
+#endif
 				 struct v4l2_subdev_mbus_code_enum *code)
 {
 	/* Only one bayer order GRBG is supported */
@@ -1099,7 +1204,11 @@ static int ov8856_enum_mbus_code(struct v4l2_subdev *sd,
 }
 
 static int ov8856_enum_frame_size(struct v4l2_subdev *sd,
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 14, 0)
 				  struct v4l2_subdev_pad_config *cfg,
+#else
+				  struct v4l2_subdev_state *sd_state,
+#endif
 				  struct v4l2_subdev_frame_size_enum *fse)
 {
 	if (fse->index >= ARRAY_SIZE(supported_modes))
@@ -1121,8 +1230,16 @@ static int ov8856_open(struct v4l2_subdev *sd, struct v4l2_subdev_fh *fh)
 	struct ov8856 *ov8856 = to_ov8856(sd);
 
 	mutex_lock(&ov8856->mutex);
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 14, 0)
 	ov8856_update_pad_format(&supported_modes[0],
 				 v4l2_subdev_get_try_format(sd, fh->pad, 0));
+#elif LINUX_VERSION_CODE < KERNEL_VERSION(6, 8, 0)
+	ov8856_update_pad_format(&supported_modes[0],
+				 v4l2_subdev_get_try_format(sd, fh->state, 0));
+#else
+	ov8856_update_pad_format(&supported_modes[0],
+				 v4l2_subdev_state_get_format(fh->state, 0));
+#endif
 	mutex_unlock(&ov8856->mutex);
 
 	return 0;
@@ -1302,7 +1419,11 @@ check_hwcfg_error:
 	return ret;
 }
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 1, 0)
 static int ov8856_remove(struct i2c_client *client)
+#else
+static void ov8856_remove(struct i2c_client *client)
+#endif
 {
 	struct v4l2_subdev *sd = i2c_get_clientdata(client);
 	struct ov8856 *ov8856 = to_ov8856(sd);
@@ -1315,7 +1436,9 @@ static int ov8856_remove(struct i2c_client *client)
 
 	__ov8856_power_off(ov8856);
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 1, 0)
 	return 0;
+#endif
 }
 
 static int ov8856_probe(struct i2c_client *client)
@@ -1367,7 +1490,11 @@ static int ov8856_probe(struct i2c_client *client)
 		goto probe_error_v4l2_ctrl_handler_free;
 	}
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 13, 0)
 	ret = v4l2_async_register_subdev_sensor_common(&ov8856->sd);
+#else
+	ret = v4l2_async_register_subdev_sensor(&ov8856->sd);
+#endif
 	if (ret < 0) {
 		dev_err(&client->dev, "failed to register V4L2 subdev: %d",
 			ret);
@@ -1401,6 +1528,12 @@ static const struct dev_pm_ops ov8856_pm_ops = {
 	SET_SYSTEM_SLEEP_PM_OPS(ov8856_suspend, ov8856_resume)
 };
 
+static const struct i2c_device_id ov8856_id_table[] = {
+	{ "ov8856", 0 },
+	{ /* sentinel */ },
+};
+MODULE_DEVICE_TABLE(i2c, ov8856_id_table);
+
 #ifdef CONFIG_ACPI
 static const struct acpi_device_id ov8856_acpi_ids[] = {
 	{"OVTI8856"},
@@ -1423,12 +1556,18 @@ static struct i2c_driver ov8856_i2c_driver = {
 		.acpi_match_table = ACPI_PTR(ov8856_acpi_ids),
 		.of_match_table = ov8856_of_match,
 	},
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 6, 0)
 	.probe_new = ov8856_probe,
+#else
+	.probe = ov8856_probe,
+#endif
 	.remove = ov8856_remove,
+	.id_table = ov8856_id_table,
 };
 
 module_i2c_driver(ov8856_i2c_driver);
 
 MODULE_AUTHOR("Ben Kao <ben.kao@intel.com>");
+MODULE_AUTHOR("Qiu, Tianshu <tian.shu.qiu@intel.com>");
 MODULE_DESCRIPTION("OmniVision OV8856 sensor driver");
 MODULE_LICENSE("GPL v2");
