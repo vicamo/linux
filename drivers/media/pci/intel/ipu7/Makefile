@@ -32,6 +32,4 @@ intel-ipu7-isys-objs                    += ipu7-isys-tpg.o
 endif
 obj-$(CONFIG_VIDEO_INTEL_IPU7)		+= intel-ipu7-isys.o
 
-obj-$(CONFIG_VIDEO_INTEL_IPU7)		+= psys/
-
 ccflags-y += -I$(src)/
