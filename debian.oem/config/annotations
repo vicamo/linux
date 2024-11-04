@@ -33,3 +33,5 @@ CONFIG_RUST_IS_AVAILABLE                        policy<{'amd64': '-'}>
 CONFIG_RUST_OVERFLOW_CHECKS                     policy<{'amd64': '-'}>
 CONFIG_RUST_PHYLIB_ABSTRACTIONS                 policy<{'amd64': '-'}>
 CONFIG_SAMPLES_RUST                             policy<{'amd64': '-'}>
+CONFIG_VIDEO_INTEL_IPU7                         policy<{'amd64': 'm'}>
+CONFIG_VIDEO_INTEL_IPU7_MGC                     policy<{'amd64': 'n'}>
