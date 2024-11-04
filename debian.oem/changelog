@@ -1,3 +1,30 @@
+linux-oem-6.11 (6.11.0-2007.7+softisp.1) noble; urgency=medium
+
+  * Miscellaneous Ubuntu changes
+    - SAUCE: media: i2c: import gc5035 from ipu6-drivers
+    - SAUCE: media: i2c: import hi556 from ipu6-drivers
+    - SAUCE: media: i2c: import hm11b1 from ipu6-drivers
+    - SAUCE: media: i2c: import hm2170 from ipu6-drivers
+    - SAUCE: media: i2c: import hm2172 from ipu6-drivers
+    - SAUCE: media: i2c: import ov01a10 from ipu6-drivers
+    - SAUCE: media: i2c: import ov01a1s from ipu6-drivers
+    - SAUCE: media: i2c: import ov02c10 from ipu6-drivers
+    - SAUCE: media: i2c: import ov02e10 from ipu6-drivers
+    - SAUCE: media: i2c: import ov05c10 from ipu6-drivers
+    - SAUCE: media: i2c: import ov08a10 from ipu6-drivers
+    - SAUCE: media: i2c: import ov08x40 from ipu6-drivers
+    - SAUCE: media: i2c: import ov13858 from ipu6-drivers
+    - SAUCE: media: i2c: import ov2740 from ipu6-drivers
+    - SAUCE: media: i2c: import ov8856 from ipu6-drivers
+    - [Config] Enable new camera sensors
+    - SAUCE: media: import ipu7 from ipu7-drivers
+    - SAUCE: media: pci: intel: Add IPU7 Kconfig & Makefile
+    - [Config] Enable VIDEO_INTEL_IPU7
+    - SAUCE: media: pci: intel: drip intel-ipu7-psys
+    - [Packaging] debian.oem/dkms-versions -- drop ipu6/ipu7
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Mon, 04 Nov 2024 19:04:37 +0800
+
 linux-oem-6.11 (6.11.0-9007.7+exp.25) noble; urgency=medium
 
   * Failed to build against linux-6.12, multiple errors (LP: #2083994)
