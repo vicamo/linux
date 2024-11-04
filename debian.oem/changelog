@@ -1,3 +1,12 @@
+linux-oem-6.11 (6.11.0-20240930.1007+ipu7.1) noble; urgency=medium
+
+  * Miscellaneous Ubuntu changes
+    - SAUCE: media: import ipu7 from ipu7-drivers
+    - SAUCE: media: pci: intel: Add IPU7 Kconfig & Makefile
+    - [Config] Enable VIDEO_INTEL_IPU7
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Mon, 04 Nov 2024 18:53:53 +0800
+
 linux-oem-6.11 (6.11.0-9007.7+exp.25) noble; urgency=medium
 
   * Failed to build against linux-6.12, multiple errors (LP: #2083994)
