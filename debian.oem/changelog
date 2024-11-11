@@ -1,3 +1,14 @@
+linux-oem-6.11 (6.11.0-2009.9+lp2085845.3) noble; urgency=medium
+
+  * Support mipi camera on Intel Arrow Lake platform (LP: #2085845)
+    - [Packaging] debian.oem/dkms-versions -- IPU ARL support
+
+  * Checkbox camera test leaves system powered off with 1-Amber-8-White debug
+    LED on Dell Bolan platforms (LP: #2090821)
+    - [Packaging] debian.oem/dkms-versions -- use ipu7 from ppa
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Fri, 22 Mar 2024 12:00:59 +0800
+
 linux-oem-6.11 (6.11.0-9009.9+exp.32) noble; urgency=medium
 
   * New upstream core91 release (LP: #2085453)
