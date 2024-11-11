@@ -1,4 +1,7 @@
-linux-oem-6.11 (6.11.0-9007.7+exp.26) noble; urgency=medium
+linux-oem-6.11 (6.11.0-2007.7+lp2085845.1) noble; urgency=medium
+
+  * Support mipi camera on Intel Arrow Lake platform (LP: #2085845)
+    - [Packaging] debian.oem/dkms-versions -- ipu6 ARL support
 
   * Failed to build against linux-6.12, multiple errors (LP: #2083994)
     - [Packaging] debian.oem/dkms-versions -- use iwlwifi from PPA
