@@ -1,3 +1,10 @@
+linux-oem-6.11 (6.11.0-2010.10+lp2090932.3) noble; urgency=medium
+
+  * Failed to probe for OVTI02C1: chip id mismatch: 560243!=0 (LP: #2090932)
+    - [Packaging] debian.oem/dkms-versions -- use drivers from PPA
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Fri, 22 Mar 2024 12:00:59 +0800
+
 linux-oem-6.11 (6.11.0-9010.10+exp.36) noble; urgency=medium
 
   * support USB bridge device 06cb:0701 Synaptics, Inc. SVP7500 (LP: #2080622)
