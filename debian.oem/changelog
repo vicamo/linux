@@ -1,3 +1,10 @@
+linux-oem-6.11 (6.11.0-2009.9+lp2085845.4) noble; urgency=medium
+
+  * Support mipi camera on Intel Arrow Lake platform (LP: #2085845)
+    - [Packaging] debian.oem/dkms-versions -- IPU ARL support
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Fri, 22 Mar 2024 12:00:59 +0800
+
 linux-oem-6.11 (6.11.0-9009.9+exp.33) noble; urgency=medium
 
   * support USB bridge device 06cb:0701 Synaptics, Inc. SVP7500 (LP: #2080622)
