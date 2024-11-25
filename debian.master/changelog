@@ -1,3 +1,10 @@
+linux (5.15.0-2132.142+lp.2089385.2) jammy; urgency=medium
+
+  * Fails to build against linux-5.15 after stable update (LP: #2089385)
+    - [Packaging] debian.master/dkms-versions -- disable iwlwifi for now
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Mon, 25 Nov 2024 11:24:14 +0800
+
 linux (5.15.0-132.142) jammy; urgency=medium
 
   * jammy/linux: 5.15.0-132.142 -proposed tracker (LP: #2093735)
