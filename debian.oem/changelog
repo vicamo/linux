@@ -1,4 +1,4 @@
-linux-oem-6.11 (6.11.0-1008.8) noble; urgency=medium
+linux-oem-6.11 (6.11.0-2008.8+lp2090821.1) noble; urgency=medium
 
   * noble/linux-oem-6.11: 6.11.0-1008.8 -proposed tracker (LP: #2088051)
 
