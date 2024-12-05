@@ -1,3 +1,9 @@
+linux-oem-6.11 (6.11.0-2009.9+jira.delta.83.1) noble; urgency=medium
+
+  * wifi: mt76: mt7915: fix oops on non-dbdc mt7986 (JIRA: #DELTA-83)
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Thu, 05 Dec 2024 15:05:58 +0800
+
 linux-oem-6.11 (6.11.0-9009.9+exp.33) noble; urgency=medium
 
   * support USB bridge device 06cb:0701 Synaptics, Inc. SVP7500 (LP: #2080622)
