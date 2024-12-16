@@ -1,4 +1,4 @@
-linux-oem-6.11 (6.11.0-9010.10+exp.37) noble; urgency=medium
+linux-oem-6.11 (6.11.0-2010.10+print.ish.1) noble; urgency=medium
 
   * support USB bridge device 06cb:0701 Synaptics, Inc. SVP7500 (LP: #2080622)
     - [Packaging] debian.oem/dkms-versions -- use usbio from PPA

@@ -211,7 +211,7 @@ static int _request_ish_firmware(const struct firmware **firmware_p,
 {
 	int ret;
 
-	dev_dbg(dev, "Try to load firmware: %s\n", name);
+	dev_err(dev, "Try to load firmware: %s\n", name);
 	ret = firmware_request_nowarn(firmware_p, name, dev);
 	if (!ret)
 		dev_info(dev, "load firmware: %s\n", name);
