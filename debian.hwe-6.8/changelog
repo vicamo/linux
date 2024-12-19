@@ -1,3 +1,10 @@
+linux-hwe-6.8 (6.8.0-2051.52~22.04.1+lp2085845.1) jammy; urgency=medium
+
+  * Rename media device as ipu6-downstream in Noble (LP: #2092139)
+    - [Packaging] debian.oem/dkms-versions -- use ipu6 from PPA
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Thu, 19 Dec 2024 14:21:41 +0800
+
 linux-hwe-6.8 (6.8.0-9051.52~22.04.1+exp.12) jammy; urgency=medium
 
   * Packaging resync (LP: #1786013)
