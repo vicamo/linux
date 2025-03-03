@@ -71,8 +71,9 @@ endif
 
 	# Collect the list of kernel source files used for this build. Need to do this early
 	# before modules are stripped. Fail if the resulting file is empty.
-	find $(build_dir) \( -name vmlinux -o -name \*.ko \) -exec dwarfdump -i {} \; | \
-		grep -E 'DW_AT_(call|decl)_file' | sed -n 's|.*\s/|/|p' | sort -u > \
+	find $(build_dir) -name vmlinux -o -name \*.ko -print0 | \
+		xargs -0 -P $$(nproc) -I % \
+		sh -c "dwarfdump -i % | sed -n '/DW_AT_\(call\|decl\)_file.*\//s|.*\s/|/|p' | sort -u | flock -x $(build_dir)/sources.list.lock cat" | sort -u > \
 		$(build_dir)/sources.list
 	test -s $(build_dir)/sources.list
 
