@@ -453,7 +453,7 @@ static void acpi_button_notify(acpi_handle handle, u32 event, void *data)
 		acpi_handle_debug(device->handle, "Unsupported event [0x%x]\n",
 				  event);
 		return;
-	}
+	};
 
 	acpi_pm_wakeup_event(&device->dev);
 
