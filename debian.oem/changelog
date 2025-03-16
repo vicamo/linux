@@ -1,3 +1,10 @@
+linux-oem-6.11 (6.11.0-2017.17+lp2100823.1) noble; urgency=medium
+
+  * Packaging resync (LP: #2100823)
+    - [Packaging] debian.oem/dkms-versions -- update from kernel-versions
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Mon, 17 Mar 2025 00:54:39 +0800
+
 linux-oem-6.11 (6.11.0-9017.17+exp.46) noble; urgency=medium
 
   * Packaging resync (LP: #1786013)
