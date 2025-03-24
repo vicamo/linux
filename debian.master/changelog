@@ -1,3 +1,10 @@
+linux (6.11.0-2024.24+lp2103854.1) oracular; urgency=medium
+
+  * [IdeaPad Pro 5 14APH8, Radeon 780M] amdgpu causes hangups and crashes
+    (LP: #2103854)
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Mon, 24 Mar 2025 22:51:42 +0800
+
 linux (6.11.0-24.24) oracular; urgency=medium
 
   * oracular/linux: 6.11.0-24.24 -proposed tracker (LP: #2102476)
