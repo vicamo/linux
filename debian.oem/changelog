@@ -1,3 +1,207 @@
+linux-oem-6.14 (6.14.0-9003.3+exp.3) noble; urgency=medium
+
+  * Support Sony IMX471 camera sensor for Intel IPU7 platforms (LP: #2107320)
+    - SAUCE: media: ipu-bridge: Support imx471 sensor
+    - [Packaging] debian.oem/dkms-versions -- bump ipu6-drivers version
+
+  * Privacy LED may not be turned on on OEM Renegade platform with Intel IPU7
+    camera (LP: #2106807)
+    - [Packaging] debian.oem/dkms-versions -- bump vision-drivers version
+
+  * Support AMD Strix-Halo Image Signal Processing (ISP) unit (LP: #2069019)
+    - SAUCE: ispkernel: 4.0 release
+    - [Config] Enable AMD_ISP4
+
+  * System hang while connecting dock during s2idle on AMD system (LP: #2106783)
+    - SAUCE: platform/x86/amd: pmc: Add the ability to set a s2idle loop delay
+      quirk
+    - SAUCE: platform/x86/amd: pmc: Add a number of Dell systems to ovp_delay
+      quirk
+    - SAUCE: platform/x86/amd: pmc: Add a number of Dell systems to ovp_delay
+      quirk
+
+  * kernel NULL pointer dereference in cvs_dev_fw_dl_data after suspend/resume
+    (LP: #2106502)
+    - [Packaging] debian.oem/dkms-versions -- bump vision-drivers version
+
+  * Regression on Dell Optiplex 3040 sending `KEY_POWER`  randomly at runtime.
+    (LP: #2106468)
+    - ACPI: button: Only send `KEY_POWER` for `ACPI_BUTTON_NOTIFY_STATUS`
+
+  * [SRU] Enable speaker/mic mute LEDs on Lenovo ideapad and thinkbook
+    (LP: #2106449)
+    - platform/x86:lenovo-wmi-hotkey-utilities.c: Support for mic and audio mute
+      LEDs
+    - [Config] Enable Lenovo wmi hotkey driver
+
+  * Fix the mic-mute led on HP G12 laptops w/ ALC3315+CS amplifier
+    (LP: #2105970)
+    - ALSA: hda/realtek - Support mute led function for HP platform
+
+  * Enable the mic-mute led on more HP G12 laptops (LP: #2103962)
+    - ALSA: hda/realtek: fix micmute LEDs on HP Laptops with ALC3315
+    - ALSA: hda/realtek: fix micmute LEDs on HP Laptops with ALC3247
+
+  * Run sysfs_attachment will be stucked forever (HID-
+    SENSOR-200011.16.auto/iio:device4) (LP: #2103753)
+    - SAUCE: HID: quirks: Add quirk for another Chicony Electronics HP 5MP Camera
+
+  * System hangs when running the memory stress test (LP: #2103680)
+    - SAUCE: Revert "blk-wbt: don't throttle swap writes in direct reclaim"
+
+  * [SRU] Fix screen flickering in inverted display mode (LP: #2103617)
+    - drm/xe/display: Fix fbdev GGTT mapping handling.
+
+  * System could not hit hardware sleep state with specific panel with AMD
+    KRK/STX under DC mode (LP: #2103480)
+    - drm/amd/display: Add and use new dm_prepare_suspend() callback
+
+  * Enable Realtek NIC ASPM on more Dell platforms (LP: #2103569)
+    - SAUCE: r8169: Add Dell platforms to the ASPM quirk
+    - SAUCE: r8169: disable RTL8126 ZRX-DC timeout
+
+  * SD card can not be detected on Realtek Card Reader RTS5264 (LP: #2103568)
+    - SAUCE: misc: rtsx: Enhance the signal handling processes in SVID/SSID
+      1028:0CE1 platform
+
+  * Run iio_info will be stucked forever (HID-SENSOR-200011.5.auto/iio:device1)
+    (LP: #2102077)
+    - SAUCE: HID: quirks: Add quirk for Chicony Electronics HP 5MP Camera
+
+  * Dell machine cannot wake up from suspend via KB (LP: #2101931)
+    - ACPI: button: Install notifier for system events as well
+
+  * Disable Human Presence Detection on AMD SFH (LP: #2100748)
+    - HID: amd_sfh: Allow configuring whether HPD is enabled or disabled
+    - HID: amd_sfh: Default to HPD disabled
+    - HID: amd_sfh: Don't show wrong status for amd_sfh_hpd_info()
+
+  * Enable AMD ACP70/ACP71 and relevant soundwire support (LP: #2098457)
+    - ASoC: amd: ps: rename structure names, variable and other macros
+    - ASoC: amd: ps: use macro for ACP6.3 pci revision id
+    - ASoC: amd: ps: add acp pci driver hw_ops for acp6.3 platform
+    - ASoC: amd: ps: add callback functions for acp pci driver pm ops
+    - ASoC: amd: ps: add callback to read acp pin configuration
+    - ASoC: amd: ps: add soundwire dma irq thread callback
+    - ASoC: amd: ps: refactor soundwire dma interrupt handling
+    - ASoC: amd: ps: store acp revision id in SoundWire dma driver private data
+    - ASoC: amd: ps: refactor soundwire dma driver code
+    - ASoC: amd: ps: refactor soundwire dma interrupts enable/disable sequence
+    - ASoC: amd: ps: rename acp_restore_sdw_dma_config() function
+    - ASoC: amd: ps: add pci driver hw_ops for ACP7.0 & ACP7.1 variants
+    - ASoC: amd: ps: add pm ops related hw_ops for ACP7.0 & ACP7.1 platforms
+    - ASoC: amd: ps: add ACP7.0 & ACP7.1 specific soundwire dma driver changes
+    - ASoC: amd: ps: implement function to restore dma config for ACP7.0 platform
+    - ASoC: amd: ps: add soundwire dma interrupts handling for ACP7.0 platform
+    - ASoC: amd: ps: add soundwire wake interrupt handling
+    - ASoC: amd: ps: update file description and copyright year
+    - ASoC: amd: update Pink Sardine platform Kconfig description
+    - ASoC: amd: acp: add machine driver changes for ACP7.0 and ACP7.1 platforms
+    - ASoC: amd: acp: add RT711, RT714 & RT1316 support for ACP7.0 platform
+    - ASoC: amd: acp: amd-acp70-acpi-match: Add rt722 support
+    - ASoC: amd: acp: amd-acp70-acpi-match: Add RT1320 & RT722 combination
+      soundwire machine
+    - ASoC: amd: amd_sdw: Add quirks for Dell SKU's
+    - soundwire: amd: change the soundwire wake enable/disable sequence
+    - soundwire: amd: add debug log for soundwire wake event
+    - soundwire: amd: add support for ACP7.0 & ACP7.1 platforms
+    - soundwire: amd: set device power state during suspend/resume sequence
+    - soundwire: amd: set ACP_PME_EN during runtime suspend sequence
+    - soundwire: amd: add soundwire host wake interrupt enable/disable sequence
+    - ASoC: amd: ps: use switch statements for acp pci revision id check
+
+  * OLED panel screen backlight brightness does not change with brightness
+    hotkey(F6&F7 Key) (LP: #2097818)
+    - drm/dp: Add eDP 1.5 bit definition
+    - drm/dp: Increase eDP display control capability size
+    - drm/i915/backlight: Use proper interface based on eDP version
+    - drm/i915/backlight: Check Luminance based brightness control for VESA
+    - drm/i915/backlight: Modify function to get VESA brightness in Nits
+    - drm/i915/backlight: Add function to change brightness in nits for VESA
+    - drm/i915/backlight: Setup nits based luminance via VESA
+    - drm/i915/backlight: Enable nits based luminance
+
+  * [SRU] Add Intel Touch Host Controller drivers (LP: #2096624)
+    - [Config] Enable Intel THC HID Support
+
+  * Enable DP tunnel on xe driver(for lunar lake platform) (LP: #2095287)
+    - drm/xe/dp: Enable DP tunneling
+    - Ubuntu: [Config] Enable CONFIG_DRM_XE_DP_TUNNEL
+
+  * randomly graphic glitch on some OLED edp panel(amdgpu) (LP: #2094986)
+    - SAUCE: drm/amd/display: Disable PSR-SU on some OLED panel
+
+  * Enable Realtek NIC ASPM on one Dell Tower platform (LP: #2091352)
+    - SAUCE: r8169: enable rtl8168h/rtl8125/rtl8126 ltr support
+    - SAUCE: r8169: fix cannot enter l1ss issue
+    - SAUCE: r8169: Add one Dell platform to the ASPM quirk
+    - SAUCE: r8169: remove ASPM quirk RTL_GIGA_MAC_VER_46 restrict
+
+  * [SRU] Add Arrow Lake U/H support to the intel_pmc_core driver (LP: #2092001)
+    - SAUCE: platform/x86:intel/pmc: Make tgl_core_generic_init() static
+    - SAUCE: platform/x86:intel/pmc: Create info structure for pmc device
+    - SAUCE: platform/x86/intel/pmc: Add Arrow Lake U/H support to intel_pmc_core
+      driver
+
+  * Kernel sometimes panics after executing `hcitool inq` [WCN7851 0489:e0f3]
+    (LP: #2090890)
+    - SAUCE: Bluetooth: btusb: avoid NULL pointer dereference in skb_dequeue()
+
+  * Enable ASPM on Realtek NIC on Dell platform (LP: #2089810)
+    - SAUCE: r8169: Add one Dell platform to the ASPM quirk
+
+  * Ubuntu 24.04 OS can't install on the nvme(on PCH) with raid on mode
+    (LP: #2085853)
+    - SAUCE: PCI: vmd: Clean up vmd_enable_domain function
+    - SAUCE: PCI: vmd: Add VMD PCH rootbus support
+    - SAUCE: PCI: vmd: Add WA for VMD PCH rootbus support
+
+  * The ASPM is disabled on Realtek NIC which prevents the system  from entering
+    s0ix (LP: #2085398)
+    - SAUCE: r8169: Add Dell platforms to the ASPM quirk
+
+  * Service LED will show 1A8W when unplug WD22TB4 with TBT3 HDD then resume
+    from suspend (LP: #2082225)
+    - SAUCE: PCI: pciehp: Fix system hang during resume with daisy-chained hotplug
+      controllers
+
+  * Dell AIO backlight is not working, dell_uart_backlight module is missing
+    (LP: #2083800)
+    - [Config] enable CONFIG_DELL_UART_BACKLIGHT
+
+  * Remove obsolete build flags in derivative kernels (LP: #2077306)
+    - [Packaging] rules.d: Drop do_doc_package, do_libc_dev_package
+
+  * Oracular update: upstream stable patchset 2025-02-13 (LP: #2098165)
+    - memblock: make memblock_set_node() also warn about use of MAX_NUMNODES
+
+  * Oracular update: upstream stable patchset 2025-02-10 (LP: #2097738)
+    - drm/amdgpu: fix backport of commit 73dae652dcac
+
+  * Oracular update: upstream stable patchset 2025-02-04 (LP: #2097332)
+    - selftests/bpf: remove use of __xlated()
+
+  * CVE-2025-0927
+    - SAUCE: fs: hfs/hfsplus: add key_len boundary check to hfs_bnode_read_key
+
+  * vfio_pci soft lockup on VM start while using PCIe passthrough (LP: #2089306)
+    - SAUCE: Revert "mm: use rwsem assertion macros for mmap_lock"
+
+  * Oracular update: v6.11.8 upstream stable release (LP: #2091645)
+    - [Config] updateconfigs for CAN_{CC770,SJA1000}_ISA
+
+  * Oracular update: v6.11.2 upstream stable release (LP: #2089033)
+    - [Config] disable CRYPTO_AES_GCM_P10
+
+  * LXD fan bridge causes blocked tasks (LP: #2064176)
+    - SAUCE: fan: release rcu_read_lock on skb discard path
+    - SAUCE: fan: fix racy device stat update
+
+  * Miscellaneous Ubuntu changes
+    - [Packaging] distribute sources list generation to all processes
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Fri, 28 Mar 2025 00:18:50 +0800
+
 linux-oem-6.14 (6.14.0-1003.3) noble; urgency=medium
 
   * noble/linux-oem-6.14: 6.14.0-1003.3 -proposed tracker (LP: #2106462)
