@@ -1,3 +1,34 @@
+linux-oem-6.11 (6.11.0-9020.20+exp.54) noble; urgency=medium
+
+  * Packaging resync (LP: #1786013)
+    - [Packaging] debian.oem/dkms-versions -- update from kernel-versions
+
+  * Support Sony IMX471 camera sensor for Intel IPU7 platforms (LP: #2107320)
+    - SAUCE: media: ipu-bridge: Support imx471 sensor
+    - [Packaging] debian.oem/dkms-versions -- bump ipu6-drivers version
+
+  *  Cannot recongnize two 4k@60hz external monitors on SD25 DOCK (LP: #2107439)
+    - drm/amd/display: switch amdgpu_dm_connector to use struct drm_edid
+    - drm/amd/display: Reduce accessing remote DPCD overhead
+
+  * System hang while connecting dock during s2idle on AMD system (LP: #2106783)
+    - Revert "UBUNTU: SAUCE: platform/x86/amd: pmc: Add a number of Dell systems
+      to ovp_delay quirk"
+    - Revert "UBUNTU: SAUCE: platform/x86/amd: pmc: Add a number of Dell systems
+      to ovp_delay quirk"
+    - Revert "UBUNTU: SAUCE: platform/x86/amd: pmc: Add the ability to set a
+      s2idle loop delay quirk"
+    - SAUCE: platform/x86/amd: pmc: Require at least 2.5 seconds between HW sleep
+      cycles
+
+  * Fix Cirrus codec CS42L43 resume failure (LP: #2107310)
+    - ASoC: cs42l43: Add jack delay debounce after suspend
+
+  * Miscellaneous Ubuntu changes
+    - [Packaging] distribute sources list generation to all processes
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Fri, 22 Mar 2024 12:00:59 +0800
+
 linux-oem-6.11 (6.11.0-1020.20) noble; urgency=medium
 
   * noble/linux-oem-6.11: 6.11.0-1020.20 -proposed tracker (LP: #2107434)
