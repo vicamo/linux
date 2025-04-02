@@ -1,3 +1,28 @@
+linux-oem-6.11 (6.11.0-9022.22+exp.56) noble; urgency=medium
+
+  * Support Sony IMX471 camera sensor for Intel IPU7 platforms (LP: #2107320)
+    - SAUCE: media: ipu-bridge: Support imx471 sensor
+    - [Packaging] debian.oem/dkms-versions -- bump ipu6-drivers version
+
+  * Privacy LED may not be turned on on OEM Renegade platform with Intel IPU7
+    camera (LP: #2106807)
+    - [Packaging] debian.oem/dkms-versions -- bump vision-drivers version
+
+  * Mediatek MT7920 WLAN card does not respect Wireless Radio Control in BIOS
+    (LP: #2109314)
+    - wifi: mt76: mt7921: add rfkill_poll for hardware rfkill
+
+  * Fix Mic Mute LED no function on HP G12 laptops with ACP7.0 platform
+    (LP: #2108954)
+    - ASoC: amd: acp: Remove redundant acp70 chip->name
+    - ASoC: amd: acp: Implement acp_common_hw_ops support for acp platforms
+    - ASoC: amd: acp: Refactor dmic-codec platform device creation
+
+  * Miscellaneous Ubuntu changes
+    - [Packaging] distribute sources list generation to all processes
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Fri, 22 Mar 2024 12:00:59 +0800
+
 linux-oem-6.11 (6.11.0-1022.22) noble; urgency=medium
 
   * noble/linux-oem-6.11: 6.11.0-1022.22 -proposed tracker (LP: #2107165)
