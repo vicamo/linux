@@ -1,3 +1,15 @@
+linux-oem-6.11 (6.11.0-9025.25+exp.65) noble; urgency=medium
+
+  * sources list generation using dwarfdump takes up to 0.5hr in build process
+    (LP: #2104911)
+    - [Packaging] distribute sources list generation to all processes
+
+  * Display flash garbage 0.5s when executing S3/WB/CB tests on AMD platform
+    (LP: #2112292)
+    - drm/amd/display: Request 0MHz dispclk for zero display case
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Fri, 22 Mar 2024 12:00:59 +0800
+
 linux-oem-6.11 (6.11.0-1025.25) noble; urgency=medium
 
   * noble/linux-oem-6.11: 6.11.0-1025.25 -proposed tracker (LP: #2114304)
