@@ -1,4 +1,8 @@
-linux-oem-6.11 (6.11.0-9019.19+exp.53) noble; urgency=medium
+linux-oem-6.11 (6.11.0-2019.19+lp2106807.2) noble; urgency=medium
+
+  * Privacy LED may not be turned on on OEM Renegade platform with Intel IPU7
+    camera (LP: #2106807)
+    - [Packaging] debian.oem/dkms-versions -- update vision-drivers
 
   * Packaging resync (LP: #1786013)
     - [Packaging] debian.oem/dkms-versions -- update from kernel-versions
