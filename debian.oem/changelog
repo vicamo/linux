@@ -1,4 +1,4 @@
-linux-oem-6.11 (6.11.0-9022.22+exp.56) noble; urgency=medium
+linux-oem-6.11 (6.11.0-2022.22+lp2107320.2) noble; urgency=medium
 
   * Support Sony IMX471 camera sensor for Intel IPU7 platforms (LP: #2107320)
     - SAUCE: media: ipu-bridge: Support imx471 sensor
