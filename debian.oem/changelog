@@ -1,4 +1,4 @@
-linux-oem-6.11 (6.11.0-9020.20+exp.54) noble; urgency=medium
+linux-oem-6.11 (6.11.0-2020.20+lp2107320.1) noble; urgency=medium
 
   * Packaging resync (LP: #1786013)
     - [Packaging] debian.oem/dkms-versions -- update from kernel-versions
