@@ -1,4 +1,7 @@
-linux-oem-6.14 (6.14.0-9007.7+exp.13) noble; urgency=medium
+linux-oem-6.14 (6.14.0-2007.7+lp2101850.2) noble; urgency=medium
+
+  * Intel IPU7x enablement on PTL (LP: #2101850)
+    - [Packaging] debian.oem/dkms-versions -- bump IPU dkms versions
 
   * sources list generation using dwarfdump takes up to 0.5hr in build process
     (LP: #2104911)
