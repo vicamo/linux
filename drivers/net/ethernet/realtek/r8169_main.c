@@ -1135,6 +1135,46 @@ static int r8168g_mdio_read(struct rtl8169_private *tp, int reg)
 	return r8168_phy_ocp_read(tp, tp->ocp_base + reg * 2);
 }
 
+static int r8116_mdio_read_quirk(struct rtl8169_private *tp, int reg)
+{
+	u8 phyStatus = RTL_R8(tp, PHYstatus);
+
+	if (!(phyStatus & LinkStatus))
+		return 0;
+
+	if (tp->ocp_base != OCP_STD_PHY_BASE)
+		reg -= 0x10;
+
+	if (tp->ocp_base == OCP_STD_PHY_BASE)
+	{
+		switch (reg) {
+		case 0x01:
+			return 0x0024;
+		default:
+			break;
+		}
+	}
+
+	if (tp->ocp_base == 0xa430 && reg == 0x02)
+	{	if (phyStatus & _1000bpsF)
+			return 0x0028;
+		else
+			return 0x0018;
+	}
+
+	return 0;
+}
+
+static void r8116_mdio_write(struct rtl8169_private *tp, int reg, int value)
+{
+	return r8168g_mdio_write(tp, reg, value);
+}
+
+static int r8116_mdio_read(struct rtl8169_private *tp, int reg)
+{
+	return r8168g_mdio_read(tp, reg) | r8116_mdio_read_quirk(tp, reg);
+}
+
 static void mac_mcu_write(struct rtl8169_private *tp, int reg, int value)
 {
 	if (reg == 0x1f) {
@@ -1228,6 +1268,13 @@ static int r8168dp_2_mdio_read(struct rtl8169_private *tp, int reg)
 	return value;
 }
 
+static bool rtl_is_8116(struct rtl8169_private *tp)
+{
+	return tp->mac_version == RTL_GIGA_MAC_VER_52 &&
+		(r8168_mac_ocp_read(tp, 0xdc00) & 0x0078) == 0x0030 &&
+		(r8168_mac_ocp_read(tp, 0xd006) & 0x00ff) == 0x0000;
+}
+
 static void rtl_writephy(struct rtl8169_private *tp, int location, int val)
 {
 	switch (tp->mac_version) {
@@ -1236,7 +1283,10 @@ static void rtl_writephy(struct rtl8169_private *tp, int location, int val)
 		r8168dp_2_mdio_write(tp, location, val);
 		break;
 	case RTL_GIGA_MAC_VER_40 ... RTL_GIGA_MAC_VER_71:
-		r8168g_mdio_write(tp, location, val);
+		if (rtl_is_8116(tp))
+			r8116_mdio_write(tp, location, val);
+		else
+			r8168g_mdio_write(tp, location, val);
 		break;
 	default:
 		r8169_mdio_write(tp, location, val);
@@ -1251,7 +1301,10 @@ static int rtl_readphy(struct rtl8169_private *tp, int location)
 	case RTL_GIGA_MAC_VER_31:
 		return r8168dp_2_mdio_read(tp, location);
 	case RTL_GIGA_MAC_VER_40 ... RTL_GIGA_MAC_VER_71:
-		return r8168g_mdio_read(tp, location);
+		if (rtl_is_8116(tp))
+			return r8116_mdio_read(tp, location);
+		else
+			return r8168g_mdio_read(tp, location);
 	default:
 		return r8169_mdio_read(tp, location);
 	}
