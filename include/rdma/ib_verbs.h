@@ -4856,8 +4856,6 @@ rdma_uattrs_has_raw_cap(const struct uverbs_attr_bundle *attrs)
 }
 #endif
 
-bool rdma_uattrs_has_raw_cap(const struct uverbs_attr_bundle *attrs);
-
 struct net_device *rdma_alloc_netdev(struct ib_device *device, u32 port_num,
 				     enum rdma_netdev_t type, const char *name,
 				     unsigned char name_assign_type,
