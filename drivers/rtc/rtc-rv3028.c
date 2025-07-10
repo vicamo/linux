@@ -745,7 +745,7 @@ static int rv3028_clkout_determine_rate(struct clk_hw *hw,
 
 	req->rate = clkout_rates[0];
 
-	return 0;
+	return clkout_rates[0];
 }
 
 static int rv3028_clkout_set_rate(struct clk_hw *hw, unsigned long rate,
