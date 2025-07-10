@@ -1,3 +1,83 @@
+linux-oem-6.14 (6.14.0-9007.7+exp.13) noble; urgency=medium
+
+  * sources list generation using dwarfdump takes up to 0.5hr in build process
+    (LP: #2104911)
+    - [Packaging] distribute sources list generation to all processes
+
+  * Include support of Synaptics display link (LP: #2110634)
+    - [Packaging] debian.oem/dkms-versions -- add evdi
+
+  * Realtek RTL8116AF SFP option module fails to get connected (LP: #2116144)
+    - SAUCE: r8169: fix rtl8116as link disconnect issue
+
+  * [SRU] Add support for ALC1708 codec on TRBL platform (LP: #2116247)
+    - ASoC: Intel: soc-acpi-intel-lnl-match: add rt1320_l12_rt714_l0 support
+
+  * External monitor on the dock can’t be detected and light on (LP: #2111960)
+    - drm/display: dp: implement new access helpers
+
+  * Not all monitors  connected on the dock display correctly when the system
+    resumes from restart  or suspend on AMD platform (LP: #2110095)
+    - drm/amd/display: use drm_warn instead of DRM_WARN
+
+  * System hangs when running the memory stress test (LP: #2103680)
+    - SAUCE: Revert "blk-wbt: don't throttle swap writes in direct reclaim"
+
+  * Enable Realtek NIC ASPM on more Dell platforms (LP: #2103569)
+    - SAUCE: r8169: Add Dell platforms to the ASPM quirk
+    - SAUCE: r8169: disable RTL8126 ZRX-DC timeout
+
+  * Dell machine cannot wake up from suspend via KB (LP: #2101931)
+    - ACPI: button: Install notifier for system events as well
+
+  * [SRU] Add Intel Touch Host Controller drivers (LP: #2096624)
+    - [Config] Enable Intel THC HID Support
+
+  * Enable Realtek NIC ASPM on one Dell Tower platform (LP: #2091352)
+    - SAUCE: r8169: enable rtl8168h/rtl8125/rtl8126 ltr support
+    - SAUCE: r8169: fix cannot enter l1ss issue
+    - SAUCE: r8169: Add one Dell platform to the ASPM quirk
+    - SAUCE: r8169: remove ASPM quirk RTL_GIGA_MAC_VER_46 restrict
+
+  * Enable ASPM on Realtek NIC on Dell platform (LP: #2089810)
+    - SAUCE: r8169: Add one Dell platform to the ASPM quirk
+
+  * The ASPM is disabled on Realtek NIC which prevents the system  from entering
+    s0ix (LP: #2085398)
+    - SAUCE: r8169: Add Dell platforms to the ASPM quirk
+
+  * Service LED will show 1A8W when unplug WD22TB4 with TBT3 HDD then resume
+    from suspend (LP: #2082225)
+    - SAUCE: PCI: pciehp: Fix system hang during resume with daisy-chained hotplug
+      controllers
+
+  * Remove obsolete build flags in derivative kernels (LP: #2077306)
+    - [Packaging] rules.d: Drop do_doc_package, do_libc_dev_package
+
+  * Oracular update: upstream stable patchset 2025-02-13 (LP: #2098165)
+    - memblock: make memblock_set_node() also warn about use of MAX_NUMNODES
+
+  * Oracular update: upstream stable patchset 2025-02-10 (LP: #2097738)
+    - drm/amdgpu: fix backport of commit 73dae652dcac
+
+  * Oracular update: upstream stable patchset 2025-02-04 (LP: #2097332)
+    - selftests/bpf: remove use of __xlated()
+
+  * vfio_pci soft lockup on VM start while using PCIe passthrough (LP: #2089306)
+    - SAUCE: Revert "mm: use rwsem assertion macros for mmap_lock"
+
+  * Oracular update: v6.11.8 upstream stable release (LP: #2091645)
+    - [Config] updateconfigs for CAN_{CC770,SJA1000}_ISA
+
+  * Oracular update: v6.11.2 upstream stable release (LP: #2089033)
+    - [Config] disable CRYPTO_AES_GCM_P10
+
+  * LXD fan bridge causes blocked tasks (LP: #2064176)
+    - SAUCE: fan: release rcu_read_lock on skb discard path
+    - SAUCE: fan: fix racy device stat update
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Thu, 10 Jul 2025 14:18:09 +0800
+
 linux-oem-6.14 (6.14.0-1007.7) noble; urgency=medium
 
   * noble/linux-oem-6.14: 6.14.0-1007.7 -proposed tracker (LP: #2114500)
