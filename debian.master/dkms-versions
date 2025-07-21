@@ -1,3 +1,4 @@
+evdi 1.14.10+dfsg-0ubuntu1+exp.2 modulename=evdi debpath=https://ppa.launchpadcontent.net/canonical-hwe-team/experimental-dkms/ubuntu/pool/main/e/%package%/evdi-dkms_%version%_all.deb rprovides=evdi-modules rprovides=evdi-dkms type=standalone
 ipu6-drivers 0~git202411190607.0ad49882-0ubuntu5 modulename=ipu6 debpath=pool/universe/i/%package%/intel-ipu6-dkms_%version%_amd64.deb arch=amd64 rprovides=ipu6-modules rprovides=intel-ipu6-dkms type=standalone
 ipu7-drivers 0~git202501150639.ffcbb112-0ubuntu1 modulename=ipu7 debpath=pool/universe/i/%package%/intel-ipu7-dkms_%version%_amd64.deb arch=amd64 rprovides=ipu7-modules rprovides=intel-ipu7-dkms type=standalone
 backport-iwlwifi-dkms 1:0~96.13623-gitd16e74cc-0ubuntu1+sru.1 modulename=iwlwifi debpath=pool/universe/b/%package%/backport-iwlwifi-dkms_%version%_all.deb arch=amd64 rprovides=iwlwifi-modules rprovides=backport-iwlwifi-dkms type=standalone
