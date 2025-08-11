@@ -1,3 +1,106 @@
+linux (6.17.0-9004.4+exp.7) questing; urgency=medium
+
+  * System hangs when running the memory stress test (LP: #2103680)
+    - SAUCE: Revert "blk-wbt: don't throttle swap writes in direct reclaim"
+
+  * Dell machine cannot wake up from suspend via KB (LP: #2101931)
+    - ACPI: button: Install notifier for system events as well
+
+  * Service LED will show 1A8W when unplug WD22TB4 with TBT3 HDD then resume
+    from suspend (LP: #2082225)
+    - SAUCE: PCI: pciehp: Fix system hang during resume with daisy-chained hotplug
+      controllers
+
+  * Oracular update: upstream stable patchset 2025-02-13 (LP: #2098165)
+    - memblock: make memblock_set_node() also warn about use of MAX_NUMNODES
+
+  * Oracular update: upstream stable patchset 2025-02-10 (LP: #2097738)
+    - drm/amdgpu: fix backport of commit 73dae652dcac
+
+  * Oracular update: upstream stable patchset 2025-02-04 (LP: #2097332)
+    - selftests/bpf: remove use of __xlated()
+
+  * vfio_pci soft lockup on VM start while using PCIe passthrough (LP: #2089306)
+    - SAUCE: Revert "mm: use rwsem assertion macros for mmap_lock"
+
+  * Oracular update: v6.11.8 upstream stable release (LP: #2091645)
+    - [Config] updateconfigs for CAN_{CC770,SJA1000}_ISA
+
+  * Oracular update: v6.11.2 upstream stable release (LP: #2089033)
+    - [Config] disable CRYPTO_AES_GCM_P10
+
+  * LXD fan bridge causes blocked tasks (LP: #2064176)
+    - SAUCE: fan: release rcu_read_lock on skb discard path
+    - SAUCE: fan: fix racy device stat update
+
+  * Realtek RTL8116AF SFP option module fails to get connected (LP: #2116144)
+    - SAUCE: r8169: add quirk for RTL8116af SerDes
+
+  * [SRU] Prefer BIOS over PMF on some AMD platforms (LP: #2091847)
+    - SAUCE: amd: pmf: Add quirks to make probe fail on some platforms
+
+  * The system with VMD enabled may encounter hang (LP: #2110178)
+    - SAUCE: PCI: vmd: Fix use-after-free bug in resource name assignment
+
+  * Ubuntu 24.04 OS can't install on the nvme(on PCH) with raid on mode
+    (LP: #2085853)
+    - SAUCE: PCI: vmd: Clean up vmd_enable_domain function
+    - SAUCE: PCI: vmd: Add VMD PCH rootbus support
+    - SAUCE: PCI: vmd: Add WA for VMD PCH rootbus support
+
+  * Questing update: v6.16.2 upstream stable release (LP: #2121366)
+    - Bluetooth: hci_event: Add support for handling LE BIG Sync Lost event
+    - wifi: ath12k: Decrement TID on RX peer frag setup error handling
+    - vhost: fail early when __vhost_add_used() fails
+    - iommu/vt-d: Optimize iotlb_sync_map for non-caching/non-RWBF modes
+    - btrfs: populate otime when logging an inode item
+
+  * Questing update: v6.16.1 upstream stable release (LP: #2121364)
+    - ASoC: mediatek: use reserved memory or enable buffer pre-allocation
+    - staging: fbtft: fix potential memory leak in fbtft_framebuffer_alloc()
+    - MIPS: alchemy: gpio: use new GPIO line value setter callbacks for the
+      remaining chips
+    - netconsole: Only register console drivers when targets are configured
+    - RDMA/uverbs: Check CAP_NET_RAW in user namespace for flow create
+    - RDMA/uverbs: Add empty rdma_uattrs_has_raw_cap() declaration
+    - rtc: hym8563: fix incorrect maximum clock rate handling
+    - rtc: nct3018y: fix incorrect maximum clock rate handling
+    - rtc: pcf85063: fix incorrect maximum clock rate handling
+    - rtc: pcf8563: fix incorrect maximum clock rate handling
+    - rtc: rv3028: fix incorrect maximum clock rate handling
+    - eth: fbnic: Fix tx_dropped reporting
+    - Bluetooth: btusb: Add USB ID 3625:010b for TP-LINK Archer TX10UB Nano
+    - net: usbnet: Avoid potential RCU stall on LINK_CHANGE event
+    - net: usbnet: Fix the wrong netif_carrier_on() call
+
+  * Intel IPU7x enablement on PTL (LP: #2101850)
+    - Revert "UBUNTU: [Config] FTBFS: disable INTEL_SKL_INT3472"
+    - Revert "UBUNTU: SAUCE: platform/x86: int3472: Add handshake GPIO function"
+    - [Packaging] debian.oem/dkms-versions -- use IPU dkms from ppa
+
+  * Backport upstream ov08x40 camera sensor updates (LP: #2116170)
+    - SAUCE: media: ov08x40: Fix the horizontal flip control
+
+  * Support Intel Scorpius Peak, Whale Peak WiFi/Bluetooth (LP: #2116169)
+    - Bluetooth: btintel_pcie: Add Bluetooth core/platform as comments
+    - Bluetooth: btintel_pcie: Add id of Scorpious, Panther Lake-H484
+
+  * Support Samsung S5K3J1 sensor for Intel MIPI camera (LP: #2121852) //
+    Support suspend/resume for IMX471 camera sensor (LP: #2121948)
+    - [Packaging] debian.master/dkms-versions -- update ipu6
+
+  * Support Samsung S5K3J1 sensor for Intel MIPI camera (LP: #2121852)
+    - SAUCE: media: ipu-bridge: Support s5k3j1 sensor
+
+  * Include support of Synaptics display link (LP: #2110634)
+    - [Packaging] debian.master/dkms-versions -- add evdi
+
+  * [SRU] Failed to create source package: Unmet build dependencies:
+    bpftool:native (LP: #2122310)
+    - [Packaging] fix build profile spec for bpftool
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Mon, 11 Aug 2025 23:46:53 +0800
+
 linux (6.17.0-4.4) questing; urgency=medium
 
   * questing/linux: 6.17.0-4.4 -proposed tracker (LP: #2122321)
