@@ -1,3 +1,94 @@
+linux-unstable (6.17.0-9001.1~exp.2) questing; urgency=medium
+
+  * sources list generation using dwarfdump takes up to 0.5hr in build process
+    (LP: #2104911)
+    - [Packaging] distribute sources list generation to all processes
+
+  * Failed to build against linux-6.17 (LP: #2120459)
+    - [Packaging] debian.master/dkms-versions -- add evdi
+
+  * Failed to build against linux-6.17 (LP: #2120461)
+    - [Packaging] debian.master/dkms-versions -- add usbio
+
+  * [SRU] Fix kernel crash in intel-thc driver (LP: #2119738)
+    - SAUCE: HID: intel-thc-hid: intel-quicki2c: Fix ACPI dsd ICRS/ISUB length
+    - SAUCE: HID: intel-thc-hid: intel-thc: Fix incorrect pointer arithmetic in
+      I2C regs save
+
+  * System hangs when running the memory stress test (LP: #2103680)
+    - SAUCE: Revert "blk-wbt: don't throttle swap writes in direct reclaim"
+
+  * Dell machine cannot wake up from suspend via KB (LP: #2101931)
+    - ACPI: button: Install notifier for system events as well
+
+  * Service LED will show 1A8W when unplug WD22TB4 with TBT3 HDD then resume
+    from suspend (LP: #2082225)
+    - SAUCE: PCI: pciehp: Fix system hang during resume with daisy-chained hotplug
+      controllers
+
+  * Oracular update: upstream stable patchset 2025-02-13 (LP: #2098165)
+    - memblock: make memblock_set_node() also warn about use of MAX_NUMNODES
+
+  * Oracular update: upstream stable patchset 2025-02-10 (LP: #2097738)
+    - drm/amdgpu: fix backport of commit 73dae652dcac
+
+  * Oracular update: upstream stable patchset 2025-02-04 (LP: #2097332)
+    - selftests/bpf: remove use of __xlated()
+
+  * vfio_pci soft lockup on VM start while using PCIe passthrough (LP: #2089306)
+    - SAUCE: Revert "mm: use rwsem assertion macros for mmap_lock"
+
+  * Oracular update: v6.11.8 upstream stable release (LP: #2091645)
+    - [Config] updateconfigs for CAN_{CC770,SJA1000}_ISA
+
+  * Oracular update: v6.11.2 upstream stable release (LP: #2089033)
+    - [Config] disable CRYPTO_AES_GCM_P10
+
+  * LXD fan bridge causes blocked tasks (LP: #2064176)
+    - SAUCE: fan: release rcu_read_lock on skb discard path
+    - SAUCE: fan: fix racy device stat update
+
+  * Realtek RTL8116AF SFP option module fails to get connected (LP: #2116144)
+    - SAUCE: r8169: add quirk for RTL8116af SerDes
+
+  * intel-ish-hid keeps timeout while accessing it during suspend (LP: #2115390)
+    - SAUCE: HID: intel-ish-hid: Increase ISHTP resume ack timeout to 300ms
+
+  * [SRU] Do not instantiate SPD5118 sensors on i801 SMBus controllers
+    (LP: #2114963)
+    - i2c: i801: Do not instantiate spd5118 under SPD Write Disable
+
+  * [SRU] Prefer BIOS over PMF on some AMD platforms (LP: #2091847)
+    - SAUCE: amd: pmf: Add quirks to make probe fail on some platforms
+
+  * The system with VMD enabled may encounter hang (LP: #2110178)
+    - SAUCE: PCI: vmd: Fix use-after-free bug in resource name assignment
+
+  * Ubuntu 24.04 OS can't install on the nvme(on PCH) with raid on mode
+    (LP: #2085853)
+    - SAUCE: PCI: vmd: Clean up vmd_enable_domain function
+    - SAUCE: PCI: vmd: Add VMD PCH rootbus support
+    - SAUCE: PCI: vmd: Add WA for VMD PCH rootbus support
+
+  * Audio broken on ThinkPad X13s (LP: #2115898)
+    - SAUCE: Revert "UBUNTU: SAUCE: Change: cracking sound fix"
+
+  * Plucky fails to boot on (older) Macs (LP: #2105402)
+    - SAUCE: hack: efi/libstub: enable t14s boot failure hack only on arm64
+
+  * BPF header file in wrong location (LP: #2118965)
+    - [Packaging] Install bpf header to correct location
+
+  * enlarge the number of the serial port for sh-sci serial driver
+    (LP: #2116140)
+    - [Config] enlarge CONFIG_SERIAL_SH_SCI_NR_UARTS
+
+  * Ubuntu 24.04+ arm64: screen resolution fixed to 1024x768 with last kernel
+    update (LP: #2115068)
+    - [Config] Replace FB_HYPERV with DRM_HYPERV
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 12 Aug 2025 16:46:18 +0800
+
 linux-unstable (6.17.0-1.1) questing; urgency=medium
 
   * Packaging resync (LP: #1786013)
