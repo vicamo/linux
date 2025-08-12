@@ -1,3 +1,9 @@
+linux-unstable (6.17.0-0.0) questing; urgency=medium
+
+  * Dummy entry
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 12 Aug 2025 12:27:42 +0800
+
 linux (6.16.0-13.13) questing; urgency=medium
 
   * questing/linux: 6.16.0-13.13 -proposed tracker (LP: #2119951)
