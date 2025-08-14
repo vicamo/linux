@@ -1,3 +1,23 @@
+linux-unstable (6.17.0-2013.13+testing.isp4.1) questing; urgency=medium
+
+  * Support AMD Image Signal Processing (ISP) unit V4.0 (LP: #2110092)
+    - SAUCE: media: v4l2-common: Add a helper for obtaining the clock producer
+    - SAUCE: Documentation: media: camera-sensor: Mention
+      v4l2_devm_sensor_clk_get() for obtaining the clock
+    - SAUCE: media: i2c: Add OV05C10 camera sensor driver
+    - SAUCE: media: platform: amd: Introduce amd isp4 capture driver
+    - SAUCE: media: platform: amd: low level support for isp4 firmware
+    - SAUCE: media: platform: amd: Add helpers to configure isp4 mipi phy
+    - SAUCE: media: platform: amd: Add isp4 fw and hw interface
+    - SAUCE: media: platform: amd: isp4 subdev and firmware loading handling added
+    - SAUCE: media: platform: amd: isp4 video node and buffers handling added
+    - SAUCE: media: platform: amd: isp4 debug fs logging and more descriptive
+      errors
+    - SAUCE: Documentation: add documentation of AMD isp 4 driver
+    - [Config] Enable AMD_ISP4
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Mon, 11 Aug 2025 23:46:53 +0800
+
 linux-unstable (6.17.0-9001.1~exp.2) questing; urgency=medium
 
   * sources list generation using dwarfdump takes up to 0.5hr in build process
