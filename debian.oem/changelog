@@ -1,3 +1,22 @@
+linux-oem-6.14 (6.14.0-2120614.10+hsmp.1) noble; urgency=medium
+
+  * Support AMD HSMP (Host System Management Port) (LP: #2120614)
+    - platform/x86: amd: Use *-y instead of *-objs in Makefiles
+    - platform/x86/amd/hsmp: Use a single DRIVER_VERSION for all hsmp modules
+    - platform/x86/amd/hsmp: Report power via hwmon sensors
+    - platform/x86/amd/hsmp: acpi: Add sysfs files to display HSMP telemetry
+    - platform/x86/amd/hsmp: fix building with CONFIG_HWMON=m
+    - x86/platform/amd: move final timeout check to after final sleep
+    - x86/platform/amd: replace down_timeout() with down_interruptible()
+    - platform/x86/amd/hsmp: Use IS_ENABLED() instead of IS_REACHABLE()
+    - platform/x86/amd/hsmp: Enhance the print messages to prevent confusion
+    - platform/x86/amd/hsmp: Ensure sock->metric_tbl_addr is non-NULL
+    - platform/x86/amd/hsmp: Ensure success even if hwmon registration fails
+    - SAUCE: platform/x86/amd/hsmp: Replace dev_err() with dev_info() for
+      non-fatal errors
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Mon, 18 Aug 2025 19:02:37 +0800
+
 linux-oem-6.14 (6.14.0-1011.11) noble; urgency=medium
 
   * noble/linux-oem-6.14: 6.14.0-1011.11 -proposed tracker (LP: #2119947)
