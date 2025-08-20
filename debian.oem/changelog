@@ -1,3 +1,11 @@
+linux-oem-6.14 (6.14.0-2121047.11+ppa.1) noble; urgency=medium
+
+  * Systems using Generic Button Devices ACPI0011 cannot be woken from suspend
+    (LP: #2121047)
+    - pinctrl: amd: Clear GPIO debounce for suspend
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Wed, 20 Aug 2025 19:12:14 +0800
+
 linux-oem-6.14 (6.14.0-1011.11) noble; urgency=medium
 
   * noble/linux-oem-6.14: 6.14.0-1011.11 -proposed tracker (LP: #2119947)
