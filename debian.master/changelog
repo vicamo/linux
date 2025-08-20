@@ -1,3 +1,11 @@
+linux (6.14.0-2121047.30+ppa.1) plucky; urgency=medium
+
+  * Systems using Generic Button Devices ACPI0011 cannot be woken from suspend
+    (LP: #2121047)
+    - pinctrl: amd: Clear GPIO debounce for suspend
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Wed, 20 Aug 2025 19:12:14 +0800
+
 linux (6.14.0-30.30) plucky; urgency=medium
 
   * plucky/linux: 6.14.0-30.30 -proposed tracker (LP: #2120126)
