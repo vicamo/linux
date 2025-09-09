@@ -1,3 +1,26 @@
+linux-oem-6.17 (6.17.0-4018.18+ipu.1) noble; urgency=medium
+
+  * ov08x40 module mounted upside down on a certain DELL platforms
+    (LP: #2146517) // Support additional 2888x1808@30fps 900MHz for OVTI05C1
+    camera sensor (LP: #2147409)
+    - [Packaging] debian.oem/dkms-versions -- update ipu6-drivers
+
+  * Support additional 2888x1808@30fps 900MHz for OVTI05C1 camera sensor
+    (LP: #2147409)
+    - SAUCE: media: ipu-bridge: Add 900MHz for OV05C10
+    - SAUCE: platform/x86: int3472: increase handshake delay to 50ms for OV05C10
+
+  * ov08x40 module mounted upside down on a certain DELL platforms
+    (LP: #2146517)
+    - media: ipu-bridge: Add DMI quirk for Dell XPS laptops with upside down
+      sensors
+    - SAUCE: media: ipu-bridge: Add DMI quirk for new Dell XPS laptops with upside
+      down sensors
+    - SAUCE: media: ipu-bridge: Add DMI quirk for Dell 14 laptops with upside down
+      sensors
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 09 Sep 2025 15:34:02 +0800
+
 linux-oem-6.17 (6.17.0-1018.18) noble; urgency=medium
 
   * noble/linux-oem-6.17: 6.17.0-1018.18 -proposed tracker (LP: #2143427)
