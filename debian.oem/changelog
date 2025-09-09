@@ -1,3 +1,159 @@
+linux-oem-6.17 (6.17.0-9010.10+exp.14) noble; urgency=medium
+
+  * System hangs when running the memory stress test (LP: #2103680)
+    - SAUCE: Revert "blk-wbt: don't throttle swap writes in direct reclaim"
+
+  * Dell machine cannot wake up from suspend via KB (LP: #2101931)
+    - ACPI: button: Install notifier for system events as well
+
+  * Service LED will show 1A8W when unplug WD22TB4 with TBT3 HDD then resume
+    from suspend (LP: #2082225)
+    - SAUCE: PCI: pciehp: Fix system hang during resume with daisy-chained hotplug
+      controllers
+
+  * Oracular update: upstream stable patchset 2025-02-13 (LP: #2098165)
+    - memblock: make memblock_set_node() also warn about use of MAX_NUMNODES
+
+  * Oracular update: upstream stable patchset 2025-02-10 (LP: #2097738)
+    - drm/amdgpu: fix backport of commit 73dae652dcac
+
+  * Oracular update: upstream stable patchset 2025-02-04 (LP: #2097332)
+    - selftests/bpf: remove use of __xlated()
+
+  * vfio_pci soft lockup on VM start while using PCIe passthrough (LP: #2089306)
+    - SAUCE: Revert "mm: use rwsem assertion macros for mmap_lock"
+
+  * Oracular update: v6.11.8 upstream stable release (LP: #2091645)
+    - [Config] updateconfigs for CAN_{CC770,SJA1000}_ISA
+
+  * Oracular update: v6.11.2 upstream stable release (LP: #2089033)
+    - [Config] disable CRYPTO_AES_GCM_P10
+
+  * LXD fan bridge causes blocked tasks (LP: #2064176)
+    - SAUCE: fan: release rcu_read_lock on skb discard path
+    - SAUCE: fan: fix racy device stat update
+
+  * Realtek RTL8116AF SFP option module fails to get connected (LP: #2116144)
+    - SAUCE: r8169: add quirk for RTL8116af SerDes
+
+  * [SRU] Prefer BIOS over PMF on some AMD platforms (LP: #2091847)
+    - SAUCE: amd: pmf: Add quirks to make probe fail on some platforms
+
+  * The system with VMD enabled may encounter hang (LP: #2110178)
+    - SAUCE: PCI: vmd: Fix use-after-free bug in resource name assignment
+
+  * Ubuntu 24.04 OS can't install on the nvme(on PCH) with raid on mode
+    (LP: #2085853)
+    - SAUCE: PCI: vmd: Clean up vmd_enable_domain function
+    - SAUCE: PCI: vmd: Add VMD PCH rootbus support
+    - SAUCE: PCI: vmd: Add WA for VMD PCH rootbus support
+
+  * Questing update: v6.16.2 upstream stable release (LP: #2121366)
+    - Bluetooth: hci_event: Add support for handling LE BIG Sync Lost event
+    - wifi: ath12k: Decrement TID on RX peer frag setup error handling
+    - vhost: fail early when __vhost_add_used() fails
+    - iommu/vt-d: Optimize iotlb_sync_map for non-caching/non-RWBF modes
+    - btrfs: populate otime when logging an inode item
+
+  * Questing update: v6.16.1 upstream stable release (LP: #2121364)
+    - ASoC: mediatek: use reserved memory or enable buffer pre-allocation
+    - staging: fbtft: fix potential memory leak in fbtft_framebuffer_alloc()
+    - MIPS: alchemy: gpio: use new GPIO line value setter callbacks for the
+      remaining chips
+    - netconsole: Only register console drivers when targets are configured
+    - RDMA/uverbs: Check CAP_NET_RAW in user namespace for flow create
+    - RDMA/uverbs: Add empty rdma_uattrs_has_raw_cap() declaration
+    - rtc: hym8563: fix incorrect maximum clock rate handling
+    - rtc: nct3018y: fix incorrect maximum clock rate handling
+    - rtc: pcf85063: fix incorrect maximum clock rate handling
+    - rtc: pcf8563: fix incorrect maximum clock rate handling
+    - rtc: rv3028: fix incorrect maximum clock rate handling
+    - eth: fbnic: Fix tx_dropped reporting
+    - Bluetooth: btusb: Add USB ID 3625:010b for TP-LINK Archer TX10UB Nano
+    - net: usbnet: Avoid potential RCU stall on LINK_CHANGE event
+    - net: usbnet: Fix the wrong netif_carrier_on() call
+
+  * Support for Cirrus Logic audio solution CS42L45 with amplifiers  on new Dell
+    PTL platform (LP: #2131725)
+    - ACPICA: Add SoundWire File Table (SWFT) signature
+    - ASoC: cs35l56: Set fw_regs table after getting REVID
+    - ASoC: cs35l56: Add support for CS35L56 B2 silicon
+    - ASoC: soc_sdw_utils: add cs35l57 support
+    - ASoC: SDCA: Rename SoundWire struct device variables
+    - regmap: sdw-mbq: Don't assume the regmap device is the SoundWire slave
+    - ASoC: SDCA: Add manual PM runtime gets to IRQ handlers
+    - ASoC: SDCA: Pass SoundWire slave to HID
+    - ASoC: SDCA: Pass device register map from IRQ alloc to handlers
+    - ASoC: SDCA: Update externally_requested flag to cover all requests
+    - ASoC: SDCA: Factor out a helper to find SDCA IRQ data
+    - ASoC: SDCA: Rely less on the ASoC component in IRQ handling
+    - ASoC: SDCA: Force some SDCA Controls to be volatile
+    - ASoC: SDCA: Parse XU Entity properties
+    - ASoC: SDCA: Parse Function Reset max delay
+    - ASoC: SDCA: Add UMP buffer helper functions
+    - ASoC: SDCA: Add SDCA FDL data parsing
+    - ASoC: SDCA: Add FDL library for XU entities
+    - ASoC: SDCA: Add FDL-specific IRQ processing
+    - ASoC: SDCA: Add completion for FDL start and stop
+    - ASoC: SDCA: Add UMP timeout handling for FDL
+    - ASoC: SDCA: Add early IRQ handling
+    - ASoC: SDCA: Add HID button IRQ
+    - ASoC: SOF: Intel: remove hyphen from AMP<index> name_prexix
+    - regmap: sdw-mbq: Reorder regmap_mbq_context struct for better packing
+    - ASoC: SDCA: Add stubs for FDL helper functions
+    - ASoC: SDCA: Remove duplicated module macros
+    - ASoC: SDCA: Fix missing dash in HIDE DisCo property
+    - ASoC: SDCA: Add missing forward declaration in header
+    - ASoC: SDCA: Correct FDL locking in sdca_fdl_process()
+    - ASoC: SDCA: Add comment for function reset polling
+    - ASoC: SDCA: Move most of the messages from info to debug
+    - ASoC: SDCA: Use helper macros for control identification
+    - ASoC: SDCA: Factor out helper to process Control defaults
+    - ASoC: SDCA: Populate regmap cache for readable Controls
+    - ASoC: SDCA: Add helper to write initialization writes
+    - ASoC: SDCA: add function devices
+    - ASoC: SDCA: Add basic SDCA class driver
+    - ASoC: SDCA: Add basic SDCA function driver
+    - SAUCE: add config for SDCA class drivers
+    - ASoC: SDCA: Align mute controls to ALSA expectations
+    - ASoC: SDCA: Add terminal type into input/output widget name
+    - ASoC: sdw_utils: Add codec_conf for every DAI
+    - ASoC: sdw_utils: Move codec_name to dai info
+    - ASoC: intel: sof_sdw: Add ability to have auxiliary devices
+    - ASoC: sdw_utils: Add cs42l45 support functions
+    - ASoC: intel: sof_sdw: Add codec_info for cs42l45
+    - soundwire: intel_auxdevice: add cs42l45 codec to wake_capable_list
+    - ASoC: SDCA: Factor out jack handling into new c file
+    - ASoC: SDCA: Add ability to connect SDCA jacks to ASoC jacks
+    - ASoC: SDCA: Add ASoC jack hookup in class driver
+    - ASoC: SDCA: Add SDCA IRQ enable/disable helpers
+    - ASoC: SDCA: Add basic system suspend support
+    - ASoC: SDCA: Device boot into the system suspend process
+    - ASoC: SDCA: Add lock to serialise the Function initialisation
+
+  * Include support of Synaptics display link (LP: #2110634)
+    - [Packaging] debian.oem/dkms-versions -- add evdi
+
+  * Accumulative updates for Intel WCL component enabling Beta rev1p0
+    (LP: #2138116)
+    - drm/i915/display: Add power well mapping for WCL
+    - powercap: intel_rapl: Add support for Wildcat Lake platform
+    - i2c: i801: Add support for Intel Wildcat Lake-U
+    - platform/x86/intel/pmc: Add Wildcat Lake support to intel_pmc_core
+    - perf/x86/intel: Add PMU support for WildcatLake
+    - perf/x86/intel/uncore: Add uncore PMU support for Wildcat Lake
+    - mfd: intel-lpss: Add Intel Wildcat Lake LPSS PCI IDs
+
+  * [SRU] Fix the error during suspend on cs42l43 (LP: #2138423)
+    - mfd: cs42l43: Move IRQ enable/disable to encompass force suspend
+    - mfd: cs42l43: Remove IRQ masking in suspend
+    - ASoC: cs42l43: Rename system suspend callback and fix debug print
+    - ASoC: cs42l43: Store IRQ domain in codec private data
+    - ASoC: cs42l43: Disable IRQs in system suspend
+    - ASoC: cs42l43: Shutdown jack detection on suspend
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 09 Sep 2025 15:34:02 +0800
+
 linux-oem-6.17 (6.17.0-1010.10) noble; urgency=medium
 
   * noble/linux-oem-6.17: 6.17.0-1010.10 -proposed tracker (LP: #2138114)
