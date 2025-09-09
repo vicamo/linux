@@ -1,3 +1,84 @@
+linux (6.17.0-4038.38+ipu.1) questing; urgency=medium
+
+  * Camera output is vague and color is abnormal (LP: #2156972)
+    - SAUCE: media: intel/ipu6: Improve DWC PHY HSFREQRANGE band selection for
+      overlapping ranges
+
+  * intel-ipu7 / intel-ipu7-isys modules are shipped unsigned in latest Resolute
+    kernels, breaking Secure Boot systems  (LP: #2148718)
+    - [packaging] add intel-ipu7 to signature inclusion list
+
+  * Support additional 2888x1808@30fps 900MHz for OVTI05C1 camera sensor
+    (LP: #2147409)
+    - SAUCE: media: ipu-bridge: Add 900MHz for OV05C10
+    - SAUCE: platform/x86: int3472: increase handshake delay to 50ms for OV05C10
+
+  * ov08x40 module mounted upside down on a certain DELL platforms
+    (LP: #2146517)
+    - media: ipu-bridge: Add DMI quirk for Dell XPS laptops with upside down
+      sensors
+    - SAUCE: media: ipu-bridge: Add DMI quirk for new Dell XPS laptops with upside
+      down sensors
+    - SAUCE: media: ipu-bridge: Add DMI quirk for Dell 14 laptops with upside down
+      sensors
+
+  * support vflip/hflip for Sony IMX471 camera sensor (LP: #2138841)
+    - SAUCE: media: ipu-bridge: add TBE20A0 ACPI id for Sony IMX471
+
+  * CVE-2026-46316 // CVE-2026-46317
+    - KVM: arm64: Reassign nested_mmus array behind mmu_lock
+
+  * CVE-2026-46316
+    - KVM: arm64: vgic-its: Drop the translation cache reference only for the
+      erased entry
+    - KVM: arm64: Take the SRCU lock for page table walks in fault injection and
+      AT emulation
+
+  * CVE-2026-43185
+    - ksmbd: fix signededness bug in smb_direct_prepare_negotiation()
+
+  * CVE-2026-43341
+    - net/ipv6: ioam6: prevent schema length wraparound in trace fill
+
+  * CVE-2026-31607
+    - usbip: validate number_of_packets in usbip_pack_ret_submit()
+
+  * CVE-2026-43402
+    - kthread: consolidate kthread exit paths to prevent use-after-free
+    - bpf: drop kthread_exit from noreturn_deny
+
+  * CVE-2026-43384
+    - net/tcp-ao: Fix MAC comparison to be constant-time
+
+  * CVE-2026-43383
+    - net/tcp-md5: Fix MAC comparison to be constant-time
+
+  * CVE-2026-31444
+    - ksmbd: fix use-after-free and NULL deref in smb_grant_oplock()
+
+  * CVE-2026-43376
+    - ksmbd: fix use-after-free by using call_rcu() for oplock_info
+
+  * CVE-2026-46243
+    - smb: client: reject userspace cifs.spnego descriptions
+
+  * CVE-2026-43414
+    - scsi: qla2xxx: Completely fix fcport double free
+
+  * CVE-2026-43407
+    - libceph: Fix potential out-of-bounds access in ceph_handle_auth_reply()
+
+  * CVE-2026-43406
+    - libceph: prevent potential out-of-bounds reads in process_message_header()
+
+  * CVE-2026-43304
+    - libceph: define and enforce CEPH_MAX_KEY_LEN
+
+  * CVE-2026-22984
+    - libceph: prevent potential out-of-bounds reads in handle_auth_done()
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 09 Sep 2025 15:34:02 +0800
+
 linux (6.17.0-38.38) questing; urgency=medium
 
   * questing/linux: 6.17.0-38.38 -proposed tracker (LP: #2154532)
