@@ -1,3 +1,18 @@
+linux (6.17.0-2004.4+lp2110092.2) questing; urgency=medium
+
+  * Support AMD Image Signal Processing (ISP) unit V4.0 (LP: #2110092)
+    - SAUCE: media: platform: amd: Introduce amd isp4 capture driver
+    - SAUCE: media: platform: amd: low level support for isp4 firmware
+    - SAUCE: media: platform: amd: Add isp4 fw and hw interface
+    - SAUCE: media: platform: amd: isp4 subdev and firmware loading handling added
+    - SAUCE: media: platform: amd: isp4 video node and buffers handling added
+    - SAUCE: media: platform: amd: isp4 debug fs logging and more descriptive
+      errors
+    - SAUCE: Documentation: add documentation of AMD isp 4 driver
+    - [Config] Enable AMD_ISP4
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Wed, 10 Sep 2025 14:42:09 +0800
+
 linux (6.17.0-9004.4+exp.7) questing; urgency=medium
 
   * System hangs when running the memory stress test (LP: #2103680)
