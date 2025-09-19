@@ -1,3 +1,14 @@
+linux-oem-6.14 (6.14.0-2012.12+lp2125019.1) noble; urgency=medium
+
+  *  system hang observed when running compute over s0i3 (LP: #2125019)
+    - SAUCE: drm/amdkfd: Move the process suspend and resume out of full access
+    - SAUCE: drm/amdgpu/kfd: Add shared SDMA reset functionality with callback
+      support
+    - SAUCE: drm/amdkfd: add proper handling for S0ix
+    - SAUCE: drm/amdgpu: suspend KFD and KGD user queues for S0ix
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Fri, 19 Sep 2025 20:24:42 +0800
+
 linux-oem-6.14 (6.14.0-1012.12) noble; urgency=medium
 
   * noble/linux-oem-6.14: 6.14.0-1012.12 -proposed tracker (LP: #2120125)
