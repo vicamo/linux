@@ -1,3 +1,19 @@
+linux-oem-6.14 (6.14.0-2016.16+lp2131157.1) noble; urgency=medium
+
+  * NULL pointer dereference in VM fault handling (LP: #2131157)
+    - accel/amdxdna: s/drm_gem_v[un]map_unlocked/drm_gem_v[un]map/
+    - drm/gem: Change locked/unlocked postfix of drm_gem_v/unmap() function names
+    - accel/amdxdna: Add BO import and export
+
+  * The ufs controller reports not ready to accept UIC command during S3 test
+    (LP: #2129986)
+    - scsi: ufs: ufs-pci: Fix S0ix/S3 for Intel controllers
+    - scsi: ufs: core: Add a quirk to suppress link_startup_again
+    - scsi: ufs: ufs-pci: Set UFSHCD_QUIRK_PERFORM_LINK_STARTUP_ONCE for Intel ADL
+    - scsi: ufs: core: Fix invalid probe error return value
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Mon, 17 Nov 2025 15:06:11 +0800
+
 linux-oem-6.14 (6.14.0-1016.16) noble; urgency=medium
 
   * noble/linux-oem-6.14: 6.14.0-1016.16 -proposed tracker (LP: #2127649)
