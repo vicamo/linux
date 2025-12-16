@@ -1,4 +1,7 @@
-linux-oem-6.17 (6.17.0-9008.8+exp.8) noble; urgency=medium
+linux-oem-6.17 (6.17.0-2008.8+lp2133799.1) noble; urgency=medium
+
+  * Support firmware update through fwupd (LP: #2133799)
+    - [Packaging] debian.oem/dkms-versions -- update IPU dkms packages
 
   * System hangs when running the memory stress test (LP: #2103680)
     - SAUCE: Revert "blk-wbt: don't throttle swap writes in direct reclaim"
