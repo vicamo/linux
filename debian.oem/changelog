@@ -1,3 +1,10 @@
+linux-oem-6.17 (6.17.0-2010.10+lp2138721.1) noble; urgency=medium
+
+  * intel_ipu7_isys.isys intel_ipu7.isys.40: stream start time out
+    (LP: #2138721)
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 09 Sep 2025 15:34:02 +0800
+
 linux-oem-6.17 (6.17.0-9010.10+exp.14) noble; urgency=medium
 
   * System hangs when running the memory stress test (LP: #2103680)
