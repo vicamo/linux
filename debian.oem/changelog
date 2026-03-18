@@ -1,3 +1,12 @@
+linux-oem-6.17 (6.17.0-2014.14+lp2139660.1) noble; urgency=medium
+
+  * migrate to in-tree intel-ipu7-isys driver (LP: #2139660)
+    - staging: ipu7: Use DPHY as the default PHY mode
+    - staging: ipu7: Add IPU7 debugfs
+    - staging: ipu7: Update IPU7 firmware ABI version to 1.2.1.20251215_224531
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Wed, 18 Mar 2026 16:52:30 +0800
+
 linux-oem-6.17 (6.17.0-9014.14+exp.20) noble; urgency=medium
 
   * System hangs when running the memory stress test (LP: #2103680)
