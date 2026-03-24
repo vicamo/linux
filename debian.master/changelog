@@ -1,4 +1,4 @@
-linux (6.17.0-14.14) questing; urgency=medium
+linux (6.17.0-2014.14+test.oem.dkms.1) questing; urgency=medium
 
   * questing/linux: 6.17.0-14.14 -proposed tracker (LP: #2137849)
 
