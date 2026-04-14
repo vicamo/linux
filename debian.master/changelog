@@ -1,3 +1,84 @@
+linux (7.0.0-2015.15+lp2130252.2) resolute; urgency=medium
+
+  * Support Intel Scorpius Peak, Whale Peak WiFi/Bluetooth for Intel WildCat
+    Lake platforms (LP: #2130252)
+    - wifi: cfg80211: fix background CAC
+    - wifi: cfg80211: set and report chandef CAC ongoing
+    - wifi: cfg80211: events, report background radar
+    - wifi: mac80211: set band information only for non-MLD when probing stations
+      using NULL frame
+    - wifi: mac80211: Set link ID for NULL packets sent to probe stations
+    - wifi: cfg80211: add support to handle incumbent signal detected event from
+      mac80211/driver
+    - wifi: nl80211: refactor nl80211_parse_chandef
+    - wifi: cfg80211: remove unneeded call to cfg80211_leave
+    - wifi: nl80211/cfg80211: support stations of non-netdev interfaces
+    - wifi: cfg80211: refactor wiphy_suspend
+    - wifi: nl80211: don't allow DFS channels for NAN
+    - wifi: mac80211: fetch FILS discovery template by link ID
+    - wifi: mac80211: fetch unsolicited probe response template by link ID
+    - wifi: mac80211: update outdated comment
+    - wifi: cfg80211: support key installation on non-netdev wdevs
+    - wifi: mac80211: give the AP more time for EPPKE as well
+    - wifi: mac80211: remove stale TODO item
+    - wifi: mac80211: remove AID bit stripping for print
+    - wifi: nl80211: fix UHR capability validation
+    - wifi: Add SPDX ids to some files in the wireless subsystem
+    - wifi: nl80211: split out UHR operation information
+    - wifi: mac80211: validate HE 6 GHz operation when EHT is used
+    - wifi: mac80211: refactor chandef tracing macros
+    - wifi: mac80211: always use full chanctx compatible check
+    - wifi: cfg80211: split control freq check from chandef check
+    - wifi: mac80211: Remove deleted sta links in ieee80211_ml_reconf_work()
+    - wifi: mac80211: don't use cfg80211_chandef_create() for default chandef
+    - wifi: cfg80211: restrict cfg80211_chandef_create() to only HT-based bands
+    - wifi: cfg80211: check non-S1G width with S1G chandef
+    - wifi: nl80211: reject S1G/60G with HT chantype
+    - wifi: mac80211: fix STA link removal during link removal
+    - wifi: nl80211: use int for band coming from netlink
+    - wifi: iwlwifi: replace use of system_unbound_wq with system_dfl_wq
+    - wifi: iwlwifi: fw: replace use of system_unbound_wq with system_dfl_wq
+    - wifi: iwlwifi: mvm: replace use of system_wq with system_percpu_wq
+    - wifi: iwlwifi: mld: add support for iwl_mcc_allowed_ap_type_cmd v2
+    - wifi: iwlwifi: ensure we don't read SAR values past the limit
+    - wifi: iwlwifi: uefi: decouple UEFI and firmware APIs
+    - wifi: iwlwifi: acpi: better use ARRAY_SIZE than a define
+    - wifi: iwlwifi: mld: remove unused scan expire time constants
+    - wifi: iwlwifi: mld: Refactor scan command handling
+    - wifi: iwlwifi: mld: Introduce scan command version 18
+    - wifi: iwlwifi: uefi: open code the PPAG table store operation
+    - wifi: iwlwifi: bring iwl_fill_ppag_table to the iwlmvm
+    - wifi: iwlwifi: mld: add support for sta command version 3
+    - wifi: iwlwifi: regulatory: support a new command for PPAG
+    - wifi: iwlwifi: acpi: check the size of the ACPI PPAG tables
+    - wifi: iwlwifi: acpi: add support for PPAG rev5
+    - wifi: iwlwifi: uefi: add support for PPAG table rev5
+    - wifi: iwlwifi: restrict TOP reset to some devices
+    - wifi: iwlwifi: mvm: zero iwl_geo_tx_power_profiles_cmd before sending
+    - wifi: iwlwifi: uefi: support the new WRDS and EWRD tables
+    - wifi: iwlwifi: acpi: add support for WRDS rev 3 table
+    - wifi: iwlwifi: acpi: add support for EWRD rev 3 table
+    - wifi: iwlwifi: mld: support version 11 of REDUCE_TX_POWER_CMD
+    - wifi: iwlwifi: uefi: open code the parsing of the WGDS table
+    - wifi: iwlwifi: uefi: add support for WGDS rev4
+    - wifi: iwlwifi: acpi: validate the WGDS table
+    - wifi: iwlwifi: acpi: add support for WGDS revision 4
+    - wifi: iwlwifi: support PER_CHAIN_LIMIT_OFFSET_CMD v6
+    - wifi: iwlwifi: uefi: mode the comments valid kerneldoc comments
+    - wifi: iwlwifi: remove IWL_MAX_WD_TIMEOUT
+    - wifi: iwlwifi: mld: remove SCAN_TIMEOUT_MSEC
+    - wifi: iwlwifi: mld: enable UHR in TLC
+    - wifi: iwlwifi: mld: set UHR MCS in RX status
+    - wifi: iwlwifi: advertise UHR capabilities for such devices
+    - wifi: iwlwifi: mld: support changing iftype at runtime
+    - wifi: iwlwifi: bump core version for BZ/SC/DR
+
+  * Miscellaneous Ubuntu changes
+    - SAUCE: debian: fix run-parts missing operand
+    - [Packaging] Drop linux-main-modules-zfs from linux-modules depends
+
+ -- You-Sheng Yang <vicamo@gmail.com>  Tue, 14 Apr 2026 16:47:39 +0800
+
 linux (7.0.0-15.15) resolute; urgency=medium
 
   * resolute/linux: 7.0.0-15.15 -proposed tracker (LP: #2148866)
