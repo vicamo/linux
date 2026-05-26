@@ -10,7 +10,10 @@ if [ "$1" != upgrade ] && command -v linux-update-symlinks >/dev/null; then
     linux-update-symlinks remove $version $image_path
 fi
 
-if [ -d /etc/kernel/postrm.d ] || [ -d /usr/share/kernel/postrm.d ]; then
+for d in /etc/kernel/postrm.d /usr/share/kernel/postrm.d; do
+    if [ ! -d $d ]; then
+        continue
+    fi
     # We cannot trigger ourselves as at the end of this we will no longer
     # exist and can no longer respond to the trigger.  The trigger would
     # then become lost.  Therefore we clear any pending trigger and apply
@@ -20,8 +23,8 @@ if [ -d /etc/kernel/postrm.d ] || [ -d /usr/share/kernel/postrm.d ]; then
         rm -f /usr/lib/linux/triggers/$version
     fi
     DEB_MAINT_PARAMS="$*" run-parts --report --exit-on-error --arg=$version \
-        --arg=$image_path /etc/kernel/postrm.d /usr/share/kernel/postrm.d
-fi
+        --arg=$image_path $d
+done
 
 if [ "$1" = purge ]; then
     for extra_file in modules.dep modules.isapnpmap modules.pcimap \
