@@ -1,3 +1,13 @@
+linux-oem-7.0 (7.0.0-2006.6+lp2152688.1) resolute; urgency=medium
+
+  * iwlwifi failed to handle oversized command 0xC05 (LP: #2152688)
+    - wifi: iwlwifi: mvm: avoid oversized UATS command copy
+
+  * Miscellaneous Ubuntu changes
+    - [Packaging] remove linux-main-modules-zfs from linux-modules depends
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Mon, 08 Jun 2026 10:31:45 +0800
+
 linux-oem-7.0 (7.0.0-1006.6) resolute; urgency=medium
 
   * resolute/linux-oem-7.0: 7.0.0-1006.6 -proposed tracker (LP: #2155218)
