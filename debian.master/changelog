@@ -1,3 +1,19 @@
+linux (7.1.0-1.1+lp2155837.1) stonking; urgency=medium
+
+  * MIPI camera of a BBG809N3A_B sensor SKU of the DELL Pro 14 Premium PA14260
+    renders upside-down (LP: #2155837)
+    - SAUCE: media: ipu-bridge: correct platform handling for DELL Pro 14 Premium
+      PA14260
+
+  * ov08x40 module mounted upside down on a certain DELL platforms
+    (LP: #2146517)
+    - SAUCE: media: ipu-bridge: Add DMI quirk for new Dell XPS laptops with upside
+      down sensors
+    - SAUCE: media: ipu-bridge: Add DMI quirk for Dell 14 laptops with upside down
+      sensors
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Mon, 08 Jun 2026 23:14:49 +0800
+
 linux (7.1.0-1.1) stonking; urgency=medium
 
   * stonking/linux: 7.1.0-1.1 -proposed tracker (LP: #2154256)
