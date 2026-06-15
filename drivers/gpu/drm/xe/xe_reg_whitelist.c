@@ -109,6 +109,8 @@ static const struct xe_rtp_table_sr oa_whitelist = XE_RTP_TABLE_SR(
 
 #define WHITELIST_DENY(r, f) WHITELIST(r, (f) | RING_FORCE_TO_NONPRIV_DENY)
 
+#define WHITELIST_DENY(r, f) WHITELIST(r, (f) | RING_FORCE_TO_NONPRIV_DENY)
+
 #define WHITELIST_OA_MMIO_TRG(trg, status, head) \
 	WHITELIST_DENY(trg, RING_FORCE_TO_NONPRIV_ACCESS_RW), \
 	WHITELIST_DENY(status, RING_FORCE_TO_NONPRIV_ACCESS_RD), \
