@@ -1,3 +1,32 @@
+linux-hwe-6.17 (6.17.0-2038.38~24.04.1+lp2156972.1) noble; urgency=medium
+
+  * Camera output is vague and color is abnormal (LP: #2156972)
+    - SAUCE: media: intel/ipu6: Improve DWC PHY HSFREQRANGE band selection for
+      overlapping ranges
+
+  * intel-ipu7 / intel-ipu7-isys modules are shipped unsigned in latest Resolute
+    kernels, breaking Secure Boot systems  (LP: #2148718)
+    - [packaging] add intel-ipu7 to signature inclusion list
+
+  * Support additional 2888x1808@30fps 900MHz for OVTI05C1 camera sensor
+    (LP: #2147409)
+    - SAUCE: media: ipu-bridge: Add 900MHz for OV05C10
+    - SAUCE: platform/x86: int3472: increase handshake delay to 50ms for OV05C10
+
+  * ov08x40 module mounted upside down on a certain DELL platforms
+    (LP: #2146517)
+    - media: ipu-bridge: Add DMI quirk for Dell XPS laptops with upside down
+      sensors
+    - SAUCE: media: ipu-bridge: Add DMI quirk for new Dell XPS laptops with upside
+      down sensors
+    - SAUCE: media: ipu-bridge: Add DMI quirk for Dell 14 laptops with upside down
+      sensors
+
+  * support vflip/hflip for Sony IMX471 camera sensor (LP: #2138841)
+    - SAUCE: media: ipu-bridge: add TBE20A0 ACPI id for Sony IMX471
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Wed, 17 Jun 2026 17:21:58 +0800
+
 linux-hwe-6.17 (6.17.0-38.38~24.04.1) noble; urgency=medium
 
   * noble/linux-hwe-6.17: 6.17.0-38.38~24.04.1 -proposed tracker (LP: #2151893)
