@@ -1,3 +1,11 @@
+linux-oem-7.0 (7.0.0-2009.9+lp2156972.2) resolute; urgency=medium
+
+  * Camera output is vague and color is abnormal (LP: #2156972)
+    - media: intel/ipu6: Improve DWC PHY HSFREQRANGE band selection for
+      overlapping ranges
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Wed, 01 Jul 2026 00:31:42 +0800
+
 linux-oem-7.0 (7.0.0-1009.9) resolute; urgency=medium
 
   * resolute/linux-oem-7.0: 7.0.0-1009.9 -proposed tracker (LP: #2157509)
