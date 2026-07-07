@@ -1,3 +1,91 @@
+linux-unstable (7.2.0-2002.2~lp2159856.2) stonking; urgency=medium
+
+  * Miscellaneous Ubuntu changes
+    - Changes.md: dropping reboot=pci quirks for sandy bridge hw
+    - [Packaging] remove linux-main-modules-zfs from linux-modules depends
+
+  * backport-iwlwifi new upstream core24.70 release (LP: #2159856)
+    - [BUGFIX] wifi: iwlwifi: mld: use resolved chandef for TLC link config
+    - wifi: mac80211: Route (Re)association req/response to per-STA queue
+    - wifi: iwlwifi: mld: Add support for (Re)association req/resp encryption
+    - [BUGFIX] wifi: iwlwifi: mvm: verify scan id reported by firmware
+    - [BUGFIX] wifi: iwlwifi: mvm: fix an off-by-1 boundary check
+    - [BUGFIX] wifi: iwlwifi: mld: fix an off-by-1 boundary check
+    - wifi: iwlwifi: add a compile time check for too long hcmds
+    - [BUGFIX] wifi: iwlwifi: mld: don't parse a notif before checking its length
+    - wifi: iwlwifi: mvm: remove iwl_mvm_recalc_tcm()
+    - wifi: iwlwifi: claim UHR DBE capability for UHR devices
+    - wifi: mac80211: refactor multi-link assoc response parsing
+    - wifi: iwlwifi: bump core version for BZ/SC/DR
+    - wifi: mac80211: parse enhanced critical updates field
+    - wifi: iwlwifi: support TTL platform device ID
+    - [BUGFIX] wifi: iwlwifi: mvm: fix the FCS truncation logic in d3
+    - [BUGFIX] wifi: iwlwifi: mld: validate reorder BAID
+    - [BUGFIX] wifi: iwlwifi: mvm: parse beacon notif per layout
+    - [BUGFIX] wifi: iwlwifi: mvm: validate MCC header before n_channels
+    - [BUGFIX] wifi: iwlwifi: mvm: validate sta_id in TLC notif
+    - [BUGFIX] wifi: iwlwifi: mvm: validate sta_id in BA window status notif
+    - [BUGFIX] wifi: iwlwifi: mvm: validate mac_link_id in session protect notif
+    - [BUGFIX] wifi: iwlwifi: mld: treat valid BAID without STA as a FW error
+    - wifi: iwlwifi: mvm: validate monitor notif link_id
+    - [BUGFIX] wifi: iwlwifi: mld: clear tzone on fail
+    - [BUGFIX] wifi: iwlwifi: mvm: fix sched scan IE sizing
+    - [BUGFIX] wifi: mac80211: copy aggregation information
+    - [BUGFIX] wifi: iwlwifi: mld: cancel wiphy work before freeing wiphy
+    - [BUGFIX] wifi: iwlwifi: mld: validate D3_END notif size
+    - [BUGFIX] wifi: iwlwifi: pcie: null RX pointers after free
+    - [BUGFIX] wifi: iwlwifi: mvm: d3: validate D3 resume notification payloads
+    - [BUGFIX] wifi: iwlwifi: pcie: validate txq_id in txq_enable
+    - [BUGFIX] wifi: iwlwifi: mld: validate txq_id in TX response handler
+    - [BUGFIX] wifi: mac80211: disconnect on CSA to channel 0
+    - [BUGFIX] wifi: iwlwifi: ignore raw-DSM TLV for LARI cmd version 13 and above
+    - wifi: iwlwifi: regulatory: add LARI_CONFIG_CHANGE command v14 support
+    - [BUGFIX] wifi: iwlwifi: mvm: reset the smart fifo state upon FW stop
+    - [BUGFIX] wifi: iwlwifi: mvm: cleanup the driver state after
+      device_powered_off
+    - [BUGFIX] wifi: iwlwifi: mld: reset the driver state upon firmware recovery
+    - [BUGFIX] wifi: iwlwifi: mvm: validate TX_CMD response layout
+    - wifi: iwlwifi: mld: validate WoWLAN notif header
+    - [BUGFIX] wifi: iwlwifi: mvm: validate SAR GEO response payload size
+    - [BUGFIX] wifi: mac80211: always send regulatory connectivity element
+    - wifi: use UHR operation field presence bits
+    - [BUGFIX] wifi: iwlwifi: mvm: wait for 6 missed beacons before disconnection
+    - wifi: iwlwifi: mvm/mld: fix PPE threshold debug print loop
+    - [BUGFIX] wifi: iwlwifi: fw: validate SMEM response size
+    - wifi: cfg80211: improve multi-BSSID profile continuation parser
+    - [BUGFIX] wifi: iwlwifi: fix pointer arithmetic in
+      iwl_add_mcc_to_tas_block_list
+    - [BUGFIX] wifi: iwlwifi: fix counter type in iwl_fwrt_dump_error_logs
+    - [BUGFIX] wifi: iwlwifi: validate payload length in iwl_pnvm_complete_fn
+    - [BUGFIX] wifi: iwlwifi: mld: fix validation fallback in
+      iwl_mld_notif_is_valid
+    - [BUGFIX] wifi: iwlwifi: mvm: fix off-by-one in TXF key sanitiser
+    - wifi: iwlwifi: mld: honor FW puncturing capability in MCC response
+    - wifi: iwlwifi: mvm: add LARI_CONFIG_EXTENSION command
+    - wifi: cfg80211: clarify and tighten key checks
+    - [BUGFIX] wifi: iwlwifi: mvm: fix read in wake packet notification handler
+    - wifi: iwlwifi: mld: add PNVM_INIT_COMPLETE_NTFY to the hcmd names
+    - [BUGFIX] wifi: mac80211: ibss: read deauth reason_code after frame length
+      check
+    - [BUGFIX] wifi: iwlwifi: mld: fix read in wake packet notification handler
+    - [BUGFIX] wifi: mac80211: fix monitor min_def bandwidth
+    - [BUGFIX] wifi: iwlwifi: mvm: ptp: free response on success path
+    - [BUGFIX] wifi: iwlwifi: pcie: validate FW section counts in
+      iwl_pcie_init_fw_sec
+    - [BUGFIX] wifi: iwlwifi: mei: check SAP message length before reading it
+    - [BUGFIX] wifi: iwlwifi: mei: skip data read if length is too short
+    - [BUGFIX] wifi: iwlwifi: fix ctxt-info-v2 unwind UAF
+    - [BUGFIX] wifi: iwlwifi: guard against division by zero in
+      iwl_dbg_tlv_alloc_fragments
+    - [BUGFIX] wifi: iwlwifi: mvm: fix out-of-bounds tid_data access in BA notif
+    - [BUGFIX] wifi: iwlwifi: mvm: add a check on the tid coming from the firmware
+    - [BUGFIX] wifi: iwlwifi: mvm: copy the correct TK length for ranging
+    - [BUGFIX] wifi: iwlwifi: mld: Do not cleanup FW state when the device is dead
+    - [BUGFIX] wifi: iwlwifi: mvm: fix a possible underflow
+    - [BUGFIX] wifi: iwlwifi: adapt ND match notif sizing to fixed matches array
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 07 Jul 2026 10:39:19 +0800
+
 linux-unstable (7.2.0-1.1) stonking; urgency=medium
 
   * stonking/linux-unstable: 7.2.0-1.1 -proposed tracker (LP: #2160497)
