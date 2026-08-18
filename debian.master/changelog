@@ -1,3 +1,19 @@
+linux (7.0.0-2031.31+ppa.1) resolute; urgency=medium
+
+  * New CVS firmware protocol 2.0 takes additional handshake command flag to
+    disable HPD (LP: #2163863)
+    - i2c: usbio: Add ACPI device-id for NVL platforms
+    - gpio: usbio: Add ACPI device-id for NVL platforms
+    - media: i2c: cvs: Add driver of Intel Computer Vision Sensing Controller(CVS)
+    - media: pci: intel: Add CVS support for IPU bridge driver
+    - Revert "UBUNTU: SAUCE: ACPI: scan: Update HID for new platform"
+    - Revert "UBUNTU: SAUCE: ACPI: respect items already in honor_dep before
+      skipping"
+    - ACPI: scan: Honor _DEP for Intel CVS devices
+    - [Config] Enable CVS
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Wed, 19 Aug 2026 00:22:59 +0800
+
 linux (7.0.0-31.31) resolute; urgency=medium
 
   * resolute/linux: 7.0.0-31.31 -proposed tracker (LP: #2162413)
