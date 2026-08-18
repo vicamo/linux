@@ -11,3 +11,4 @@ include "../../debian.master/config/annotations"
 
 CONFIG_USB4_CONFIGFS                            policy<{'amd64': 'm'}>
 CONFIG_USB4_STREAM                              policy<{'amd64': 'n'}>
+CONFIG_VIDEO_INTEL_CVS                          policy<{'amd64': 'm'}>
