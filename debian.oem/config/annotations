@@ -16,6 +16,8 @@ CONFIG_BINDGEN_VERSION_TEXT                     policy<{'amd64': '-'}>
 CONFIG_BLK_DEV_RUST_NULL                        policy<{'amd64': '-'}>
 CONFIG_DRM_NOVA                                 policy<{'amd64': '-'}>
 CONFIG_DRM_PANIC_SCREEN_QR_CODE                 policy<{'amd64': '-'}>
+CONFIG_GPIO_USBIO                               policy<{'amd64': 'm'}>
+CONFIG_I2C_USBIO                                policy<{'amd64': 'm'}>
 CONFIG_NOVA_CORE                                policy<{'amd64': '-'}>
 CONFIG_RUSTC_LLVM_VERSION                       policy<{'amd64': '170006'}>
 CONFIG_RUSTC_VERSION                            policy<{'amd64': '107500'}>
@@ -27,3 +29,5 @@ CONFIG_RUST_IS_AVAILABLE                        policy<{'amd64': '-'}>
 CONFIG_RUST_OVERFLOW_CHECKS                     policy<{'amd64': '-'}>
 CONFIG_RUST_PHYLIB_ABSTRACTIONS                 policy<{'amd64': '-'}>
 CONFIG_SAMPLES_RUST                             policy<{'amd64': '-'}>
+CONFIG_USB_USBIO                                policy<{'amd64': 'm'}>
+CONFIG_VIDEO_INTEL_CVS                          policy<{'amd64': 'm'}>
