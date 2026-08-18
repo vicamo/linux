@@ -1,3 +1,28 @@
+linux-oem-6.17 (6.17.0-2032.32+ppa.1) noble; urgency=medium
+
+  * New CVS firmware protocol 2.0 takes additional handshake command
+    flag to disable HPD (LP: #2163863)
+    - usb: misc: Add Intel USBIO bridge driver
+    - gpio: Add Intel USBIO GPIO driver
+    - i2c: Add Intel USBIO I2C driver
+    - gpio: usbio: Add ACPI device-id for MTL-CVF devices
+    - usb: misc: Add x86 dependency for Intel USBIO driver
+    - i2c: usbio: Add ACPI device-id for MTL-CVF devices
+    - usb: misc: usbio: Fix URB memory leak on submit failure
+    - i2c: usbio: Add ACPI device-id for NVL platforms
+    - gpio: usbio: Add ACPI device-id for NVL platforms
+    - usb: misc: usbio: bound bulk IN response length to the received transfer
+    - usb: misc: usbio: fix disconnect UAF in client teardown
+    - media: i2c: cvs: Add driver of Intel Computer Vision Sensing Controller(CVS)
+    - media: pci: intel: Add CVS support for IPU bridge driver
+    - Revert "UBUNTU: SAUCE: ACPI: scan: Update HID for new platform"
+    - Revert "UBUNTU: SAUCE: ACPI: respect items already in honor_dep before
+      skipping"
+    - ACPI: scan: Honor _DEP for Intel CVS devices
+    - [Config] Enable CVS/USBIO
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Wed, 19 Aug 2026 00:22:59 +0800
+
 linux-oem-6.17 (6.17.0-1032.32) noble; urgency=medium
 
   * noble/linux-oem-6.17: 6.17.0-1032.32 -proposed tracker (LP: #2161692)
