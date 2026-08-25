@@ -1,3 +1,23 @@
+linux (7.0.0-4031.31+ipu.1) resolute; urgency=medium
+
+  * ipu firmware not packed into initramfs automatically (LP: #2164611)
+    - media: intel/ipu6: declare module firmwares
+    - staging: media: ipu7: declare module firmwares
+
+  * New CVS firmware protocol 2.0 takes additional handshake command flag to
+    disable HPD (LP: #2163863)
+    - i2c: usbio: Add ACPI device-id for NVL platforms
+    - gpio: usbio: Add ACPI device-id for NVL platforms
+    - media: i2c: cvs: Add driver of Intel Computer Vision Sensing Controller(CVS)
+    - media: pci: intel: Add CVS support for IPU bridge driver
+    - Revert "UBUNTU: SAUCE: ACPI: respect items already in honor_dep before
+      skipping"
+    - Revert "UBUNTU: SAUCE: ACPI: scan: Update HID for new platform"
+    - ACPI: scan: Honor _DEP for Intel CVS devices
+    - [Config] Enable CVS/USBIO
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 25 Aug 2026 14:45:39 +0800
+
 linux (7.0.0-31.31) resolute; urgency=medium
 
   * resolute/linux: 7.0.0-31.31 -proposed tracker (LP: #2162413)
