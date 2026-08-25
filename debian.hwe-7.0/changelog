@@ -1,3 +1,32 @@
+linux-hwe-7.0 (7.0.0-4031.31~24.04.1+ipu.4) noble; urgency=medium
+
+  * Support Intel MIPI camera on Intel NVL platforms (LP: #2165104)
+    - i2c: usbio: Add ACPI device-id for NVL platforms
+    - gpio: usbio: Add ACPI device-id for NVL platforms
+
+  * System failed to enter suspend due to intel_ipu7_isys returning -16
+    (LP: #2158228) // ipu firmware not packed into initramfs automatically
+    (LP: #2164611)
+    - [Packaging] debian.hwe-7.0/dkms-versions -- update ipu6,ipu7
+
+  * ipu firmware not packed into initramfs automatically (LP: #2164611)
+    - media: intel/ipu6: declare module firmwares
+    - staging: media: ipu7: declare module firmwares
+
+  * New CVS firmware protocol 2.0 takes additional handshake command flag to
+    disable HPD (LP: #2163863)
+    - media: i2c: cvs: Add driver of Intel Computer Vision Sensing Controller(CVS)
+    - media: pci: intel: Add CVS support for IPU bridge driver
+    - Revert "UBUNTU: SAUCE: ACPI: scan: Update HID for new platform"
+    - Revert "UBUNTU: SAUCE: ACPI: respect items already in honor_dep before
+      skipping"
+    - ACPI: scan: Honor _DEP for Intel CVS devices
+    - [Config] Enable CVS
+    - SAUCE: usb: misc: usbio: allow 400K for Synaptics SVP7500
+    - SAUCE: media: i2c: cvs: add ICVS_NO_CAPS to Synaptics SVP7500
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 25 Aug 2026 14:45:39 +0800
+
 linux-hwe-7.0 (7.0.0-31.31~24.04.1) noble; urgency=medium
 
   * noble/linux-hwe-7.0: 7.0.0-31.31~24.04.1 -proposed tracker (LP: #2162412)
