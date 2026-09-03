@@ -70,6 +70,7 @@ static const struct icvs_device_quirk cvs_quirk_table[] = {
 			  ICVS_NO_FW_UPDATE
 	},	/* Lattice NX33 */
 	{ 0x06CB, 0x0701, ICVS_SKIP_FW_RESET |
+			  ICVS_NO_CAPS |
 			  ICVS_HOST_SENSOR_PWR_CTRL |
 			  ICVS_HOST_PRIV_CTRL |
 			  ICVS_FW_BUF_SIZE_256 |
