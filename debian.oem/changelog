@@ -1,3 +1,9 @@
+linux-oem-7.2 (7.2.0-2002.2+amd64v3.1) resolute; urgency=medium
+
+  * Build for amd64v3
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Thu, 10 Sep 2026 15:30:50 +0800
+
 linux-oem-7.2 (7.2.0-1002.2) resolute; urgency=medium
 
   * resolute/linux-oem-7.2: 7.2.0-1002.2 -proposed tracker (LP: #2165989)

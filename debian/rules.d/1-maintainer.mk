@@ -47,6 +47,7 @@ printenv:
 	@echo "rust_pkg_name             = $(rust_pkg_name)"
 	@echo "ubuntu_selftests          = $(ubuntu_selftests)"
 	@echo "arch                      = $(arch)"
+	@echo "arch_variant              = $(arch_variant)"
 	@echo "kmake                     = $(kmake)"
 	@echo
 	@echo "CONCURRENCY_LEVEL         = $(CONCURRENCY_LEVEL)"
