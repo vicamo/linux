@@ -679,7 +679,8 @@ static const struct usb_device_id usbio_table[] = {
 			 USBIO_QUIRK_I2C_ALLOW_400KHZ },
 	{ USB_DEVICE(0x2ac1, 0x20cb) },	/* Lattice NX33U */
 	{ USB_DEVICE(0x06cb, 0x0701),	/* Synaptics Sabre */
-	  .driver_info = USBIO_QUIRK_BULK_MAXP_63 | USBIO_QUIRK_I2C_USE_CHUNK_LEN },
+	  .driver_info = USBIO_QUIRK_BULK_MAXP_63 | USBIO_QUIRK_I2C_USE_CHUNK_LEN | 
+			 USBIO_QUIRK_I2C_ALLOW_400KHZ },
 	{ }
 };
 MODULE_DEVICE_TABLE(usb, usbio_table);
