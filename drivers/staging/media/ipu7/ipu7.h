@@ -81,6 +81,9 @@ struct ipu7_device {
 
 	void __iomem *base;
 	void __iomem *pb_base;
+#ifdef CONFIG_DEBUG_FS
+	struct dentry *ipu7_dir;
+#endif
 	u8 hw_ver;
 	bool ipc_reinit;
 	bool secure_mode;
@@ -201,6 +204,7 @@ struct ipu7_isys_internal_csi2_pdata {
 	u32 nports;
 	u32 const *offsets;
 	u32 gpreg;
+	u32 gpreg_stride;
 };
 
 struct ipu7_hw_variants {
