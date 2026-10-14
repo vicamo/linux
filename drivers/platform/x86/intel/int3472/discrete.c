@@ -230,8 +230,8 @@ static void int3472_get_con_id_and_polarity(struct int3472_discrete_device *int3
 	case INT3472_GPIO_TYPE_HANDSHAKE:
 		*con_id = "dvdd";
 		*gpio_flags = GPIO_ACTIVE_HIGH;
-		/* Setups using a handshake pin need 25 ms enable delay */
-		*enable_time_us = 25 * USEC_PER_MSEC;
+		/* Setups using a handshake pin need 50 ms enable delay */
+		*enable_time_us = 50 * USEC_PER_MSEC; // Himax needs 50 ms
 		break;
 	default:
 		*con_id = "unknown";

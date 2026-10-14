@@ -1336,6 +1336,9 @@ struct ov08x40 {
 	bool identified;
 
 	unsigned long link_freq_bitmap;
+
+	/* Orientation of sensor */
+	bool upside_down;
 };
 
 #define to_ov08x40(_sd)	container_of(_sd, struct ov08x40, sd)
@@ -1650,7 +1653,8 @@ static int ov08x40_set_ctrl_hflip(struct ov08x40 *ov08x, u32 ctrl_val)
 
 	return ov08x40_write_reg(ov08x, OV08X40_REG_MIRROR,
 				 OV08X40_REG_VALUE_08BIT,
-				 ctrl_val ? val & ~BIT(2) : val | BIT(2));
+				 (ctrl_val ^ ov08x->upside_down) ?
+				 val | BIT(2) : val & ~BIT(2));
 }
 
 static int ov08x40_set_ctrl_vflip(struct ov08x40 *ov08x, u32 ctrl_val)
@@ -1665,7 +1669,8 @@ static int ov08x40_set_ctrl_vflip(struct ov08x40 *ov08x, u32 ctrl_val)
 
 	return ov08x40_write_reg(ov08x, OV08X40_REG_VFLIP,
 				 OV08X40_REG_VALUE_08BIT,
-				 ctrl_val ? val | BIT(2) : val & ~BIT(2));
+				 (ctrl_val ^ ov08x->upside_down) ?
+				 val | BIT(2) : val & ~BIT(2));
 }
 
 static int ov08x40_set_ctrl(struct v4l2_ctrl *ctrl)
@@ -1915,6 +1920,7 @@ static int ov08x40_start_streaming(struct ov08x40 *ov08x)
 {
 	const struct ov08x40_reg_list *reg_list;
 	int ret, link_freq_index;
+	u32 val;
 
 	/* Get out of from software reset */
 	ret = ov08x40_write_reg(ov08x, OV08X40_REG_SOFTWARE_RST,
@@ -1965,6 +1971,26 @@ static int ov08x40_start_streaming(struct ov08x40 *ov08x)
 		dev_err(ov08x->dev, "%s failed to set regs\n", __func__);
 		return ret;
 	}
+
+	/* Set physical orientation */
+	if (ov08x->upside_down) {
+		ret = ov08x40_read_reg(ov08x, OV08X40_REG_MIRROR,
+				       OV08X40_REG_VALUE_08BIT, &val);
+		if (ret)
+			return ret;
+
+		ov08x40_write_reg(ov08x, OV08X40_REG_MIRROR,
+				  OV08X40_REG_VALUE_08BIT, (val | BIT(2)));
+
+		ret = ov08x40_read_reg(ov08x, OV08X40_REG_VFLIP,
+				       OV08X40_REG_VALUE_08BIT, &val);
+
+		if (ret)
+			return ret;
+
+		ov08x40_write_reg(ov08x, OV08X40_REG_VFLIP,
+				  OV08X40_REG_VALUE_08BIT, (val | BIT(2)));
+	};
 
 	/* Apply customized values from user */
 	ret =  __v4l2_ctrl_handler_setup(ov08x->sd.ctrl_handler);
@@ -2278,6 +2304,7 @@ static int ov08x40_probe(struct i2c_client *client)
 {	struct ov08x40 *ov08x;
 	int ret;
 	bool full_power;
+	unsigned int rotation;
 
 	ov08x = devm_kzalloc(&client->dev, sizeof(*ov08x), GFP_KERNEL);
 	if (!ov08x)
@@ -2306,6 +2333,12 @@ static int ov08x40_probe(struct i2c_client *client)
 		if (ret)
 			goto probe_power_off;
 	}
+
+	/* Indicate of physical rotation of sensor */
+	rotation = 0;
+	device_property_read_u32(&client->dev, "rotation", &rotation);
+	if (rotation == 180)
+		ov08x->upside_down = true;
 
 	/* Set default mode to max resolution */
 	ov08x->cur_mode = &supported_modes[0];
