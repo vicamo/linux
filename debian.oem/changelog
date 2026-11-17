@@ -1,3 +1,173 @@
+linux-oem-7.3 (7.3.0-2004.4+lp2160682.2) resolute; urgency=medium
+
+  * Support Intel WhP2 (BE211), SpP2 (BE213) WiFi/Bluetooth for Intel Nova Lake
+    platforms (LP: #2160682)
+    - wifi: iwlwifi: use link_sta internally to the driver
+    - wifi: mac80211: change public RX API to use link stations
+    - wifi: radiotap: correct EHT TB U-SIG 1 B20:25
+    - wifi: radiotap: add definitions for UHR U-SIG
+    - wifi: iwlwifi: mld: Add support for (Re)association req/resp encryption
+    - wifi: iwlwifi: mvm: wait for 6 missed beacons before disconnection
+    - wifi: iwlwifi: mld: config TLC only after attaching station to a link
+    - wifi: iwlwifi: document MIC delay resolution
+    - wifi: iwlwifi: mld: don't use bss_conf in NAN
+    - wifi: iwlwifi: fw: fix integer overflow in INI dump size calc
+    - wifi: iwlwifi: validate TLV length before reading fields
+    - wifi: iwlwifi: pcie: validate txq_id in txq_disable
+    - wifi: iwlwifi: mvm: remove SRAM access through debugfs
+    - wifi: iwlwifi: dbg: validate dram_alloc_id from debug TLV
+    - wifi: iwlwifi: Don't allocate a DRAM buffer with an invalid ID
+    - wifi: iwlwifi: mld: explicitly include mld.h in hcmd.h
+    - wifi: iwlwifi: mld: explicitly include ieee80211-p2p.h in mac-cfg.h
+    - wifi: iwlwifi: fw: add Google-ASUS TAS approved DMI match
+    - wifi: iwlwifi: mld: remove NAN keys before removing internal stations
+    - wifi: iwlwifi: mld: support operational statistics notif ver 5
+    - wifi: iwlwifi: poke the config space in case of command timeout
+    - wifi: iwlwifi: pcie: remove monitor_data debugfs file
+    - wifi: iwlwifi: mvm: validate NVM read response length
+    - wifi: iwlwifi: mld: stop filling link fields unused by the firmware
+    - wifi: iwlwifi: add multi-BSS/EMCCA max BSSID indicator to LINK cmd
+    - wifi: iwlwifi: pcie: fix TSO page leak in iwl_pcie_prep_tso()
+    - wifi: iwlwifi: fix ctxt-info-v2 unwind UAF
+    - wifi: iwlwifi: mld: pass phy status explicitly for sniffer
+    - wifi: iwlwifi: mld: Add support for scan iteration complete notification v3
+    - wifi: iwlwifi: mld: log error when missing a recovery buffer
+    - wifi: iwlwifi: mld: avoid leaking error recovery buffer
+    - wifi: iwlwifi: fw: reject empty UEFI DSM query bitmap
+    - wifi: iwlwifi: fw: fix dbg dest TLV size check by version
+    - wifi: iwlwifi: mld: separate HT/VHT/HE/EHT LDPC/STBC capabilities
+    - wifi: iwlwifi: mvm: remove indirection_tbl debugfs entry
+    - wifi: iwlwifi: mvm: debugfs: validate TAS response and loop bounds
+    - wifi: iwlwifi: mvm: fix LARI_CONFIG_EXTENSION version check
+    - wifi: iwlwifi: advertise 2xLDPC RX support for UHR
+    - wifi: iwlwifi: mld: fix some UHR ELR bits
+    - wifi: iwlwifi: mld: correct EHT U-SIG-1 B20:25 report
+    - wifi: iwlwifi: support net detect match info version 3
+    - wifi: iwlwifi: bump maximum core version for BZ/SC/DR to 108
+    - wifi: iwlwifi: mvm: validate mpdu len before relying on it
+    - wifi: iwlwifi: uefi: add UEFI GUID Lock Indicator (GLUI) definitions
+    - wifi: iwlwifi: uefi: add a way to probe connectivity UEFI variables
+    - wifi: iwlwifi: regulatory: use GLUI as root-of-trust for connectivity
+      variables
+    - wifi: iwlwifi: support for another device ID
+    - wifi: iwlwifi: mvm: validate BAID from FW
+    - wifi: iwlwifi: add standalone WRSS/EWSS BIOS table loading
+    - wifi: iwlwifi: pcie: drop gen1_2 prefix from several functions
+    - wifi: iwlwifi: Revert "wifi: iwlwifi: gen1_2: move gen specific code to a
+      function"
+    - wifi: iwlwifi: Revert "wifi: iwlwifi: pcie: move generation specific files
+      to a folder"
+    - wifi: iwlwifi: send standalone SAR to firmware
+    - wifi: iwlwifi: uefi: Fix SAR enable check to use mode parameter correctly
+    - wifi: iwlwifi: fw: harden UEFI reduced-power TLV parsing
+    - wifi: iwlwifi: fw: add Samsung to TAS and PPAG allow lists
+    - wifi: iwlwifi: pcie: order RX reads after the write pointer
+    - wifi: iwlwifi: pcie: remove iwl_dbgfs_fh_reg_read
+    - wifi: iwlwifi: open code iwl_trans_sync_nmi_with_addr()
+    - wifi: iwlwifi: move iwl_force_nmi() to where it belongs
+    - wifi: iwlwifi: add support for the new MPDU descriptor
+    - wifi: iwlwifi: support RX BAID modify command version 3
+    - wifi: iwlwifi: drop the orphaned nic_access annotations
+    - wifi: iwlwifi: disable HE ER mode
+    - wifi: iwlwifi: add _no_grab postfix to some functions
+    - wifi: iwlwifi: move pcie-only functions to pcie
+    - wifi: iwlwifi: mld: fake a valid NSS field when needed
+    - wifi: iwlwifi: mld: add gp2 timestamps to TX commands
+    - wifi: iwlwifi: mld: report RX time from channel survey
+    - wifi: iwlwifi: avoid unnecessary indirection
+    - wifi: iwlwifi: rename iwl_trans_read_prph
+    - wifi: iwlwifi: collapse iwl_read_prph_no_grab() into the transport API
+    - wifi: iwlwifi: pcie: rename pcie-internal functions
+    - wifi: iwlwifi: rename io helpers to iwl_trans_ prefix
+    - wifi: iwlwifi: move iwl-io functions to iwl-trans
+    - wifi: iwlwifi: call generic trans API and not pcie one
+    - wifi: iwlwifi: mld: test TX gp2 timestamps
+    - wifi: iwlwifi: trans: bring virtualization back
+    - wifi: iwlwifi: mld: remove unused fields from the firmware API
+    - wifi: iwlwifi: mld: add STA_CONFIG_CMD version 4
+    - wifi: iwlwifi: mld: add UHR sniffer support
+    - wifi: iwlwifi: mld: report UHR LTF symbols for non-TB PPDUs
+    - wifi: iwlwifi: mld: fix some radiotap field reports
+    - wifi: iwlwifi: mld: report UHR per-user NSS
+    - wifi: iwlwifi: mld: report beamforming in UHR sniffer
+    - wifi: iwlwifi: correctly report TB sounding PPDUs in sniffer
+    - wifi: iwlwifi: mld: remove UHR TB U-SIG2 B2 validate bit
+    - wifi: iwlwifi: mld: detect UHR sounding packets
+    - wifi: iwlwifi: mld: report the guard interval for UHR
+    - wifi: iwlwifi: mld: set RX_FLAG_FAILED_PLCP_CRC for bad U-SIG CRC
+    - wifi: iwlwifi: advertise UHR Co-BF support
+    - wifi: iwlwifi: mld: add support for WoWLAN CIGTK API
+    - wifi: iwlwifi: don't mask ucode_ver in iwl_sar_geo_support()
+    - wifi: iwlwifi: dbg: validate the index before accessing an array
+    - wifi: iwlwifi: bump maximum core version for BZ/SC/DR to 109
+    - wifi: iwlwifi: mvm: fix the VHT MCS sent to a v1 firmware
+    - wifi: iwlwifi: fw: api: fix D3 sequence counter docs
+    - wifi: iwlwifi: move context info APIs to a separate file
+    - wifi: iwlwifi: mld: don't enable RSS if there is one queue.
+    - wifi: iwlwifi: mvm: remove dead sta check in rx_monitor_no_data
+    - wifi: iwlwifi: pcie: correctly read WFPM_OTP_CFG1_ADDR
+    - wifi: iwlwifi: mld: avoid const in iwl_mld_chan_load_update_iter()
+    - wifi: iwlwifi: mld: fix const in iwl_mld_mu_mimo_iface_iterator
+    - wifi: iwlwifi: mvm: fix beacon flags compiler warning
+    - wifi: iwlwifi: mvm: uninline iwl_mvm_ftm_start versions
+    - wifi: iwlwifi: support SCD_QUEUE_CONFIG_CMD version 4
+    - wifi: iwlwifi: trans: remove the unused write8 operation
+    - wifi: iwlwifi: mld: include VI packets in low latency detection
+    - wifi: iwlwifi: trans: don't memset trans::conf when it is still needed
+    - wifi: iwlwifi: honor the per-channel 320 MHz regulatory flag
+    - wifi: iwlwifi: mvm: don't send LARI_CONFIG_CHANGE to old FW
+    - wifi: iwlwifi: mvm: fix VHT NSS reporting on pre-MQ devices
+    - wifi: iwlwifi: mvm: correctly check the API version
+
+  * Fix stale NVL PCD-S S0ix_LPM telemetry constants (LP: #2174359)
+    - platform/x86/intel/pmc: Fix stale NVL PCD-S S0ix_LPM telemetry constants
+
+  * ACPI BIOS errors from \WBRF during s2idle on AMD systems (LP: #2174560)
+    - SAUCE: platform/x86/amd: send WBRF DSM payload as buffer
+
+  * [SRU] drm/i915/psr: Fix rectangular screen flash on SDC OLED panels with
+    Panel Replay (LP: #2174368)
+    - drm/i915/psr: Clear selective fetch area when duplicating plane state
+    - drm/i915/display: Add enabled pipe planes into state for selective fetch
+    - drm/i915/psr: Disable linked plane sel fetch as well
+    - drm/i915/psr: Fix SFF and CFF CTL register bit definitions
+    - drm/i915/psr: Don't clip plane state destination rectangle
+
+  * RAID ON install fails: no disks found behind Intel VMD (LP: #2174044)
+    - PCI: vmd: Add vmd_bus_enumeration() helper function
+    - PCI: vmd: Add vmd_configure_cfgbar() helper function
+    - PCI: vmd: Add vmd_configure_membar() and vmd_configure_membar1_membar2()
+    - PCI: vmd: Add vmd_create_bus()
+    - PCI: vmd: Replace hardcoded values with enum and defines
+    - PCI: vmd: Convert bus, busn_start and sysdata to an array
+    - PCI: vmd: Add support for second rootbus under VMD
+
+  * No internal microphone on AMD systems with RT712-VB SoundWire codec
+    (LP: #2170917)
+    - ASoC: amd: acp: fix TAS2783 SoundWire codec unmet dependencies
+    - ASoC: amd: acp: add EFI dependency for selecting TAS2783
+
+  * Fix no sound ouput from the speaker on Dell SKU 0EBA (LP: #2173822)
+    - ASoC: rt722: enable mono speaker on Dell SKU 0EBA
+
+  * [SRU] Bluetooth: btusb: Add support for Intel Otter Peak2 (OrP2)
+    (LP: #2173714)
+    - Bluetooth: btusb: Add support for Intel Otter Peak2 (OrP2)
+
+  * Fix Jack detection on Dell platforms with Intel NVL-H + Realtek (ALC3359) IC
+    Solution (LP: #2172537)
+    - ASoC: rt766: trigger JD when system reboots
+    - ASoC: rt766: avoid re-initialize the blind write
+
+  * [SRU] Drop Zen 6 scratch register read for s0i3 (LP: #2169675)
+    - platform/x86/amd: pmc: Only create amd_pmc_idlemask if scratch defined
+    - platform/x86/amd: pmc: Drop scratch_reg from amd_1ah_m80_cpu_info
+
+  * [SRU] Update Zen6 EPP tuning (LP: #2169680)
+    - cpufreq: amd-pstate: Update Zen6 client EPP tuning values
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Tue, 17 Nov 2026 10:01:37 +0800
+
 linux-oem-7.3 (7.3.0-1004.4) resolute; urgency=medium
 
   * resolute/linux-oem-7.3: 7.3.0-1004.4 -proposed tracker (LP: #2172410)
