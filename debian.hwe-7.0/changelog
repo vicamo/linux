@@ -1,3 +1,19 @@
+linux-hwe-7.0 (7.0.0-2045.45~24.04.1+intel.dirty.1) noble; urgency=medium
+
+  * Packaging resync (LP: #1786013)
+    - [Packaging] debian.hwe-7.0/dkms-versions -- remove all
+
+  * New CVS firmware protocol 2.0 takes additional handshake command flag to
+    disable HPD (LP: #2163863)
+    - Revert "UBUNTU: SAUCE: ACPI: scan: Update HID for new platform"
+    - CVS patches for kernel v7.0
+    - Revert "media: intel/ipu6: Improve DWC PHY HSFREQRANGE band selection for
+      overlapping ranges"
+    - ipu other patches for kernel v7.0
+    - [Config] Enable CVS
+
+ -- You-Sheng Yang <vicamo.yang@canonical.com>  Fri, 27 Nov 2026 16:06:54 +0800
+
 linux-hwe-7.0 (7.0.0-45.45~24.04.1) noble; urgency=medium
 
   * noble/linux-hwe-7.0: 7.0.0-45.45~24.04.1 -proposed tracker (LP: #2175211)
